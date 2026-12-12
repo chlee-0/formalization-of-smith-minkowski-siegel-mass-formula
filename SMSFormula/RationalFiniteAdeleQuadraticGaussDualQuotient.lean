@@ -53,14 +53,6 @@ private noncomputable def quotientMapAddEquiv
           rw [e.apply_symm_apply]
       map_add' := f.map_add }
 
-@[simp]
-private theorem quotientMapAddEquiv_mk
-    {A B : Type*} [AddCommGroup A] [AddCommGroup B]
-    (e : A ≃+ B) (H : AddSubgroup A) (x : A) :
-    quotientMapAddEquiv e H (x : A ⧸ H) =
-      (e x : B ⧸ H.map e.toAddMonoidHom) := by
-  rfl
-
 /-- The algebraic denominator subgroup `m * C * Zhat^n` in standard
 integral finite-adelic coordinates. -/
 def integralFiniteAdelePolarDenDilationAddSubgroup

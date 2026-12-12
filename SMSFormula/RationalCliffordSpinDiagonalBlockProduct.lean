@@ -801,17 +801,6 @@ theorem diagonalBlockClifford_naturality
     commutativeCliffordAlgebraBaseChangeHom_idemPlus, commutativeCliffordAlgebraBaseChangeHom_idemMinus]
 
 include hT in
-theorem diagonalBlockCliffordInv_naturality
-    (g : CliffordAlgebra
-      ((T.nonisotropicLastExtension (f 0 * f 1 * f 2) hδ).commutativeScalarExtensionQuadraticForm A)) :
-    T.diagonalBlockCliffordInv hδ B
-        ((T.nonisotropicLastExtension (f 0 * f 1 * f 2) hδ).commutativeCliffordAlgebraBaseChangeHom φ g) =
-      (T.commutativeCliffordAlgebraBaseChangeHom φ (T.diagonalBlockCliffordInv hδ A g).1,
-        T.commutativeCliffordAlgebraBaseChangeHom φ (T.diagonalBlockCliffordInv hδ A g).2) := by
-  conv_lhs => rw [← T.diagonalBlockClifford_inv hT hδ A g, T.diagonalBlockClifford_naturality hδ φ]
-  exact T.diagonalBlockCliffordInv_clifford hT hδ B _ _
-
-include hT in
 /-- The block Spin isomorphism commutes with arbitrary scalar extension. -/
 theorem diagonalBlockSpinMulEquiv_naturality
     (p : T.CliffordSpinIntrinsicPoint A × T.CliffordSpinIntrinsicPoint A) :

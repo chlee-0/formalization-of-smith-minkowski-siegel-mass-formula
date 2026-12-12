@@ -124,16 +124,6 @@ theorem localizeGaussianCore_off (L : PositiveDefiniteIntegralLattice n) (b : �
   classical
   rw [localizeGaussianCore_apply, Set.indicator_of_notMem hx, mul_zero]
 
-/-- Multiplication by an indicator is a projection, not a normalization. -/
-theorem localizeGaussianCore_idempotent (L : PositiveDefiniteIntegralLattice n) (b : ℝ) (c : ℕ)
-    (f : realGaussianCore L b) :
-    localizeGaussianCore L b c (localizeGaussianCore L b c f) = localizeGaussianCore L b c f := by
-  classical
-  ext x
-  by_cases hx : rationalAdeleVectorFinitePart n x ∈ standardDividedLattice n c
-  · rw [localizeGaussianCore_on L b c _ hx]
-  · rw [localizeGaussianCore_off L b c _ hx, localizeGaussianCore_off L b c _ hx]
-
 /-- The centered test, scaled by the reciprocal of its nonzero shell value,
 is a unit on the literal compact piece. The width stays fixed and positive. -/
 def gaussianCarrierUnit (L : PositiveDefiniteIntegralLattice n) (b : ℝ) (a : RationalAdele)

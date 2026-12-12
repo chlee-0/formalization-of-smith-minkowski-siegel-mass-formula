@@ -29,13 +29,6 @@ def localPadicSpecialOrthogonalRawGramFiniteLiftChain
         L.localPadicSpecialOrthogonalRawGramSolutionSuccReduction p k Y = X},
         L.localPadicSpecialOrthogonalRawGramFiniteLiftChain p (k + 1) r Y.1
 
-/-- Height-zero compatible chains always exist. -/
-theorem nonempty_localPadicSpecialOrthogonalRawGramFiniteLiftChain_zero
-    (L : PositiveDefiniteIntegralLattice n) (p k : ℕ) [Fact (Nat.Prime p)]
-    (X : L.localPadicSpecialOrthogonalRawGramSolution p k) :
-    Nonempty (L.localPadicSpecialOrthogonalRawGramFiniteLiftChain p k 0 X) :=
-  ⟨PUnit.unit⟩
-
 /-- A height-one compatible chain is exactly an actual adjacent raw successor
 over the prescribed base solution. -/
 theorem nonempty_localPadicSpecialOrthogonalRawGramFiniteLiftChain_one_iff
@@ -93,27 +86,5 @@ def localPadicSpecialOrthogonalRawGramFiniteLiftChainOfStabilizer
             p k g⟩,
         L.localPadicSpecialOrthogonalRawGramFiniteLiftChainOfStabilizer
           p (k + 1) g r⟩
-
-/-- Every selected-depth raw solution with an actual integral p-adic
-stabilizer lift admits compatible raw Gram chains of all finite heights. -/
-theorem nonempty_finiteLiftChain_of_fullInitialRawGramLift
-    (L : PositiveDefiniteIntegralLattice n) (p : ℕ) [Fact (Nat.Prime p)]
-    (X : L.localPadicSpecialOrthogonalDifferentialDensityRawGramSolution p)
-    (hX : L.HasLocalPadicSpecialOrthogonalDifferentialDensityFullInitialRawGramLift
-      p X) (r : ℕ) :
-    Nonempty
-      (L.localPadicSpecialOrthogonalRawGramFiniteLiftChain p
-        (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p) r X) := by
-  obtain ⟨g, hg⟩ := hX
-  have hbase :
-      L.localPadicSpecialOrthogonalRawGramSolutionOfStabilizer p
-          (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p) g =
-        X := by
-    apply Subtype.ext
-    exact hg
-  rw [← hbase]
-  exact
-    ⟨L.localPadicSpecialOrthogonalRawGramFiniteLiftChainOfStabilizer p
-      (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p) g r⟩
 
 end PositiveDefiniteIntegralLattice

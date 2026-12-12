@@ -1,4 +1,5 @@
 import SMSFormula.RationalCliffordSpinCandidatePlacewiseTranslatedChartMeasure
+import SMSFormula.MeasureOpenCover
 
 /-!
 # Gluing the placewise Spin chart measures
@@ -104,54 +105,6 @@ def overlapWithinRight (e : OpenPartialHomeomorph G H) (g h : G) :
     Set (source e h) :=
   Subtype.val ⁻¹' source e g
 
-private def overlapLeftHomeomorph (e : OpenPartialHomeomorph G H)
-    (g h : G) : SourceOverlap e g h ≃ₜ overlapWithinLeft e g h where
-  toFun x := ⟨⟨x.1, x.2.1⟩, x.2.2⟩
-  invFun x := ⟨x.1.1, ⟨x.1.2, x.2⟩⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  continuous_toFun :=
-    (continuous_subtype_val.subtype_mk _).subtype_mk _
-  continuous_invFun :=
-    (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _
-
-private def overlapRightHomeomorph (e : OpenPartialHomeomorph G H)
-    (g h : G) : SourceOverlap e g h ≃ₜ overlapWithinRight e g h where
-  toFun x := ⟨⟨x.1, x.2.2⟩, x.2.1⟩
-  invFun x := ⟨x.1.1, ⟨x.2, x.1.2⟩⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  continuous_toFun :=
-    (continuous_subtype_val.subtype_mk _).subtype_mk _
-  continuous_invFun :=
-    (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _
-
-theorem measurableEmbedding_sourceOverlapToLeft
-    (e : OpenPartialHomeomorph G H) (g h : G) :
-    MeasurableEmbedding (sourceOverlapToLeft e g h) := by
-  let E := overlapLeftHomeomorph e g h
-  have hE : MeasurableEmbedding E := E.toMeasurableEquiv.measurableEmbedding
-  have hU : IsOpen (overlapWithinLeft e g h) :=
-    (isOpen_source e h).preimage continuous_subtype_val
-  have hi : MeasurableEmbedding
-      (Subtype.val : overlapWithinLeft e g h → source e g) :=
-    MeasurableEmbedding.subtype_coe hU.measurableSet
-  simpa [E, Function.comp_def, overlapLeftHomeomorph,
-    sourceOverlapToLeft] using hi.comp hE
-
-theorem measurableEmbedding_sourceOverlapToRight
-    (e : OpenPartialHomeomorph G H) (g h : G) :
-    MeasurableEmbedding (sourceOverlapToRight e g h) := by
-  let E := overlapRightHomeomorph e g h
-  have hE : MeasurableEmbedding E := E.toMeasurableEquiv.measurableEmbedding
-  have hU : IsOpen (overlapWithinRight e g h) :=
-    (isOpen_source e g).preimage continuous_subtype_val
-  have hi : MeasurableEmbedding
-      (Subtype.val : overlapWithinRight e g h → source e h) :=
-    MeasurableEmbedding.subtype_coe hU.measurableSet
-  simpa [E, Function.comp_def, overlapRightHomeomorph,
-    sourceOverlapToRight] using hi.comp hE
-
 theorem range_sourceOverlapToLeft (e : OpenPartialHomeomorph G H)
     (g h : G) :
     Set.range (sourceOverlapToLeft e g h) = overlapWithinLeft e g h := by
@@ -220,11 +173,6 @@ def coverPieceWithinSource (e : OpenPartialHomeomorph G H) (k : ℕ) :
     Set (source e (coverCenter e k)) :=
   Subtype.val ⁻¹' coverPiece e k
 
-theorem measurableSet_coverPieceWithinSource
-    (e : OpenPartialHomeomorph G H) (k : ℕ) :
-    MeasurableSet (coverPieceWithinSource e k) :=
-  (measurableSet_coverPiece e k).preimage continuous_subtype_val.measurable
-
 /-- The contribution of one disjoint chart piece, returned to the ambient
 source group. -/
 def coverPieceMeasure (f : G →* H) (e : OpenPartialHomeomorph G H)
@@ -248,7 +196,8 @@ def gluedMeasure (f : G →* H) (e : OpenPartialHomeomorph G H)
     (μ : Measure H) : Measure G :=
   Measure.sum (coverPieceMeasure f e μ)
 
-private theorem measure_eq_sum_restrict_coverPiece
+/-- A measure is the sum of its restrictions to the chart cover pieces. -/
+theorem measure_eq_sum_restrict_coverPiece
     (e : OpenPartialHomeomorph G H) (hone : (1 : G) ∈ e.source)
     (ν : Measure G) :
     ν = Measure.sum (fun k ↦ ν.restrict (coverPiece e k)) := by
@@ -319,40 +268,10 @@ theorem comap_gluedMeasure_source (f : G →* H)
     (hone : (1 : G) ∈ e.source) (μ : Measure H) (g : G) :
     Measure.comap Subtype.val (gluedMeasure f e μ) =
       sourceMeasure f e g μ := by
-  let i : source e g → G := Subtype.val
-  have hi : MeasurableEmbedding i :=
-    MeasurableEmbedding.subtype_coe (isOpen_source e g).measurableSet
-  apply hi.map_injective
-  calc
-    Measure.map i (Measure.comap i (gluedMeasure f e μ)) =
-        (gluedMeasure f e μ).restrict (Set.range i) := hi.map_comap _
-    _ = (gluedMeasure f e μ).restrict (source e g) := by
-      congr 1
-      exact Subtype.range_val
-    _ = ambientSourceMeasure f e g μ :=
-      restrict_gluedMeasure_source f e hfe hone μ g
-    _ = Measure.map i (sourceMeasure f e g μ) := rfl
+  exact PositiveDefiniteIntegralLattice.comap_subtype_eq_of_restrict_eq_map
+    (isOpen_source e g).measurableSet (restrict_gluedMeasure_source f e hfe hone μ g)
 
 /-! ## Local finiteness and open positivity -/
-
-private theorem isLocallyFiniteMeasure_map_homeomorph
-    {X Y : Type*}
-    [TopologicalSpace X] [MeasurableSpace X] [BorelSpace X]
-    [TopologicalSpace Y] [MeasurableSpace Y] [BorelSpace Y]
-    (E : X ≃ₜ Y) (ν : Measure X) [IsLocallyFiniteMeasure ν] :
-    IsLocallyFiniteMeasure (Measure.map E ν) := by
-  refine ⟨fun y ↦ ?_⟩
-  rcases ν.exists_isOpen_measure_lt_top (E.symm y) with
-    ⟨U, hyU, hU, hνU⟩
-  refine ⟨E.symm ⁻¹' U,
-    (hU.preimage E.symm.continuous).mem_nhds hyU, ?_⟩
-  rw [Measure.map_apply E.measurable
-    (hU.preimage E.symm.continuous).measurableSet]
-  have hpreimage : E ⁻¹' (E.symm ⁻¹' U) = U := by
-    ext x
-    simp
-  rw [hpreimage]
-  exact hνU
 
 /-- Local finiteness of the identity source measure propagates to every
 translated source. -/
@@ -364,7 +283,7 @@ theorem sourceMeasure_isLocallyFinite_of_identity
   have hmap : IsLocallyFiniteMeasure
       (Measure.map (sourceLeftHomeomorph e g)
         (identitySourceMeasure e μ)) :=
-    isLocallyFiniteMeasure_map_homeomorph
+    PositiveDefiniteIntegralLattice.isLocallyFiniteMeasure_map_homeomorph
       (sourceLeftHomeomorph e g) (identitySourceMeasure e μ)
   rw [map_identitySourceMeasure_sourceLeftHomeomorph f e g μ] at hmap
   exact hmap
@@ -392,34 +311,11 @@ theorem gluedMeasure_isLocallyFinite
     (μ : Measure H)
     (hloc : ∀ g, IsLocallyFiniteMeasure (sourceMeasure f e g μ)) :
     IsLocallyFiniteMeasure (gluedMeasure f e μ) := by
-  refine ⟨fun x ↦ ?_⟩
-  let ν := sourceMeasure f e x μ
-  letI : IsLocallyFiniteMeasure ν := hloc x
-  let xs : source e x := ⟨x, self_mem_source e hone x⟩
-  rcases ν.exists_isOpen_measure_lt_top xs with ⟨U, hxU, hU, hνU⟩
-  let j : source e x → G := Subtype.val
-  let W := j '' U
-  have hj : IsOpenEmbedding j :=
-    (isOpen_source e x).isOpenEmbedding_subtypeVal
-  have hW : IsOpen W := hj.isOpenMap U hU
-  have hxW : x ∈ W := ⟨xs, hxU, rfl⟩
-  refine ⟨W, hW.mem_nhds hxW, ?_⟩
-  have hWS : W ⊆ source e x := by
-    rintro _ ⟨y, -, rfl⟩
-    exact y.2
-  calc
-    gluedMeasure f e μ W =
-        (gluedMeasure f e μ).restrict (source e x) W := by
-      rw [Measure.restrict_apply hW.measurableSet,
-        Set.inter_eq_left.mpr hWS]
-    _ = ambientSourceMeasure f e x μ W := by
-      rw [restrict_gluedMeasure_source f e hfe hone μ x]
-    _ = ν U := by
-      rw [ambientSourceMeasure,
-        Measure.map_apply continuous_subtype_val.measurable hW.measurableSet]
-      congr 1
-      exact Set.preimage_image_eq U hj.injective
-    _ < (⊤ : ENNReal) := hνU
+  refine PositiveDefiniteIntegralLattice.isLocallyFiniteMeasure_of_comap_open_cover
+    (gluedMeasure f e μ) (source e) (isOpen_source e) (self_mem_source e hone) ?_
+  intro x
+  rw [comap_gluedMeasure_source f e hfe hone μ x]
+  exact hloc x
 
 /-- If every translated source measure is positive on nonempty open sets, so
 is the measure glued from the countable atlas. -/
@@ -429,22 +325,11 @@ theorem gluedMeasure_isOpenPosMeasure
     (μ : Measure H)
     (hpos : ∀ g, Measure.IsOpenPosMeasure (sourceMeasure f e g μ)) :
     Measure.IsOpenPosMeasure (gluedMeasure f e μ) := by
-  refine ⟨fun U hU hUne ↦ ?_⟩
-  rcases hUne with ⟨x, hxU⟩
-  let ν := sourceMeasure f e x μ
-  letI : Measure.IsOpenPosMeasure ν := hpos x
-  let W : Set (source e x) := Subtype.val ⁻¹' U
-  have hW : IsOpen W := hU.preimage continuous_subtype_val
-  have hWne : W.Nonempty :=
-    ⟨⟨x, self_mem_source e hone x⟩, hxU⟩
-  exact ne_of_gt <| calc
-    0 < ν W := hW.measure_pos ν hWne
-    _ = ambientSourceMeasure f e x μ U := by
-      rw [ambientSourceMeasure,
-        Measure.map_apply continuous_subtype_val.measurable hU.measurableSet]
-    _ = (gluedMeasure f e μ).restrict (source e x) U := by
-      rw [restrict_gluedMeasure_source f e hfe hone μ x]
-    _ ≤ gluedMeasure f e μ U := Measure.restrict_apply_le (source e x) U
+  refine PositiveDefiniteIntegralLattice.isOpenPosMeasure_of_comap_open_cover
+    (gluedMeasure f e μ) (source e) (isOpen_source e) (self_mem_source e hone) ?_
+  intro x
+  rw [comap_gluedMeasure_source f e hfe hone μ x]
+  exact hpos x
 
 end MeasureTheory.TranslatedHomChart
 

@@ -31,17 +31,6 @@ noncomputable def fullAdelicSpecialOrthogonalDifferentialMeasure
     C : L.FullAdelicRealFiniteLatticeStabilizerCosetIndex =>
       L.fullAdelicRealFiniteAmbientCosetDifferentialMeasure P C
 
-/-- On a measurable set, the ambient differential measure is the series of
-the one-coset contributions. -/
-theorem fullAdelicSpecialOrthogonalDifferentialMeasure_apply
-    (L : PositiveDefiniteIntegralLattice n) (P : ℝ)
-    {A : Set L.ConcreteFullAdelicSpecialOrthogonalGroup}
-    (hA : MeasurableSet A) :
-    L.fullAdelicSpecialOrthogonalDifferentialMeasure P A =
-      ∑' C : L.FullAdelicRealFiniteLatticeStabilizerCosetIndex,
-        L.fullAdelicRealFiniteAmbientCosetDifferentialMeasure P C A := by
-  exact Measure.sum_apply _ hA
-
 /-- Restriction of the countable ambient sum to a chosen coset recovers
 exactly that one-coset contribution. -/
 theorem restrict_fullAdelicSpecialOrthogonalDifferentialMeasure_coset

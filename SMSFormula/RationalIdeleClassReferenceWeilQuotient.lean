@@ -94,19 +94,6 @@ theorem existsUnique_rationalIdeleDiagonal_mul_mem_measurableFundamentalDomain
       rw [hdelta_one, hgamma_one])
   exact Subtype.ext (mul_right_cancel hmul)
 
-/-- The chosen transversal is a fundamental domain for multiplication by the
-rational diagonal. -/
-theorem rationalIdeleReferenceHaar_isFundamentalDomain :
-    IsFundamentalDomain rationalIdeleDiagonalSubgroup
-      rationalIdeleMeasurableFundamentalDomain rationalIdeleReferenceHaarMeasure :=
-  IsFundamentalDomain.mk'
-    measurableSet_rationalIdeleMeasurableFundamentalDomain.nullMeasurableSet
-    (by
-      intro x
-      change ∃! gamma : rationalIdeleDiagonalSubgroup,
-        (gamma : RationalAdeleˣ) * x ∈ rationalIdeleMeasurableFundamentalDomain
-      exact existsUnique_rationalIdeleDiagonal_mul_mem_measurableFundamentalDomain x)
-
 /-- The same exact domain for the opposite subgroup action used by Mathlib's
 normal-quotient Haar theory. -/
 theorem rationalIdeleReferenceHaar_isFundamentalDomain_op :

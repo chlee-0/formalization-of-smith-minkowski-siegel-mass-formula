@@ -1,4 +1,6 @@
 import SMSFormula.RationalIsotropy
+import Mathlib.NumberTheory.LegendreSymbol.Basic
+import Mathlib.Tactic.NormNum.Prime
 
 /-!
 # Rational Hilbert-symbol formulas
@@ -450,11 +452,6 @@ def realHilbertSymbol (a b : ℚ) : ℤ :=
 lemma realHilbertSymbol_symm (a b : ℚ) :
     realHilbertSymbol a b = realHilbertSymbol b a := by
   simp [realHilbertSymbol, and_comm]
-
-/-- The real-place formula is sign-valued. -/
-lemma realHilbertSymbol_sq (a b : ℚ) :
-    realHilbertSymbol a b ^ 2 = 1 := by
-  simp [realHilbertSymbol]
 
 /-- The real-place formula is invariant under multiplying its first argument
 by a nonzero rational square. -/

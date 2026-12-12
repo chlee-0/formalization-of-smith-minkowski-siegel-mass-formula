@@ -1,6 +1,7 @@
 import SMSFormula.AdelicGaussianCapstoneSimpleInputs
 import SMSFormula.AdelicGaussianCapstoneLocalOrbitMassData
 import SMSFormula.AdelicGaussianIntegralRepresentativeShells
+import SMSFormula.AdelicGaussianSpinTamagawaShellComparison
 import SMSFormula.RationalAdeleShellRepresentationNumber
 
 /-!
@@ -139,19 +140,6 @@ theorem exists_complement_representedNormTheta_mul_spinTamagawa_eq_of_integral
     rationalIdeleClassLogCutoffLIntegral_unit_ne_zero rationalIdeleClassLogCutoffLIntegral_unit_ne_top
     ∅ ∅ hPA0 hPL0 hA hL TE hE Sp hSp hST h2T hOddA hOddW hBT hqT ψ hψ hψm
   rwa [hz] at h
-
-/-- Some positive width has dilation constant `D · (1/√a)^N ≠ 1` (`N ≠ 0`): `a = 1` or `a = 4`. -/
-theorem exists_pos_dilationConstant_ne_one {N : ℕ} (hN : N ≠ 0) (D : ℝ) :
-    ∃ a : ℝ, 0 < a ∧ D * (1 / a ^ (1 / 2 : ℝ)) ^ N ≠ 1 := by
-  by_cases hD : D = 1
-  · refine ⟨4, by norm_num, ?_⟩
-    have h4 : (4 : ℝ) ^ (1 / 2 : ℝ) = 2 := by
-      rw [show (4 : ℝ) = 2 ^ (2 : ℝ) by norm_num, ← Real.rpow_mul (by norm_num)]
-      norm_num
-    rw [hD, h4, one_mul]
-    exact (pow_lt_one₀ (by norm_num) (by norm_num) hN).ne
-  · refine ⟨1, one_pos, ?_⟩
-    simpa using hD
 
 /-- The rank induction step: if `τ(Spin) = 1` for every lattice of rank `n - 1`, then
 `τ(Spin_L) = 1` for every lattice `L` of rank `n ≥ 5`. -/

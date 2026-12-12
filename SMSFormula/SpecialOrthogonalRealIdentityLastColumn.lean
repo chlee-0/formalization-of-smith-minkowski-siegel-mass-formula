@@ -161,29 +161,4 @@ theorem mem_identitySpecialOrthogonalLastColumnFiber_iff
     ext i
     exact hg i
 
-/-- Entrywise, the identity-vector fiber fixes the last standard basis
-vector. -/
-theorem mem_identitySpecialOrthogonalLastColumnFiber_iff_apply
-    (n : ℕ) (g : identitySpecialOrthogonalGroup n) :
-    g ∈ identitySpecialOrthogonalLastColumnFiber n ↔
-      ∀ i, g.1.1.1 i (Fin.last n) =
-        if i = Fin.last n then 1 else 0 := by
-  rw [mem_identitySpecialOrthogonalLastColumnFiber_iff]
-  simp only [Matrix.one_apply]
-
-/-- The identity belongs to the identity-vector fiber. -/
-theorem one_mem_identitySpecialOrthogonalLastColumnFiber (n : ℕ) :
-    (1 : identitySpecialOrthogonalGroup n) ∈
-      identitySpecialOrthogonalLastColumnFiber n := by
-  rw [mem_identitySpecialOrthogonalLastColumnFiber_iff]
-  intro i
-  rfl
-
-/-- The identity-vector fiber is closed. -/
-theorem isClosed_identitySpecialOrthogonalLastColumnFiber (n : ℕ) :
-    IsClosed (identitySpecialOrthogonalLastColumnFiber n) :=
-  isClosed_eq
-    (continuous_identitySpecialOrthogonalLastColumn n)
-    continuous_const
-
 end PositiveDefiniteIntegralLattice

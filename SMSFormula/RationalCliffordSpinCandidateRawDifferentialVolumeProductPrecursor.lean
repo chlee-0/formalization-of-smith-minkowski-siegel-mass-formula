@@ -102,25 +102,6 @@ theorem cliffordSpinCandidateIntegralInverseVolumePartialProduct_eq_blockWeight
     (V.finiteAdelicCliffordSpinCandidateAdmissibleBlockWeight_eq_prod_sdiff_badPlaces
       (cliffordSpinCandidateRationalHeightOnePlacesUpTo N)).symm
 
-/-- Every raw integral-volume cutoff is nonzero. -/
-theorem cliffordSpinCandidateIntegralVolumePartialProduct_ne_zero
-    (V : RationalQuadraticSpaceMatrix n) (N : ℕ) :
-    V.cliffordSpinCandidateIntegralVolumePartialProduct N ≠ 0 := by
-  unfold cliffordSpinCandidateIntegralVolumePartialProduct
-  exact Finset.prod_ne_zero_iff.mpr fun v hv =>
-    V.heightOnePadicCliffordSpinCandidateChartGluedIntegralVolume_ne_zero
-      ∅ ⟨v, by
-        simpa only [cliffordSpinCandidateAdmissibleExceptionalPlaces,
-          Finset.empty_union] using (Finset.mem_sdiff.mp hv).2⟩
-
-/-- Every raw integral-volume cutoff is finite. -/
-theorem cliffordSpinCandidateIntegralVolumePartialProduct_ne_top
-    (V : RationalQuadraticSpaceMatrix n) (N : ℕ) :
-    V.cliffordSpinCandidateIntegralVolumePartialProduct N ≠ ⊤ := by
-  unfold cliffordSpinCandidateIntegralVolumePartialProduct
-  exact ENNReal.prod_ne_top fun v _ =>
-    V.heightOnePadicCliffordSpinCandidateChartGluedIntegralVolume_ne_top v
-
 /-- Every reciprocal-volume cutoff is nonzero. -/
 theorem cliffordSpinCandidateIntegralInverseVolumePartialProduct_ne_zero
     (V : RationalQuadraticSpaceMatrix n) (N : ℕ) :
@@ -224,24 +205,6 @@ theorem fullAdelicCliffordSpinCandidateRawDifferentialGroupMeasure_isHaarMeasure
   unfold fullAdelicCliffordSpinCandidateRawDifferentialGroupMeasure
   exact Measure.IsHaarMeasure.smul _
     (ENNReal.coe_ne_zero.mpr C.finiteScale_ne_zero) ENNReal.coe_ne_top
-
-/-- The raw full measure is the product of the proposed raw finite scale and
-the already explicit coherent-to-reference Haar scalar. -/
-theorem fullAdelicCliffordSpinCandidateRawDifferentialGroupMeasure_eq_smul_referenceHaar
-    (V : RationalQuadraticSpaceMatrix n) (finiteScale : ℝ≥0) :
-    V.fullAdelicCliffordSpinCandidateRawDifferentialGroupMeasure finiteScale =
-      ((finiteScale : ℝ≥0∞) *
-          (V.fullAdelicCliffordSpinCandidateCoherentToReferenceHaarScalar :
-            ℝ≥0∞)) •
-        V.fullAdelicCliffordSpinCandidateReferenceHaarMeasure := by
-  unfold fullAdelicCliffordSpinCandidateRawDifferentialGroupMeasure
-  rw [V.fullAdelicCliffordSpinCandidateCoherentGroupMeasure_eq_smul_referenceHaar]
-  change
-    (finiteScale : ℝ≥0∞) •
-        ((V.fullAdelicCliffordSpinCandidateCoherentToReferenceHaarScalar :
-          ℝ≥0∞) •
-          V.fullAdelicCliffordSpinCandidateReferenceHaarMeasure) = _
-  rw [smul_smul]
 
 /-! ## Conditional quotient normalization -/
 

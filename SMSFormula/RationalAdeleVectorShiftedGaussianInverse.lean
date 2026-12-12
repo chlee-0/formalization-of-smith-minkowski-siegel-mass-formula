@@ -1,4 +1,5 @@
 import SMSFormula.RationalAdeleVectorShiftedGaussianRecursion
+import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # Inverse quadratic form under the distinguished Schur split

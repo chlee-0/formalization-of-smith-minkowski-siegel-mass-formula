@@ -301,27 +301,6 @@ theorem continuous_fullAdelicSkewAdjointTangentCoordinateEquiv
     exact V.continuous_fullAdelicSkewAdjointCoordinateLinearMap
   exact hambient.subtype_mk _
 
-theorem continuous_fullAdelicSkewAdjointCoordinateRangeEquiv
-    (V : RationalQuadraticSpaceMatrix n) :
-    Continuous V.fullAdelicSkewAdjointCoordinateRangeEquiv :=
-  continuous_subtype_val.subtype_mk _
-
-theorem continuous_fullAdelicSkewAdjointCoordinateRangeEquiv_symm
-    (V : RationalQuadraticSpaceMatrix n) :
-    Continuous V.fullAdelicSkewAdjointCoordinateRangeEquiv.symm :=
-  continuous_subtype_val.subtype_mk _
-
-/-- The exact coordinate range is homeomorphic to the full adelic
-skew-adjoint carrier. -/
-noncomputable def fullAdelicSkewAdjointCoordinateRangeHomeomorph
-    (V : RationalQuadraticSpaceMatrix n) :
-    V.FullAdelicSkewAdjointCoordinateRange ≃ₜ
-      skewAdjointMatricesLieSubalgebra V.fullAdelicFormMatrix where
-  toEquiv := V.fullAdelicSkewAdjointCoordinateRangeEquiv.toEquiv
-  continuous_toFun := V.continuous_fullAdelicSkewAdjointCoordinateRangeEquiv
-  continuous_invFun :=
-    V.continuous_fullAdelicSkewAdjointCoordinateRangeEquiv_symm
-
 /-- The coordinate-transported measurable structure on the full adelic
 skew-adjoint carrier.
 
@@ -394,59 +373,6 @@ theorem fullAdelicSkewAdjointTangentCoordinateMeasure_eq_map
       V.fullAdelicSkewAdjointCoordinateMeasurableEquiv.measurable]
   rfl
 
-theorem fullAdelicSkewAdjointTangentCoordinateMeasure_map_symm
-    (V : RationalQuadraticSpaceMatrix n) :
-    Measure.map
-        V.fullAdelicSkewAdjointCoordinateRangeMeasurableEquiv.symm
-        V.fullAdelicSkewAdjointTangentCoordinateMeasure =
-      V.fullAdelicSkewAdjointCoordinateMeasure :=
-  MeasurableEquiv.map_symm_map
-    V.fullAdelicSkewAdjointCoordinateRangeMeasurableEquiv
-
-theorem fullAdelicSkewAdjointTangentCoordinateMeasure_map_coordinateEquiv_symm
-    (V : RationalQuadraticSpaceMatrix n) :
-    Measure.map V.fullAdelicSkewAdjointTangentCoordinateMeasurableEquiv.symm
-        V.fullAdelicSkewAdjointTangentCoordinateMeasure =
-      V.invariantDifferentialAdeleCoordinateNormalization.measure := by
-  rw [V.fullAdelicSkewAdjointTangentCoordinateMeasure_eq_map]
-  exact MeasurableEquiv.map_symm_map
-    V.fullAdelicSkewAdjointTangentCoordinateMeasurableEquiv
-
-theorem measurePreserving_fullAdelicSkewAdjointCoordinateRangeEquiv
-    (V : RationalQuadraticSpaceMatrix n) :
-    MeasurePreserving
-      V.fullAdelicSkewAdjointCoordinateRangeMeasurableEquiv
-      V.fullAdelicSkewAdjointCoordinateMeasure
-      V.fullAdelicSkewAdjointTangentCoordinateMeasure :=
-  ⟨V.fullAdelicSkewAdjointCoordinateRangeMeasurableEquiv.measurable, rfl⟩
-
-theorem measurePreserving_fullAdelicSkewAdjointCoordinateRangeEquiv_symm
-    (V : RationalQuadraticSpaceMatrix n) :
-    MeasurePreserving
-      V.fullAdelicSkewAdjointCoordinateRangeMeasurableEquiv.symm
-      V.fullAdelicSkewAdjointTangentCoordinateMeasure
-      V.fullAdelicSkewAdjointCoordinateMeasure :=
-  ⟨V.fullAdelicSkewAdjointCoordinateRangeMeasurableEquiv.symm.measurable,
-    V.fullAdelicSkewAdjointTangentCoordinateMeasure_map_symm⟩
-
-theorem measurePreserving_fullAdelicSkewAdjointTangentCoordinateEquiv
-    (V : RationalQuadraticSpaceMatrix n) :
-    MeasurePreserving
-      V.fullAdelicSkewAdjointTangentCoordinateMeasurableEquiv
-      V.invariantDifferentialAdeleCoordinateNormalization.measure
-      V.fullAdelicSkewAdjointTangentCoordinateMeasure :=
-  ⟨V.fullAdelicSkewAdjointTangentCoordinateMeasurableEquiv.measurable,
-    V.fullAdelicSkewAdjointTangentCoordinateMeasure_eq_map.symm⟩
-
-theorem measurePreserving_fullAdelicSkewAdjointTangentCoordinateEquiv_symm
-    (V : RationalQuadraticSpaceMatrix n) :
-    MeasurePreserving
-      V.fullAdelicSkewAdjointTangentCoordinateMeasurableEquiv.symm
-      V.fullAdelicSkewAdjointTangentCoordinateMeasure
-      V.invariantDifferentialAdeleCoordinateNormalization.measure :=
-  ⟨V.fullAdelicSkewAdjointTangentCoordinateMeasurableEquiv.symm.measurable,
-    V.fullAdelicSkewAdjointTangentCoordinateMeasure_map_coordinateEquiv_symm⟩
-
 /-- The standard differential parallelotope in the full adelic skew-adjoint
 tangent carrier. -/
 noncomputable def fullAdelicSkewAdjointTangentStandardParallelotope
@@ -454,26 +380,6 @@ noncomputable def fullAdelicSkewAdjointTangentStandardParallelotope
     Set (skewAdjointMatricesLieSubalgebra V.fullAdelicFormMatrix) :=
   V.fullAdelicSkewAdjointCoordinateRangeMeasurableEquiv ''
     V.fullAdelicSkewAdjointStandardParallelotope
-
-theorem measurableSet_fullAdelicSkewAdjointTangentStandardParallelotope
-    (V : RationalQuadraticSpaceMatrix n) :
-    MeasurableSet V.fullAdelicSkewAdjointTangentStandardParallelotope := by
-  change MeasurableSet
-    (V.fullAdelicSkewAdjointCoordinateRangeMeasurableEquiv ''
-      V.fullAdelicSkewAdjointStandardParallelotope)
-  exact
-    V.fullAdelicSkewAdjointCoordinateRangeMeasurableEquiv.measurableEmbedding
-      |>.measurableSet_image |>.2
-        V.measurableSet_fullAdelicSkewAdjointStandardParallelotope
-
-theorem isCompact_fullAdelicSkewAdjointTangentStandardParallelotope
-    (V : RationalQuadraticSpaceMatrix n) :
-    IsCompact V.fullAdelicSkewAdjointTangentStandardParallelotope := by
-  change IsCompact
-    (V.fullAdelicSkewAdjointCoordinateRangeHomeomorph ''
-      V.fullAdelicSkewAdjointStandardParallelotope)
-  exact V.isCompact_fullAdelicSkewAdjointStandardParallelotope.image
-    V.fullAdelicSkewAdjointCoordinateRangeHomeomorph.continuous
 
 @[simp]
 theorem fullAdelicSkewAdjointTangentCoordinateMeasure_standardParallelotope
@@ -487,39 +393,9 @@ theorem fullAdelicSkewAdjointTangentCoordinateMeasure_standardParallelotope
       V.fullAdelicSkewAdjointCoordinateRangeMeasurableEquiv.injective]
   exact V.fullAdelicSkewAdjointCoordinateMeasure_standardParallelotope
 
-theorem fullAdelicSkewAdjointTangentCoordinateMeasure_univ
-    (V : RationalQuadraticSpaceMatrix n) :
-    V.fullAdelicSkewAdjointTangentCoordinateMeasure Set.univ =
-      V.fullAdelicSkewAdjointCoordinateMeasure Set.univ := by
-  rw [fullAdelicSkewAdjointTangentCoordinateMeasure,
-    V.fullAdelicSkewAdjointCoordinateRangeMeasurableEquiv.map_apply]
-  rw [Set.preimage_univ]
-
-theorem fullAdelicSkewAdjointTangentCoordinateMeasure_ne_zero
-    (V : RationalQuadraticSpaceMatrix n) :
-    V.fullAdelicSkewAdjointTangentCoordinateMeasure ≠ 0 := by
-  intro hzero
-  have h : (1 : ENNReal) = 0 := calc
-    1 = V.fullAdelicSkewAdjointTangentCoordinateMeasure
-        V.fullAdelicSkewAdjointTangentStandardParallelotope :=
-      V.fullAdelicSkewAdjointTangentCoordinateMeasure_standardParallelotope.symm
-    _ = 0 := by rw [hzero]; rfl
-  exact one_ne_zero h
-
 noncomputable instance fullAdelicSkewAdjointTangentCoordinateMeasure_sigmaFinite
     (V : RationalQuadraticSpaceMatrix n) :
     SigmaFinite V.fullAdelicSkewAdjointTangentCoordinateMeasure :=
   V.fullAdelicSkewAdjointCoordinateRangeMeasurableEquiv.sigmaFinite_map
-
-/-- Unit parallelotope mass excludes every nontrivial scalar rescaling on the
-full adelic skew-adjoint tangent carrier. -/
-theorem fullAdelicSkewAdjointTangentCoordinateMeasure_smul_normalized_iff
-    (V : RationalQuadraticSpaceMatrix n) (c : ENNReal) :
-    (c • V.fullAdelicSkewAdjointTangentCoordinateMeasure)
-        V.fullAdelicSkewAdjointTangentStandardParallelotope = 1 ↔
-      c = 1 := by
-  rw [Measure.smul_apply,
-    V.fullAdelicSkewAdjointTangentCoordinateMeasure_standardParallelotope,
-    smul_eq_mul, mul_one]
 
 end RationalQuadraticSpaceMatrix

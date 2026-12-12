@@ -119,11 +119,6 @@ def rationalAdeleModRationalQuadraticPhase
   rationalAdeleModRationalFourierChar
     (V.nativeRationalQuadraticForm x) a
 
-theorem continuous_rationalAdeleModRationalQuadraticPhase
-    (V : RationalQuadraticSpaceMatrix n) (x : Fin n → ℚ) :
-    Continuous (V.rationalAdeleModRationalQuadraticPhase x) :=
-  continuous_rationalAdeleModRationalFourierChar _
-
 /-- The quotient phase pulls back to the native adelic phase on every
 rational diagonal vector. -/
 theorem rationalAdeleModRationalQuadraticPhase_quotientMap

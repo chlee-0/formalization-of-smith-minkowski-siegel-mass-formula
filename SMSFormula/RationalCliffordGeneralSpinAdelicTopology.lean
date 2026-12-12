@@ -29,10 +29,6 @@ theorem continuous_padicCliffordGeneralSpinSimilitudeHom
     Continuous (V.padicCliffordGeneralSpinSimilitudeHom p) :=
   V.continuous_cliffordGeneralSpinSimilitudeGroupHom ℚ_[p]
 
-theorem continuous_finiteAdelicCliffordGeneralSpinSimilitudeHom :
-    Continuous V.finiteAdelicCliffordGeneralSpinSimilitudeHom :=
-  V.continuous_cliffordGeneralSpinSimilitudeGroupHom RationalFiniteAdele
-
 theorem continuous_fullAdelicCliffordGeneralSpinSimilitudeHom :
     Continuous V.fullAdelicCliffordGeneralSpinSimilitudeHom :=
   V.continuous_cliffordGeneralSpinSimilitudeGroupHom RationalAdele
@@ -54,22 +50,6 @@ theorem continuous_finiteAdelicCliffordGeneralSpinToSpecialOrthogonalHom :
 theorem continuous_fullAdelicCliffordGeneralSpinToSpecialOrthogonalHom :
     Continuous V.fullAdelicCliffordGeneralSpinToSpecialOrthogonalHom :=
   V.continuous_cliffordGeneralSpinToSpecialOrthogonalGroupHom RationalAdele
-
-theorem continuous_realCliffordGeneralSpinScalarGroupHom :
-    Continuous
-      (CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V ℝ) :=
-  V.continuous_cliffordGeneralSpinScalarGroupHom ℝ
-
-theorem continuous_padicCliffordGeneralSpinScalarGroupHom
-    (p : ℕ) [Fact p.Prime] :
-    Continuous
-      (CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V ℚ_[p]) :=
-  V.continuous_cliffordGeneralSpinScalarGroupHom ℚ_[p]
-
-theorem continuous_finiteAdelicCliffordGeneralSpinScalarGroupHom :
-    Continuous
-      (CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalFiniteAdele) :=
-  V.continuous_cliffordGeneralSpinScalarGroupHom RationalFiniteAdele
 
 theorem continuous_fullAdelicCliffordGeneralSpinScalarGroupHom :
     Continuous

@@ -218,35 +218,8 @@ theorem isLocallyConstant_rationalFiniteAdeleQuadraticGaussFourier
 
 /-! ## Denominator periodicity and the exact compact carrier -/
 
-private theorem gaussFourier_quadraticFormValue_nsmul
-    (V : RationalQuadraticSpaceMatrix n) (m : ℕ)
-    (x : Fin n → RationalFiniteAdele) :
-    V.finiteAdelicQuadraticFormValue (m • x) =
-      (m : RationalFiniteAdele) ^ 2 * V.finiteAdelicQuadraticFormValue x := by
-  simp only [finiteAdelicQuadraticFormValue, Matrix.mulVec, dotProduct,
-    Pi.smul_apply, nsmul_eq_mul, Finset.mul_sum]
-  ring_nf
-
-private theorem gaussFourier_den_coefficient_mem (t : ℚ) :
-    algebraMap ℚ RationalFiniteAdele t * (t.den : RationalFiniteAdele) ∈
-      integralFiniteAdeleSubring := by
-  have hcoeff :
-      algebraMap ℚ RationalFiniteAdele t * (t.den : RationalFiniteAdele) =
-        algebraMap ℚ RationalFiniteAdele (t.num : ℚ) := by
-    rw [show (t.den : RationalFiniteAdele) =
-      algebraMap ℚ RationalFiniteAdele (t.den : ℚ) by norm_num]
-    rw [← map_mul, Rat.mul_den_eq_num]
-  rw [hcoeff]
-  exact integer_mem_integralFiniteAdeleSubring t.num
-
-private theorem gaussFourier_den_sq_coefficient_mem (t : ℚ) :
-    algebraMap ℚ RationalFiniteAdele t * (t.den : RationalFiniteAdele) ^ 2 ∈
-      integralFiniteAdeleSubring := by
-  rw [pow_two, ← mul_assoc]
-  exact integralFiniteAdeleSubring.mul_mem (gaussFourier_den_coefficient_mem t)
-    (by exact_mod_cast integer_mem_integralFiniteAdeleSubring (t.den : ℤ))
-
-private theorem gaussFourier_polarPairing_mem (L : PositiveDefiniteIntegralLattice n)
+/-- The polar pairing of two integral finite-adelic vectors is integral. -/
+theorem gaussFourier_polarPairing_mem (L : PositiveDefiniteIntegralLattice n)
     {x y : Fin n → RationalFiniteAdele}
     (hx : x ∈ integralFiniteAdeleVectors n)
     (hy : y ∈ integralFiniteAdeleVectors n) :
@@ -257,18 +230,6 @@ private theorem gaussFourier_polarPairing_mem (L : PositiveDefiniteIntegralLatti
     Matrix.smul_mulVec, dotProduct_smul]
   exact integralFiniteAdeleSubring.mul_mem (by norm_num)
     (L.finiteAdelicBilinearFormValue_mem_integralFiniteAdeleSubring x y hx hy)
-
-private theorem gaussFourier_dotProduct_scaled_nsmul
-    (V : RationalQuadraticSpaceMatrix n) (t : ℚ) (m : ℕ)
-    (x y : Fin n → RationalFiniteAdele) :
-    dotProduct x (V.scaledFiniteAdelicPolarFrequency t (m • y)) =
-      (algebraMap ℚ RationalFiniteAdele t * (m : RationalFiniteAdele)) *
-        dotProduct x (V.finiteAdelicPolarMatrix.mulVec y) := by
-  simp only [scaledFiniteAdelicPolarFrequency, Matrix.mulVec, dotProduct,
-    Pi.smul_apply, nsmul_eq_mul, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  refine Finset.sum_congr rfl fun j _ => ?_
-  ring
 
 /-- Ambient denominator periodicity of the standard quadratic phase on the
 standard lattice.  This is the existing subtype periodicity, stated for the
@@ -290,17 +251,17 @@ theorem rationalFiniteAdeleQuadraticPhase_add_denDilation_of_mem
         (t.den • z) = 1 := by
     unfold rationalFiniteAdeleQuadraticPhase
     apply rationalFiniteAdeleFourierChar_eq_one_of_mem_integral
-    rw [gaussFourier_quadraticFormValue_nsmul]
+    rw [finiteAdelicQuadraticFormValue_nsmul]
     simpa [mul_assoc] using integralFiniteAdeleSubring.mul_mem
-      (gaussFourier_den_sq_coefficient_mem t) hq
+      (rational_den_sq_coefficient_mem_integral t) hq
   have hpair :
       rationalFiniteAdeleVectorPairingChar x
         (L.rationalQuadraticSpaceMatrix.scaledFiniteAdelicPolarFrequency t
           (t.den • z)) = 1 := by
     unfold rationalFiniteAdeleVectorPairingChar
     apply rationalFiniteAdeleFourierChar_eq_one_of_mem_integral
-    rw [gaussFourier_dotProduct_scaled_nsmul]
-    exact integralFiniteAdeleSubring.mul_mem (gaussFourier_den_coefficient_mem t)
+    rw [dotProduct_scaledFiniteAdelicPolarFrequency_nsmul]
+    exact integralFiniteAdeleSubring.mul_mem (rational_den_coefficient_mem_integral t)
       (gaussFourier_polarPairing_mem L hx hz)
   rw [rationalFiniteAdeleQuadraticPhase_add, hphase, hpair, mul_one, mul_one]
 
@@ -523,9 +484,6 @@ theorem rationalFiniteAdeleQuadraticGaussFourierIntegralPhase_add_denDilation
   unfold rationalFiniteAdeleQuadraticGaussFourierIntegralPhase
   rw [harg, rationalFiniteAdeleQuadraticPhase_add_denDilation_of_mem L t hxa hya,
     hcharEq]
-
-private instance rationalFiniteAdeleQuadraticGaussFourierDenNeZero (t : ℚ) :
-    NeZero t.den := ⟨t.den_nz⟩
 
 /-- Exact finite-quotient evaluation of the phase-twisted finite Fourier output
 at every frequency of its carrier.  The quotient is literal and no residue

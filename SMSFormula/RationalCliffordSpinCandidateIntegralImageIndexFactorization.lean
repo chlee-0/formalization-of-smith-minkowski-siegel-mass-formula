@@ -119,20 +119,6 @@ theorem heightOnePadicSpecialOrthogonalIntegralSpinorNormRange_finite
     simpa [heightOnePadicSpecialOrthogonalIntegralSpinorNormRangeDegree] using
       V.heightOnePadicSpecialOrthogonalIntegralSpinorNormRangeDegree_pos S v)).2
 
-/-- The integral lifting-defect index is positive. -/
-theorem heightOnePadicCliffordSpinCandidateIntegralLiftingDefectIndex_pos
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (v : V.CliffordSpinCandidateAdmissibleIntegralPlace S) :
-    0 < V.heightOnePadicCliffordSpinCandidateIntegralLiftingDefectIndex S v := by
-  have hprod :
-      0 < V.heightOnePadicCliffordSpinCandidateIntegralLiftingDefectIndex S v *
-        V.heightOnePadicSpecialOrthogonalIntegralSpinorNormRangeDegree v.1 := by
-    rw [←
-      V.heightOnePadicCliffordSpinCandidateIntegralImageIndex_eq_liftingDefect_mul_spinorRangeDegree
-        S v]
-    exact V.heightOnePadicCliffordSpinCandidateIntegralImageIndex_pos S v
-  exact Nat.pos_of_mul_pos_right hprod
-
 /-- There is no hidden lifting defect exactly when the full image index is the
 cardinality of the restricted spinor-norm range. -/
 theorem

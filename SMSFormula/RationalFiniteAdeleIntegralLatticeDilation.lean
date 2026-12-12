@@ -254,7 +254,8 @@ local instance integralFiniteAdeleAddHaarMeasure_isAddLeftInvariant :
     (MeasurableEmbedding.subtype_coe
       isOpen_integralFiniteAdeleSubring.measurableSet)
 
-private theorem measurableSet_integralFiniteAdeleNatDilation_range
+/-- The range of nonzero natural dilation on the integral finite adeles is measurable. -/
+theorem measurableSet_integralFiniteAdeleNatDilation_range
     {m : ℕ} (hm : m ≠ 0) :
     MeasurableSet
       ((integralFiniteAdeleNatDilation m).range : Set IntegralFiniteAdele) := by
@@ -334,15 +335,6 @@ private theorem subtype_image_natDilation_range
   · rintro ⟨y, rfl⟩
     refine ⟨integralFiniteAdeleNatDilation m y, ⟨y, rfl⟩, rfl⟩
 
-private theorem measurableSet_integralFiniteAdeleNatDilationSet
-    {m : ℕ} (hm : m ≠ 0) :
-    MeasurableSet (integralFiniteAdeleNatDilationSet m) := by
-  rw [← subtype_image_natDilation_range]
-  exact
-    (MeasurableEmbedding.subtype_coe
-      isOpen_integralFiniteAdeleSubring.measurableSet).measurableSet_image.mpr
-        (measurableSet_integralFiniteAdeleNatDilation_range hm)
-
 /-- In the actual normalized finite-adelic Haar measure, the subset `m Ž`
 has exact mass `m⁻¹`. -/
 theorem rationalFiniteAdeleAddHaarMeasure_natDilationSet
@@ -383,7 +375,8 @@ def integralFiniteAdeleCoordinateNatDilation (n m : ℕ) :
   map_zero' := by ext; simp
   map_add' x y := by ext; simp
 
-private theorem integralFiniteAdeleCoordinateNatDilation_range_eq_pi
+/-- The coordinatewise natural dilation has the product range. -/
+theorem integralFiniteAdeleCoordinateNatDilation_range_eq_pi
     (n m : ℕ) :
     ((integralFiniteAdeleCoordinateNatDilation n m).range :
         Set (Fin n → IntegralFiniteAdele)) =

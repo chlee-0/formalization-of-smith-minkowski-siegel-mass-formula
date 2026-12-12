@@ -33,16 +33,8 @@ private theorem congruenceDifferential_isSymm_map_algebraMap
 private theorem congruenceDifferential_det_map_algebraMap_ne_zero
     (F : Matrix (Fin n) (Fin n) ℚ) (hdet : F.det ≠ 0) :
     (F.map (algebraMap ℚ ℝ)).det ≠ 0 := by
-  have hmap : algebraMap ℚ ℝ F.det ≠ 0 := by
-    intro hz
-    apply hdet
-    apply (algebraMap ℚ ℝ).injective
-    simpa using hz
-  have heq :
-      (F.map (algebraMap ℚ ℝ)).det = algebraMap ℚ ℝ F.det := by
-    simpa [RingHom.mapMatrix_apply] using
-      ((algebraMap ℚ ℝ).map_det F).symm
-  rwa [heq]
+  rw [← RingHom.mapMatrix_apply, ← RingHom.map_det]
+  exact (map_ne_zero _).2 hdet
 
 private theorem congruenceDifferential_ringChar_ne_two :
     ringChar ℝ ≠ 2 := by
@@ -191,81 +183,6 @@ theorem specialFormPreservingSmoothRealCongruenceChartAmbientTransition_eq_forwa
     ((specialFormPreservingSmoothRealCongruenceChartHomeomorph
       F hF hdet W).symm y).1 hy
 
-/-- The exact ambient set on which the cross-form transition formula is analytic. -/
-def specialFormPreservingSmoothRealCongruenceChartAmbientTransitionSmoothSet
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (W : GL (Fin n) ℚ) :
-    Set ((skewAdjointMatricesLieSubalgebra
-      ((Matrix.skewAdjointCongruenceForm F W).map
-        (algebraMap ℚ ℝ))).toSubmodule) :=
-  specialFormPreservingSmoothRealCongruenceChartTargetSet F hF hdet W
-
-/-- The exact ambient smoothness set is open. -/
-theorem isOpen_specialFormPreservingSmoothRealCongruenceChartAmbientTransitionSmoothSet
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (W : GL (Fin n) ℚ) :
-    IsOpen
-      (specialFormPreservingSmoothRealCongruenceChartAmbientTransitionSmoothSet
-        F hF hdet W) :=
-  isOpen_specialFormPreservingSmoothRealCongruenceChartTargetSet F hF hdet W
-
-/-- Derivative of inverse tangent congruence followed by the source inverse
-chart. -/
-def specialFormPreservingSmoothRealCongruenceChartAmbientInverseStageDerivative
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (W : GL (Fin n) ℚ)
-    (y : (skewAdjointMatricesLieSubalgebra
-      ((Matrix.skewAdjointCongruenceForm F W).map
-        (algebraMap ℚ ℝ))).toSubmodule) :
-    (skewAdjointMatricesLieSubalgebra
-      ((Matrix.skewAdjointCongruenceForm F W).map
-        (algebraMap ℚ ℝ))).toSubmodule →L[ℝ]
-      Matrix (Fin n) (Fin n) ℝ :=
-  (fderiv ℝ
-    (specialFormPreservingSmoothRealInverseCoordinateMatrix F hF hdet)
-    ((Matrix.skewAdjointRealCongruenceContinuousLinearEquiv
-      F W).symm y)).comp
-    (Matrix.skewAdjointRealCongruenceContinuousLinearEquiv
-      F W).symm.toContinuousLinearMap
-
-/-- Derivative after adding ambient matrix conjugation. -/
-def specialFormPreservingSmoothRealCongruenceChartAmbientMatrixStageDerivative
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (W : GL (Fin n) ℚ)
-    (y : (skewAdjointMatricesLieSubalgebra
-      ((Matrix.skewAdjointCongruenceForm F W).map
-        (algebraMap ℚ ℝ))).toSubmodule) :
-    (skewAdjointMatricesLieSubalgebra
-      ((Matrix.skewAdjointCongruenceForm F W).map
-        (algebraMap ℚ ℝ))).toSubmodule →L[ℝ]
-      Matrix (Fin n) (Fin n) ℝ :=
-  (specialFormPreservingRealCongruenceMatrixContinuousLinearMap W).comp
-    (specialFormPreservingSmoothRealCongruenceChartAmbientInverseStageDerivative
-      F hF hdet W y)
-
-/-- The explicit chain-rule derivative of the ambient cross-form transition. -/
-def specialFormPreservingSmoothRealCongruenceChartAmbientTransitionDerivative
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (W : GL (Fin n) ℚ)
-    (y : (skewAdjointMatricesLieSubalgebra
-      ((Matrix.skewAdjointCongruenceForm F W).map
-        (algebraMap ℚ ℝ))).toSubmodule) :
-    (skewAdjointMatricesLieSubalgebra
-      ((Matrix.skewAdjointCongruenceForm F W).map
-        (algebraMap ℚ ℝ))).toSubmodule →L[ℝ]
-      (skewAdjointMatricesLieSubalgebra
-        ((Matrix.skewAdjointCongruenceForm F W).map
-          (algebraMap ℚ ℝ))).toSubmodule :=
-  (fderiv ℝ
-    (specialFormPreservingSmoothRealForwardCoordinate
-      (Matrix.skewAdjointCongruenceForm F W)
-      (skewAdjointCongruenceForm_isSymm F hF W)
-      (skewAdjointCongruenceForm_det_ne_zero F hdet W))
-    (specialFormPreservingSmoothRealCongruenceChartAmbientMatrixStage
-      F hF hdet W y)).comp
-    (specialFormPreservingSmoothRealCongruenceChartAmbientMatrixStageDerivative
-      F hF hdet W y)
-
 /-- The cross-form transition conjugated back to the fixed source tangent
 model. Both domain and codomain now depend only on `F`. -/
 def specialFormPreservingSmoothRealCongruenceChartSourceTransition
@@ -284,27 +201,6 @@ def specialFormPreservingSmoothRealCongruenceChartSourceTransition
         (specialFormPreservingSmoothRealInverseCoordinateMatrix
           F hF hdet x)))
 
-/-- The fixed-carrier cross-form transition fixes its central coordinate. -/
-@[simp]
-theorem specialFormPreservingSmoothRealCongruenceChartSourceTransition_zero
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (W : GL (Fin n) ℚ) :
-    specialFormPreservingSmoothRealCongruenceChartSourceTransition
-      F hF hdet W 0 = 0 := by
-  rw [specialFormPreservingSmoothRealCongruenceChartSourceTransition,
-    specialFormPreservingSmoothRealInverseCoordinateMatrix_zero,
-    specialFormPreservingRealCongruenceMatrixContinuousLinearMap_one]
-  have hzero :=
-    specialFormPreservingSmoothRealForwardCoordinate_one_add
-      (Matrix.skewAdjointCongruenceForm F W)
-      (skewAdjointCongruenceForm_isSymm F hF W)
-      (skewAdjointCongruenceForm_det_ne_zero F hdet W)
-      (0 : (skewAdjointMatricesLieSubalgebra
-        ((Matrix.skewAdjointCongruenceForm F W).map
-          (algebraMap ℚ ℝ))).toSubmodule)
-  simpa using congrArg
-    (Matrix.skewAdjointRealCongruenceContinuousLinearEquiv F W).symm hzero
-
 /-- The fixed source identity-chart target is the exact smooth domain of the
 source-model transition. -/
 def specialFormPreservingSmoothRealCongruenceChartSourceTransitionSmoothSet
@@ -312,14 +208,6 @@ def specialFormPreservingSmoothRealCongruenceChartSourceTransitionSmoothSet
     Set ((skewAdjointMatricesLieSubalgebra
       (F.map (algebraMap ℚ ℝ))).toSubmodule) :=
   (specialFormPreservingSmoothRealIdentityChart F hF hdet).target
-
-/-- The source-model smoothness set is open. -/
-theorem isOpen_specialFormPreservingSmoothRealCongruenceChartSourceTransitionSmoothSet
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0) :
-    IsOpen
-      (specialFormPreservingSmoothRealCongruenceChartSourceTransitionSmoothSet
-        F hF hdet) :=
-  (specialFormPreservingSmoothRealIdentityChart F hF hdet).open_target
 
 /-- The fixed-carrier cross-form transition is maximally smooth on the source
 identity-chart target. -/
@@ -549,31 +437,5 @@ theorem fderiv_specialFormPreservingSmoothRealCongruenceChartSourceTransition
         F hF hdet W x :=
   (hasFDerivAt_specialFormPreservingSmoothRealCongruenceChartSourceTransition
     F hF hdet W x hx).fderiv
-
-/-- The actual Frechet derivative of the fixed-carrier transition at its
-central coordinate is the identity. -/
-theorem fderiv_specialFormPreservingSmoothRealCongruenceChartSourceTransition_zero
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (W : GL (Fin n) ℚ) :
-    fderiv ℝ
-      (specialFormPreservingSmoothRealCongruenceChartSourceTransition
-        F hF hdet W) 0 =
-      ContinuousLinearMap.id ℝ
-        ((skewAdjointMatricesLieSubalgebra
-          (F.map (algebraMap ℚ ℝ))).toSubmodule) := by
-  have hzero : (0 : (skewAdjointMatricesLieSubalgebra
-      (F.map (algebraMap ℚ ℝ))).toSubmodule) ∈
-      specialFormPreservingSmoothRealCongruenceChartSourceTransitionSmoothSet
-        F hF hdet := by
-    rw [specialFormPreservingSmoothRealCongruenceChartSourceTransitionSmoothSet,
-      specialFormPreservingSmoothTranslatedSkewAdjointOpenPartialHomeomorph_target]
-    exact Matrix.zero_mem_specialOrthogonalSmoothIdentitySkewAdjointNeighborhood
-      (F.map (algebraMap ℚ ℝ))
-      (congruenceDifferential_isSymm_map_algebraMap F hF)
-      (congruenceDifferential_det_map_algebraMap_ne_zero F hdet)
-      congruenceDifferential_ringChar_ne_two
-  rw [fderiv_specialFormPreservingSmoothRealCongruenceChartSourceTransition
-      F hF hdet W 0 hzero,
-    specialFormPreservingSmoothRealCongruenceChartSourceTransitionDerivative_zero]
 
 end PositiveDefiniteIntegralLattice

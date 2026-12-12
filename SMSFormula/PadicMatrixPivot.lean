@@ -88,10 +88,4 @@ theorem coe_integralRatioMatrix_mul_pivot
         A P.row P.col = A i j := by
   rw [coe_integralRatioMatrix, div_mul_cancel₀ _ P.ne_zero]
 
-@[simp]
-theorem integralRatioMatrix_pivot (P : PadicPivot p A) :
-    P.integralRatioMatrix P.row P.col = 1 := by
-  apply Subtype.ext
-  simp [P.ne_zero]
-
 end Matrix.PadicPivot

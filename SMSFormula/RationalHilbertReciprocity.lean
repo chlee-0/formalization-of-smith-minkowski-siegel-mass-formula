@@ -1028,12 +1028,6 @@ lemma hilbertRightOddKernelRemainder_eq_left_swap (d c : ℚ) :
   simp [hilbertRightOddKernelRemainder,
     hilbertLeftOddKernelRemainder, hilbertCommonOddKernel, Nat.gcd_comm]
 
-theorem hilbertRightOddKernelRemainder_coprime_leftOddKernel (d c : ℚ) :
-    Nat.Coprime (hilbertRightOddKernelRemainder d c)
-      (hilbertSquareClassOddKernel d) := by
-  rw [hilbertRightOddKernelRemainder_eq_left_swap]
-  exact hilbertLeftOddKernelRemainder_coprime_rightOddKernel c d
-
 lemma prime_ne_two_of_dvd_hilbertRightOddKernelRemainder
     {d c : ℚ} (hc : c ≠ 0) {p : ℕ}
     (hp : p ∣ hilbertRightOddKernelRemainder d c) : p ≠ 2 := by
@@ -2062,11 +2056,6 @@ private def hilbertResidueOmega (u : ZMod 8) : ℕ :=
 private lemma hilbertResidueEpsilon_zero_or_one (u : ZMod 8) :
     hilbertResidueEpsilon u = 0 ∨ hilbertResidueEpsilon u = 1 := by
   unfold hilbertResidueEpsilon
-  split <;> simp_all
-
-private lemma hilbertResidueOmega_zero_or_one (u : ZMod 8) :
-    hilbertResidueOmega u = 0 ∨ hilbertResidueOmega u = 1 := by
-  unfold hilbertResidueOmega
   split <;> simp_all
 
 private lemma odd_nat_mod_eight_cases {n : ℕ} (hn : Odd n) :

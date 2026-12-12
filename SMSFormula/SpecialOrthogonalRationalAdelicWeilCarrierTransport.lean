@@ -21,29 +21,6 @@ namespace PositiveDefiniteIntegralLattice
 
 variable {n : ℕ}
 
-private theorem leftPreperiodize_equiv_of_subgroup_map
-    {G H : Type*} [Group G] [Group H]
-    (e : G ≃* H) (Gamma : Subgroup G) (Delta : Subgroup H)
-    (hmap : Gamma.map e.toMonoidHom = Delta)
-    (f : H → ℝ≥0∞) (y : G) :
-    leftPreperiodize Gamma (fun x => f (e x)) y =
-      leftPreperiodize Delta f (e y) := by
-  unfold leftPreperiodize
-  let eGamma : Gamma ≃ Delta :=
-    ((e.subgroupMap Gamma).trans
-      (MulEquiv.subgroupCongr hmap)).toEquiv
-  calc
-    (∑' gamma : Gamma, f (e ((gamma : G) * y))) =
-        ∑' gamma : Gamma,
-          f (((eGamma gamma : Delta) : H) * e y) := by
-            apply tsum_congr
-            intro gamma
-            rw [map_mul]
-            rfl
-    _ = ∑' delta : Delta, f ((delta : H) * e y) := by
-      exact eGamma.tsum_eq
-        (fun delta : Delta => f ((delta : H) * e y))
-
 /-- Ambient left preperiodization commutes with the exact full-adelic and
 diagonal-subgroup carrier equivalences. -/
 theorem leftPreperiodize_rationalQuadraticSpaceMatrix_equiv
@@ -185,66 +162,6 @@ theorem isLeftWeilQuotientMeasure_rationalQuadraticSpaceMatrix_of_concrete
         hWeil.lintegral_leftPeriodize_eq _
       _ = ∫⁻ y, f y ∂Measure.map eG.symm μG := by
         exact (lintegral_map_equiv f eG.symm).symm
-
-/-- Conversely, a Weil identity for the inverse-transported measures on the
-general carriers implies the original concrete Weil identity. -/
-theorem isLeftWeilQuotientMeasure_concrete_iff_rationalQuadraticSpaceMatrix
-    (L : PositiveDefiniteIntegralLattice n)
-    (μG : Measure L.ConcreteFullAdelicSpecialOrthogonalGroup)
-    (μX : Measure L.ConcreteFullAdelicSpecialOrthogonalLeftQuotient) :
-    IsLeftWeilQuotientMeasure
-        L.rationalSpecialOrthogonalFullAdelicDiagonalSubgroup μG μX ↔
-      IsLeftWeilQuotientMeasure
-        (L.rationalQuadraticSpaceMatrix
-          |>.rationalSpecialOrthogonalFullAdelicDiagonalSubgroup)
-        (Measure.map
-          (L.rationalQuadraticSpaceMatrixFullAdelicSpecialOrthogonalContinuousEquiv).symm
-          μG)
-        (L.rationalQuadraticSpaceMatrixFullAdelicLeftQuotientMeasure μX) := by
-  constructor
-  · exact
-      L.isLeftWeilQuotientMeasure_rationalQuadraticSpaceMatrix_of_concrete
-        μG μX
-  · intro hWeil
-    refine ⟨?_⟩
-    intro f
-    let eG :=
-      L.rationalQuadraticSpaceMatrixFullAdelicSpecialOrthogonalContinuousEquiv
-        |>.toMeasurableEquiv
-    let eX :=
-      L.rationalQuadraticSpaceMatrixFullAdelicLeftQuotientMeasurableEquiv
-    calc
-      ∫⁻ D,
-          leftPeriodize
-            L.rationalSpecialOrthogonalFullAdelicDiagonalSubgroup f D
-          ∂μX =
-          ∫⁻ C,
-            leftPeriodize
-              L.rationalSpecialOrthogonalFullAdelicDiagonalSubgroup f
-              (eX C)
-            ∂Measure.map eX.symm μX := by
-              simpa using
-                (lintegral_map_equiv
-                  (fun C =>
-                    leftPeriodize
-                      L.rationalSpecialOrthogonalFullAdelicDiagonalSubgroup f
-                      (eX C))
-                  eX.symm).symm
-      _ =
-          ∫⁻ C,
-            leftPeriodize
-              (L.rationalQuadraticSpaceMatrix
-                |>.rationalSpecialOrthogonalFullAdelicDiagonalSubgroup)
-              (fun y => f (eG y)) C
-            ∂Measure.map eX.symm μX := by
-              apply lintegral_congr
-              intro C
-              exact
-                (L.leftPeriodize_rationalQuadraticSpaceMatrix_equiv f C).symm
-      _ = ∫⁻ y, f (eG y) ∂Measure.map eG.symm μG :=
-        hWeil.lintegral_leftPeriodize_eq _
-      _ = ∫⁻ x, f x ∂μG := by
-        simpa using lintegral_map_equiv (fun y => f (eG y)) eG.symm
 
 /-- Differential-Haar specialization of the carrier-independent Weil
 transport theorem.  The concrete quotient measure and its Weil hypothesis

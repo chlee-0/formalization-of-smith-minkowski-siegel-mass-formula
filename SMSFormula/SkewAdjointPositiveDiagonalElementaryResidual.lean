@@ -79,24 +79,6 @@ theorem coe_identitySpecialOrthogonalElementaryRealBasis_apply
       simp [h₁, h₂]
   all_goals norm_cast
 
-/-- At the identity form, the general form-elementary basis agrees with the
-direct identity elementary basis before either is finitely reindexed. -/
-theorem skewAdjointFormElementaryRealBasis_one_eq_identity (n : ℕ) :
-    skewAdjointFormElementaryRealBasis
-        (1 : Matrix (Fin n) (Fin n) ℚ) (by simp) (by simp) =
-      identitySpecialOrthogonalElementaryRealBasis n := by
-  apply DFunLike.ext _ _
-  intro q
-  apply Subtype.ext
-  rw [coe_skewAdjointFormElementaryRealBasis_apply,
-    coe_identitySpecialOrthogonalElementaryRealBasis_apply]
-  ext i j
-  simp only [Matrix.map_apply, Matrix.sub_apply, Matrix.single_apply]
-  by_cases h₁ : q.1.1 = i ∧ q.1.2 = j <;>
-    by_cases h₂ : q.1.2 = i ∧ q.1.1 = j <;>
-      simp [h₁, h₂, Matrix.single_apply]
-  all_goals norm_cast
-
 /-- The positive pairwise multiplier occurring under inverse-square-root
 diagonal scaling. -/
 def positiveDiagonalSkewAdjointElementaryPairMultiplier
@@ -244,37 +226,6 @@ theorem positiveDiagonalSkewAdjointElementaryCoordinateEndomorphism_basisFun
     simp
   · simp [h]
 
-/-- The coordinate matrix of positive diagonal elementary scaling is the
-literal diagonal of pairwise inverse-square-root multipliers. -/
-theorem toMatrix_positiveDiagonalSkewAdjointElementaryCoordinateEndomorphism
-    (d : Fin n → ℚ) (hd : ∀ i, 0 < d i) :
-    LinearMap.toMatrix (Pi.basisFun ℝ (StrictUpperPair n))
-        (Pi.basisFun ℝ (StrictUpperPair n))
-        (positiveDiagonalSkewAdjointElementaryCoordinateEndomorphism d hd) =
-      Matrix.diagonal
-        (positiveDiagonalSkewAdjointElementaryPairMultiplier d) := by
-  ext i j
-  rw [LinearMap.toMatrix_apply, Pi.basisFun_repr,
-    positiveDiagonalSkewAdjointElementaryCoordinateEndomorphism_basisFun]
-  by_cases hij : i = j
-  · subst i
-    rw [Matrix.diagonal_apply_eq]
-    simp
-  · rw [Matrix.diagonal_apply_ne _ hij]
-    simp [hij]
-
-/-- The determinant of the strict-upper coordinate endomorphism is the
-unsimplified product of its pairwise multipliers. -/
-theorem positiveDiagonalSkewAdjointElementaryCoordinateEndomorphism_det
-    (d : Fin n → ℚ) (hd : ∀ i, 0 < d i) :
-    LinearMap.det
-        (positiveDiagonalSkewAdjointElementaryCoordinateEndomorphism d hd) =
-      ∏ q : StrictUpperPair n,
-        positiveDiagonalSkewAdjointElementaryPairMultiplier d q := by
-  rw [← LinearMap.det_toMatrix (Pi.basisFun ℝ (StrictUpperPair n)),
-    toMatrix_positiveDiagonalSkewAdjointElementaryCoordinateEndomorphism,
-    Matrix.det_diagonal]
-
 /-- Before finite reindexing, the determinant of the transported basis in
 identity elementary coordinates is the product of the literal pairwise
 multipliers. -/
@@ -389,50 +340,12 @@ def positiveDiagonalSkewAdjointElementaryReindexDetScalar
     ((identitySpecialOrthogonalElementaryRealBasis n).reindex
       (positiveDiagonalSkewAdjointSourceElementaryIndexEquiv d hd))
 
-private theorem basis_det_reindex_both
-    {K ι ι' M : Type*} [Field K]
-    [Fintype ι] [DecidableEq ι]
-    [Fintype ι'] [DecidableEq ι']
-    [AddCommGroup M] [Module K M]
-    (b b' : Module.Basis ι K M) (e : ι ≃ ι') :
-    (b.reindex e).det (b'.reindex e) = b.det b' := by
-  rw [Module.Basis.det_apply, Module.Basis.det_apply]
-  have hmatrix :
-      (b.reindex e).toMatrix (b'.reindex e) =
-        Matrix.reindex e e (b.toMatrix b') := by
-    ext i j
-    simp [Module.Basis.toMatrix_apply, Matrix.reindex_apply]
-  rw [hmatrix, Matrix.det_reindex_self]
-
-private theorem basis_abs_det_reindex_reindex
-    {ι ι' M : Type*} [Fintype ι] [DecidableEq ι]
-    [Fintype ι'] [DecidableEq ι']
-    [AddCommGroup M] [Module ℝ M]
-    (b : Module.Basis ι ℝ M) (e e' : ι ≃ ι') :
-    |(b.reindex e).det (b.reindex e')| = 1 := by
-  rw [Module.Basis.det_apply]
-  have hmatrix :
-      (b.reindex e).toMatrix (b.reindex e') =
-        (b.toMatrix b).submatrix e.symm e'.symm := by
-    ext i j
-    simp [Module.Basis.toMatrix_apply]
-    by_cases h : i = e (e'.symm j)
-    · subst i
-      simp [Matrix.one_apply]
-    · have h' : e.symm i ≠ e'.symm j := by
-        intro hij
-        apply h
-        rw [← hij, e.apply_symm_apply]
-      simp [h, h']
-  rw [hmatrix, Matrix.abs_det_submatrix_equiv_equiv,
-    Module.Basis.toMatrix_self, Matrix.det_one, abs_one]
-
 /-- The independently selected reindexings contribute only the signed
 permutation determinant, whose absolute value is one. -/
 theorem abs_positiveDiagonalSkewAdjointElementaryReindexDetScalar
     (d : Fin n → ℚ) (hd : ∀ i, 0 < d i) :
     |positiveDiagonalSkewAdjointElementaryReindexDetScalar d hd| = 1 := by
-  exact basis_abs_det_reindex_reindex
+  exact Module.Basis.abs_det_reindex_reindex
     (identitySpecialOrthogonalElementaryRealBasis n)
     (PositiveDefiniteIntegralLattice.identitySpecialOrthogonalElementaryIndexEquiv n)
     (positiveDiagonalSkewAdjointSourceElementaryIndexEquiv d hd)
@@ -460,7 +373,7 @@ theorem positiveDiagonalSkewAdjointFormElementaryDetScalar_eq_reindex_mul_prod
         (identitySpecialOrthogonalElementaryRealBasis n).det
           (positiveDiagonalSkewAdjointTransportedFormElementaryRealBasis
             d hd) by
-      exact basis_det_reindex_both _ _ _]
+      exact Module.Basis.det_reindex_reindex _ _ _]
     exact identityElementaryRealBasis_det_positiveDiagonalTransported d hd
   rw [positiveDiagonalSkewAdjointFormElementaryDetScalar,
     identitySpecialOrthogonalElementaryRealFinBasis_eq_reindex,

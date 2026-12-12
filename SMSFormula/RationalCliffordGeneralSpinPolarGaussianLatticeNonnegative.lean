@@ -189,53 +189,6 @@ theorem fullAdelicCliffordGeneralSpinPolarGaussianLatticeTheta_ne_top
           L.summable_rationalAdeleVectorPolarGaussianLatticeTest_fullAdelicCliffordGeneralSpin
             ha g)
 
-/-- The complex ordinary concrete theta is exactly the coercion of the real
-value of its finite nonnegative theta. -/
-theorem fullAdelicCliffordGeneralSpinPolarGaussianLatticeTheta_toReal
-    (L : PositiveDefiniteIntegralLattice n) {a : ℝ} (ha : 0 < a)
-    (g : L.rationalQuadraticSpaceMatrix.FullAdelicCliffordGeneralSpinGroup) :
-    ((L.rationalQuadraticSpaceMatrix.fullAdelicCliffordGeneralSpinTheta
-        (rationalAdeleVectorPolarGaussianLatticeTestENNReal L a) g).toReal : ℂ) =
-      ∑' x : Fin n → ℚ,
-        rationalAdeleVectorPolarGaussianLatticeTest L (a : ℂ)
-          (L.rationalQuadraticSpaceMatrix
-            |>.fullAdelicCliffordGeneralSpinRationalVectorAction g x) := by
-  let V := L.rationalQuadraticSpaceMatrix
-  simpa [RationalQuadraticSpaceMatrix.fullAdelicCliffordGeneralSpinTheta,
-    RationalQuadraticSpaceMatrix.fullAdelicCliffordGeneralSpinRationalVectorThetaSummand,
-    V] using
-    L.tsum_rationalAdeleVectorPolarGaussianLatticeTestENNReal_toReal a
-      (fun x : Fin n → ℚ ↦
-        V.fullAdelicCliffordGeneralSpinRationalVectorAction g x)
-      (by
-        simpa [V] using
-          L.summable_rationalAdeleVectorPolarGaussianLatticeTest_fullAdelicCliffordGeneralSpin
-            ha g)
-
-/-- The represented-norm concrete nonnegative theta is finite at every actual
-full-adelic `GSpin` point. -/
-theorem fullAdelicCliffordGeneralSpinPolarGaussianLatticeRepresentedNormTheta_ne_top
-    (L : PositiveDefiniteIntegralLattice n) {a : ℝ} (ha : 0 < a)
-    (b : L.rationalQuadraticSpaceMatrix.RepresentedNonzeroRationalNorm)
-    (g : L.rationalQuadraticSpaceMatrix.FullAdelicCliffordGeneralSpinGroup) :
-    (L.rationalQuadraticSpaceMatrix
-      |>.fullAdelicCliffordGeneralSpinRepresentedNormTheta b
-        (rationalAdeleVectorPolarGaussianLatticeTestENNReal L a) g) ≠ ⊤ := by
-  let V := L.rationalQuadraticSpaceMatrix
-  have hAll :=
-    L.summable_rationalAdeleVectorPolarGaussianLatticeTest_fullAdelicCliffordGeneralSpin
-      ha g
-  have hFiber : Summable (fun x : b.rationalVectorFiber V ↦
-      rationalAdeleVectorPolarGaussianLatticeTest L (a : ℂ)
-        (V.fullAdelicCliffordGeneralSpinRationalVectorAction g x.1)) := by
-    simpa [Function.comp_def] using hAll.comp_injective Subtype.val_injective
-  simpa [RationalQuadraticSpaceMatrix.fullAdelicCliffordGeneralSpinRepresentedNormTheta,
-    RationalQuadraticSpaceMatrix.fullAdelicCliffordGeneralSpinRationalVectorThetaSummand,
-    V] using
-    L.tsum_rationalAdeleVectorPolarGaussianLatticeTestENNReal_ne_top a
-      (fun x : b.rationalVectorFiber V ↦
-        V.fullAdelicCliffordGeneralSpinRationalVectorAction g x.1) hFiber
-
 /-- On every represented norm fiber, the complex theta is exactly the
 coercion of the finite nonnegative theta's real value. -/
 theorem fullAdelicCliffordGeneralSpinPolarGaussianLatticeRepresentedNormTheta_toReal
@@ -264,21 +217,6 @@ theorem fullAdelicCliffordGeneralSpinPolarGaussianLatticeRepresentedNormTheta_to
     L.tsum_rationalAdeleVectorPolarGaussianLatticeTestENNReal_toReal a
       (fun x : b.rationalVectorFiber V ↦
         V.fullAdelicCliffordGeneralSpinRationalVectorAction g x.1) hFiber
-
-/-- The finite nonnegative represented-norm theta remains finite after its
-section-free descent to the existing `GSpin` quotient. -/
-theorem fullAdelicCliffordGeneralSpinPolarGaussianLatticeRepresentedNormThetaOnLeftQuotient_ne_top
-    (L : PositiveDefiniteIntegralLattice n) {a : ℝ} (ha : 0 < a)
-    (b : L.rationalQuadraticSpaceMatrix.RepresentedNonzeroRationalNorm)
-    (Z : L.rationalQuadraticSpaceMatrix.FullAdelicCliffordGeneralSpinLeftQuotient) :
-    (L.rationalQuadraticSpaceMatrix
-      |>.fullAdelicCliffordGeneralSpinRepresentedNormThetaOnLeftQuotient b
-        (rationalAdeleVectorPolarGaussianLatticeTestENNReal L a) Z) ≠ ⊤ := by
-  induction Z using Quot.inductionOn with
-  | _ g =>
-      exact
-        L.fullAdelicCliffordGeneralSpinPolarGaussianLatticeRepresentedNormTheta_ne_top
-          ha b g
 
 /-- The complex/nonnegative represented-norm identification descends
 section-freely to the existing `GSpin` quotient. -/

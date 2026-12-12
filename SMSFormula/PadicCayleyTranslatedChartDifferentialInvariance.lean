@@ -73,39 +73,12 @@ theorem
         (padicCayleySpecialOrthogonalTranslatedTarget F p h) =
       padicCayleySpecialOrthogonalTranslatedAmbientDifferentialMeasure
         p n F hF h := by
-  let L := Homeomorph.mulLeft a
-  let g := a⁻¹ * h
-  let U := padicCayleySpecialOrthogonalTranslatedTarget F p h
-  let V := padicCayleySpecialOrthogonalTranslatedTarget F p g
-  let μ := padicCayleySpecialOrthogonalDifferentialMeasure p n F hF
-  let ν :=
-    padicCayleySpecialOrthogonalTranslatedAmbientDifferentialMeasure
-      p n F hF g
-  change (Measure.map L μ).restrict U =
-    padicCayleySpecialOrthogonalTranslatedAmbientDifferentialMeasure
-      p n F hF h
-  calc
-    (Measure.map L μ).restrict U =
-        Measure.map L (μ.restrict (L ⁻¹' U)) := by
-      exact Measure.restrict_map L.continuous.measurable
-        (isOpen_padicCayleySpecialOrthogonalTranslatedTarget
-          F p h).measurableSet
-    _ = Measure.map L (μ.restrict V) := by
-      rw [show L ⁻¹' U = V from
-        preimage_mul_left_padicCayleySpecialOrthogonalTranslatedTarget
-          p n F a h]
-    _ = Measure.map L ν := by
-      rw [show μ.restrict V = ν from
-        restrict_padicCayleySpecialOrthogonalDifferentialMeasure_translatedTarget
-          p n F hFsymm hF g]
-    _ = padicCayleySpecialOrthogonalTranslatedAmbientDifferentialMeasure
-        p n F hF (a * g) :=
-      map_padicCayleySpecialOrthogonalTranslatedAmbientDifferentialMeasure_left
-        p n F hF a g
-    _ = padicCayleySpecialOrthogonalTranslatedAmbientDifferentialMeasure
-        p n F hF h := by
-      congr 1
-      simp [g]
+  rw [Measure.restrict_map (Homeomorph.mulLeft a).continuous.measurable
+      (isOpen_padicCayleySpecialOrthogonalTranslatedTarget F p h).measurableSet,
+    preimage_mul_left_padicCayleySpecialOrthogonalTranslatedTarget p n F a h,
+    restrict_padicCayleySpecialOrthogonalDifferentialMeasure_translatedTarget p n F hFsymm hF,
+    map_padicCayleySpecialOrthogonalTranslatedAmbientDifferentialMeasure_left p n F hF,
+    mul_inv_cancel_left]
 
 /-- On every disjoint atlas piece, the left-translated glued measure has the
 same restriction as the original glued measure. -/
@@ -123,35 +96,11 @@ theorem
         p n F hF).restrict
           (padicCayleySpecialOrthogonalChartCoverPiece F p k) := by
   let h := padicCayleySpecialOrthogonalChartCoverCenter F p k
-  let U := padicCayleySpecialOrthogonalTranslatedTarget F p h
-  let P := padicCayleySpecialOrthogonalChartCoverPiece F p k
-  let μ := padicCayleySpecialOrthogonalDifferentialMeasure p n F hF
-  let μa := Measure.map (Homeomorph.mulLeft a) μ
-  let ν :=
-    padicCayleySpecialOrthogonalTranslatedAmbientDifferentialMeasure
-      p n F hF h
-  have hP : MeasurableSet P :=
-    measurableSet_padicCayleySpecialOrthogonalChartCoverPiece F p k
-  have hPU : P ⊆ U :=
-    padicCayleySpecialOrthogonalChartCoverPiece_subset_target F p k
-  change μa.restrict P = μ.restrict P
-  calc
-    μa.restrict P = (μa.restrict U).restrict P := by
-      rw [Measure.restrict_restrict hP]
-      congr 1
-      exact (Set.inter_eq_left.mpr hPU).symm
-    _ = ν.restrict P := by
-      rw [
-        restrict_map_padicCayleySpecialOrthogonalDifferentialMeasure_mul_left
-          p n F hFsymm hF a h]
-    _ = (μ.restrict U).restrict P := by
-      rw [
-        restrict_padicCayleySpecialOrthogonalDifferentialMeasure_translatedTarget
-          p n F hFsymm hF h]
-    _ = μ.restrict P := by
-      rw [Measure.restrict_restrict hP]
-      congr 1
-      exact Set.inter_eq_left.mpr hPU
+  have hsub := padicCayleySpecialOrthogonalChartCoverPiece_subset_target F p k
+  rw [← Measure.restrict_restrict_of_subset hsub,
+    restrict_map_padicCayleySpecialOrthogonalDifferentialMeasure_mul_left p n F hFsymm hF a h,
+    ← restrict_padicCayleySpecialOrthogonalDifferentialMeasure_translatedTarget p n F hFsymm hF h,
+    Measure.restrict_restrict_of_subset hsub]
 
 /-- The corrected p-adic differential measure glued from translated Cayley
 charts is invariant under every left translation. -/
@@ -163,26 +112,9 @@ theorem map_padicCayleySpecialOrthogonalDifferentialMeasure_mul_left
     Measure.map (Homeomorph.mulLeft a)
         (padicCayleySpecialOrthogonalDifferentialMeasure p n F hF) =
       padicCayleySpecialOrthogonalDifferentialMeasure p n F hF := by
-  let μ := padicCayleySpecialOrthogonalDifferentialMeasure p n F hF
-  let μa := Measure.map (Homeomorph.mulLeft a) μ
-  let P := padicCayleySpecialOrthogonalChartCoverPiece F p
-  calc
-    μa = Measure.sum (fun k => μa.restrict (P k)) :=
-      measure_eq_sum_restrict_of_disjoint_iUnion_eq_univ μa P
-        (measurableSet_padicCayleySpecialOrthogonalChartCoverPiece F p)
-        (pairwiseDisjoint_padicCayleySpecialOrthogonalChartCoverPiece F p)
-        (iUnion_padicCayleySpecialOrthogonalChartCoverPiece F p)
-    _ = Measure.sum (fun k => μ.restrict (P k)) := by
-      congr 1
-      funext k
-      exact
-        restrict_map_padicCayleySpecialOrthogonalDifferentialMeasure_mul_left_chartCoverPiece
-          p n F hFsymm hF a k
-    _ = μ :=
-      (measure_eq_sum_restrict_of_disjoint_iUnion_eq_univ μ P
-        (measurableSet_padicCayleySpecialOrthogonalChartCoverPiece F p)
-        (pairwiseDisjoint_padicCayleySpecialOrthogonalChartCoverPiece F p)
-        (iUnion_padicCayleySpecialOrthogonalChartCoverPiece F p)).symm
+  exact Measure.ext_of_iUnion_eq_univ (iUnion_padicCayleySpecialOrthogonalChartCoverPiece F p)
+    (restrict_map_padicCayleySpecialOrthogonalDifferentialMeasure_mul_left_chartCoverPiece
+      p n F hFsymm hF a)
 
 /-- The corrected p-adic differential supplies the canonical left-invariant
 measure instance needed for Haar comparison. -/

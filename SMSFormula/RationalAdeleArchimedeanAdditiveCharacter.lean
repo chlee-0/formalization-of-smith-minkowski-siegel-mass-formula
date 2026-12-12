@@ -92,15 +92,6 @@ theorem continuous_rationalAdeleArchimedeanFourierChar :
     Continuous rationalAdeleArchimedeanFourierChar :=
   continuous_rationalInfiniteAdeleFourierChar.comp continuous_fst
 
-private theorem rationalAdele_algebraMap_fst (q : ℚ) :
-    (algebraMap ℚ RationalAdele q).1 =
-      algebraMap ℚ RationalInfiniteAdele q := by
-  exact DFunLike.congr_fun
-    (RingHom.ext_rat
-      ((RingHom.fst RationalInfiniteAdele RationalFiniteAdele).comp
-        (algebraMap ℚ RationalAdele))
-      (algebraMap ℚ RationalInfiniteAdele)) q
-
 /-- The full archimedean phase has the same positive-sign formula on the
 rational diagonal. -/
 @[simp]

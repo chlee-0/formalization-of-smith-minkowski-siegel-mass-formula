@@ -102,20 +102,6 @@ theorem measurableSet_fullAdelicCliffordGeneralSpinFundamentalSourcePiece
       V.fullAdelicCliffordGeneralSpinLeftQuotientMap_measurable |>.inter
     (V.isOpen_fullAdelicCliffordGeneralSpinLeftQuotientSliceSource m).measurableSet
 
-theorem pairwiseDisjoint_fullAdelicCliffordGeneralSpinFundamentalSourcePiece :
-    Pairwise (Function.onFun Disjoint
-      V.fullAdelicCliffordGeneralSpinFundamentalSourcePiece) := by
-  intro m k hmk
-  change Disjoint
-    (V.fullAdelicCliffordGeneralSpinFundamentalSourcePiece m)
-    (V.fullAdelicCliffordGeneralSpinFundamentalSourcePiece k)
-  rw [Set.disjoint_left]
-  intro x hxm hxk
-  exact
-    Set.disjoint_left.mp
-      (V.pairwiseDisjoint_fullAdelicCliffordGeneralSpinLeftQuotientPiece hmk)
-      hxm.1 hxk.1
-
 theorem range_fullAdelicCliffordGeneralSpinLeftQuotientPieceSection
     (m : ℕ) :
     Set.range (V.fullAdelicCliffordGeneralSpinLeftQuotientPieceSection m) =

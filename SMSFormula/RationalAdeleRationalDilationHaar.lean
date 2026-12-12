@@ -29,15 +29,6 @@ namespace PositiveDefiniteIntegralLattice
 private def rationalNatUnit (m : ℕ) (hm : m ≠ 0) : ℚˣ :=
   Units.mk0 (m : ℚ) (by exact_mod_cast hm)
 
-private theorem rationalAdele_algebraMap_fst_dilationHaar (q : ℚ) :
-    (algebraMap ℚ RationalAdele q).1 =
-      algebraMap ℚ RationalInfiniteAdele q := by
-  exact DFunLike.congr_fun
-    (RingHom.ext_rat
-      ((RingHom.fst RationalInfiniteAdele RationalFiniteAdele).comp
-        (algebraMap ℚ RationalAdele))
-      (algebraMap ℚ RationalInfiniteAdele)) q
-
 private theorem rationalUnitFullAdelicDiagonalHom_smul_fst
     (q : ℚˣ) (x : RationalAdele) :
     (rationalUnitFullAdelicDiagonalHom q • x).1 =
@@ -45,7 +36,7 @@ private theorem rationalUnitFullAdelicDiagonalHom_smul_fst
   change ((algebraMap ℚ RationalAdele (q : ℚ)) * x).1 =
     (algebraMap ℚ RationalInfiniteAdele (q : ℚ)) * x.1
   change (algebraMap ℚ RationalAdele (q : ℚ)).1 * x.1 = _
-  rw [rationalAdele_algebraMap_fst_dilationHaar]
+  rw [rationalAdele_algebraMap_fst]
 
 private theorem rationalUnitFullAdelicDiagonalHom_smul_snd
     (q : ℚˣ) (x : RationalAdele) :

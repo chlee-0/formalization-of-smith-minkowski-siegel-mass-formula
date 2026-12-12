@@ -213,11 +213,6 @@ theorem continuous_fullAdelicSkewAdjointCoordinateLinearMap
     Matrix.sum_apply, Matrix.smul_apply]
   fun_prop
 
-theorem continuous_fullAdelicSkewAdjointCoordinateEquiv
-    (V : RationalQuadraticSpaceMatrix n) :
-    Continuous V.fullAdelicSkewAdjointCoordinateEquiv :=
-  V.continuous_fullAdelicSkewAdjointCoordinateLinearMap.subtype_mk _
-
 /-- The coordinate-transported measurable structure on the exact adelic
 matrix range.
 
@@ -266,29 +261,6 @@ noncomputable def fullAdelicSkewAdjointCoordinateMeasure
   Measure.map V.fullAdelicSkewAdjointCoordinateMeasurableEquiv
     V.invariantDifferentialAdeleCoordinateNormalization.measure
 
-theorem fullAdelicSkewAdjointCoordinateMeasure_map_symm
-    (V : RationalQuadraticSpaceMatrix n) :
-    Measure.map V.fullAdelicSkewAdjointCoordinateMeasurableEquiv.symm
-        V.fullAdelicSkewAdjointCoordinateMeasure =
-      V.invariantDifferentialAdeleCoordinateNormalization.measure :=
-  MeasurableEquiv.map_symm_map
-    V.fullAdelicSkewAdjointCoordinateMeasurableEquiv
-
-theorem measurePreserving_fullAdelicSkewAdjointCoordinateEquiv
-    (V : RationalQuadraticSpaceMatrix n) :
-    MeasurePreserving V.fullAdelicSkewAdjointCoordinateMeasurableEquiv
-      V.invariantDifferentialAdeleCoordinateNormalization.measure
-      V.fullAdelicSkewAdjointCoordinateMeasure :=
-  ⟨V.fullAdelicSkewAdjointCoordinateMeasurableEquiv.measurable, rfl⟩
-
-theorem measurePreserving_fullAdelicSkewAdjointCoordinateEquiv_symm
-    (V : RationalQuadraticSpaceMatrix n) :
-    MeasurePreserving V.fullAdelicSkewAdjointCoordinateMeasurableEquiv.symm
-      V.fullAdelicSkewAdjointCoordinateMeasure
-      V.invariantDifferentialAdeleCoordinateNormalization.measure :=
-  ⟨V.fullAdelicSkewAdjointCoordinateMeasurableEquiv.symm.measurable,
-    V.fullAdelicSkewAdjointCoordinateMeasure_map_symm⟩
-
 /-- The image of the standard coordinate parallelotope in the exact adelic
 matrix range. -/
 noncomputable def fullAdelicSkewAdjointStandardParallelotope
@@ -296,34 +268,6 @@ noncomputable def fullAdelicSkewAdjointStandardParallelotope
     Set V.FullAdelicSkewAdjointCoordinateRange :=
   V.fullAdelicSkewAdjointCoordinateMeasurableEquiv ''
     V.invariantDifferentialAdeleStandardParallelotope
-
-theorem measurableSet_fullAdelicSkewAdjointStandardParallelotope
-    (V : RationalQuadraticSpaceMatrix n) :
-    MeasurableSet V.fullAdelicSkewAdjointStandardParallelotope := by
-  change MeasurableSet
-    (V.fullAdelicSkewAdjointCoordinateMeasurableEquiv ''
-      V.invariantDifferentialAdeleStandardParallelotope)
-  exact
-    V.fullAdelicSkewAdjointCoordinateMeasurableEquiv.measurableEmbedding
-      |>.measurableSet_image |>.2
-        (by
-          rw [invariantDifferentialAdeleStandardParallelotope,
-            PositiveDefiniteIntegralLattice.rationalAdeleCoordinateStandardBlock]
-          exact MeasurableSet.univ_pi
-            (δ := Fin (Module.finrank ℚ V.skewAdjointTangent))
-            (fun _ =>
-              PositiveDefiniteIntegralLattice.measurableSet_rationalAdeleStandardBlock))
-
-theorem isCompact_fullAdelicSkewAdjointStandardParallelotope
-    (V : RationalQuadraticSpaceMatrix n) :
-    IsCompact V.fullAdelicSkewAdjointStandardParallelotope := by
-  change IsCompact
-    (V.fullAdelicSkewAdjointCoordinateEquiv ''
-      V.invariantDifferentialAdeleStandardParallelotope)
-  exact
-    (PositiveDefiniteIntegralLattice.rationalAdeleCoordinatePositiveCompacts
-      (Module.finrank ℚ V.skewAdjointTangent)).isCompact.image
-        V.continuous_fullAdelicSkewAdjointCoordinateEquiv
 
 @[simp]
 theorem fullAdelicSkewAdjointCoordinateMeasure_standardParallelotope
@@ -337,31 +281,9 @@ theorem fullAdelicSkewAdjointCoordinateMeasure_standardParallelotope
     V.fullAdelicSkewAdjointCoordinateMeasurableEquiv.injective]
   exact V.invariantDifferentialAdeleCoordinateNormalization.standardParallelotope_eq_one
 
-theorem fullAdelicSkewAdjointCoordinateMeasure_ne_zero
-    (V : RationalQuadraticSpaceMatrix n) :
-    V.fullAdelicSkewAdjointCoordinateMeasure ≠ 0 := by
-  intro hzero
-  have h : (1 : ENNReal) = 0 := calc
-    1 = V.fullAdelicSkewAdjointCoordinateMeasure
-        V.fullAdelicSkewAdjointStandardParallelotope :=
-      V.fullAdelicSkewAdjointCoordinateMeasure_standardParallelotope.symm
-    _ = 0 := by rw [hzero]; rfl
-  exact one_ne_zero h
-
 noncomputable instance fullAdelicSkewAdjointCoordinateMeasure_sigmaFinite
     (V : RationalQuadraticSpaceMatrix n) :
     SigmaFinite V.fullAdelicSkewAdjointCoordinateMeasure :=
   V.fullAdelicSkewAdjointCoordinateMeasurableEquiv.sigmaFinite_map
-
-/-- Unit parallelotope mass removes every nontrivial scalar rescaling after
-transport to the exact adelic matrix range. -/
-theorem fullAdelicSkewAdjointCoordinateMeasure_smul_normalized_iff
-    (V : RationalQuadraticSpaceMatrix n) (c : ENNReal) :
-    (c • V.fullAdelicSkewAdjointCoordinateMeasure)
-        V.fullAdelicSkewAdjointStandardParallelotope = 1 ↔
-      c = 1 := by
-  rw [Measure.smul_apply,
-    V.fullAdelicSkewAdjointCoordinateMeasure_standardParallelotope,
-    smul_eq_mul, mul_one]
 
 end RationalQuadraticSpaceMatrix

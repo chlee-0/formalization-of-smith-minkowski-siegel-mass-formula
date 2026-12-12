@@ -29,7 +29,9 @@ variable {n m : ℕ}
 variable {V : RationalQuadraticSpaceMatrix n} {x : Fin n → ℚ}
 variable (P : V.AnisotropicComplementPresentation x m)
 
-private theorem continuous_conjugatedMatrixCoordinate
+/-- Coordinates of a continuous matrix family conjugated by a continuous
+linear equivalence are continuous. -/
+theorem continuous_conjugatedMatrixCoordinate
     {r s : ℕ} {A X : Type*}
     [CommRing A] [TopologicalSpace A] [IsTopologicalRing A]
     [TopologicalSpace X]

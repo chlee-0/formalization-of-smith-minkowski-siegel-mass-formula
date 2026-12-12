@@ -1,6 +1,6 @@
-import SMSFormula.AdelicProperFinitePresentation
-import SMSFormula.SkewAdjointBaseChange
+import SMSFormula.SpecialOrthogonalMatrixConstraints
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Tactic.NoncommRing
 
 /-!
 # Cayley algebra over a commutative ring
@@ -21,6 +21,15 @@ namespace Matrix
 set_option maxHeartbeats 3000000
 
 variable {ι R : Type*} [Fintype ι] [DecidableEq ι] [CommRing R]
+
+/-- A ring homomorphism preserves the nonsingular inverse of a matrix unit. -/
+theorem map_nonsing_inv_of_isUnit {S : Type*} [CommRing S]
+    (f : R →+* S) (A : Matrix ι ι R) (hA : IsUnit A) :
+    A⁻¹.map f = (A.map f)⁻¹ := by
+  symm
+  apply inv_eq_right_inv
+  change (RingHom.mapMatrix f) A * (RingHom.mapMatrix f) A⁻¹ = 1
+  rw [← map_mul, mul_nonsing_inv A ((isUnit_iff_isUnit_det A).mp hA), map_one]
 
 /-- The ambient Cayley source over a commutative ring. -/
 def cayleyRingSource : Set (Matrix ι ι R) :=
@@ -205,6 +214,24 @@ def skewAdjointCayleyRingSource (F : Matrix ι ι R) :
     Set ((skewAdjointMatricesLieSubalgebra F).toSubmodule) :=
   {X | (X : Matrix ι ι R) ∈ cayleyRingSource}
 
+theorem skewAdjointCayleyRing_numerator_intertwines
+    (F : Matrix ι ι R)
+    (X : (skewAdjointMatricesLieSubalgebra F).toSubmodule) :
+    (1 + (X : Matrix ι ι R))ᵀ * F =
+      F * (1 - (X : Matrix ι ι R)) := by
+  let Xm : Matrix ι ι R := X
+  have hker : skewAdjointOperator F Xm = 0 :=
+    LinearMap.mem_ker.mp ((mem_ker_skewAdjointOperator_iff F Xm).mpr X.property)
+  have hskew : Xmᵀ * F = -(F * Xm) :=
+    eq_neg_of_add_eq_zero_left hker
+  change (1 + Xm)ᵀ * F = F * (1 - Xm)
+  rw [Matrix.transpose_add]
+  simp only [Matrix.transpose_one]
+  calc
+    (1 + Xmᵀ) * F = F + Xmᵀ * F := by noncomm_ring
+    _ = F - F * Xm := by rw [hskew]; noncomm_ring
+    _ = F * (1 - Xm) := by noncomm_ring
+
 theorem skewAdjointCayleyRing_numerator_form_eq
     (F : Matrix ι ι R)
     (X : (skewAdjointMatricesLieSubalgebra F).toSubmodule) :
@@ -212,26 +239,13 @@ theorem skewAdjointCayleyRing_numerator_form_eq
         (1 + (X : Matrix ι ι R)) =
       (1 - (X : Matrix ι ι R))ᵀ * F *
         (1 - (X : Matrix ι ι R)) := by
-  let Xm : Matrix ι ι R := X
-  have hker : skewAdjointOperator F Xm = 0 :=
-    LinearMap.mem_ker.mp ((mem_ker_skewAdjointOperator_iff F Xm).mpr X.property)
-  have hskew : Xmᵀ * F = -(F * Xm) :=
-    eq_neg_of_add_eq_zero_left hker
-  change (1 + Xm)ᵀ * F * (1 + Xm) = (1 - Xm)ᵀ * F * (1 - Xm)
-  rw [Matrix.transpose_add, Matrix.transpose_sub]
-  simp only [Matrix.transpose_one]
-  rw [show (1 + Xmᵀ) * F * (1 + Xm) = F + Xmᵀ * F * Xm by
-    calc
-      _ = F + Xmᵀ * F + F * Xm + Xmᵀ * F * Xm := by noncomm_ring
-      _ = F + Xmᵀ * F * Xm := by rw [hskew]; noncomm_ring]
-  calc
-    F + Xmᵀ * F * Xm =
-        (1 - Xmᵀ) * F * (1 - Xm) := by
-      calc
-        _ = F - Xmᵀ * F - F * Xm + Xmᵀ * F * Xm := by
-          rw [hskew]
-          noncomm_ring
-        _ = _ := by noncomm_ring
+  have hadd := skewAdjointCayleyRing_numerator_intertwines F X
+  have hsub : (1 - (X : Matrix ι ι R))ᵀ * F =
+      F * (1 + (X : Matrix ι ι R)) := by
+    simpa only [Submodule.coe_neg, ← sub_eq_add_neg, sub_neg_eq_add] using
+      skewAdjointCayleyRing_numerator_intertwines F (-X)
+  rw [hadd, hsub]
+  noncomm_ring
 
 theorem skewAdjointCayleyRingForwardMatrix_formPreserving
     (F : Matrix ι ι R)
@@ -255,24 +269,6 @@ theorem skewAdjointCayleyRingForwardMatrix_formPreserving
     _ = F := by
       rw [Matrix.nonsing_inv_mul Aᵀ hAtdet,
         Matrix.mul_nonsing_inv A hAdet, one_mul, Matrix.mul_one]
-
-theorem skewAdjointCayleyRing_numerator_intertwines
-    (F : Matrix ι ι R)
-    (X : (skewAdjointMatricesLieSubalgebra F).toSubmodule) :
-    (1 + (X : Matrix ι ι R))ᵀ * F =
-      F * (1 - (X : Matrix ι ι R)) := by
-  let Xm : Matrix ι ι R := X
-  have hker : skewAdjointOperator F Xm = 0 :=
-    LinearMap.mem_ker.mp ((mem_ker_skewAdjointOperator_iff F Xm).mpr X.property)
-  have hskew : Xmᵀ * F = -(F * Xm) :=
-    eq_neg_of_add_eq_zero_left hker
-  change (1 + Xm)ᵀ * F = F * (1 - Xm)
-  rw [Matrix.transpose_add]
-  simp only [Matrix.transpose_one]
-  calc
-    (1 + Xmᵀ) * F = F + Xmᵀ * F := by noncomm_ring
-    _ = F - F * Xm := by rw [hskew]; noncomm_ring
-    _ = F * (1 - Xm) := by noncomm_ring
 
 theorem skewAdjointCayleyRing_det_one_add_eq_det_one_sub
     (F : Matrix ι ι R) (hF : IsUnit F.det)
@@ -333,33 +329,37 @@ theorem cayleyRingInverseMatrix_cross_right
     _ = (C⁻¹ * C) * D := by rw [Matrix.mul_assoc]
     _ = D := by rw [Matrix.nonsing_inv_mul C hCdet, one_mul]
 
-theorem skewAdjointOperator_cayleyRingInverseMatrix_eq_zero
-    (F : Matrix ι ι R) (g : specialOrthogonalMatrixSet F)
-    (hg : (g : Matrix ι ι R) ∈ cayleyRingInverseDomain) :
-    skewAdjointOperator F (cayleyRingInverseMatrix (g : Matrix ι ι R)) = 0 := by
-  let gm : Matrix ι ι R := g
-  let C : Matrix ι ι R := gm + 1
-  let D : Matrix ι ι R := gm - 1
-  let X : Matrix ι ι R := cayleyRingInverseMatrix gm
-  have hCdet : IsUnit C.det := (Matrix.isUnit_iff_isUnit_det C).mp hg
-  have hCtdet : IsUnit Cᵀ.det := by simpa using hCdet
-  have hcross : X * C = D := cayleyRingInverseMatrix_cross_right gm hg
+/-- The inverse Cayley matrix of a form-preserving matrix in its integral
+inverse domain is skew-adjoint.  This ring-level version does not require a
+determinant-one hypothesis. -/
+theorem skewAdjointOperator_cayleyRingInverseMatrix_eq_zero_of_formPreserving
+    (F G : Matrix ι ι R) (hG : IsUnit (G + 1))
+    (hform : Gᵀ * F * G = F) :
+    skewAdjointOperator F (cayleyRingInverseMatrix G) = 0 := by
+  let C : Matrix ι ι R := G + 1
+  let D : Matrix ι ι R := G - 1
+  let X : Matrix ι ι R := cayleyRingInverseMatrix G
+  have hCdet : IsUnit C.det := (Matrix.isUnit_iff_isUnit_det C).mp hG
+  have hCtdet : IsUnit Cᵀ.det := by
+    rw [Matrix.det_transpose]
+    exact hCdet
+  have hcrossR : X * C = D := cayleyRingInverseMatrix_cross_right G hG
   have hcrossT : Cᵀ * Xᵀ = Dᵀ := by
-    simpa only [Matrix.transpose_mul] using congrArg Matrix.transpose hcross
-  have hform : gmᵀ * F * gm = F :=
-    (formPreservingConstraint_eq_zero_iff F gm).mp g.property.1
+    simpa only [Matrix.transpose_mul] using congrArg Matrix.transpose hcrossR
   have hcleared : Cᵀ * (Xᵀ * F + F * X) * C = 0 := by
     calc
       Cᵀ * (Xᵀ * F + F * X) * C =
-          (Cᵀ * Xᵀ) * F * C + Cᵀ * F * (X * C) := by noncomm_ring
-      _ = Dᵀ * F * C + Cᵀ * F * D := by rw [hcrossT, hcross]
+          (Cᵀ * Xᵀ) * F * C + Cᵀ * F * (X * C) := by
+        noncomm_ring
+      _ = Dᵀ * F * C + Cᵀ * F * D := by rw [hcrossT, hcrossR]
       _ = 0 := by
         dsimp [C, D]
         rw [Matrix.transpose_add, Matrix.transpose_sub]
         simp only [Matrix.transpose_one]
         calc
-          (gmᵀ - 1) * F * (gm + 1) + (gmᵀ + 1) * F * (gm - 1) =
-              (gmᵀ * F * gm - F) + (gmᵀ * F * gm - F) := by noncomm_ring
+          (Gᵀ - 1) * F * (G + 1) + (Gᵀ + 1) * F * (G - 1) =
+              (Gᵀ * F * G - F) + (Gᵀ * F * G - F) := by
+            noncomm_ring
           _ = 0 := by rw [hform]; simp
   change Xᵀ * F + F * X = 0
   calc
@@ -367,8 +367,16 @@ theorem skewAdjointOperator_cayleyRingInverseMatrix_eq_zero
         ((Cᵀ)⁻¹ * Cᵀ) * (Xᵀ * F + F * X) * (C * C⁻¹) := by
       rw [Matrix.nonsing_inv_mul Cᵀ hCtdet,
         Matrix.mul_nonsing_inv C hCdet, one_mul, Matrix.mul_one]
-    _ = (Cᵀ)⁻¹ * (Cᵀ * (Xᵀ * F + F * X) * C) * C⁻¹ := by noncomm_ring
+    _ = (Cᵀ)⁻¹ * (Cᵀ * (Xᵀ * F + F * X) * C) * C⁻¹ := by
+      noncomm_ring
     _ = 0 := by rw [hcleared, Matrix.mul_zero, Matrix.zero_mul]
+
+theorem skewAdjointOperator_cayleyRingInverseMatrix_eq_zero
+    (F : Matrix ι ι R) (g : specialOrthogonalMatrixSet F)
+    (hg : (g : Matrix ι ι R) ∈ cayleyRingInverseDomain) :
+    skewAdjointOperator F (cayleyRingInverseMatrix (g : Matrix ι ι R)) = 0 :=
+  skewAdjointOperator_cayleyRingInverseMatrix_eq_zero_of_formPreserving
+    F g hg ((formPreservingConstraint_eq_zero_iff F g).mp g.property.1)
 
 /-- The exact ring-level Cayley equivalence. -/
 def skewAdjointCayleyRingForwardTarget

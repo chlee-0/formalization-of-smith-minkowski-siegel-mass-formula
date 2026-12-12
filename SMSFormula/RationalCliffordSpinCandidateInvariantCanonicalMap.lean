@@ -79,6 +79,9 @@ def ctActionInvariant : V.B →ₐ[V.C] V.CT where
     change V.ctActionQ (c : V.B) = V.ctLeftQ (c : V.B)
     exact (V.ctActionQ_eq_ctLeft_iff (c : V.B)).mpr c.2
 
+-- The `IsScalarTower ↥V.C ↥V.C V.B` search returns `IsScalarTower.left`; erasing the
+-- subalgebra instance for this declaration skips a slow failing branch.  Same constants.
+attribute [-instance] Subalgebra.isScalarTower_left in
 /-- The torsor canonical map over the literal invariant ring. -/
 def canInvariant : V.CSI →ₐ[V.C] V.CT := by
   letI : SMul V.C V.CT := V.ctInvariantAlg.toSMul
@@ -184,6 +187,9 @@ theorem canInvariant_csToInvariant (z : V.CS) :
       simp only [canInvariant, Algebra.TensorProduct.lift_tmul]
       rfl
 
+-- The `Algebra ℚ V.CS` search returns `instSMulCommClass` for the inner `SMulCommClass` goal
+-- (as in `CanonicalMapIso`); trying it first skips slow failing branches.  Same constants.
+attribute [local instance 10000] instSMulCommClass in
 theorem csToInvariant_injective : Function.Injective V.csToInvariant := by
   intro x y h
   apply V.canonicalMapAlgEquiv.injective
@@ -197,6 +203,9 @@ def csToInvariantAlgEquiv : V.CS ≃ₐ[V.A] V.CSI :=
   AlgEquiv.ofBijective V.csToInvariant
     ⟨V.csToInvariant_injective, V.csToInvariant_surjective⟩
 
+-- The same `Algebra ℚ V.CS` search here never uses `IsScalarTower.to_smulCommClass`; a raise of
+-- `instSMulCommClass` would change this definition's type, so only the failing branch is erased.
+attribute [-instance] IsScalarTower.to_smulCommClass in
 /-- An inverse to the invariant-base canonical map, obtained by composing the
 completed inverse over `A` with the tensor quotient. -/
 def canInvInvariant : V.CT →ₐ[V.C] V.CSI where

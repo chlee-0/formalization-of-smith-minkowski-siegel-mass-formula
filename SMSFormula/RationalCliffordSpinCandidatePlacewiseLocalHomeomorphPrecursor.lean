@@ -117,36 +117,6 @@ noncomputable instance padicCliffordSpinCandidateToSpecialOrthogonalKerFinite
     (V.rootsOfUnityMulEquivCliffordSpinCandidateAffineCoordinateKernelPoint ℚ_[p]).symm
     (V.rootsOfUnityMulEquivCliffordSpinCandidateAffineCoordinateKernelPoint ℚ_[p]).symm.injective
 
-/-- The real Spin-candidate point-map kernel is a discrete subset of the
-finite-coordinate point group. -/
-theorem isDiscrete_realCliffordSpinCandidateToSpecialOrthogonalKer :
-    IsDiscrete
-      (V.realCliffordSpinCandidateToSpecialOrthogonalHom.ker :
-        Set V.RealCliffordSpinCandidateGroup) := by
-  letI hT2 : T2Space V.RealCliffordSpinCandidateGroup :=
-    V.cliffordSpinCandidateGroupT2Space ℝ
-  letI : T1Space V.RealCliffordSpinCandidateGroup :=
-    @T2Space.t1Space _ _ hT2
-  letI : Finite V.realCliffordSpinCandidateToSpecialOrthogonalHom.ker :=
-    V.realCliffordSpinCandidateToSpecialOrthogonalKerFinite
-  exact (Set.toFinite _).isDiscrete
-
-/-- Every p-adic Spin-candidate point-map kernel is a discrete subset of the
-finite-coordinate point group. -/
-theorem isDiscrete_padicCliffordSpinCandidateToSpecialOrthogonalKer
-    (p : ℕ) [Fact (Nat.Prime p)] :
-    IsDiscrete
-      ((V.cliffordSpinCandidateGroupToSpecialOrthogonal ℚ_[p]).ker :
-        Set (V.PadicCliffordSpinCandidateGroup p)) := by
-  letI hT2 : T2Space (V.PadicCliffordSpinCandidateGroup p) :=
-    V.cliffordSpinCandidateGroupT2Space ℚ_[p]
-  letI : T1Space (V.PadicCliffordSpinCandidateGroup p) :=
-    @T2Space.t1Space _ _ hT2
-  letI : Finite
-      (V.cliffordSpinCandidateGroupToSpecialOrthogonal ℚ_[p]).ker :=
-    V.padicCliffordSpinCandidateToSpecialOrthogonalKerFinite p
-  exact (Set.toFinite _).isDiscrete
-
 /-- The real Spin-candidate point map is locally injective. -/
 theorem realCliffordSpinCandidateToSpecialOrthogonal_isLocallyInjective :
     IsLocallyInjective V.realCliffordSpinCandidateToSpecialOrthogonalHom := by

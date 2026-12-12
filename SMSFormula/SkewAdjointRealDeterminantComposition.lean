@@ -1,3 +1,4 @@
+import SMSFormula.ModuleBasisDeterminantTransport
 import SMSFormula.RationalPadicNormProductFormula
 import SMSFormula.SkewAdjointCongruenceNormalization
 import SMSFormula.SpecialOrthogonalRealDiagonalScaling
@@ -27,33 +28,6 @@ open PositiveDefiniteIntegralLattice
 namespace Matrix
 
 variable {n : ℕ}
-
-private theorem basis_det_reindex_both
-    {K ι ι' M : Type*} [Field K]
-    [Fintype ι] [DecidableEq ι]
-    [Fintype ι'] [DecidableEq ι']
-    [AddCommGroup M] [Module K M]
-    (b b' : Module.Basis ι K M) (e : ι ≃ ι') :
-    (b.reindex e).det (b'.reindex e) = b.det b' := by
-  rw [Module.Basis.det_apply, Module.Basis.det_apply]
-  have hmatrix :
-      (b.reindex e).toMatrix (b'.reindex e) =
-        Matrix.reindex e e (b.toMatrix b') := by
-    ext i j
-    simp [Module.Basis.toMatrix_apply, Matrix.reindex_apply]
-  rw [hmatrix, Matrix.det_reindex_self]
-
-private theorem basis_det_map_both
-    {K ι M M' : Type*} [Field K]
-    [Fintype ι] [DecidableEq ι]
-    [AddCommGroup M] [Module K M]
-    [AddCommGroup M'] [Module K M']
-    (b b' : Module.Basis ι K M) (e : M ≃ₗ[K] M') :
-    (b.map e).det (b'.map e) = b.det b' := by
-  rw [Module.Basis.det_map]
-  congr 1
-  ext i
-  simp
 
 /-- The form-adapted rational finite basis after direct scalar extension to
 the real skew-adjoint tangent space. -/
@@ -129,81 +103,6 @@ def skewAdjointRealLinearEquivSourceFormElementaryBasis
     (Fin.castOrderIso
       (finrank_skewAdjoint_eq_of_real_linearEquiv F F' e))
 
-/-- The form-adapted rational basis, transported by rational congruence and
-reindexed to the target fixed-basis index. -/
-def skewAdjointCongruenceTransportedFormElementaryFinBasis
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm)
-    (hdet : F.det ≠ 0) (W : GL (Fin n) ℚ) :
-    Module.Basis
-      (Fin (Module.finrank ℚ
-        (skewAdjointMatricesLieSubalgebra
-          (skewAdjointCongruenceForm F W))))
-      ℚ
-      (skewAdjointMatricesLieSubalgebra
-        (skewAdjointCongruenceForm F W)) :=
-  ((skewAdjointFormElementaryRationalFinBasis F hF hdet).map
-      (skewAdjointCongruenceLinearEquiv F W)).reindex
-    (Fin.castOrderIso (finrank_skewAdjointCongruenceForm F W))
-
-/-- The residual determinant of rational congruence when both tangent spaces
-are written in their form-adapted elementary bases. -/
-def skewAdjointCongruenceFormElementaryDetScalar
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm)
-    (hdet : F.det ≠ 0) (W : GL (Fin n) ℚ) : ℚ :=
-  (skewAdjointFormElementaryRationalFinBasis
-      (skewAdjointCongruenceForm F W)
-      (skewAdjointCongruenceForm_isSymm F hF W)
-      (skewAdjointCongruenceForm_det_ne_zero F hdet W)).det
-    (skewAdjointCongruenceTransportedFormElementaryFinBasis
-      F hF hdet W)
-
-/-- The rational congruence determinant, the source fixed/form-elementary
-determinant, the target fixed/form-elementary determinant, and the literal
-elementary-coordinate residual satisfy the exact signed composition law. -/
-theorem skewAdjointCongruenceDetScalar_mul_fixedFormElementaryDetScalar
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm)
-    (hdet : F.det ≠ 0) (W : GL (Fin n) ℚ) :
-    skewAdjointCongruenceDetScalar F W *
-        skewAdjointFixedFormElementaryDetScalar F hF hdet =
-      skewAdjointFixedFormElementaryDetScalar
-          (skewAdjointCongruenceForm F W)
-          (skewAdjointCongruenceForm_isSymm F hF W)
-          (skewAdjointCongruenceForm_det_ne_zero F hdet W) *
-        skewAdjointCongruenceFormElementaryDetScalar F hF hdet W := by
-  let A := skewAdjointFinBasis (skewAdjointCongruenceForm F W)
-  let B := skewAdjointCongruenceTransportedFinBasis F W
-  let C := skewAdjointCongruenceTransportedFormElementaryFinBasis F hF hdet W
-  let D := skewAdjointFormElementaryRationalFinBasis
-    (skewAdjointCongruenceForm F W)
-    (skewAdjointCongruenceForm_isSymm F hF W)
-    (skewAdjointCongruenceForm_det_ne_zero F hdet W)
-  have hABC := Module.Basis.det_mul_det A B C
-  have hADC := Module.Basis.det_mul_det A D C
-  have hBC : B.det C =
-      skewAdjointFixedFormElementaryDetScalar F hF hdet := by
-    dsimp only [B, C, skewAdjointCongruenceTransportedFinBasis,
-      skewAdjointCongruenceTransportedFormElementaryFinBasis]
-    rw [basis_det_reindex_both]
-    rw [Module.Basis.det_map]
-    change (skewAdjointFinBasis F).det _ = _
-    rw [skewAdjointFixedFormElementaryDetScalar]
-    congr 1
-    funext i
-    simp
-  calc
-    skewAdjointCongruenceDetScalar F W *
-        skewAdjointFixedFormElementaryDetScalar F hF hdet =
-      A.det B * B.det C := by
-        rw [hBC]
-        rfl
-    _ = A.det C := hABC
-    _ = A.det D * D.det C := hADC.symm
-    _ = skewAdjointFixedFormElementaryDetScalar
-          (skewAdjointCongruenceForm F W)
-          (skewAdjointCongruenceForm_isSymm F hF W)
-          (skewAdjointCongruenceForm_det_ne_zero F hdet W) *
-        skewAdjointCongruenceFormElementaryDetScalar F hF hdet W := rfl
-
 /-- The source form-elementary real basis transported by rational congruence,
 with exactly the `Fin.castOrderIso` used in the real determinant. -/
 def skewAdjointRealCongruenceTransportedFormElementaryFinBasis
@@ -269,7 +168,7 @@ theorem
           ((skewAdjointRealLinearEquivSourceFormElementaryBasis
             F hF hdet (skewAdjointCongruenceForm F W) e).map
               e.toLinearEquiv) by rfl]
-    rw [basis_det_map_both]
+    rw [Module.Basis.det_map_map]
     rw [show
         (skewAdjointRealLinearEquivSourceBasis
           F (skewAdjointCongruenceForm F W) e).det
@@ -277,7 +176,7 @@ theorem
               F hF hdet (skewAdjointCongruenceForm F W) e) =
           (skewAdjointScalarExtensionFinBasis (K := ℝ) F).det
             (skewAdjointFormElementaryRealFinBasis F hF hdet) by
-      exact basis_det_reindex_both _ _ _]
+      exact Module.Basis.det_reindex_reindex _ _ _]
     exact skewAdjointFixedRealBasis_det_formElementary F hF hdet
   calc
     skewAdjointRealCongruenceDetScalar F W *
@@ -358,7 +257,7 @@ theorem positiveDiagonalSkewAdjointDetScalar_mul_fixedFormElementaryDetScalar
             (Matrix.diagonal d) (positiveDiagonalForm_isSymm d)
             (positiveDiagonalForm_det_ne_zero d hd) 1 e).map
               e.toLinearEquiv) by rfl]
-    rw [basis_det_map_both]
+    rw [Module.Basis.det_map_map]
     rw [show
         (skewAdjointRealLinearEquivSourceBasis
           (Matrix.diagonal d) 1 e).det
@@ -370,7 +269,7 @@ theorem positiveDiagonalSkewAdjointDetScalar_mul_fixedFormElementaryDetScalar
             (skewAdjointFormElementaryRealFinBasis
               (Matrix.diagonal d) (positiveDiagonalForm_isSymm d)
               (positiveDiagonalForm_det_ne_zero d hd)) by
-      exact basis_det_reindex_both _ _ _]
+      exact Module.Basis.det_reindex_reindex _ _ _]
     exact skewAdjointFixedRealBasis_det_formElementary
       (Matrix.diagonal d) (positiveDiagonalForm_isSymm d)
       (positiveDiagonalForm_det_ne_zero d hd)

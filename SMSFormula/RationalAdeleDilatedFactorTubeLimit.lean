@@ -1,4 +1,4 @@
-import SMSFormula.RationalAdeleDilatedLatticeTubeLimit
+import SMSFormula.RationalAdeleStandardFactorTubePositivity
 
 /-!
 # Tube limits of dilated `Ẑⁿ`-carried finite factors
@@ -11,7 +11,7 @@ For a finite factor `h` carried by `Ẑⁿ` and periodic modulo `NẐⁿ`, and `
 * `tendsto_finiteTubeMass_comp_scale_of_not_int`: if `k² b = M` is an integer but `b` is not, the `j!`-tube masses
   of `h(·/k)` at `M` converge to `0` (a fiber point of a class where `h(·/k)` is nonzero would give an integral
   vector of norm `b`).
-These generalize the lattice-indicator statements of `RationalAdeleDilatedLatticeTubeLimit` verbatim.
+The lattice-indicator statements in `RationalAdeleDilatedLatticeTubeLimit` specialize these results.
 Nothing is chosen.
 -/
 
@@ -138,29 +138,6 @@ theorem tendsto_finiteTubeMass_comp_scale_of_not_int (L : PositiveDefiniteIntegr
     (g (residueFiniteAdeleLift _ ρ))
   rw [Finset.sum_eq_zero fun ρ _ ↦ hterm ρ] at hlim
   refine hlim.congr fun j ↦ ?_
-  unfold finiteTubeMass
-  have hdecomp : ∀ x, g x = ∑ ρ, g (residueFiniteAdeleLift _ ρ) *
-      residueRestrictedIndicator (n + 1) (localRestrictionLevel P e) {ρ} x :=
-    eq_sum_residueRestrictedIndicator hcar1 hper'
-  have hint : (fun x ↦ g x * rationalFiniteAdeleIntegralIndicator
-      (algebraMap ℚ RationalFiniteAdele (((Nat.factorial j : ℕ) : ℚ))⁻¹ *
-        (L.rationalQuadraticSpaceMatrix.finiteAdelicQuadraticFormValue x -
-          algebraMap ℚ RationalFiniteAdele ((M : ℤ) : ℚ)))) =
-      fun x ↦ ∑ ρ, g (residueFiniteAdeleLift _ ρ) *
-        residueRestrictedIndicator (n + 1) (localRestrictionLevel P e) {ρ} x *
-          rationalFiniteAdeleIntegralIndicator
-            (algebraMap ℚ RationalFiniteAdele (((Nat.factorial j : ℕ) : ℚ))⁻¹ *
-              (L.rationalQuadraticSpaceMatrix.finiteAdelicQuadraticFormValue x -
-                algebraMap ℚ RationalFiniteAdele ((M : ℤ) : ℚ))) := by
-    funext x
-    rw [hdecomp x, Finset.sum_mul]
-  rw [hint, integral_finset_sum _ fun ρ _ ↦ ?_]
-  · rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun ρ _ ↦ ?_
-    simp_rw [mul_assoc]
-    rw [integral_const_mul]
-    ring
-  · simp_rw [mul_assoc]
-    exact (L.integrable_residueRestrictedIndicator_mul_tube _ _ _ _).const_mul _
+  exact (L.finiteTubeMass_eq_sum_residue (Nat.factorial j) M hcar1 hper').symm
 
 end PositiveDefiniteIntegralLattice

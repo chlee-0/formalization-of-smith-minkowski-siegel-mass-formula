@@ -121,24 +121,4 @@ theorem fullAdelicRealFiniteLatticeStabilizerCosetHomeomorph_symm_apply_coe
         (Quotient.out C)⁻¹ * g :=
   rfl
 
-/-- Applying the inverse after transport recovers the stabilizer point. -/
-@[simp]
-theorem fullAdelicRealFiniteLatticeStabilizerCosetHomeomorph_symm_apply_apply
-    (L : PositiveDefiniteIntegralLattice n)
-    (C : L.FullAdelicRealFiniteLatticeStabilizerCosetIndex)
-    (h : L.fullAdelicRealFiniteLatticeStabilizerSubgroup) :
-    (L.fullAdelicRealFiniteLatticeStabilizerCosetHomeomorph C).symm
-        (L.fullAdelicRealFiniteLatticeStabilizerCosetHomeomorph C h) = h :=
-  (L.fullAdelicRealFiniteLatticeStabilizerCosetHomeomorph C).symm_apply_apply h
-
-/-- Transporting the inverse recovers the chosen-coset point. -/
-@[simp]
-theorem fullAdelicRealFiniteLatticeStabilizerCosetHomeomorph_apply_symm_apply
-    (L : PositiveDefiniteIntegralLattice n)
-    (C : L.FullAdelicRealFiniteLatticeStabilizerCosetIndex)
-    (g : L.FullAdelicRealFiniteLatticeStabilizerCoset C) :
-    L.fullAdelicRealFiniteLatticeStabilizerCosetHomeomorph C
-        ((L.fullAdelicRealFiniteLatticeStabilizerCosetHomeomorph C).symm g) = g :=
-  (L.fullAdelicRealFiniteLatticeStabilizerCosetHomeomorph C).apply_symm_apply g
-
 end PositiveDefiniteIntegralLattice

@@ -1,6 +1,8 @@
-import SMSFormula.RationalSpecialOrthogonalBadPrimeUnitNormalization
+import SMSFormula.PadicSpecialOrthogonalDifferentialLocalCorrectionFiniteProduct
+import SMSFormula.RationalPadicNormProductFormula
 import SMSFormula.PadicSpecialOrthogonalDifferentialCoordinateNormalizationCorrection
 import SMSFormula.PadicSpecialOrthogonalDifferentialDensityFiberCorrection
+import SMSFormula.ENNRealDenominatorClearing
 
 /-!
 # The pointwise bad-prime differential gauge defect
@@ -106,48 +108,6 @@ theorem
     exact_mod_cast twoPadicNormInvPow_pos q.1 n
   exact mul_pos htwo (gramDetPadicNormFactor_pos L q.1)
 
-private theorem ennreal_eq_iff_mul_right_finite
-    {a b c : ℝ≥0∞} (hc0 : c ≠ 0) (hctop : c ≠ ⊤) :
-    a = b ↔ a * c = b * c := by
-  constructor
-  · exact fun h ↦ congrArg (fun z : ℝ≥0∞ ↦ z * c) h
-  · intro h
-    calc
-      a = a * 1 := (mul_one a).symm
-      _ = a * (c * c⁻¹) := by
-        rw [ENNReal.mul_inv_cancel hc0 hctop]
-      _ = (a * c) * c⁻¹ := by rw [mul_assoc]
-      _ = (b * c) * c⁻¹ := by rw [h]
-      _ = b * (c * c⁻¹) := by rw [mul_assoc]
-      _ = b * 1 := by rw [ENNReal.mul_inv_cancel hc0 hctop]
-      _ = b := mul_one b
-
-private theorem ennreal_mul_inv_mul_mul_inv_eq_iff
-    {a b c d x : ℝ≥0∞}
-    (hb0 : b ≠ 0) (hbtop : b ≠ ⊤)
-    (hd0 : d ≠ 0) (hdtop : d ≠ ⊤) :
-    a * b⁻¹ * c * d⁻¹ = x ↔ a * c = x * (b * d) := by
-  have hbd0 : b * d ≠ 0 := mul_ne_zero hb0 hd0
-  have hbdtop : b * d ≠ ⊤ := ENNReal.mul_ne_top hbtop hdtop
-  constructor
-  · intro h
-    calc
-      a * c = (a * b⁻¹ * c * d⁻¹) * (b * d) := by
-        rw [show (a * b⁻¹ * c * d⁻¹) * (b * d) =
-            (a * c) * (b⁻¹ * b) * (d⁻¹ * d) by ac_rfl,
-          ENNReal.inv_mul_cancel hb0 hbtop,
-          ENNReal.inv_mul_cancel hd0 hdtop, mul_one, mul_one]
-      _ = x * (b * d) := by rw [h]
-  · intro h
-    apply (ennreal_eq_iff_mul_right_finite hbd0 hbdtop).mpr
-    calc
-      (a * b⁻¹ * c * d⁻¹) * (b * d) =
-          (a * c) * (b⁻¹ * b) * (d⁻¹ * d) := by ac_rfl
-      _ = a * c := by
-        rw [ENNReal.inv_mul_cancel hb0 hbtop,
-          ENNReal.inv_mul_cancel hd0 hdtop, mul_one, mul_one]
-      _ = x * (b * d) := h
-
 /-- Dividing the local correction by the rational comparison norm gives the
 explicit dyadic/Gram factor exactly when the intrinsic coordinate mass times
 the complete fiber correction equals the selected coordinate normalization
@@ -189,7 +149,7 @@ theorem
     L.localPadicSpecialOrthogonalDifferentialComparisonNormAtPrime_ne_top q
   change ((D * N⁻¹) * r) * c⁻¹ = X ↔ D * r = X * (N * c)
   simpa only [mul_assoc] using
-    (ennreal_mul_inv_mul_mul_inv_eq_iff hN0 hNtop hc0 hctop :
+    (ENNReal.mul_inv_mul_inv_eq_iff hN0 hNtop hc0 hctop :
       D * N⁻¹ * r * c⁻¹ = X ↔ D * r = X * (N * c))
 
 /-- The pointwise gauge identity is equivalent to an explicit equation with every
@@ -262,7 +222,7 @@ theorem
       q]
   change D * r = X * (N * c) ↔ D * ((Q + E : ℕ) : ℝ≥0∞) =
     X * (N * c) * (Q : ℝ≥0∞)
-  rw [ennreal_eq_iff_mul_right_finite hQ0 hQtop]
+  rw [← ENNReal.mul_left_inj hQ0 hQtop]
   rw [hsum]
   constructor <;> intro h <;> simpa only [mul_assoc] using h
 

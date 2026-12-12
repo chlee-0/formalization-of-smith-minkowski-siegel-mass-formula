@@ -1,4 +1,5 @@
-import SMSFormula.PadicCayleyTranslatedChartRecovery
+import SMSFormula.PadicCayleyTargetChartCoordinateTopology
+import SMSFormula.PadicCayleyTranslatedChartDifferentialMeasureCore
 import Mathlib.MeasureTheory.Measure.Regular
 
 /-!
@@ -129,24 +130,6 @@ local instance padicCayleyTranslatedDifferentialRegularityGroupBorelSpace
       (specialFormPreservingMatrixSubgroup
         (F.map (algebraMap ℚ ℚ_[p]))) :=
   ⟨rfl⟩
-
-private theorem isLocallyFiniteMeasure_map_homeomorph
-    {α β : Type*} [TopologicalSpace α] [MeasurableSpace α] [BorelSpace α]
-    [TopologicalSpace β] [MeasurableSpace β] [BorelSpace β]
-    (e : α ≃ₜ β) (μ : Measure α) [IsLocallyFiniteMeasure μ] :
-    IsLocallyFiniteMeasure (Measure.map e μ) := by
-  refine ⟨fun y ↦ ?_⟩
-  rcases μ.exists_isOpen_measure_lt_top (e.symm y) with
-    ⟨U, hyU, hU, hμU⟩
-  refine ⟨e.symm ⁻¹' U,
-    (hU.preimage e.symm.continuous).mem_nhds hyU, ?_⟩
-  rw [Measure.map_apply e.measurable
-    (hU.preimage e.symm.continuous).measurableSet]
-  have hpreimage : e ⁻¹' (e.symm ⁻¹' U) = U := by
-    ext x
-    simp
-  rw [hpreimage]
-  exact hμU
 
 /-- The corrected differential measure on every exact translated Cayley
 target is locally finite. -/

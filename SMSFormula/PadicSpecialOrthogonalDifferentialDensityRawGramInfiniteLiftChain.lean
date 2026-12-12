@@ -40,39 +40,6 @@ def LocalPadicSpecialOrthogonalRawGramInfiniteLiftChain.truncateFrom
       ⟨⟨C.value (s + 1), C.succReduction s⟩,
         C.truncateFrom (s + 1) r⟩
 
-/-- Truncation of one infinite compatible branch to the existing finite chain
-of height `r`. -/
-def LocalPadicSpecialOrthogonalRawGramInfiniteLiftChain.truncate
-    {L : PositiveDefiniteIntegralLattice n} {p k : ℕ} [Fact (Nat.Prime p)]
-    {X : L.localPadicSpecialOrthogonalRawGramSolution p k}
-    (C : L.LocalPadicSpecialOrthogonalRawGramInfiniteLiftChain p k X) :
-    (r : ℕ) → L.localPadicSpecialOrthogonalRawGramFiniteLiftChain p k r X :=
-  fun r => C.value_zero ▸ C.truncateFrom 0 r
-
-/-- An infinite compatible branch supplies a finite compatible chain of every
-height, using one coherent family rather than unrelated existence witnesses. -/
-theorem nonempty_finiteLiftChain_of_infiniteLiftChain
-    (L : PositiveDefiniteIntegralLattice n) (p k : ℕ) [Fact (Nat.Prime p)]
-    (X : L.localPadicSpecialOrthogonalRawGramSolution p k)
-    (C : L.LocalPadicSpecialOrthogonalRawGramInfiniteLiftChain p k X)
-    (r : ℕ) :
-    Nonempty (L.localPadicSpecialOrthogonalRawGramFiniteLiftChain p k r X) :=
-  ⟨C.truncate r⟩
-
-/-- Reductions of one fixed integral p-adic stabilizer form an infinite
-compatible raw Gram branch. -/
-def localPadicSpecialOrthogonalRawGramInfiniteLiftChainOfStabilizer
-    (L : PositiveDefiniteIntegralLattice n) (p k : ℕ) [Fact (Nat.Prime p)]
-    (g : L.localPadicLatticeStabilizerSubgroup p) :
-    L.LocalPadicSpecialOrthogonalRawGramInfiniteLiftChain p k
-      (L.localPadicSpecialOrthogonalRawGramSolutionOfStabilizer p k g) where
-  value r :=
-    L.localPadicSpecialOrthogonalRawGramSolutionOfStabilizer p (k + r) g
-  value_zero := rfl
-  succReduction r :=
-    L.localPadicSpecialOrthogonalRawGramSolutionOfStabilizer_succReduction
-      p (k + r) g
-
 /-- A full selected-depth integral stabilizer lift supplies one infinite
 compatible raw Gram branch retaining the prescribed initial matrix. -/
 def localPadicSpecialOrthogonalRawGramInfiniteLiftChainOfFullInitialRawGramLift
@@ -96,20 +63,5 @@ def localPadicSpecialOrthogonalRawGramInfiniteLiftChainOfFullInitialRawGramLift
     exact
       L.localPadicSpecialOrthogonalRawGramSolutionOfStabilizer_succReduction p
         (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p + r) g
-
-/-- In particular, a full initial stabilizer lift supplies all finite
-truncations through one explicitly coherent infinite branch. -/
-theorem nonempty_finiteLiftChain_of_fullInitialRawGramLift_via_infinite
-    (L : PositiveDefiniteIntegralLattice n) (p : ℕ) [Fact (Nat.Prime p)]
-    (X : L.localPadicSpecialOrthogonalDifferentialDensityRawGramSolution p)
-    (hX : L.HasLocalPadicSpecialOrthogonalDifferentialDensityFullInitialRawGramLift
-      p X) (r : ℕ) :
-    Nonempty
-      (L.localPadicSpecialOrthogonalRawGramFiniteLiftChain p
-        (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p) r X) :=
-  L.nonempty_finiteLiftChain_of_infiniteLiftChain p
-    (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p) X
-    (L.localPadicSpecialOrthogonalRawGramInfiniteLiftChainOfFullInitialRawGramLift
-      p X hX) r
 
 end PositiveDefiniteIntegralLattice

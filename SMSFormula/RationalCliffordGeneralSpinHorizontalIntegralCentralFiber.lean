@@ -111,27 +111,6 @@ theorem continuous_padicCliffordGeneralSpinHorizontalIntegralScalarHom
     (V.continuous_cliffordGeneralSpinScalarGroupHom
       ℚ_[(Rat.HeightOneSpectrum.primesEquiv v.1).1]).comp continuous_subtype_val
 
-theorem padicCliffordGeneralSpinHorizontalIntegralScalarHom_injective
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (v : V.CliffordGeneralSpinHorizontalIntegralPlace S) :
-    Function.Injective
-      (V.padicCliffordGeneralSpinHorizontalIntegralScalarHom S v) := by
-  intro z w hzw
-  apply Subtype.ext
-  apply Units.ext
-  apply V.cliffordCoordinateBaseChange_algebraMap_injective
-    ℚ_[(Rat.HeightOneSpectrum.primesEquiv v.1).1]
-  have h := congrArg
-    (fun x : V.HeightOnePadicCliffordGeneralSpinGroup v.1 =>
-      (x.cliffordUnit :
-        V.cliffordCoordinateBaseChangeAlgebra
-          ℚ_[(Rat.HeightOneSpectrum.primesEquiv v.1).1]))
-    (congrArg Subtype.val hzw)
-  simpa only [CliffordGeneralSpinIntrinsicPoint.scalarGroupHom,
-    CliffordGeneralSpinIntrinsicPoint.scalarMonoidHom,
-    CliffordGeneralSpinIntrinsicPoint.ofScalar,
-    CliffordGeneralSpinIntrinsicPoint.coe_scalarCliffordUnit] using h
-
 /-- The integral scalar units are exactly the kernel of the compact
 horizontal projection to integral `SO`. -/
 theorem range_padicCliffordGeneralSpinHorizontalIntegralScalarHom_eq_ker_toSO
@@ -222,13 +201,6 @@ def padicCliffordGeneralSpinHorizontalIntegralCentralJointOrbit
         V.padicCliffordGeneralSpinHorizontalIntegralSubgroup S v →
       V.padicCliffordGeneralSpinHorizontalIntegralSubgroup S v :=
   fun p => p.2 * p.1
-
-theorem continuous_padicCliffordGeneralSpinHorizontalIntegralCentralJointOrbit
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (v : V.CliffordGeneralSpinHorizontalIntegralPlace S) :
-    Continuous
-      (V.padicCliffordGeneralSpinHorizontalIntegralCentralJointOrbit S v) := by
-  exact continuous_snd.mul continuous_fst
 
 theorem measurable_padicCliffordGeneralSpinHorizontalIntegralCentralJointOrbit
     (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))

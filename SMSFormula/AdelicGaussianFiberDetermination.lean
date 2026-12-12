@@ -39,7 +39,8 @@ instance isFiniteMeasure_comap_gaussianCarrierToFiber (L : PositiveDefiniteInteg
     Set.image_univ, range_gaussianCarrierToFiber]
   exact (isCompact_fiberDividedCarrier L a (NeZero.ne c)).measure_lt_top
 
-private def carrierIntegral (L : PositiveDefiniteIntegralLattice n) (a : RationalAdele) (c : ℕ) [NeZero c]
+/-- Integration of continuous functions on the fiber carrier against the comapped fiber measure. -/
+def carrierIntegral (L : PositiveDefiniteIntegralLattice n) (a : RationalAdele) (c : ℕ) [NeZero c]
     (μ : Measure (adelicValueFiber L a)) [μ.Regular] : C(adelicFiberCarrier L a c, ℝ) →L[ℝ] ℝ := by
   let ν := μ.comap (gaussianCarrierToFiber L a c)
   have hi (f : C(adelicFiberCarrier L a c, ℝ)) : Integrable f ν :=
@@ -52,7 +53,7 @@ private def carrierIntegral (L : PositiveDefiniteIntegralLattice n) (a : Rationa
     simpa only [mul_comm] using
       (norm_integral_le_of_norm_le_const (μ := ν) (Filter.Eventually.of_forall f.norm_coe_le_norm))
 
-private theorem carrierIntegral_apply (L : PositiveDefiniteIntegralLattice n) (a : RationalAdele)
+theorem carrierIntegral_apply (L : PositiveDefiniteIntegralLattice n) (a : RationalAdele)
     (c : ℕ) [NeZero c] (μ : Measure (adelicValueFiber L a)) [μ.Regular]
     (f : C(adelicFiberCarrier L a c, ℝ)) :
     carrierIntegral L a c μ f = ∫ x, f x ∂μ.comap (gaussianCarrierToFiber L a c) := rfl
@@ -68,7 +69,9 @@ theorem integral_comap_gaussianCarrierToFiber (L : PositiveDefiniteIntegralLatti
   rw [he.map_comap, range_gaussianCarrierToFiber] at h
   exact h.symm
 
-private theorem carrierIntegral_trace (L : PositiveDefiniteIntegralLattice n) (b : ℝ) (a : RationalAdele)
+/-- The carrier integral of a localized Gaussian trace is the fiber integral
+of the localized core. -/
+theorem carrierIntegral_trace (L : PositiveDefiniteIntegralLattice n) (b : ℝ) (a : RationalAdele)
     (c : ℕ) [NeZero c] (μ : Measure (adelicValueFiber L a)) [μ.Regular]
     (f : realGaussianCore L b) :
     carrierIntegral L a c μ (gaussianCarrierTrace L b a c f) =

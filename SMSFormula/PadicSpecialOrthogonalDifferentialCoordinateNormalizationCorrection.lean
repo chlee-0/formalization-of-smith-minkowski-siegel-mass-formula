@@ -204,21 +204,6 @@ theorem
       rw [ENNReal.inv_mul_cancel hN0 hNtop]
     _ = (D * N⁻¹) * N := by rw [mul_assoc]
 
-private theorem ennreal_eq_of_mul_eq_mul_right_finite
-    {a b c : ℝ≥0∞} (hc0 : c ≠ 0) (hctop : c ≠ ⊤)
-    (h : a * c = b * c) :
-    a = b := by
-  calc
-    a = a * 1 := (mul_one a).symm
-    _ = a * (c * c⁻¹) := by
-      rw [ENNReal.mul_inv_cancel hc0 hctop]
-    _ = (a * c) * c⁻¹ := by rw [mul_assoc]
-    _ = (b * c) * c⁻¹ := by rw [h]
-    _ = b * (c * c⁻¹) := by rw [mul_assoc]
-    _ = b * 1 := by
-      rw [ENNReal.mul_inv_cancel hc0 hctop]
-    _ = b := mul_one b
-
 /-- At every prime, the corrected special-stabilizer volume is exactly
 `normalizedLocalDensity` multiplied by the intrinsic coordinate-normalization
 correction and the selected-fiber correction. -/
@@ -263,10 +248,9 @@ theorem
       using
         L.ENNReal_ofReal_normalizedLocalDensity_mul_two_eq_coordinateNormalization_mul_associatedBilinearDualQuotientCount_at_densityDepth
           p
-  apply
-    ennreal_eq_of_mul_eq_mul_right_finite
-      (by norm_num : (2 : ℝ≥0∞) ≠ 0)
-      (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)
+  apply (ENNReal.mul_left_inj
+    (by norm_num : (2 : ℝ≥0∞) ≠ 0)
+    (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)).mp
   calc
     V * (2 : ℝ≥0∞) =
         (D * r) * (Q : ℝ≥0∞) := hvolume
@@ -327,7 +311,7 @@ theorem
     exact
       L.localPadicSpecialOrthogonalDifferentialStabilizerVolume_eq_comparisonNorm_mul_ENNReal_ofReal_normalizedLocalDensity_of_not_mem_badPrimeSet
         q hq
-  apply ennreal_eq_of_mul_eq_mul_right_finite hA0 hAtop
+  apply (ENNReal.mul_left_inj hA0 hAtop).mp
   calc
     s * A =
         L.localPadicSpecialOrthogonalDifferentialStabilizerVolume q.1 :=

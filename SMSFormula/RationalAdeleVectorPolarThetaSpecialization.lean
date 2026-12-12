@@ -123,7 +123,8 @@ theorem realCoordinateGaussianFourierProduct_of_pos
   push_cast
   simp [Finset.mul_sum, pow_two]
 
-private theorem sqrt_pow_of_nonneg (a : ℝ) (ha : 0 ≤ a) (n : ℕ) :
+/-- The real square root commutes with natural powers of a nonnegative number. -/
+theorem _root_.Real.sqrt_pow_of_nonneg (a : ℝ) (ha : 0 ≤ a) (n : ℕ) :
     Real.sqrt (a ^ n) = Real.sqrt a ^ n := by
   induction n with
   | zero => simp
@@ -143,7 +144,7 @@ theorem polarFourier_scalar_eq_shiftedMatrixThetaNormalization
             L.rationalQuadraticSpaceMatrix.realPolarMatrix.det) =
         Real.sqrt a ^ n * (L.polarRealDeterminantScale : ℝ) := by
     rw [Real.sqrt_mul (pow_nonneg ha.le n),
-      sqrt_pow_of_nonneg a ha.le n,
+      Real.sqrt_pow_of_nonneg a ha.le n,
       coe_polarRealDeterminantScale]
   simp only [Fintype.card_fin, hdet]
   push_cast

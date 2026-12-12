@@ -33,10 +33,6 @@ def lastCayleyHorizontalLowerDerivative : (Fin n → ℚ_[p]) →L[ℚ_[p]] (Fin
       (lastCoordinateVector : Fin (n+1) → ℚ_[p])).toContinuousLinearMap).comp
       (dS.comp (Fintype.linearCombination ℚ_[p] v).toContinuousLinearMap))
 
-theorem lastCayleyHorizontalLowerDerivative_apply (c : Fin n → ℚ_[p]) (j : Fin n) :
-    lastCayleyHorizontalLowerDerivative p dS v c j =
-      (dS (∑ i, c i • v i) *ᵥ lastCoordinateVector) j.castSucc := rfl
-
 variable {S dS z}
 
 /-- The horizontal lower-coordinate map is strictly differentiable at the base. -/

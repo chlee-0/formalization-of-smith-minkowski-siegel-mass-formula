@@ -1,4 +1,5 @@
 import SMSFormula.RationalCliffordGeneralSpinHorizontalBlockHaar
+import SMSFormula.MeasureOpenCover
 
 /-!
 # Haar regularity of the horizontal finite-adelic general Spin measure
@@ -72,38 +73,31 @@ noncomputable instance finiteAdelicCliffordGeneralSpinGroupSecondCountableTopolo
   exact (V.cliffordGeneralSpinPointCoordinateMap_isEmbedding RationalFiniteAdele)
     |>.secondCountableTopology
 
+private theorem haar_comap_genuineBlock
+    (V : RationalQuadraticSpaceMatrix n)
+    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
+    Measure.IsHaarMeasure (V.finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure.comap
+      (Subtype.val : V.CliffordGeneralSpinHorizontalGenuinePrincipalBlock S → _)) := by
+  change Measure.IsHaarMeasure (V.finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure.comap
+    (V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion S))
+  rw [V.finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure_comap_genuineBlock]
+  exact V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockMeasure_isHaarMeasure S
+
 /-- Exact recovery on the open Haar blocks makes the directed finite-adelic
 horizontal measure locally finite. -/
 instance finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure_isLocallyFinite
     (V : RationalQuadraticSpaceMatrix n) :
     IsLocallyFiniteMeasure
       V.finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure := by
-  constructor
-  intro x
-  obtain ⟨S, hxS⟩ :=
-    V.exists_mem_cliffordGeneralSpinHorizontalGenuinePrincipalBlock x
-  let iS :=
-    V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion S
-  let xS : V.CliffordGeneralSpinHorizontalGenuinePrincipalBlock S := ⟨x, hxS⟩
-  let μS := V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockMeasure S
-  letI : LocallyCompactSpace
-      (V.CliffordGeneralSpinHorizontalGenuinePrincipalBlock S) :=
-    (V.isOpen_cliffordGeneralSpinHorizontalGenuinePrincipalBlock S)
-      |>.locallyCompactSpace
-  letI : Measure.IsHaarMeasure μS :=
-    V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockMeasure_isHaarMeasure S
-  letI : IsLocallyFiniteMeasure μS := by infer_instance
-  obtain ⟨U, hxU, hUopen, hUfinite⟩ := μS.exists_isOpen_measure_lt_top xS
-  refine ⟨iS '' U, ?_, ?_⟩
-  · have hiSOpen : IsOpenEmbedding iS :=
-      (V.isOpen_cliffordGeneralSpinHorizontalGenuinePrincipalBlock S)
-        |>.isOpenEmbedding_subtypeVal
-    exact (hiSOpen.isOpenMap U hUopen).mem_nhds ⟨xS, hxU, rfl⟩
-  · rw [←
-      (V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion_measurableEmbedding
-        S).comap_apply,
-      V.finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure_comap_genuineBlock]
-    exact hUfinite
+  refine isLocallyFiniteMeasure_of_comap_indexed_open_cover _ _
+    (V.isOpen_cliffordGeneralSpinHorizontalGenuinePrincipalBlock)
+    (V.exists_mem_cliffordGeneralSpinHorizontalGenuinePrincipalBlock) ?_
+  intro S
+  letI : LocallyCompactSpace (V.CliffordGeneralSpinHorizontalGenuinePrincipalBlock S) :=
+    (V.isOpen_cliffordGeneralSpinHorizontalGenuinePrincipalBlock S).locallyCompactSpace
+  letI := haar_comap_genuineBlock V S
+  exact inferInstanceAs (IsLocallyFiniteMeasure (V.finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure.comap
+    (Subtype.val : V.CliffordGeneralSpinHorizontalGenuinePrincipalBlock S → _)))
 
 /-- The directed finite-adelic horizontal measure is positive on every
 nonempty open set. -/
@@ -111,30 +105,10 @@ theorem finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure_isOpenPosMeasure
     (V : RationalQuadraticSpaceMatrix n) :
     Measure.IsOpenPosMeasure
       V.finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure := by
-  constructor
-  intro U hU hUne
-  obtain ⟨x, hxU⟩ := hUne
-  obtain ⟨S, hxS⟩ :=
-    V.exists_mem_cliffordGeneralSpinHorizontalGenuinePrincipalBlock x
-  let iS :=
-    V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion S
-  let μS := V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockMeasure S
-  letI : Measure.IsHaarMeasure μS :=
-    V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockMeasure_isHaarMeasure S
-  let W : Set (V.CliffordGeneralSpinHorizontalGenuinePrincipalBlock S) :=
-    iS ⁻¹' U
-  have hWopen : IsOpen W := hU.preimage continuous_subtype_val
-  have hWne : W.Nonempty := ⟨⟨x, hxS⟩, hxU⟩
-  have hWsub : iS '' W ⊆ U := Set.image_preimage_subset iS U
-  exact ne_of_gt <| calc
-    0 < μS W := hWopen.measure_pos μS hWne
-    _ = V.finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure (iS '' W) := by
-      rw [←
-        (V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion_measurableEmbedding
-          S).comap_apply,
-        V.finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure_comap_genuineBlock]
-    _ ≤ V.finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure U :=
-      measure_mono hWsub
+  exact isOpenPosMeasure_of_comap_indexed_open_cover _ _
+    (V.isOpen_cliffordGeneralSpinHorizontalGenuinePrincipalBlock)
+    (V.exists_mem_cliffordGeneralSpinHorizontalGenuinePrincipalBlock)
+    (fun S => (haar_comap_genuineBlock V S).toIsOpenPosMeasure)
 
 /-- The directed finite-adelic horizontal measure is Haar at its explicit
 coherent block scale. -/

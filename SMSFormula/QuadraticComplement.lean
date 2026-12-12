@@ -1,5 +1,6 @@
 import SMSFormula.QuadraticReflection
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+import Mathlib.LinearAlgebra.Matrix.BilinearForm
 import Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 /-!

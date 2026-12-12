@@ -268,32 +268,4 @@ def specialFormPreservingSmoothRealFormCongruenceTransitionDeterminant
     (specialFormPreservingSmoothRealFormCongruenceTransitionDerivative
       F F' hF hdet hF' hdet' c x).toLinearMap
 
-/-- The positive-diagonal transition derivative. -/
-abbrev positiveDiagonalSmoothRealFormCongruenceTransitionDerivative
-    (d : Fin n → ℚ) (hd : ∀ i, 0 < d i) :=
-  specialFormPreservingSmoothRealFormCongruenceTransitionDerivative
-    (Matrix.diagonal d) 1
-    (positiveDiagonalForm_isSymm d)
-    (positiveDiagonalForm_det_ne_zero d hd)
-    identityRationalForm_isSymm identityRationalForm_det_ne_zero
-    (positiveDiagonalRealFormCongruenceData d hd)
-
-/-- The positive-diagonal transition has the specialized complete
-derivative on its exact overlap. -/
-theorem hasFDerivAt_positiveDiagonalSmoothRealFormCongruenceAmbientTransition
-    (d : Fin n → ℚ) (hd : ∀ i, 0 < d i)
-    (x : (skewAdjointMatricesLieSubalgebra
-      ((Matrix.diagonal d).map (algebraMap ℚ ℝ))).toSubmodule)
-    (hx : x ∈
-      positiveDiagonalSmoothRealFormCongruenceAmbientSourceOverlapSet d hd) :
-    HasFDerivAt
-      (positiveDiagonalSmoothRealFormCongruenceAmbientTransition d hd)
-      (positiveDiagonalSmoothRealFormCongruenceTransitionDerivative d hd x) x :=
-  hasFDerivAt_specialFormPreservingSmoothRealFormCongruenceAmbientTransition
-    (Matrix.diagonal d) 1
-    (positiveDiagonalForm_isSymm d)
-    (positiveDiagonalForm_det_ne_zero d hd)
-    identityRationalForm_isSymm identityRationalForm_det_ne_zero
-    (positiveDiagonalRealFormCongruenceData d hd) x hx
-
 end PositiveDefiniteIntegralLattice

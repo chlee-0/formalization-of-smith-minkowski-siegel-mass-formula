@@ -105,30 +105,6 @@ theorem
     L.localPadicSpecialOrthogonalDifferentialDensityOrdinaryReductionRangeToQuotientFamily_apply_lift
       p Y
 
-private theorem nat_card_eq_sum_natCard_fiber
-    {α β : Type*} [Fintype α] [Fintype β] (f : α → β) :
-    Nat.card α = ∑ b : β, Nat.card {a : α // f a = b} := by
-  classical
-  rw [Nat.card_eq_fintype_card]
-  have hcard :
-      Fintype.card α =
-        ∑ b : β, ((Finset.univ : Finset α).filter fun a => f a = b).card := by
-    simpa only [Finset.card_univ, Finset.mem_univ, true_implies] using
-      (Finset.card_eq_sum_card_fiberwise
-        (s := (Finset.univ : Finset α))
-        (t := (Finset.univ : Finset β))
-        (f := f)
-        (by intro a _ha; simp))
-  calc
-    Fintype.card α =
-        ∑ b : β, ((Finset.univ : Finset α).filter fun a => f a = b).card :=
-      hcard
-    _ = ∑ b : β, Nat.card {a : α // f a = b} := by
-      apply Finset.sum_congr rfl
-      intro b _hb
-      rw [Nat.card_eq_fintype_card]
-      simp [Fintype.card_subtype]
-
 /-- The ordinary reduction range is the exact finite sum of the fibers over
 the associated-bilinear quotient family at the selected density depth. -/
 theorem
@@ -146,10 +122,9 @@ theorem
             L.localPadicSpecialOrthogonalDifferentialDensityOrdinaryReductionRangeToQuotientFamily
                 p u = Y} := by
   classical
-  exact
-    nat_card_eq_sum_natCard_fiber
-      (L.localPadicSpecialOrthogonalDifferentialDensityOrdinaryReductionRangeToQuotientFamily
-        p)
+  rw [Nat.card_congr (Equiv.sigmaFiberEquiv
+    (L.localPadicSpecialOrthogonalDifferentialDensityOrdinaryReductionRangeToQuotientFamily p)).symm,
+    Nat.card_sigma]
 
 /-- At the selected corrected density depth, every reduction-to-source fiber
 is bounded by the full discriminant-controlled denominator fiber. -/

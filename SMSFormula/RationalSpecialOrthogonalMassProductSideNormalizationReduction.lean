@@ -27,37 +27,6 @@ namespace PositiveDefiniteIntegralLattice
 
 variable {n : ℕ}
 
-/-- The real Schulze--Pillot product side maps to the literal product of its
-positive archimedean factor and cutoff limit. -/
-theorem ENNReal_ofReal_massFormulaProductSide
-    (L : PositiveDefiniteIntegralLattice n) (P : ℝ) :
-    ENNReal.ofReal (massFormulaProductSide L P) =
-      ENNReal.ofReal (archimedeanMassFactor n) *
-        ENNReal.ofReal P := by
-  unfold massFormulaProductSide
-  rw [ENNReal.ofReal_mul (archimedeanMassFactor_pos n).le]
-
-/-- The cutoff limit is the local-correction product times the named finite
-inverse volume.  Cancellation uses only the proved nonzero finite correction
-product. -/
-theorem ENNReal_ofReal_eq_localCorrectionFiniteProduct_mul_finiteStabilizerInverseVolume
-    (L : PositiveDefiniteIntegralLattice n) (P : ℝ) :
-    ENNReal.ofReal P =
-      L.localPadicSpecialOrthogonalDifferentialLocalCorrectionFiniteProduct *
-        L.localPadicSpecialOrthogonalDifferentialFiniteStabilizerInverseVolume
-          P := by
-  let C : ℝ≥0∞ :=
-    L.localPadicSpecialOrthogonalDifferentialLocalCorrectionFiniteProduct
-  let p : ℝ≥0∞ := ENNReal.ofReal P
-  change p = C * (C⁻¹ * p)
-  calc
-    p = 1 * p := by rw [one_mul]
-    _ = (C * C⁻¹) * p := by
-      rw [ENNReal.mul_inv_cancel
-        L.localPadicSpecialOrthogonalDifferentialLocalCorrectionFiniteProduct_ne_zero
-        L.localPadicSpecialOrthogonalDifferentialLocalCorrectionFiniteProduct_ne_top]
-    _ = C * (C⁻¹ * p) := by rw [mul_assoc]
-
 /-- The desired product-side comparison is equivalent to one exact global
 real/finite differential normalization identity. -/
 theorem ENNReal_ofReal_massFormulaProductSide_eq_inv_realDifferentialMass_iff

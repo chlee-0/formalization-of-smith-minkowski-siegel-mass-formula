@@ -118,14 +118,6 @@ noncomputable def fullAdelicCliffordGeneralSpinReferenceHaarMeasurableWeilData :
     (fun f hf =>
       V.lintegral_generalSpinReferenceHaar_restrict_leftPeriodize_eq_lintegral f hf)
 
-/-- The certified reference quotient measure is literally the pushforward of
-reference Haar restricted to the chosen measurable fundamental domain. -/
-theorem fullAdelicCliffordGeneralSpinReferenceHaarMeasurableWeilData_quotientMeasure :
-    V.fullAdelicCliffordGeneralSpinReferenceHaarMeasurableWeilData.quotientMeasure =
-      V.fullAdelicCliffordGeneralSpinReferenceFundamentalDomainQuotientMeasure
-        V.fullAdelicCliffordGeneralSpinMeasurableFundamentalDomain :=
-  rfl
-
 /-- Its total reference quotient volume is the reference Haar mass of the
 chosen fundamental domain.  No value is assigned to this mass. -/
 theorem fullAdelicCliffordGeneralSpinReferenceQuotientVolume_eq_domainMass :

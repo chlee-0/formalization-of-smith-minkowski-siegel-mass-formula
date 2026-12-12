@@ -208,37 +208,9 @@ theorem finiteAdelicCliffordSpinCandidateCoherentGroupMeasure_comap_genuineBlock
           S) =
       V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockMeasure
         S := by
-  apply Measure.ext
-  intro s hs
-  let iS :=
-    V.finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlockInclusionHom
-      S
-  have hiS : MeasurableEmbedding iS :=
-    V.finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlockInclusion_measurableEmbedding
-      S
-  rw [hiS.comap_apply]
   unfold finiteAdelicCliffordSpinCandidateCoherentGroupMeasure
-  rw [Measure.directedSup_apply _ _ (hiS.measurableSet_image.mpr hs)]
-  apply le_antisymm
-  · apply iSup_le
-    intro T
-    let U := S ∪ T
-    calc
-      V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockAmbientMeasure
-          T (iS '' s) ≤
-        V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockAmbientMeasure
-          U (iS '' s) :=
-        V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockAmbientMeasure_mono
-          Finset.subset_union_right (iS '' s)
-      _ =
-        V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockMeasure
-          S s :=
-        V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockAmbientMeasure_apply_image_of_subset
-          Finset.subset_union_left s
-  · exact le_iSup_of_le S
-      (le_of_eq
-        (V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockAmbientMeasure_apply_image
-          S s).symm)
+  exact Measure.comap_directedSup_eq_of_apply_image _ _ (V.finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlockInclusion_measurableEmbedding S) S _
+    fun _ hT s => V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockAmbientMeasure_apply_image_of_subset hT s
 
 /-- Restriction of the directed measure to the image of a genuine block is
 the ambient pushforward of that block's coherent measure. -/
@@ -289,156 +261,36 @@ private theorem
           T) ≤
       V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockAmbientMeasure
         (S ∪ T) := by
-  let U := S ∪ T
-  let i :=
-    V.finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlockTransitionHom
-      T U Finset.subset_union_right
   let gU :
-      V.FiniteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlock U :=
-    ⟨g,
-      V.finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlock_mono
-        Finset.subset_union_left hg⟩
-  let μT :=
-    V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockMeasure
-      T
-  let μU :=
-    V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockMeasure
-      U
-  let valT :=
-    V.finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlockInclusionHom
-      T
-  let valU :=
-    V.finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlockInclusionHom
-      U
-  let leftG :
-      V.FiniteAdelicCliffordSpinCandidateGroup →
-        V.FiniteAdelicCliffordSpinCandidateGroup :=
-    fun a => g * a
-  let leftGU :
-      V.FiniteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlock U →
-        V.FiniteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlock U :=
-    fun a => gU * a
-  have hi : MeasurableEmbedding i :=
-    V.finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlockTransition_measurableEmbedding
-      T U Finset.subset_union_right
-  have hmapi : Measure.map i μT ≤ μU := by
-    rw [
-      V.map_finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockMeasure_transition
-        T U Finset.subset_union_right]
+      V.FiniteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlock (S ∪ T) :=
+    ⟨g, V.finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlock_mono Finset.subset_union_left hg⟩
+  have hmapi : Measure.map
+      (V.finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlockTransitionHom T (S ∪ T)
+        Finset.subset_union_right)
+      (V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockMeasure T) ≤
+      V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockMeasure (S ∪ T) := by
+    rw [V.map_finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockMeasure_transition
+      T (S ∪ T) Finset.subset_union_right]
     exact Measure.restrict_le_self
-  have hleftG : Measurable leftG :=
-    measurable_const_mul g
-  have hleftGU : Measurable leftGU :=
-    measurable_const_mul gU
   unfold
     finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockAmbientMeasure
-  change Measure.map leftG (Measure.map valT μT) ≤
-    Measure.map valU μU
-  calc
-    Measure.map leftG (Measure.map valT μT) =
-        Measure.map valU (Measure.map leftGU (Measure.map i μT)) := by
-      rw [
-        Measure.map_map hleftG
-          (V.continuous_finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlockInclusionHom
-            T).measurable,
-        Measure.map_map hleftGU hi.measurable,
-        Measure.map_map
-          (V.continuous_finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlockInclusionHom
-            U).measurable
-          (hleftGU.comp hi.measurable)]
-      apply congrArg (fun f => Measure.map f μT)
-      funext a
-      rfl
-    _ ≤ Measure.map valU (Measure.map leftGU μU) := by
-      exact Measure.map_mono
-        (Measure.map_mono hmapi hleftGU)
-        (V.continuous_finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlockInclusionHom
-          U).measurable
-    _ = Measure.map valU μU := by
-      rw [Measure.IsMulLeftInvariant.map_mul_left_eq_self gU]
-
-/-- Left translation sends the directed measure below itself. -/
-theorem finiteAdelicCliffordSpinCandidateCoherentGroupMeasure_map_mul_left_le
-    (V : RationalQuadraticSpaceMatrix n)
-    (g : V.FiniteAdelicCliffordSpinCandidateGroup) :
-    Measure.map (fun a => g * a)
-        V.finiteAdelicCliffordSpinCandidateCoherentGroupMeasure ≤
-      V.finiteAdelicCliffordSpinCandidateCoherentGroupMeasure := by
-  obtain ⟨S, hg⟩ :=
-    V.exists_mem_finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlock
-      g
-  apply Measure.le_iff.2
-  intro A hA
-  have hleft : Measurable
-      (fun a : V.FiniteAdelicCliffordSpinCandidateGroup => g * a) :=
-    measurable_const_mul g
-  rw [Measure.map_apply hleft hA]
-  unfold finiteAdelicCliffordSpinCandidateCoherentGroupMeasure
-  rw [
-    Measure.directedSup_apply _ _ (hleft hA),
-    Measure.directedSup_apply _ _ hA]
-  apply iSup_le
-  intro T
-  calc
-    V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockAmbientMeasure
-        T ((fun a => g * a) ⁻¹' A) =
-      Measure.map (fun a => g * a)
-        (V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockAmbientMeasure
-          T) A := by
-      rw [Measure.map_apply hleft hA]
-    _ ≤
-      V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockAmbientMeasure
-        (S ∪ T) A :=
-      V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockAmbientMeasure_map_mul_left_le
-        g S hg T A
-    _ ≤
-      ⨆ U,
-        V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockAmbientMeasure
-          U A :=
-      le_iSup
-        (fun U =>
-          V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockAmbientMeasure
-            U A)
-        (S ∪ T)
+  exact Measure.map_map_le_of_transition
+    (V.finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlockTransition_measurableEmbedding T (S ∪ T)
+      Finset.subset_union_right).measurable
+    (V.continuous_finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlockInclusionHom T).measurable
+    (V.continuous_finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlockInclusionHom (S ∪ T)).measurable
+    (measurable_const_mul g) (measurable_const_mul gU) rfl hmapi
+    (Measure.IsMulLeftInvariant.map_mul_left_eq_self gU)
 
 /-- The directed finite-adelic Spin measure is globally left invariant. -/
 instance finiteAdelicCliffordSpinCandidateCoherentGroupMeasure_isMulLeftInvariant
     (V : RationalQuadraticSpaceMatrix n) :
     Measure.IsMulLeftInvariant
       V.finiteAdelicCliffordSpinCandidateCoherentGroupMeasure := by
-  constructor
-  intro g
-  apply le_antisymm
-  · exact
-      V.finiteAdelicCliffordSpinCandidateCoherentGroupMeasure_map_mul_left_le g
-  · let leftG :
-        V.FiniteAdelicCliffordSpinCandidateGroup →
-          V.FiniteAdelicCliffordSpinCandidateGroup :=
-      fun a => g * a
-    let leftGInv :
-        V.FiniteAdelicCliffordSpinCandidateGroup →
-          V.FiniteAdelicCliffordSpinCandidateGroup :=
-      fun a => g⁻¹ * a
-    have hleftG : Measurable leftG :=
-      measurable_const_mul g
-    have hleftGInv : Measurable leftGInv :=
-      measurable_const_mul g⁻¹
-    calc
-      V.finiteAdelicCliffordSpinCandidateCoherentGroupMeasure =
-          Measure.map leftG
-            (Measure.map leftGInv
-              V.finiteAdelicCliffordSpinCandidateCoherentGroupMeasure) := by
-        rw [Measure.map_map hleftG hleftGInv]
-        have hfun : leftG ∘ leftGInv = id := by
-          funext a
-          simp [leftG, leftGInv]
-        rw [hfun, Measure.map_id]
-      _ ≤ Measure.map leftG
-          V.finiteAdelicCliffordSpinCandidateCoherentGroupMeasure :=
-        Measure.map_mono
-          (V.finiteAdelicCliffordSpinCandidateCoherentGroupMeasure_map_mul_left_le
-            g⁻¹)
-          hleftG
+  unfold finiteAdelicCliffordSpinCandidateCoherentGroupMeasure
+  refine Measure.directedSup_isMulLeftInvariant _ _ fun g T => ?_
+  obtain ⟨S, hg⟩ := V.exists_mem_finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlock g
+  exact ⟨S ∪ T, V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockAmbientMeasure_map_mul_left_le g S hg T⟩
 
 /-! ## Nontriviality without a mass-one normalization -/
 

@@ -1,6 +1,7 @@
 import SMSFormula.RationalIdeleDifferentialBlockHaar
 import SMSFormula.RationalIdeleDifferentialHaar
 import SMSFormula.RationalAdeleAdditiveMeasure
+import SMSFormula.MeasureOpenCover
 
 /-!
 # Haar regularity and exact normalization of differential finite ideles
@@ -106,62 +107,37 @@ noncomputable instance rationalFiniteIdeleSecondCountableTopology_differential :
     inferInstance
   exact Units.isEmbedding_embedProduct.secondCountableTopology
 
+private theorem haar_comap_genuineBlock
+    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
+    Measure.IsHaarMeasure (rationalFiniteIdeleDifferentialDirectedMeasure.comap
+      (Subtype.val : RationalIdeleDifferentialGenuinePrincipalBlock S → _)) := by
+  change Measure.IsHaarMeasure (rationalFiniteIdeleDifferentialDirectedMeasure.comap
+    (rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion S))
+  rw [rationalFiniteIdeleDifferentialDirectedMeasure_comap_genuineBlock]
+  exact rationalIdeleDifferentialGenuinePrincipalBlockMeasure_isHaarMeasure S
+
 /-- Exact recovery on the open Haar blocks makes the directed differential
 measure locally finite. -/
 instance rationalFiniteIdeleDifferentialDirectedMeasure_isLocallyFinite :
     IsLocallyFiniteMeasure rationalFiniteIdeleDifferentialDirectedMeasure := by
-  constructor
-  intro x
-  obtain ⟨S, hxS⟩ :=
-    exists_mem_rationalIdeleDifferentialGenuinePrincipalBlock x
-  let iS := rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion S
-  let xS : RationalIdeleDifferentialGenuinePrincipalBlock S := ⟨x, hxS⟩
-  let muS := rationalIdeleDifferentialGenuinePrincipalBlockMeasure S
-  letI : LocallyCompactSpace
-      (RationalIdeleDifferentialGenuinePrincipalBlock S) :=
-    (isOpen_isRationalIdeleDifferentialGenuinePrincipalBlock S)
-      |>.locallyCompactSpace
-  letI : Measure.IsHaarMeasure muS :=
-    rationalIdeleDifferentialGenuinePrincipalBlockMeasure_isHaarMeasure S
-  letI : IsLocallyFiniteMeasure muS := by infer_instance
-  obtain ⟨U, hxU, hUopen, hUfinite⟩ := muS.exists_isOpen_measure_lt_top xS
-  refine ⟨iS '' U, ?_, ?_⟩
-  · have hiSOpen : IsOpenEmbedding iS :=
-      (isOpen_isRationalIdeleDifferentialGenuinePrincipalBlock S)
-        |>.isOpenEmbedding_subtypeVal
-    exact (hiSOpen.isOpenMap U hUopen).mem_nhds ⟨xS, hxU, rfl⟩
-  · rw [←
-      (rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion_measurableEmbedding
-        S).comap_apply,
-      rationalFiniteIdeleDifferentialDirectedMeasure_comap_genuineBlock]
-    exact hUfinite
+  refine isLocallyFiniteMeasure_of_comap_indexed_open_cover _ _
+    (isOpen_isRationalIdeleDifferentialGenuinePrincipalBlock)
+    (exists_mem_rationalIdeleDifferentialGenuinePrincipalBlock) ?_
+  intro S
+  letI : LocallyCompactSpace (RationalIdeleDifferentialGenuinePrincipalBlock S) :=
+    (isOpen_isRationalIdeleDifferentialGenuinePrincipalBlock S).locallyCompactSpace
+  letI := haar_comap_genuineBlock S
+  exact inferInstanceAs (IsLocallyFiniteMeasure (rationalFiniteIdeleDifferentialDirectedMeasure.comap
+    (Subtype.val : RationalIdeleDifferentialGenuinePrincipalBlock S → _)))
 
 /-- The directed differential measure is positive on every nonempty open
 set. -/
 theorem rationalFiniteIdeleDifferentialDirectedMeasure_isOpenPosMeasure :
     Measure.IsOpenPosMeasure rationalFiniteIdeleDifferentialDirectedMeasure := by
-  constructor
-  intro U hU hUne
-  obtain ⟨x, hxU⟩ := hUne
-  obtain ⟨S, hxS⟩ :=
-    exists_mem_rationalIdeleDifferentialGenuinePrincipalBlock x
-  let iS := rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion S
-  let muS := rationalIdeleDifferentialGenuinePrincipalBlockMeasure S
-  letI : Measure.IsHaarMeasure muS :=
-    rationalIdeleDifferentialGenuinePrincipalBlockMeasure_isHaarMeasure S
-  let W : Set (RationalIdeleDifferentialGenuinePrincipalBlock S) := iS ⁻¹' U
-  have hWopen : IsOpen W := hU.preimage continuous_subtype_val
-  have hWne : W.Nonempty := ⟨⟨x, hxS⟩, hxU⟩
-  have hWsub : iS '' W ⊆ U := Set.image_preimage_subset iS U
-  exact ne_of_gt <| calc
-    0 < muS W := hWopen.measure_pos muS hWne
-    _ = rationalFiniteIdeleDifferentialDirectedMeasure (iS '' W) := by
-      rw [←
-        (rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion_measurableEmbedding
-          S).comap_apply,
-        rationalFiniteIdeleDifferentialDirectedMeasure_comap_genuineBlock]
-    _ ≤ rationalFiniteIdeleDifferentialDirectedMeasure U :=
-      measure_mono hWsub
+  exact isOpenPosMeasure_of_comap_indexed_open_cover _ _
+    (isOpen_isRationalIdeleDifferentialGenuinePrincipalBlock)
+    (exists_mem_rationalIdeleDifferentialGenuinePrincipalBlock)
+    (fun S => (haar_comap_genuineBlock S).toIsOpenPosMeasure)
 
 /-- The directed differential finite-idele measure is Haar at its coherent
 cylinder scale. -/

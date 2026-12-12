@@ -71,68 +71,18 @@ theorem hasFDerivAt_padicCayleyInverseMatrix_product
       (padicCayleyInverseMatrix (ι := ι) p)
       (padicCayleyInverseProductDerivative p g)
       g := by
-  letI : CompleteSpace (Matrix ι ι ℚ_[p]) :=
-    FiniteDimensional.complete ℚ_[p] _
-  change IsUnit (g + 1) at hg
   let I := ContinuousLinearMap.id ℚ_[p] (Matrix ι ι ℚ_[p])
-  have hden :
-      HasFDerivAt
-        (fun y : Matrix ι ι ℚ_[p] ↦ y + 1) I g := by
-    simpa only [I] using
-      (hasFDerivAt_id (𝕜 := ℚ_[p]) g).add_const
-        (1 : Matrix ι ι ℚ_[p])
-  have hnum :
-      HasFDerivAt
-        (fun y : Matrix ι ι ℚ_[p] ↦ y - 1) I g := by
-    simpa only [I] using
-      (hasFDerivAt_id (𝕜 := ℚ_[p]) g).sub_const
-        (1 : Matrix ι ι ℚ_[p])
-  have hinverseAtDenominator :
-      HasFDerivAt
-        (Ring.inverse :
-          Matrix ι ι ℚ_[p] → Matrix ι ι ℚ_[p])
-        (-ContinuousLinearMap.mulLeftRight ℚ_[p]
-          (Matrix ι ι ℚ_[p]) (g + 1)⁻¹ (g + 1)⁻¹)
-        (g + 1) := by
-    have hunitInv :
-        (↑hg.unit⁻¹ : Matrix ι ι ℚ_[p]) = (g + 1)⁻¹ := by
-      rw [Matrix.coe_units_inv, hg.unit_spec]
-    simpa only [hg.unit_spec, hunitInv] using
-      (hasFDerivAt_ringInverse (𝕜 := ℚ_[p]) hg.unit)
-  have hinverse :
-      HasFDerivAt
-        (fun y : Matrix ι ι ℚ_[p] ↦ Ring.inverse (y + 1))
-        ((-ContinuousLinearMap.mulLeftRight ℚ_[p]
-          (Matrix ι ι ℚ_[p]) (g + 1)⁻¹ (g + 1)⁻¹).comp I)
-        g := by
-    simpa only [Function.comp_apply] using
-      hinverseAtDenominator.comp g hden
-  have hproduct := hinverse.mul' hnum
+  have hden : HasFDerivAt (fun y : Matrix ι ι ℚ_[p] ↦ y + 1) I g :=
+    (hasFDerivAt_id (𝕜 := ℚ_[p]) g).add_const (1 : Matrix ι ι ℚ_[p])
+  have hnum : HasFDerivAt (fun y : Matrix ι ι ℚ_[p] ↦ y - 1) I g :=
+    (hasFDerivAt_id (𝕜 := ℚ_[p]) g).sub_const (1 : Matrix ι ι ℚ_[p])
+  have hinv := (hasFDerivAt_padicMatrixInv p (g + 1) hg).comp g hden
   change HasFDerivAt
     (fun y : Matrix ι ι ℚ_[p] ↦ (y + 1)⁻¹ * (y - 1))
     (padicCayleyInverseProductDerivative p g)
     g
-  simp_rw [nonsing_inv_eq_ringInverse]
-  change HasFDerivAt
-    (fun y : Matrix ι ι ℚ_[p] ↦
-      Ring.inverse (y + 1) * (y - 1))
-    _ g at hproduct
-  rw [← nonsing_inv_eq_ringInverse] at hproduct
-  simpa only [padicCayleyInverseProductDerivative, I] using hproduct
-
-private theorem padicCayleyInverseDerivative_algebra
-    (p : ℕ) [Fact (Nat.Prime p)] (A B H T : Matrix ι ι ℚ_[p])
-    (hsub : 1 - A * B = A * T)
-    (hcomm : Commute T (A * H * A))
-    (hsmul : T * (A * H * A) = 2 • (A * H * A)) :
-    A * H + (-(A * H * A)) * B = 2 • (A * H * A) := by
-  calc
-    A * H + (-(A * H * A)) * B =
-        (A * H) * (1 - A * B) := by noncomm_ring
-    _ = (A * H) * (A * T) := by rw [hsub]
-    _ = (A * H * A) * T := by noncomm_ring
-    _ = T * (A * H * A) := hcomm.eq.symm
-    _ = 2 • (A * H * A) := hsmul
+  simpa only [Function.comp_apply, padicCayleyInverseProductDerivative, I] using
+    hinv.mul' hnum
 
 /-- On the inverse domain, the direct product derivative is the closed
 two-sided derivative with scalar factor `2`. -/
@@ -145,16 +95,18 @@ theorem padicCayleyInverseProductDerivative_eq
   intro H
   rw [padicCayleyInverseProductDerivative_apply,
     padicCayleyInverseDerivative_apply]
-  have hsub := one_sub_padicCayleyInverseMatrix p g hg
-  apply padicCayleyInverseDerivative_algebra p
-    (A := (g + 1)⁻¹) (B := g - 1)
-    (T := padicCayleyTwoMatrix (ι := ι) p)
-  · exact hsub
-  · exact Matrix.scalar_commute (n := ι) (2 : ℚ_[p])
-      (fun r ↦ mul_comm 2 r) ((g + 1)⁻¹ * H * (g + 1)⁻¹)
-  · rw [padicCayleyTwoMatrix, Matrix.scalar_apply]
-    exact (Matrix.smul_eq_diagonal_mul
-      ((g + 1)⁻¹ * H * (g + 1)⁻¹) (2 : ℚ_[p])).symm
+  let A := (g + 1)⁻¹
+  change A * H + (-(A * H * A)) * (g - 1) = 2 • (A * H * A)
+  have hsub : 1 - A * (g - 1) = (2 : ℚ_[p]) • A := by
+    have h := one_sub_padicCayleyInverseMatrix p g hg
+    change 1 - A * (g - 1) = A * padicCayleyTwoMatrix (ι := ι) p at h
+    simpa only [padicCayleyTwoMatrix, Matrix.scalar_apply,
+      ← Matrix.smul_eq_mul_diagonal] using h
+  calc
+    A * H + (-(A * H * A)) * (g - 1) = (A * H) * (1 - A * (g - 1)) := by noncomm_ring
+    _ = 2 • (A * H * A) := by
+      rw [hsub, Matrix.mul_smul]
+      rfl
 
 /-- The ambient inverse Cayley map has the explicit two-sided inverse
 denominator derivative at every point of its inverse domain. -/
@@ -277,29 +229,6 @@ theorem hasFDerivAt_padicCayleyRelativeTransitionMatrix
       (W * Matrix.padicCayleyForwardMatrix p X) hrelative).comp X
         (hasFDerivAt_padicCayleyRelativeTarget p W X hX)
 
-/-- Pointwise action of the ambient relative transition derivative. -/
-theorem padicCayleyRelativeTransitionDerivative_apply
-    (p : ℕ) [Fact (Nat.Prime p)]
-    (W X H : Matrix (Fin n) (Fin n) ℚ_[p]) :
-    padicCayleyRelativeTransitionDerivative p W X H =
-      2 •
-        (((W * Matrix.padicCayleyForwardMatrix p X) + 1)⁻¹ *
-          (W * (2 •
-            ((1 - X)⁻¹ * H * (1 - X)⁻¹))) *
-          ((W * Matrix.padicCayleyForwardMatrix p X) + 1)⁻¹) := by
-  change
-    2 •
-        (((W * Matrix.padicCayleyForwardMatrix p X) + 1)⁻¹ *
-          (W * (2 •
-            ((1 - X)⁻¹ * H * (1 - X)⁻¹)) * 1) *
-          ((W * Matrix.padicCayleyForwardMatrix p X) + 1)⁻¹) =
-      2 •
-        (((W * Matrix.padicCayleyForwardMatrix p X) + 1)⁻¹ *
-          (W * (2 •
-            ((1 - X)⁻¹ * H * (1 - X)⁻¹))) *
-          ((W * Matrix.padicCayleyForwardMatrix p X) + 1)⁻¹)
-  rw [mul_one]
-
 /-- Pointwise, the exact forward overlap transition is the ambient relative
 transition for the matrix `d⁻¹c`. -/
 theorem skewAdjointPadicCayleyTranslatedSourceOverlapTransition_eq_relativeTransition
@@ -341,47 +270,5 @@ theorem hasFDerivAt_skewAdjointPadicCayleyTranslatedSourceOverlapTransition
     exact
       (mem_skewAdjointPadicCayleyTranslatedSourceOverlapSet_iff_relative_inverseDomain
         F p hF c d X.1).mp X.2
-
-/-- Pointwise, the inverse exact overlap transition is the ambient relative
-transition for `c⁻¹d`. -/
-theorem skewAdjointPadicCayleyTranslatedSourceOverlapTransition_symm_eq_relativeTransition
-    (F : Matrix (Fin n) (Fin n) ℚ) (p : ℕ) [Fact (Nat.Prime p)]
-    (hF : F.det ≠ 0)
-    (c d : specialFormPreservingMatrixSubgroup
-      (F.map (algebraMap ℚ ℚ_[p])))
-    (X : skewAdjointPadicCayleyTranslatedSourceOverlap F p hF d c) :
-    (((skewAdjointPadicCayleyTranslatedSourceOverlapTransitionHomeomorph
-        F p hF c d).symm X).1.1 :
-          Matrix (Fin n) (Fin n) ℚ_[p]) =
-      padicCayleyRelativeTransitionMatrix p
-        (((c⁻¹ * d).1.1.1 : Matrix (Fin n) (Fin n) ℚ_[p]))
-        (X.1.1 : Matrix (Fin n) (Fin n) ℚ_[p]) := by
-  exact
-    skewAdjointPadicCayleyTranslatedSourceOverlapTransition_symm_eq_inverse_mul_cayley
-      F p hF c d X
-
-/-- At every exact inverse overlap point, the ambient relative transition for
-`c⁻¹d` has the chain-rule derivative. -/
-theorem hasFDerivAt_skewAdjointPadicCayleyTranslatedSourceOverlapTransition_symm
-    (F : Matrix (Fin n) (Fin n) ℚ) (p : ℕ) [Fact (Nat.Prime p)]
-    (hF : F.det ≠ 0)
-    (c d : specialFormPreservingMatrixSubgroup
-      (F.map (algebraMap ℚ ℚ_[p])))
-    (X : skewAdjointPadicCayleyTranslatedSourceOverlap F p hF d c) :
-    HasFDerivAt
-      (padicCayleyRelativeTransitionMatrix p
-        (((c⁻¹ * d).1.1.1 : Matrix (Fin n) (Fin n) ℚ_[p])))
-      (padicCayleyRelativeTransitionDerivative p
-        (((c⁻¹ * d).1.1.1 : Matrix (Fin n) (Fin n) ℚ_[p]))
-        (X.1.1 : Matrix (Fin n) (Fin n) ℚ_[p]))
-      (X.1.1 : Matrix (Fin n) (Fin n) ℚ_[p]) := by
-  apply hasFDerivAt_padicCayleyRelativeTransitionMatrix
-  · exact X.1.2
-  · rw [←
-      skewAdjointPadicCayleyTranslatedRelativeTargetMatrix_eq_mul_cayley
-        F p hF d c X.1]
-    exact
-      (mem_skewAdjointPadicCayleyTranslatedSourceOverlapSet_iff_relative_inverseDomain
-        F p hF d c X.1).mp X.2
 
 end PositiveDefiniteIntegralLattice

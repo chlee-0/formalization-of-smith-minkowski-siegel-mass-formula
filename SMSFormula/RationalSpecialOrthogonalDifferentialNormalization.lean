@@ -68,16 +68,6 @@ theorem measure_ne_zero
 
 end InvariantDifferentialAdeleCoordinateNormalization
 
-/-- The rational invariant differential evaluates to one on its
-defining skew-adjoint basis.  This is the algebraic half of the coordinate
-normalization certificate. -/
-@[simp]
-theorem invariantTopDifferential_apply_fixedBasis
-    (V : RationalQuadraticSpaceMatrix n) :
-    V.invariantTopDifferential
-      (Matrix.skewAdjointFinBasis V.pairingMatrix) = 1 := by
-  exact (Matrix.skewAdjointFinBasis V.pairingMatrix).det_self
-
 /-- The canonical additive adelic coordinate measure attached to the fixed
 rational invariant differential. -/
 noncomputable def invariantDifferentialAdeleCoordinateNormalization
@@ -98,15 +88,5 @@ theorem invariantDifferentialAdeleCoordinateNormalization_measure
       PositiveDefiniteIntegralLattice.rationalAdeleCoordinateAddHaarMeasure
         (Module.finrank ℚ V.skewAdjointTangent) :=
   rfl
-
-/-- Unit parallelotope normalization rules out every nontrivial common
-rescaling of the canonical differential coordinate measure. -/
-theorem invariantDifferentialAdeleCoordinateMeasure_smul_normalized_iff
-    (V : RationalQuadraticSpaceMatrix n) (c : ENNReal) :
-    (c • V.invariantDifferentialAdeleCoordinateNormalization.measure)
-        V.invariantDifferentialAdeleStandardParallelotope = 1 ↔
-      c = 1 :=
-  PositiveDefiniteIntegralLattice.rationalAdeleCoordinateAddHaarMeasure_smul_normalized_iff
-    (Module.finrank ℚ V.skewAdjointTangent) c
 
 end RationalQuadraticSpaceMatrix

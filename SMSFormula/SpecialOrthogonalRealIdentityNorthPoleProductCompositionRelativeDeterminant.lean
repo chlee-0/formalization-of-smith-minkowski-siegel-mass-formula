@@ -1,3 +1,4 @@
+import SMSFormula.ModuleBasisDeterminantTransport
 import SMSFormula.SpecialOrthogonalRealIdentityNorthPoleProductCompositionBasis
 
 /-!
@@ -18,34 +19,6 @@ open scoped Matrix Matrix.Norms.Operator
 noncomputable section
 
 namespace PositiveDefiniteIntegralLattice
-
-private theorem basis_det_inv
-    {ι E : Type*} [Fintype ι] [DecidableEq ι]
-    [AddCommGroup E] [Module ℝ E]
-    (A D : Module.Basis ι ℝ E) :
-    D.det A = (A.det D)⁻¹ := by
-  rw [← Module.Basis.det_basis A D,
-    ← Module.Basis.det_basis D A]
-  have heq :
-      (A.equiv D (Equiv.refl ι)).symm =
-        D.equiv A (Equiv.refl ι) := by
-    apply LinearEquiv.ext
-    intro x
-    apply (A.equiv D (Equiv.refl ι)).injective
-    simp
-  rw [← heq, ← LinearEquiv.coe_det, LinearEquiv.det_symm]
-  simp
-
-private theorem basis_det_map_both
-    {ι E E' : Type*} [Fintype ι] [DecidableEq ι]
-    [AddCommGroup E] [Module ℝ E]
-    [AddCommGroup E'] [Module ℝ E']
-    (A D : Module.Basis ι ℝ E) (e : E ≃ₗ[ℝ] E') :
-    (A.map e).det (D.map e) = A.det D := by
-  rw [Module.Basis.det_map]
-  congr 1
-  ext i
-  simp
 
 private theorem basis_det_equiv_apply
     {ι E E' : Type*} [Fintype ι] [DecidableEq ι]
@@ -124,9 +97,9 @@ theorem
   have hsecond :
       B.det (T.map R.toLinearEquiv) = A.det T := by
     rw [← hmap]
-    exact basis_det_map_both A T R.toLinearEquiv
+    exact Module.Basis.det_map_map A T R.toLinearEquiv
   change T.det A * B.det (T.map R.toLinearEquiv) = 1
-  rw [hsecond, basis_det_inv T A]
+  rw [hsecond, Module.Basis.det_eq_inv_det T A]
   exact mul_inv_cancel₀
     (identitySpecialOrthogonalNorthPoleProductTransitionDetScalar_ne_zero n)
 

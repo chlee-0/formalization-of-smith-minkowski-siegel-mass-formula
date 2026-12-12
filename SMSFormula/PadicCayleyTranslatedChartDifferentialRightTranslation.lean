@@ -81,31 +81,10 @@ theorem coe_skewAdjointPadicCayleyTranslatedHomeomorph_adjoint
   rw [Matrix.coe_skewAdjointPadicCayleySourceSpecialOrthogonalAdjointHomeomorph_apply]
   rw [Matrix.padicCayleyForwardMatrix_specialOrthogonalAdjoint
     p n F hFsymm hF g X]
-  have hGunit :
-      IsUnit (g.1.1.1 : Matrix (Fin n) (Fin n) ℚ_[p]) :=
-    Units.isUnit g.1.1
-  have hGdet :
-      IsUnit (g.1.1.1 : Matrix (Fin n) (Fin n) ℚ_[p]).det :=
-    (Matrix.isUnit_iff_isUnit_det _).mp hGunit
-  have hGmul :
-      (g.1.1.1 : Matrix (Fin n) (Fin n) ℚ_[p]) *
-          (g.1.1.1 : Matrix (Fin n) (Fin n) ℚ_[p])⁻¹ = 1 :=
-    Matrix.mul_nonsing_inv _ hGdet
-  calc
-    ((c.1.1.1 : Matrix (Fin n) (Fin n) ℚ_[p]) *
-        (g.1.1.1 : Matrix (Fin n) (Fin n) ℚ_[p])) *
-        ((g.1.1.1 : Matrix (Fin n) (Fin n) ℚ_[p])⁻¹ *
-          Matrix.padicCayleyForwardMatrix p
-            (X.1 : Matrix (Fin n) (Fin n) ℚ_[p]) *
-          (g.1.1.1 : Matrix (Fin n) (Fin n) ℚ_[p])) =
-      (c.1.1.1 : Matrix (Fin n) (Fin n) ℚ_[p]) *
-        ((g.1.1.1 : Matrix (Fin n) (Fin n) ℚ_[p]) *
-          (g.1.1.1 : Matrix (Fin n) (Fin n) ℚ_[p])⁻¹) *
-        Matrix.padicCayleyForwardMatrix p
-          (X.1 : Matrix (Fin n) (Fin n) ℚ_[p]) *
-        (g.1.1.1 : Matrix (Fin n) (Fin n) ℚ_[p]) := by
-          noncomm_ring
-    _ = _ := by rw [hGmul]; noncomm_ring
+  have hGdet : IsUnit (g.1.1.1 : Matrix (Fin n) (Fin n) ℚ_[p]).det :=
+    (Matrix.isUnit_iff_isUnit_det _).mp (Units.isUnit g.1.1)
+  simp only [Matrix.mul_assoc]
+  rw [Matrix.mul_nonsing_inv_cancel_left _ _ hGdet]
 
 /-- Right multiplication identifies the exact translated target at `c` with
 the target at `c * g`. -/
@@ -214,21 +193,13 @@ theorem
   let μ := Matrix.skewAdjointPadicCayleySourceDifferentialSubtypeMeasure
     p n F
   change Measure.map R (Measure.map eC μ) = Measure.map eCG μ
-  calc
-    Measure.map R (Measure.map eC μ) = Measure.map (R ∘ eC) μ := by
-      rw [Measure.map_map R.continuous.measurable eC.continuous.measurable]
-    _ = Measure.map (eCG ∘ A) μ := by
-      apply Measure.map_congr
-      filter_upwards [] with X
-      exact
-        padicCayleySpecialOrthogonalTranslatedTargetRightTranslationHomeomorph_chart
-          p n F hFsymm hF c g X
-    _ = Measure.map eCG (Measure.map A μ) := by
-      rw [Measure.map_map eCG.continuous.measurable A.continuous.measurable]
-    _ = Measure.map eCG μ := by
-      rw [
-        Matrix.map_skewAdjointPadicCayleySourceDifferentialSubtypeMeasure_specialOrthogonalAdjoint
-          p n F hFsymm hF g]
+  have hcomm : R ∘ eC = eCG ∘ A :=
+    funext (padicCayleySpecialOrthogonalTranslatedTargetRightTranslationHomeomorph_chart
+      p n F hFsymm hF c g)
+  rw [Measure.map_map R.continuous.measurable eC.continuous.measurable, hcomm,
+    ← Measure.map_map eCG.continuous.measurable A.continuous.measurable,
+    Matrix.map_skewAdjointPadicCayleySourceDifferentialSubtypeMeasure_specialOrthogonalAdjoint
+      p n F hFsymm hF g]
 
 /-- Literal right multiplication transports the ambient corrected chart
 measure at `c` to the ambient corrected chart measure at `c * g`. -/
@@ -246,36 +217,12 @@ theorem
   let R :=
     padicCayleySpecialOrthogonalTranslatedTargetRightTranslationHomeomorph
       p n F hFsymm hF c g
-  let μ :=
-    padicCayleySpecialOrthogonalTranslatedTargetDifferentialMeasure
-      p n F hF c
-  calc
-    Measure.map (Homeomorph.mulRight g)
-        (padicCayleySpecialOrthogonalTranslatedAmbientDifferentialMeasure
-          p n F hF c) =
-        Measure.map ((Homeomorph.mulRight g) ∘ Subtype.val) μ := by
-      rw [padicCayleySpecialOrthogonalTranslatedAmbientDifferentialMeasure,
-        Measure.map_map
-          (Homeomorph.mulRight g).continuous.measurable
-          continuous_subtype_val.measurable]
-    _ = Measure.map (Subtype.val ∘ R) μ := by
-      apply Measure.map_congr
-      filter_upwards [] with y
-      exact
-        (coe_padicCayleySpecialOrthogonalTranslatedTargetRightTranslationHomeomorph_apply
-          p n F hFsymm hF c g y).symm
-    _ = Measure.map Subtype.val (Measure.map R μ) := by
-      symm
-      rw [Measure.map_map continuous_subtype_val.measurable
-        R.continuous.measurable]
-    _ = Measure.map Subtype.val
-        (padicCayleySpecialOrthogonalTranslatedTargetDifferentialMeasure
-          p n F hF (c * g)) := by
-      rw [
-        map_padicCayleySpecialOrthogonalTranslatedTargetDifferentialMeasure_right
-          p n F hFsymm hF c g]
-    _ = padicCayleySpecialOrthogonalTranslatedAmbientDifferentialMeasure
-        p n F hF (c * g) :=
-      rfl
+  have hcomm : Homeomorph.mulRight g ∘ Subtype.val = Subtype.val ∘ R := rfl
+  unfold padicCayleySpecialOrthogonalTranslatedAmbientDifferentialMeasure
+  rw [Measure.map_map (Homeomorph.mulRight g).continuous.measurable
+      continuous_subtype_val.measurable,
+    hcomm, ← Measure.map_map continuous_subtype_val.measurable R.continuous.measurable,
+    map_padicCayleySpecialOrthogonalTranslatedTargetDifferentialMeasure_right
+      p n F hFsymm hF c g]
 
 end PositiveDefiniteIntegralLattice

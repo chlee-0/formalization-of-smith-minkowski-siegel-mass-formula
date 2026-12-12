@@ -1,4 +1,5 @@
 import SMSFormula.RationalQuadraticIsometryGeneralSpinPadicCayleyTargetRecovery
+import SMSFormula.RationalQuadraticIsometryGeneralSpinPadicCayleyTargetDifferentialTransport
 import SMSFormula.RationalCliffordGeneralSpinLocalDifferentialChartMeasure
 
 /-!

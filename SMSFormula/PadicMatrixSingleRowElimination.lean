@@ -112,47 +112,4 @@ def singleFirstRowEntryEliminatedMatrix
       (P.firstRowEliminationTransvection j hj) :
         GL (Fin (d + 1)) ℚ_[p])
 
-theorem singleFirstRowEntryEliminatedMatrix_eq
-    (P : PadicPivot p A) (j : Fin (d + 1)) (hj : j ≠ 0) :
-    P.singleFirstRowEntryEliminatedMatrix j hj =
-      P.firstColumnEliminatedMatrix *
-        Matrix.transvection 0 j
-          (P.firstRowEliminationCoefficient j : ℚ_[p]) := by
-  simp [singleFirstRowEntryEliminatedMatrix,
-    firstRowEliminationTransvection,
-    TransvectionStruct.toGeneralLinearGroup,
-    TransvectionStruct.toMatrix]
-
-@[simp]
-theorem singleFirstRowEntryEliminatedMatrix_zero_apply
-    (P : PadicPivot p A) (j : Fin (d + 1)) (hj : j ≠ 0) :
-    P.singleFirstRowEntryEliminatedMatrix j hj 0 j = 0 := by
-  rw [P.singleFirstRowEntryEliminatedMatrix_eq,
-    Matrix.mul_transvection_apply_same]
-  exact
-    P.firstColumnEliminatedMatrix_add_firstRowCoefficient_mul_pivot j
-
-theorem singleFirstRowEntryEliminatedMatrix_apply_zero
-    (P : PadicPivot p A) (j : Fin (d + 1)) (hj : j ≠ 0)
-    (i : Fin (d + 1)) :
-    P.singleFirstRowEntryEliminatedMatrix j hj i 0 =
-      P.firstColumnEliminatedMatrix i 0 := by
-  rw [P.singleFirstRowEntryEliminatedMatrix_eq,
-    Matrix.mul_transvection_apply_of_ne 0 j i 0 (Ne.symm hj)]
-
-theorem singleFirstRowEntryEliminatedMatrix_apply_zero_of_ne
-    (P : PadicPivot p A) (j : Fin (d + 1)) (hj : j ≠ 0)
-    (i : Fin (d + 1)) (hi : i ≠ 0) :
-    P.singleFirstRowEntryEliminatedMatrix j hj i 0 = 0 := by
-  rw [P.singleFirstRowEntryEliminatedMatrix_apply_zero]
-  exact P.firstColumnEliminatedMatrix_apply_zero_of_ne i hi
-
-@[simp]
-theorem singleFirstRowEntryEliminatedMatrix_zero_zero
-    (P : PadicPivot p A) (j : Fin (d + 1)) (hj : j ≠ 0) :
-    P.singleFirstRowEntryEliminatedMatrix j hj 0 0 =
-      (p : ℚ_[p]) ^ (A P.row P.col).valuation := by
-  rw [P.singleFirstRowEntryEliminatedMatrix_apply_zero]
-  exact P.firstColumnEliminatedMatrix_zero_zero
-
 end Matrix.PadicPivot

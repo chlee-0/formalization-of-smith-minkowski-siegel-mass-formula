@@ -32,16 +32,6 @@ def tailWeightedIdentityGramMatrix {K : Type*} [Field K] :
     finSuccGramBlock 1 (tailWeightedIdentityGramMatrix n d) =
       tailWeightedIdentityGramMatrix (n + 1) d := rfl
 
-/-- The tail-weighted identity Gram matrix is symmetric. -/
-lemma tailWeightedIdentityGramMatrix_isSymm
-    {K : Type*} [Field K] (n : ℕ) (d : K) :
-    (tailWeightedIdentityGramMatrix n d).IsSymm := by
-  induction n with
-  | zero => simp [tailWeightedIdentityGramMatrix]
-  | succ n ih =>
-      exact finSuccGramBlock_isSymm 1
-        (tailWeightedIdentityGramMatrix n d) ih
-
 /-- The tail weight is exactly the determinant of the recursive standard
 model. -/
 @[simp] lemma tailWeightedIdentityGramMatrix_det
@@ -108,5 +98,32 @@ lemma congr_tailWeightedIdentityGramMatrix_succ
           rw [hQ]
     _ = tailWeightedIdentityGramMatrix (n + 1) d := by
           rfl
+
+/-- The recursive tail-weighted model is the diagonal with the tail
+coefficient at the final coordinate. -/
+lemma tailWeightedIdentityGramMatrix_eq_diagonal_last
+    {K : Type*} [Field K] (n : ℕ) (d : K) :
+    tailWeightedIdentityGramMatrix n d =
+      Matrix.diagonal (fun i => if i = Fin.last n then d else 1) := by
+  induction n with
+  | zero =>
+      ext i j
+      fin_cases i
+      fin_cases j
+      simp [tailWeightedIdentityGramMatrix, Matrix.diagonal]
+  | succ n ih =>
+      change finSuccGramBlock 1 (tailWeightedIdentityGramMatrix n d) = _
+      rw [ih]
+      ext i j
+      refine Fin.cases ?_ (fun i => ?_) i <;>
+        refine Fin.cases ?_ (fun j => ?_) j
+      · simp [finSuccGramBlock, Matrix.diagonal]
+      · have hne : (0 : Fin (n + 2)) ≠ j.succ := by
+          intro h
+          have hval := congrArg Fin.val h
+          simp at hval
+        simp [finSuccGramBlock, Matrix.diagonal, hne]
+      · simp [finSuccGramBlock, Matrix.diagonal]
+      · simp [finSuccGramBlock, Matrix.diagonal]
 
 end PositiveDefiniteIntegralLattice

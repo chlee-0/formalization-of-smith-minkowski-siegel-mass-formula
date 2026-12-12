@@ -136,12 +136,6 @@ def finiteAdelicCliffordSpinCandidateHeightOneComponentsHom :
     exact
       (V.finiteAdelicCliffordSpinCandidateHeightOneComponentHom v).map_mul x y
 
-/-- Simultaneous height-one evaluation is continuous. -/
-theorem continuous_finiteAdelicCliffordSpinCandidateHeightOneComponents :
-    Continuous V.finiteAdelicCliffordSpinCandidateHeightOneComponentsHom :=
-  continuous_pi fun v =>
-    V.continuous_finiteAdelicCliffordSpinCandidateHeightOneComponent v
-
 /-- A finite-adelic candidate point is determined by all of its height-one
 p-adic components. -/
 theorem finiteAdelicCliffordSpinCandidateHeightOneComponentsHom_injective :
@@ -272,11 +266,6 @@ def finiteAdelicCliffordSpinCandidateRestrictedFamilyMap
     V.FiniteAdelicCliffordSpinCandidateRestrictedFamily :=
   ⟨V.finiteAdelicCliffordSpinCandidateHeightOneComponentsHom x,
     V.finiteAdelicCliffordSpinCandidateHeightOneComponents_isRestrictedFamily x⟩
-
-/-- The restricted-family evaluation map is continuous. -/
-theorem continuous_finiteAdelicCliffordSpinCandidateRestrictedFamilyMap :
-    Continuous V.finiteAdelicCliffordSpinCandidateRestrictedFamilyMap :=
-  (V.continuous_finiteAdelicCliffordSpinCandidateHeightOneComponents).subtype_mk _
 
 /-- Restricted-family evaluation remains injective. -/
 theorem finiteAdelicCliffordSpinCandidateRestrictedFamilyMap_injective :

@@ -26,25 +26,18 @@ def padicCayleySpecialOrthogonalInverseDomain
     Set (specialOrthogonalMatrixSet (F.map (algebraMap ℚ ℚ_[p]))) :=
   {g | (g : Matrix ι ι ℚ_[p]) ∈ padicCayleyInverseDomain p}
 
-/-- The inverse Cayley matrix also satisfies the right cross-multiplied
-identity. -/
-theorem padicCayleyInverseMatrix_cross_right
-    (p : ℕ) [Fact (Nat.Prime p)] (g : Matrix ι ι ℚ_[p])
-    (hg : g ∈ padicCayleyInverseDomain p) :
-    padicCayleyInverseMatrix p g * (g + 1) = g - 1 := by
-  let C : Matrix ι ι ℚ_[p] := g + 1
-  let D : Matrix ι ι ℚ_[p] := g - 1
-  have hCdet : IsUnit C.det :=
-    (Matrix.isUnit_iff_isUnit_det C).mp hg
-  change (C⁻¹ * D) * C = D
-  calc
-    (C⁻¹ * D) * C = C⁻¹ * (D * C) := by rw [Matrix.mul_assoc]
-    _ = C⁻¹ * (C * D) := by
-      congr 1
-      dsimp [C, D]
-      noncomm_ring
-    _ = (C⁻¹ * C) * D := by rw [Matrix.mul_assoc]
-    _ = D := by rw [Matrix.nonsing_inv_mul C hCdet, one_mul]
+/-- The special-orthogonal matrix identity lies in the explicit p-adic
+Cayley inverse domain. -/
+@[simp]
+theorem specialOrthogonalMatrixIdentity_mem_padicCayleyInverseDomain
+    (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)] :
+    specialOrthogonalMatrixIdentity (F.map (algebraMap ℚ ℚ_[p])) ∈
+      padicCayleySpecialOrthogonalInverseDomain F p := by
+  change IsUnit ((1 : Matrix ι ι ℚ_[p]) + 1)
+  rw [← two_smul ℚ_[p] (1 : Matrix ι ι ℚ_[p]),
+    smul_eq_diagonal_mul, Matrix.mul_one]
+  exact (isUnit_iff_ne_zero.mpr (by norm_num : (2 : ℚ_[p]) ≠ 0)).map
+    (Matrix.scalar ι)
 
 /-- The inverse Cayley matrix of a special-orthogonal inverse-domain point
 lies in the kernel of the skew-adjoint operator. -/
@@ -53,49 +46,8 @@ theorem skewAdjointOperator_padicCayleyInverseMatrix_eq_zero
     (g : specialOrthogonalMatrixSet (F.map (algebraMap ℚ ℚ_[p])))
     (hg : (g : Matrix ι ι ℚ_[p]) ∈ padicCayleyInverseDomain p) :
     skewAdjointOperator (F.map (algebraMap ℚ ℚ_[p]))
-        (padicCayleyInverseMatrix p g) = 0 := by
-  let Fp : Matrix ι ι ℚ_[p] := F.map (algebraMap ℚ ℚ_[p])
-  let gm : Matrix ι ι ℚ_[p] := g
-  let C : Matrix ι ι ℚ_[p] := gm + 1
-  let D : Matrix ι ι ℚ_[p] := gm - 1
-  let X : Matrix ι ι ℚ_[p] := padicCayleyInverseMatrix p gm
-  have hCdet : IsUnit C.det :=
-    (Matrix.isUnit_iff_isUnit_det C).mp hg
-  have hCtdet : IsUnit Cᵀ.det := by
-    rw [Matrix.det_transpose]
-    exact hCdet
-  have hcross : X * C = D :=
-    padicCayleyInverseMatrix_cross_right p gm hg
-  have hcrossT : Cᵀ * Xᵀ = Dᵀ := by
-    simpa only [Matrix.transpose_mul] using
-      congrArg Matrix.transpose hcross
-  have hform : gmᵀ * Fp * gm = Fp :=
-    (formPreservingConstraint_eq_zero_iff Fp gm).mp g.property.1
-  have hcleared : Cᵀ * (Xᵀ * Fp + Fp * X) * C = 0 := by
-    calc
-      Cᵀ * (Xᵀ * Fp + Fp * X) * C =
-          (Cᵀ * Xᵀ) * Fp * C + Cᵀ * Fp * (X * C) := by
-        noncomm_ring
-      _ = Dᵀ * Fp * C + Cᵀ * Fp * D := by rw [hcrossT, hcross]
-      _ = 0 := by
-        dsimp [C, D]
-        rw [Matrix.transpose_add, Matrix.transpose_sub]
-        simp only [Matrix.transpose_one]
-        calc
-          (gmᵀ - 1) * Fp * (gm + 1) +
-              (gmᵀ + 1) * Fp * (gm - 1) =
-            (gmᵀ * Fp * gm - Fp) + (gmᵀ * Fp * gm - Fp) := by
-              noncomm_ring
-          _ = 0 := by rw [hform]; simp
-  change Xᵀ * Fp + Fp * X = 0
-  calc
-    Xᵀ * Fp + Fp * X =
-        ((Cᵀ)⁻¹ * Cᵀ) * (Xᵀ * Fp + Fp * X) * (C * C⁻¹) := by
-      rw [Matrix.nonsing_inv_mul Cᵀ hCtdet,
-        Matrix.mul_nonsing_inv C hCdet, one_mul, Matrix.mul_one]
-    _ = (Cᵀ)⁻¹ * (Cᵀ * (Xᵀ * Fp + Fp * X) * C) * C⁻¹ := by
-      noncomm_ring
-    _ = 0 := by rw [hcleared, Matrix.mul_zero, Matrix.zero_mul]
+        (padicCayleyInverseMatrix p g) = 0 :=
+  skewAdjointOperator_cayleyRingInverseMatrix_eq_zero (F.map (algebraMap ℚ ℚ_[p])) g hg
 
 /-- The inverse Cayley formula, packaged in the transported skew-adjoint
 model on the explicit special-orthogonal inverse domain. -/

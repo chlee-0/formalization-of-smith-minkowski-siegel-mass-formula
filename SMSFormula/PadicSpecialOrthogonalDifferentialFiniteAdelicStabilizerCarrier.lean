@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Algebra.Hom.Rat
 import SMSFormula.PadicSpecialOrthogonalDifferentialAllPrimeStabilizerProductMeasure
 import SMSFormula.AdelicProperFinitePresentation
 

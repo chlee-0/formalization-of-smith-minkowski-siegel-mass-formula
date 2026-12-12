@@ -154,17 +154,6 @@ section Placewise
 variable (T : RationalQuadraticSpaceMatrix 3) {f : Fin 3 → ℚ} (hT : T.pairingMatrix = diagonal f)
   (hδ : f 0 * f 1 * f 2 ≠ 0)
 
-theorem diagonalBlock_realFinite_fst (x y : T.FullAdelicCliffordSpinCandidateGroup) :
-    ((T.nonisotropicLastExtension (f 0 * f 1 * f 2) hδ).fullAdelicCliffordSpinCandidateGroupRealFiniteContinuousEquiv
-        (T.diagonalBlockSpinGroupMulEquiv hT hδ RationalAdele (x, y))).1 =
-      T.diagonalBlockSpinGroupMulEquiv hT hδ ℝ
-        ((T.fullAdelicCliffordSpinCandidateGroupRealFiniteContinuousEquiv x).1,
-          (T.fullAdelicCliffordSpinCandidateGroupRealFiniteContinuousEquiv y).1) := by
-  simp only [fullAdelicCliffordSpinCandidateGroupRealFiniteContinuousEquiv_apply_real,
-    cliffordSpinCandidateGroupMap_apply]
-  rw [T.diagonalBlockSpinGroupMulEquiv_comp hT hδ, T.diagonalBlockSpinGroupMulEquiv_comp hT hδ]
-  rfl
-
 theorem diagonalBlock_realFinite_snd (x y : T.FullAdelicCliffordSpinCandidateGroup) :
     ((T.nonisotropicLastExtension (f 0 * f 1 * f 2) hδ).fullAdelicCliffordSpinCandidateGroupRealFiniteContinuousEquiv
         (T.diagonalBlockSpinGroupMulEquiv hT hδ RationalAdele (x, y))).2 =

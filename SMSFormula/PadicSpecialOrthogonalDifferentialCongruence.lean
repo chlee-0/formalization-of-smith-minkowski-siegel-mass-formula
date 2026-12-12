@@ -295,6 +295,30 @@ theorem
   (L.isOpen_localPadicSpecialOrthogonalDifferentialPrincipalCongruenceSubgroup
     p k).measurableSet
 
+/-- The ambient image of the depth-`k` principal congruence subgroup is open. -/
+theorem isOpen_localPadicSpecialOrthogonalDifferentialPrincipalCongruenceSubgroup_image
+    (L : PositiveDefiniteIntegralLattice n) (p k : ℕ) [Fact (Nat.Prime p)] :
+    IsOpen (Subtype.val ''
+      (L.localPadicSpecialOrthogonalDifferentialPrincipalCongruenceSubgroup p k :
+        Set (L.localPadicSpecialOrthogonalDifferentialStabilizerSubgroup p))) :=
+  (L.isOpen_localPadicSpecialOrthogonalDifferentialStabilizerSubgroup p)
+    |>.isOpenEmbedding_subtypeVal.isOpenMap _
+      (L.isOpen_localPadicSpecialOrthogonalDifferentialPrincipalCongruenceSubgroup p k)
+
+/-- The ambient image of the depth-`k` principal congruence subgroup is compact. -/
+theorem isCompact_localPadicSpecialOrthogonalDifferentialPrincipalCongruenceSubgroup_image
+    (L : PositiveDefiniteIntegralLattice n) (p k : ℕ) [Fact (Nat.Prime p)] :
+    IsCompact (Subtype.val ''
+      (L.localPadicSpecialOrthogonalDifferentialPrincipalCongruenceSubgroup p k :
+        Set (L.localPadicSpecialOrthogonalDifferentialStabilizerSubgroup p))) := by
+  letI : CompactSpace (L.localPadicSpecialOrthogonalDifferentialStabilizerSubgroup p) :=
+    isCompact_iff_compactSpace.mp
+      (L.isCompact_localPadicSpecialOrthogonalDifferentialStabilizerSubgroup p)
+  let K := L.localPadicSpecialOrthogonalDifferentialPrincipalCongruenceSubgroup p k
+  have hK := K.isClosed_of_isOpen
+    (L.isOpen_localPadicSpecialOrthogonalDifferentialPrincipalCongruenceSubgroup p k)
+  exact hK.isCompact.image continuous_subtype_val
+
 /-! ## Corrected differential mass on the direct stabilizer -/
 
 /-- The corrected differential Haar measure restricted to the direct integral
@@ -311,6 +335,21 @@ def localPadicSpecialOrthogonalDifferentialStabilizerMeasure
           (L.rationalFormMatrix.map (algebraMap ℚ ℚ_[p]))))
     (padicCayleySpecialOrthogonalDifferentialMeasure
       p n L.rationalFormMatrix L.rationalFormMatrix_det_ne_zero)
+
+/-- The stabilizer measure of a principal congruence subgroup equals the
+ambient measure of its image. -/
+theorem localPadicSpecialOrthogonalDifferentialPrincipalCongruenceSubgroup_measure_eq_image
+    (L : PositiveDefiniteIntegralLattice n) (p k : ℕ) [Fact (Nat.Prime p)] :
+    L.localPadicSpecialOrthogonalDifferentialStabilizerMeasure p
+        (L.localPadicSpecialOrthogonalDifferentialPrincipalCongruenceSubgroup p k :
+          Set (L.localPadicSpecialOrthogonalDifferentialStabilizerSubgroup p)) =
+      padicCayleySpecialOrthogonalDifferentialMeasure
+        p n L.rationalFormMatrix L.rationalFormMatrix_det_ne_zero
+        (Subtype.val ''
+          (L.localPadicSpecialOrthogonalDifferentialPrincipalCongruenceSubgroup p k :
+            Set (L.localPadicSpecialOrthogonalDifferentialStabilizerSubgroup p))) := by
+  exact (L.isOpen_localPadicSpecialOrthogonalDifferentialStabilizerSubgroup p)
+    |>.isOpenEmbedding_subtypeVal.measurableEmbedding.comap_apply _ _
 
 /-- The direct corrected stabilizer has the inherited subtype measurable
 space. -/

@@ -1,3 +1,4 @@
+import SMSFormula.MeasureProdComap
 import SMSFormula.RationalSpecialOrthogonalFiniteAdelicMixedPrincipalBlockTransition
 import Mathlib.Topology.Defs.Induced
 
@@ -14,66 +15,11 @@ coordinate formula: the old exceptional coordinates and common tail are
 unchanged, while each new finite coordinate is included from its integral
 subgroup into the full local group.
 
-The module also proves reusable binary and nested product-comap lemmas for
-measurable embeddings and sigma-finite measures.  These are the precise
-measure-theoretic input needed for the subsequent cylinder transition
-formula.  No measure is transported through the restricted-family block
-equivalence and no global finite-adelic measure is constructed.
+The cylinder transition uses the shared product pullback lemmas for
+measurable embeddings and sigma-finite measures.
 -/
 
 open MeasureTheory
-
-namespace MeasureTheory.Measure
-
-variable {α β γ δ : Type*}
-  [MeasurableSpace α] [MeasurableSpace β]
-  [MeasurableSpace γ] [MeasurableSpace δ]
-
-/-- Comapping a product measure along the product of two measurable embeddings
-is the product of the two comapped measures. -/
-theorem comap_prodMap
-    {f : α → β} {g : γ → δ}
-    (hf : MeasurableEmbedding f) (hg : MeasurableEmbedding g)
-    (μ : Measure β) (ν : Measure δ)
-    [SigmaFinite μ] [SigmaFinite ν]
-    [SigmaFinite (μ.comap f)] [SigmaFinite (ν.comap g)] :
-    (μ.prod ν).comap (Prod.map f g) =
-      (μ.comap f).prod (ν.comap g) := by
-  symm
-  apply prod_eq
-  intro s t hs ht
-  rw [(hf.prodMap hg).comap_apply, Set.prodMap_image_prod,
-    prod_prod, hf.comap_apply, hg.comap_apply]
-
-/-- Nested specialization of `comap_prodMap`: the old and common-tail
-coordinates are unchanged, and only the middle coordinate is embedded. -/
-theorem comap_id_prodMap_id
-    {ε ζ : Type*} [MeasurableSpace ε] [MeasurableSpace ζ]
-    {f : γ → δ} (hf : MeasurableEmbedding f)
-    (μ : Measure ε) (ν : Measure δ) (κ : Measure ζ)
-    [SigmaFinite μ] [SigmaFinite ν] [SigmaFinite κ]
-    [SigmaFinite (ν.comap f)] :
-    (μ.prod (ν.prod κ)).comap
-        (Prod.map (fun x => x) (Prod.map f (fun x => x))) =
-      μ.prod ((ν.comap f).prod κ) := by
-  have hμ : MeasurableEmbedding (fun x : ε => x) :=
-    MeasurableEmbedding.id
-  have hκ : MeasurableEmbedding (fun x : ζ => x) :=
-    MeasurableEmbedding.id
-  letI : SigmaFinite (κ.comap (fun x => x)) := by
-    rw [comap_id]
-    infer_instance
-  letI : SigmaFinite (μ.comap (fun x => x)) := by
-    rw [comap_id]
-    infer_instance
-  letI : SigmaFinite
-      ((ν.prod κ).comap (Prod.map f (fun x => x))) := by
-    rw [comap_prodMap hf hκ, comap_id]
-    infer_instance
-  rw [comap_prodMap hμ (hf.prodMap hκ)]
-  rw [comap_id, comap_prodMap hf hκ, comap_id]
-
-end MeasureTheory.Measure
 
 namespace RationalQuadraticSpaceMatrix
 
@@ -388,32 +334,6 @@ theorem
     (V.finiteAdelicSpecialOrthogonalMixedPrincipalBlockTransitionRangeHomeomorph
       S T hST).isOpenEmbedding
   ).measurableEmbedding
-
-/-- The set-theoretic range of the transition embedding is exactly the
-literal new-coordinate integrality subcarrier. -/
-theorem finiteAdelicSpecialOrthogonalMixedPrincipalBlockTransitionEmbedding_range
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (hST : S ⊆ T) :
-    Set.range
-        (V.finiteAdelicSpecialOrthogonalMixedPrincipalBlockTransitionEmbeddingHom
-          S T hST) =
-      V.finiteAdelicSpecialOrthogonalMixedPrincipalBlockTransitionRange S T := by
-  ext g
-  constructor
-  · rintro ⟨a, rfl⟩
-    intro v
-    exact (a v.1).2 (Finset.mem_sdiff.mp v.2).2
-  · intro hg
-    let y :
-        V.finiteAdelicSpecialOrthogonalMixedPrincipalBlockTransitionRange S T :=
-      ⟨g, hg⟩
-    refine
-      ⟨(V.finiteAdelicSpecialOrthogonalMixedPrincipalBlockTransitionRangeHomeomorph
-        S T hST).symm y, ?_⟩
-    exact congrArg Subtype.val
-      ((V.finiteAdelicSpecialOrthogonalMixedPrincipalBlockTransitionRangeHomeomorph
-        S T hST).apply_symm_apply y)
 
 /-- Conjugation of the direct mixed-block embedding by the direct
 exceptional/tail product splittings. -/

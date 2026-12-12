@@ -26,9 +26,6 @@ def identitySpecialOrthogonalNorthPoleConeDomainSet (n : ℕ) :
     Set (EuclideanSpace ℝ (Fin n) × ℝ) :=
   Metric.ball (0 : EuclideanSpace ℝ (Fin n)) 1 ×ˢ Set.Ioo 0 1
 
-abbrev identitySpecialOrthogonalNorthPoleConeDomain (n : ℕ) :=
-  identitySpecialOrthogonalNorthPoleConeDomainSet n
-
 theorem isOpen_identitySpecialOrthogonalNorthPoleConeDomainSet (n : ℕ) :
     IsOpen (identitySpecialOrthogonalNorthPoleConeDomainSet n) :=
   Metric.isOpen_ball.prod isOpen_Ioo
@@ -51,32 +48,11 @@ theorem identitySpecialOrthogonalNorthPoleCone_apply_castSucc
       p.2 * p.1 i := by
   simp [identitySpecialOrthogonalNorthPoleCone]
 
-@[simp]
-theorem identitySpecialOrthogonalNorthPoleCone_apply_last
-    (n : ℕ) (p : EuclideanSpace ℝ (Fin n) × ℝ) :
-    identitySpecialOrthogonalNorthPoleCone n p (Fin.last n) =
-      p.2 * identitySpecialOrthogonalNorthPoleFinalCoordinate p.1 := by
-  simp [identitySpecialOrthogonalNorthPoleCone]
-
 theorem continuous_identitySpecialOrthogonalNorthPoleCone (n : ℕ) :
     Continuous (identitySpecialOrthogonalNorthPoleCone n) :=
   continuous_snd.smul
     ((continuous_identitySpecialOrthogonalNorthPoleInverseVector n).comp
       continuous_fst)
-
-theorem contDiffOn_identitySpecialOrthogonalNorthPoleCone (n : ℕ) :
-    ContDiffOn ℝ ∞
-      (identitySpecialOrthogonalNorthPoleCone n)
-      (identitySpecialOrthogonalNorthPoleConeDomainSet n) := by
-  have hlift : ContDiffOn ℝ ∞
-      (fun p : EuclideanSpace ℝ (Fin n) × ℝ =>
-        identitySpecialOrthogonalNorthPoleInverseVector n p.1)
-      (identitySpecialOrthogonalNorthPoleConeDomainSet n) :=
-    (contDiffOn_identitySpecialOrthogonalNorthPoleInverseVector n).comp
-      contDiff_fst.contDiffOn (by
-        rintro ⟨v, r⟩ ⟨hv, hr⟩
-        exact hv)
-  exact contDiff_snd.contDiffOn.smul hlift
 
 /-- The explicit derivative of the positive final coordinate on the open
 ball. -/
@@ -394,16 +370,5 @@ theorem hasFDerivWithinAt_identitySpecialOrthogonalNorthPoleCone
       (EuclideanSpace ℝ (Fin n)) ℝ).hasFDerivAt.hasFDerivWithinAt
   simpa [identitySpecialOrthogonalNorthPoleCone,
     identitySpecialOrthogonalNorthPoleConeDerivative] using hr.smul hlift
-
-theorem fderivWithin_identitySpecialOrthogonalNorthPoleCone
-    (n : ℕ) {p : EuclideanSpace ℝ (Fin n) × ℝ}
-    (hp : p ∈ identitySpecialOrthogonalNorthPoleConeDomainSet n) :
-    fderivWithin ℝ
-        (identitySpecialOrthogonalNorthPoleCone n)
-        (identitySpecialOrthogonalNorthPoleConeDomainSet n) p =
-      identitySpecialOrthogonalNorthPoleConeDerivative n p :=
-  (hasFDerivWithinAt_identitySpecialOrthogonalNorthPoleCone n hp).fderivWithin
-    ((isOpen_identitySpecialOrthogonalNorthPoleConeDomainSet n).uniqueDiffWithinAt
-      hp)
 
 end PositiveDefiniteIntegralLattice

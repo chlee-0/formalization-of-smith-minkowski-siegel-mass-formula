@@ -1,6 +1,8 @@
-import SMSFormula.RationalIdeleDifferentialHaar
 import SMSFormula.AdelicDoubleCosets
-import Mathlib.Probability.ProductMeasure
+import SMSFormula.InfinitePiSubtypeProdPartition
+import SMSFormula.PadicIntegralUnitsSubgroup
+import Mathlib.MeasureTheory.Measure.Haar.Basic
+import Mathlib.NumberTheory.Padics.HeightOneSpectrum
 
 /-!
 # Normalized local factors for differential rational-idele Haar
@@ -237,19 +239,10 @@ noncomputable instance
     rationalPadicIdeleIntegralFactorMeasure_isMulLeftInvariant v
   refine ⟨fun g ↦ ?_⟩
   unfold rationalIdeleNormalizedIntegralTailMeasure
-  change
-    Measure.map (fun x v ↦ g v * x v)
-        (Measure.infinitePi fun v : IsDedekindDomain.HeightOneSpectrum ℤ ↦
-          rationalPadicIdeleIntegralFactorMeasure v) =
-      Measure.infinitePi fun v : IsDedekindDomain.HeightOneSpectrum ℤ ↦
-        rationalPadicIdeleIntegralFactorMeasure v
-  rw [Measure.infinitePi_map_pi
-    (μ := fun v : IsDedekindDomain.HeightOneSpectrum ℤ ↦
-      rationalPadicIdeleIntegralFactorMeasure v)
-    (f := fun v x ↦ g v * x)
-    (fun v ↦ measurable_const_mul (g v))]
-  congr 1
-  funext v
-  exact map_mul_left_eq_self (rationalPadicIdeleIntegralFactorMeasure v) (g v)
+  exact Measure.infinitePi_map_pi_eq
+    (fun v : IsDedekindDomain.HeightOneSpectrum ℤ ↦
+      rationalPadicIdeleIntegralFactorMeasure v) _
+    (f := fun v x ↦ g v * x) (fun v ↦ measurable_const_mul (g v))
+    (fun v ↦ map_mul_left_eq_self _ (g v))
 
 end RationalQuadraticSpaceMatrix

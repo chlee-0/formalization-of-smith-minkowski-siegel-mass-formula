@@ -1,6 +1,6 @@
-import SMSFormula.AdelicProperFinitePresentation
 import SMSFormula.SkewAdjointPadicMeasureGeneralTransport
 import SMSFormula.SkewSymmetricPadicGeneralCongruenceCharacter
+import SMSFormula.SpecialOrthogonalMatrixSubgroup
 
 /-!
 # The p-adic special-orthogonal adjoint determinant
@@ -89,37 +89,15 @@ theorem coe_skewAdjointPadicSpecialOrthogonalAdjointContinuousLinearEquiv_apply
   let W : GL (Fin n) ℚ_[p] := g.1.1
   have hFpdet : IsUnit Fp.det :=
     isUnit_iff_ne_zero.mpr (skewAdjointPadicForm_det_ne_zero p F hdet)
-  have hWunit :
-      IsUnit (W : Matrix (Fin n) (Fin n) ℚ_[p]) :=
-    Units.isUnit W
-  have hWdet :
-      IsUnit (W : Matrix (Fin n) (Fin n) ℚ_[p]).det :=
-    (Matrix.isUnit_iff_isUnit_det _).mp hWunit
-  have hWinv :
-      (W : Matrix (Fin n) (Fin n) ℚ_[p]) *
-          (W⁻¹ : Matrix (Fin n) (Fin n) ℚ_[p]) = 1 := by
-    exact Matrix.mul_nonsing_inv _ hWdet
-  have htransport :
-      Fp⁻¹ * (W : Matrix (Fin n) (Fin n) ℚ_[p])ᵀ * Fp =
-        (W⁻¹ : Matrix (Fin n) (Fin n) ℚ_[p]) := by
+  have htransport : Fp⁻¹ * (W : Matrix (Fin n) (Fin n) ℚ_[p])ᵀ * Fp =
+      (W⁻¹ : Matrix (Fin n) (Fin n) ℚ_[p]) := by
+    symm
+    apply Matrix.inv_eq_left_inv
     calc
-      Fp⁻¹ * (W : Matrix (Fin n) (Fin n) ℚ_[p])ᵀ * Fp =
-          Fp⁻¹ * (W : Matrix (Fin n) (Fin n) ℚ_[p])ᵀ * Fp * 1 := by
-            rw [Matrix.mul_one]
-      _ = Fp⁻¹ * (W : Matrix (Fin n) (Fin n) ℚ_[p])ᵀ * Fp *
-          ((W : Matrix (Fin n) (Fin n) ℚ_[p]) *
-            (W⁻¹ : Matrix (Fin n) (Fin n) ℚ_[p])) := by
-              rw [hWinv]
-      _ = Fp⁻¹ *
-          ((W : Matrix (Fin n) (Fin n) ℚ_[p])ᵀ * Fp *
-            (W : Matrix (Fin n) (Fin n) ℚ_[p])) *
-              (W⁻¹ : Matrix (Fin n) (Fin n) ℚ_[p]) := by
-                noncomm_ring
-      _ = Fp⁻¹ * Fp *
-          (W⁻¹ : Matrix (Fin n) (Fin n) ℚ_[p]) := by
-            rw [g.1.2]
-      _ = (W⁻¹ : Matrix (Fin n) (Fin n) ℚ_[p]) := by
-        rw [Matrix.nonsing_inv_mul Fp hFpdet, Matrix.one_mul]
+      (Fp⁻¹ * (W : Matrix (Fin n) (Fin n) ℚ_[p])ᵀ * Fp) * W =
+          Fp⁻¹ * ((W : Matrix (Fin n) (Fin n) ℚ_[p])ᵀ * Fp * W) := by
+        simp only [Matrix.mul_assoc]
+      _ = 1 := by rw [g.1.2, Matrix.nonsing_inv_mul _ hFpdet]
   simp only [skewAdjointPadicSpecialOrthogonalAdjointContinuousLinearEquiv,
     ContinuousLinearEquiv.trans_apply,
     coe_skewAdjointPadicSkewSymmetricContinuousLinearEquiv_apply,
@@ -134,16 +112,8 @@ theorem coe_skewAdjointPadicSpecialOrthogonalAdjointContinuousLinearEquiv_apply
       (W⁻¹ : Matrix (Fin n) (Fin n) ℚ_[p]) *
         (H : Matrix (Fin n) (Fin n) ℚ_[p]) *
           (W : Matrix (Fin n) (Fin n) ℚ_[p])
-  calc
-    Fp⁻¹ *
-        ((W : Matrix (Fin n) (Fin n) ℚ_[p])ᵀ *
-          (Fp * (H : Matrix (Fin n) (Fin n) ℚ_[p])) *
-            (W : Matrix (Fin n) (Fin n) ℚ_[p])) =
-      (Fp⁻¹ * (W : Matrix (Fin n) (Fin n) ℚ_[p])ᵀ * Fp) *
-        (H : Matrix (Fin n) (Fin n) ℚ_[p]) *
-          (W : Matrix (Fin n) (Fin n) ℚ_[p]) := by
-            noncomm_ring
-    _ = _ := by rw [htransport]
+  rw [← htransport]
+  simp only [Matrix.mul_assoc]
 
 /-- The determinant of p-adic special-orthogonal conjugation on the
 skew-adjoint Lie algebra is one. -/
@@ -157,22 +127,9 @@ theorem det_skewAdjointPadicSpecialOrthogonalAdjointContinuousLinearEquiv_eq_one
   let E := skewAdjointPadicSkewSymmetricContinuousLinearEquiv
     p F hF hdet
   let C := skewSymmetricPadicCongruenceContinuousLinearEquiv p g.1.1
-  have hconj :
-      LinearEquiv.det (E.toLinearEquiv.trans
-          (C.toLinearEquiv.trans E.symm.toLinearEquiv)) =
-        LinearEquiv.det C.toLinearEquiv := by
-    exact LinearEquiv.det_conj C.toLinearEquiv E.symm.toLinearEquiv
-  have hconj' :
-      LinearMap.det
-          (E.toLinearEquiv.trans
-            (C.toLinearEquiv.trans E.symm.toLinearEquiv)).toLinearMap =
-        LinearMap.det C.toLinearMap := by
-    have hval := congrArg (fun z : ℚ_[p]ˣ ↦ (z : ℚ_[p])) hconj
-    simpa only [LinearEquiv.coe_det] using hval
-  change LinearMap.det
-      (E.toLinearEquiv.trans
-        (C.toLinearEquiv.trans E.symm.toLinearEquiv)).toLinearMap = 1
-  rw [hconj']
+  calc
+    _ = LinearMap.det C.toLinearMap := LinearMap.det_conj C.toLinearMap E.symm.toLinearEquiv
+    _ = 1 := ?_
   change LinearMap.det
       (skewSymmetricPadicCongruenceEndomorphism
         p (g.1.1 : Matrix (Fin n) (Fin n) ℚ_[p])).toLinearMap = 1

@@ -101,13 +101,6 @@ theorem tendsto_rationalGaussBoundaryRootFactor
   rw [principalHalfPower_rationalBoundary ht] at hmul
   simpa only [rationalGaussBoundaryRootFactor] using hmul
 
-private theorem sqrt_pow_of_nonneg (a : ℝ) (ha : 0 ≤ a) (n : ℕ) :
-    Real.sqrt (a ^ n) = Real.sqrt a ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      rw [pow_succ, Real.sqrt_mul (pow_nonneg ha n), ih, pow_succ]
-
 /-- After determinant normalization, the complex matrix-theta identity says
 pointwise that the reciprocal boundary family is the direct boundary family
 times the visible determinant and principal-root factor. -/
@@ -164,12 +157,12 @@ theorem polarDeterminant_mul_normalized_boundaryInvTheta_eq_rootFactor_mul_bound
       Real.sqrt (δ ^ n * C⁻¹.det) =
         Real.sqrt δ ^ n * (Real.sqrt C.det)⁻¹ := by
     rw [hdetinv, Real.sqrt_mul (pow_nonneg hδ.le n),
-      sqrt_pow_of_nonneg δ hδ.le n, Real.sqrt_inv]
+      Real.sqrt_pow_of_nonneg δ hδ.le n, Real.sqrt_inv]
   have hsqrtPrimal :
       Real.sqrt (ρ ^ n * C.det) =
         Real.sqrt ρ ^ n * Real.sqrt C.det := by
     rw [Real.sqrt_mul (pow_nonneg hρ.le n),
-      sqrt_pow_of_nonneg ρ hρ.le n]
+      Real.sqrt_pow_of_nonneg ρ hρ.le n]
   have hdiscReal : (L.polarDeterminant.natAbs : ℝ) = C.det := by
     change (L.polarDeterminant.natAbs : ℝ) =
       L.rationalQuadraticSpaceMatrix.realPolarMatrix.det

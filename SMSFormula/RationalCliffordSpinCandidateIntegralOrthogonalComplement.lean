@@ -250,13 +250,6 @@ theorem localPadicIntegralFormValue_orthogonalRestriction
       dotProduct y ((L.pairingMatrix_padic p).mulVec y)
   exact dotProduct_mulVec_eq_of_matrix_conj hform y y
 
-/-- The integral orthogonal complement is finitely generated over `Z_p`. -/
-theorem localPadicIntegralOrthogonal_moduleFinite
-    (L : PositiveDefiniteIntegralLattice n) (p : ℕ) [Fact p.Prime]
-    (x : Fin n → ℤ_[p]) :
-    Module.Finite ℤ_[p] (L.localPadicIntegralOrthogonal p x) := by
-  infer_instance
-
 /-- The integral orthogonal complement is free over the principal ideal
 domain `Z_p`. -/
 theorem localPadicIntegralOrthogonal_moduleFree

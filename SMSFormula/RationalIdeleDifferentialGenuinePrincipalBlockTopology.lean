@@ -1,5 +1,6 @@
 import SMSFormula.RationalIdeleDifferentialExceptionalTailTransition
 import SMSFormula.RationalCliffordGeneralSpinFiniteAdelicLocalEvaluation
+import SMSFormula.RationalCliffordGeneralSpinLatticeFiniteAdelicSimilitude
 
 /-!
 # Fixed-block topology for differential rational finite ideles
@@ -64,15 +65,6 @@ def rationalIdeleDifferentialExceptionalTailLocalUnit
   if hv : v ∈ S then z.1 ⟨v, hv⟩ else (z.2 ⟨v, hv⟩).1
 
 @[simp]
-theorem rationalIdeleDifferentialExceptionalTailLocalUnit_of_mem
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (z : RationalIdeleDifferentialExceptionalProduct S ×
-      RationalIdeleDifferentialIntegralTail S)
-    (v : IsDedekindDomain.HeightOneSpectrum ℤ) (hv : v ∈ S) :
-    rationalIdeleDifferentialExceptionalTailLocalUnit S z v = z.1 ⟨v, hv⟩ := by
-  simp [rationalIdeleDifferentialExceptionalTailLocalUnit, hv]
-
-@[simp]
 theorem rationalIdeleDifferentialExceptionalTailLocalUnit_of_notMem
     (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
     (z : RationalIdeleDifferentialExceptionalProduct S ×
@@ -104,13 +96,6 @@ private abbrev RationalIdeleDifferentialPrincipalAdele
     [v.adicCompletion ℚ, v.adicCompletionIntegers ℚ]_[
       Filter.principal
         {v : IsDedekindDomain.HeightOneSpectrum ℤ | v ∉ S}]
-
-private theorem cofinite_le_rationalIdeleDifferentialPrincipal_compl
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    Filter.cofinite ≤ Filter.principal
-      {v : IsDedekindDomain.HeightOneSpectrum ℤ | v ∉ S} := by
-  rw [Filter.le_principal_iff]
-  exact S.eventually_cofinite_notMem
 
 private noncomputable def rationalIdeleDifferentialSourceValuePrincipalAdele
     (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
@@ -172,7 +157,7 @@ private noncomputable def rationalIdeleDifferentialSourceValueAdele
     (fun v : IsDedekindDomain.HeightOneSpectrum ℤ ↦ v.adicCompletion ℚ)
     (fun v : IsDedekindDomain.HeightOneSpectrum ℤ ↦
       v.adicCompletionIntegers ℚ)
-    (cofinite_le_rationalIdeleDifferentialPrincipal_compl S)
+    (cofinite_le_principal_compl S)
     (rationalIdeleDifferentialSourceValuePrincipalAdele S z)
 
 private noncomputable def rationalIdeleDifferentialSourceInverseAdele
@@ -183,7 +168,7 @@ private noncomputable def rationalIdeleDifferentialSourceInverseAdele
     (fun v : IsDedekindDomain.HeightOneSpectrum ℤ ↦ v.adicCompletion ℚ)
     (fun v : IsDedekindDomain.HeightOneSpectrum ℤ ↦
       v.adicCompletionIntegers ℚ)
-    (cofinite_le_rationalIdeleDifferentialPrincipal_compl S)
+    (cofinite_le_principal_compl S)
     (rationalIdeleDifferentialSourceInversePrincipalAdele S z)
 
 /-! ## Assembly and component formulas -/
@@ -363,14 +348,14 @@ private theorem continuous_rationalIdeleDifferentialSourceValueAdele
     (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
     Continuous (rationalIdeleDifferentialSourceValueAdele S) :=
   (RestrictedProduct.continuous_inclusion
-    (cofinite_le_rationalIdeleDifferentialPrincipal_compl S)).comp
+    (cofinite_le_principal_compl S)).comp
       (continuous_rationalIdeleDifferentialSourceValuePrincipalAdele S)
 
 private theorem continuous_rationalIdeleDifferentialSourceInverseAdele
     (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
     Continuous (rationalIdeleDifferentialSourceInverseAdele S) :=
   (RestrictedProduct.continuous_inclusion
-    (cofinite_le_rationalIdeleDifferentialPrincipal_compl S)).comp
+    (cofinite_le_principal_compl S)).comp
       (continuous_rationalIdeleDifferentialSourceInversePrincipalAdele S)
 
 private theorem

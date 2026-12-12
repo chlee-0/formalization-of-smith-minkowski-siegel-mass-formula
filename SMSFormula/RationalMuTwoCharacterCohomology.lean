@@ -4,6 +4,7 @@ import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
 import Mathlib.Topology.Algebra.ContinuousMonoidHom
 import Mathlib.Topology.Instances.ZMod
 import Mathlib.CategoryTheory.ConcreteCategory.EpiMono
+import Mathlib.Algebra.Field.ZMod
 
 /-!
 # The order-two character coefficient in the relative Tamagawa formula

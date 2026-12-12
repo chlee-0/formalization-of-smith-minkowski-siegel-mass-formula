@@ -1,4 +1,5 @@
-import SMSFormula.RationalQuadraticIsometryGeneralSpinPadicCayleySourceMeasureTransport
+import SMSFormula.RationalQuadraticSpacePadicCayleyIdentityChart
+import SMSFormula.PadicCayleyTranslatedChartDifferentialMeasureCore
 
 /-!
 # P-adic Cayley target measures across anisotropic presentations

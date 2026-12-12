@@ -1,4 +1,5 @@
 import SMSFormula.RationalQuadraticIsometryGeneralSpinHaarModulus
+import SMSFormula.SkewAdjointScalarExtensionTransport
 import SMSFormula.SpecialOrthogonalRealIdentityTangentMeasure
 
 /-!
@@ -119,50 +120,11 @@ theorem blockToAmbientRealSkewAdjointSourceBasis_map
         (P.blockToAmbientRealSkewAdjointLinearEquiv hx) =
       skewAdjointScalarExtensionBasis (K := ℝ) V.pairingMatrix
         (P.blockToAmbientSkewAdjointTransportedFinBasis hx) := by
-  apply DFunLike.ext _ _
-  intro i
-  have hsource :
-      P.blockToAmbientRealSkewAdjointSourceBasis hx i =
-        skewAdjointScalarExtensionEquiv (K := ℝ)
-          (P.blockSpace hx).pairingMatrix
-          (1 ⊗ₜ[ℚ] Matrix.skewAdjointFinBasis
-            (P.blockSpace hx).pairingMatrix
-            ((Fin.castOrderIso
-              (P.blockToAmbientSkewAdjointLinearEquiv hx).finrank_eq).symm i)) := by
-    calc
-      P.blockToAmbientRealSkewAdjointSourceBasis hx i =
-          skewAdjointScalarExtensionFinBasis (K := ℝ)
-            (P.blockSpace hx).pairingMatrix
-            ((Fin.castOrderIso
-              (P.blockToAmbientSkewAdjointLinearEquiv hx).finrank_eq).symm i) :=
-        Module.Basis.reindex_apply _ _ _
-      _ = _ := by
-        apply Subtype.ext
-        rw [skewAdjointScalarExtensionFinBasis,
-          coe_skewAdjointScalarExtensionBasis_apply,
-          coe_skewAdjointScalarExtensionEquiv_tmul]
-        simp
-  rw [Module.Basis.map_apply, hsource,
-    P.blockToAmbientRealSkewAdjointLinearEquiv_scalarExtension hx]
-  calc
-    skewAdjointScalarExtensionEquiv (K := ℝ) V.pairingMatrix
-        (1 ⊗ₜ[ℚ]
-          P.blockToAmbientSkewAdjointLinearEquiv hx
-            (Matrix.skewAdjointFinBasis (P.blockSpace hx).pairingMatrix
-              ((Fin.castOrderIso
-                (P.blockToAmbientSkewAdjointLinearEquiv hx).finrank_eq).symm i))) =
-      skewAdjointScalarExtensionEquiv (K := ℝ) V.pairingMatrix
-        (1 ⊗ₜ[ℚ] P.blockToAmbientSkewAdjointTransportedFinBasis hx i) := by
-          congr 2
-          simp only [blockToAmbientSkewAdjointTransportedFinBasis,
-            Module.Basis.reindex_apply, Module.Basis.map_apply]
-          congr 1
-    _ = skewAdjointScalarExtensionBasis (K := ℝ) V.pairingMatrix
-        (P.blockToAmbientSkewAdjointTransportedFinBasis hx) i := by
-          apply Subtype.ext
-          rw [coe_skewAdjointScalarExtensionEquiv_tmul,
-            coe_skewAdjointScalarExtensionBasis_apply]
-          simp
+  exact skewAdjointScalarExtensionFinBasis_reindex_map (K := ℝ)
+    (P.blockSpace hx).pairingMatrix V.pairingMatrix
+    (P.blockToAmbientSkewAdjointLinearEquiv hx)
+    (P.blockToAmbientRealSkewAdjointLinearEquiv hx)
+    (fun X ↦ P.blockToAmbientRealSkewAdjointLinearEquiv_scalarExtension hx 1 X)
 
 /-- The real determinant of the scalar-extended tangent presentation is the
 literal real image of the rational presentation modulus. -/
@@ -172,33 +134,9 @@ theorem blockToAmbientRealSkewAdjointDet_apply
         ((P.blockToAmbientRealSkewAdjointSourceBasis hx).map
           (P.blockToAmbientRealSkewAdjointLinearEquiv hx)) =
       (P.blockToAmbientSkewAdjointDetScalar hx : ℝ) := by
-  rw [P.blockToAmbientRealSkewAdjointSourceBasis_map hx]
-  rw [blockToAmbientSkewAdjointDetScalar]
-  have hpoint (j : Fin (Module.finrank ℚ
-      (skewAdjointMatricesLieSubalgebra V.pairingMatrix))) :
-      skewAdjointScalarExtensionBasis (K := ℝ) V.pairingMatrix
-          (P.blockToAmbientSkewAdjointTransportedFinBasis hx) j =
-        skewAdjointScalarExtensionEquiv (K := ℝ) V.pairingMatrix
-          (1 ⊗ₜ[ℚ] P.blockToAmbientSkewAdjointTransportedFinBasis hx j) := by
-    apply Subtype.ext
-    rw [coe_skewAdjointScalarExtensionBasis_apply (Q := ℚ) (K := ℝ),
-      coe_skewAdjointScalarExtensionEquiv_tmul (Q := ℚ) (K := ℝ)]
-    simp
-  have hdet := skewAdjointScalarExtensionBasis_det_apply (Q := ℚ) (K := ℝ)
-      V.pairingMatrix
-      (Matrix.skewAdjointFinBasis V.pairingMatrix)
-      (P.blockToAmbientSkewAdjointTransportedFinBasis hx)
-  change (skewAdjointScalarExtensionFinBasis (K := ℝ) V.pairingMatrix).det
-      (fun j => skewAdjointScalarExtensionBasis (K := ℝ) V.pairingMatrix
-        (P.blockToAmbientSkewAdjointTransportedFinBasis hx) j) = _
-  rw [show
-    (fun j => skewAdjointScalarExtensionBasis (K := ℝ) V.pairingMatrix
-      (P.blockToAmbientSkewAdjointTransportedFinBasis hx) j) =
-    (fun j => skewAdjointScalarExtensionEquiv (K := ℝ) V.pairingMatrix
-      (1 ⊗ₜ[ℚ] P.blockToAmbientSkewAdjointTransportedFinBasis hx j)) by
-      funext j
-      exact hpoint j]
-  exact hdet
+  rw [P.blockToAmbientRealSkewAdjointSourceBasis_map hx,
+    blockToAmbientSkewAdjointDetScalar]
+  exact skewAdjointScalarExtensionBasis_det_basis (K := ℝ) _ _ _
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The scalar-extended presentation transports the fixed additive real

@@ -54,16 +54,6 @@ theorem zmodCosetPoly_map (L : PositiveDefiniteIntegralLattice n) (u : Fin n →
     f (L.zmodCosetPoly u m₁ z) = L.zmodCosetPoly u m₂ (fun i => f (z i)) := by
   simp only [zmodCosetPoly, map_add, L.zmodQuadForm_map f z, map_sum, map_mul, map_intCast]
 
-/-- The coset polynomial at the lift of a residue vector. -/
-theorem zmodCosetPoly_eq_intCast (L : PositiveDefiniteIntegralLattice n) (u : Fin n → ℤ) (m : ℕ) [NeZero m]
-    (z : Fin n → ZMod m) :
-    L.zmodCosetPoly u m z =
-      ((u ⬝ᵥ (fun i ↦ ((z i).val : ℤ)) + L.quadForm (fun i ↦ ((z i).val : ℤ)) : ℤ) : ZMod m) := by
-  rw [← L.zmodCosetPoly_intCast]
-  congr 1
-  funext i
-  simp
-
 /-! ## The coset residue count -/
 
 /-- The coset residue count `R_m(u, λ) = m⁻ⁿ #{z mod m : q(z) + uᵀz ≡ λ}` in rank `n + 1`. -/

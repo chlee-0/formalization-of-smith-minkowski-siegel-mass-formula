@@ -76,41 +76,6 @@ theorem fullAdelicRealFiniteLatticeStabilizerCosetIndexLeftMulEquiv_symm_apply
         L.FullAdelicRealFiniteLatticeStabilizerCosetIndex) :=
   rfl
 
-/-- Ambient left multiplication maps a chosen stabilizer coset exactly onto
-the chosen coset indexed by the explicit quotient permutation. -/
-theorem image_fullAdelicRealFiniteLatticeStabilizerCoset_mul_left
-    (L : PositiveDefiniteIntegralLattice n)
-    (g : L.ConcreteFullAdelicSpecialOrthogonalGroup)
-    (C : L.FullAdelicRealFiniteLatticeStabilizerCosetIndex) :
-    (fun x : L.ConcreteFullAdelicSpecialOrthogonalGroup => g * x) ''
-        L.fullAdelicRealFiniteLatticeStabilizerCoset C =
-      L.fullAdelicRealFiniteLatticeStabilizerCoset
-        (L.fullAdelicRealFiniteLatticeStabilizerCosetIndexLeftMulEquiv g C) := by
-  ext x
-  simp only [Set.mem_image,
-    L.mem_fullAdelicRealFiniteLatticeStabilizerCoset_iff]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [←
-      L.fullAdelicRealFiniteLatticeStabilizerCosetIndexLeftMulEquiv_apply g y]
-    exact congrArg
-      (L.fullAdelicRealFiniteLatticeStabilizerCosetIndexLeftMulEquiv g) hy
-  · intro hx
-    refine ⟨g⁻¹ * x, ?_, ?_⟩
-    · rw [←
-        L.fullAdelicRealFiniteLatticeStabilizerCosetIndexLeftMulEquiv_symm_apply
-          g x]
-      calc
-        (L.fullAdelicRealFiniteLatticeStabilizerCosetIndexLeftMulEquiv g).symm
-            (x : L.FullAdelicRealFiniteLatticeStabilizerCosetIndex) =
-            (L.fullAdelicRealFiniteLatticeStabilizerCosetIndexLeftMulEquiv g).symm
-              (L.fullAdelicRealFiniteLatticeStabilizerCosetIndexLeftMulEquiv
-                g C) := congrArg _ hx
-        _ = C :=
-          (L.fullAdelicRealFiniteLatticeStabilizerCosetIndexLeftMulEquiv
-            g).symm_apply_apply C
-    · exact mul_inv_cancel_left g x
-
 /-- The discrepancy between the chosen representative of the translated
 quotient class and the translated chosen representative, as an element of the
 open stabilizer. -/

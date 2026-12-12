@@ -18,23 +18,17 @@ namespace PositiveDefiniteIntegralLattice
 variable {n : ℕ}
 
 /-- Transport through two measurable identifications with a common carrier
-converts a coordinate comparison into a comparison on that carrier. -/
+converts a coordinate comparison into a comparison on that carrier.  This is the
+statement of `map_left_eq_smul_map_right_of_map_trans_symm` (light module
+`SMSFormula.MeasureMapTransport`), kept under its own name. -/
 theorem map_left_eq_smul_map_right_of_map_trans_symm_explicitRealForm
     {α β γ : Type*}
     [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ]
     (S : α ≃ᵐ β) (R : γ ≃ᵐ β)
     (μ : Measure α) (ν : Measure γ) (q : ℝ≥0)
     (hmap : Measure.map (S.trans R.symm) μ = q • ν) :
-    Measure.map S μ = q • Measure.map R ν := by
-  calc
-    Measure.map S μ =
-        Measure.map R (Measure.map (S.trans R.symm) μ) := by
-      rw [Measure.map_map R.measurable (S.trans R.symm).measurable]
-      apply Measure.map_congr
-      filter_upwards [] with x
-      exact (R.apply_symm_apply (S x)).symm
-    _ = Measure.map R (q • ν) := by rw [hmap]
-    _ = q • Measure.map R ν := by rw [Measure.map_smul]
+    Measure.map S μ = q • Measure.map R ν :=
+  map_left_eq_smul_map_right_of_map_trans_symm S R μ ν q hmap
 
 local instance realFormCongruenceOverlapGroupTransportSourceMeasurableSpace
     (F : Matrix (Fin n) (Fin n) ℚ) :

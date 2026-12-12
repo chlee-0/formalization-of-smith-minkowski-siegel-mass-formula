@@ -259,53 +259,6 @@ theorem measurable_fullAdelicCliffordSpinCandidateLeftQuotientRationalGeneralSpi
   simpa [fullAdelicCliffordSpinCandidateLeftQuotientRationalGeneralSpinConjugation,
     Function.comp_def] using measurable_iff_comap_le.mp hrep
 
-/-- Rational general-Spin conjugation is a measurable equivalence of the
-rational adelic Spin left quotient. -/
-def fullAdelicCliffordSpinCandidateLeftQuotientRationalGeneralSpinConjugationMeasurableEquiv
-    (gamma : V.RationalCliffordGeneralSpinGroup) :
-    V.FullAdelicCliffordSpinCandidateLeftQuotient ≃ᵐ
-      V.FullAdelicCliffordSpinCandidateLeftQuotient where
-  toFun :=
-    V.fullAdelicCliffordSpinCandidateLeftQuotientRationalGeneralSpinConjugation
-      gamma
-  invFun :=
-    V.fullAdelicCliffordSpinCandidateLeftQuotientRationalGeneralSpinConjugation
-      gamma⁻¹
-  left_inv q := by
-    induction q using Quot.inductionOn with
-    | _ x =>
-      change V.fullAdelicCliffordSpinCandidateLeftQuotientMap
-          (V.cliffordSpinCandidateGeneralSpinConjugation RationalAdele
-            (V.rationalCliffordGeneralSpinFullAdelicDiagonalHom gamma⁻¹)
-            (V.cliffordSpinCandidateGeneralSpinConjugation RationalAdele
-              (V.rationalCliffordGeneralSpinFullAdelicDiagonalHom gamma) x)) =
-        V.fullAdelicCliffordSpinCandidateLeftQuotientMap x
-      have h :=
-        (V.cliffordSpinCandidateGeneralSpinConjugationMulEquiv RationalAdele
-          (V.rationalCliffordGeneralSpinFullAdelicDiagonalHom gamma)).left_inv x
-      simpa only [map_inv] using congrArg
-        V.fullAdelicCliffordSpinCandidateLeftQuotientMap h
-  right_inv q := by
-    induction q using Quot.inductionOn with
-    | _ x =>
-      change V.fullAdelicCliffordSpinCandidateLeftQuotientMap
-          (V.cliffordSpinCandidateGeneralSpinConjugation RationalAdele
-            (V.rationalCliffordGeneralSpinFullAdelicDiagonalHom gamma)
-            (V.cliffordSpinCandidateGeneralSpinConjugation RationalAdele
-              (V.rationalCliffordGeneralSpinFullAdelicDiagonalHom gamma⁻¹) x)) =
-        V.fullAdelicCliffordSpinCandidateLeftQuotientMap x
-      have h :=
-        (V.cliffordSpinCandidateGeneralSpinConjugationMulEquiv RationalAdele
-          (V.rationalCliffordGeneralSpinFullAdelicDiagonalHom gamma)).right_inv x
-      simpa only [map_inv] using congrArg
-        V.fullAdelicCliffordSpinCandidateLeftQuotientMap h
-  measurable_toFun :=
-    V.measurable_fullAdelicCliffordSpinCandidateLeftQuotientRationalGeneralSpinConjugation
-      gamma
-  measurable_invFun :=
-    V.measurable_fullAdelicCliffordSpinCandidateLeftQuotientRationalGeneralSpinConjugation
-      gamma⁻¹
-
 /-- After inclusion in the rational adelic `GSpin` quotient, rational
 conjugation of the neutral Spin quotient is exactly right translation by the
 rational general-Spin diagonal point.  The left conjugating factor disappears

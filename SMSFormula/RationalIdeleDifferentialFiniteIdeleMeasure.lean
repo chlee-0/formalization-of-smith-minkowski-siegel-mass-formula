@@ -105,33 +105,11 @@ theorem rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure_mono
     (hST : S ⊆ T) :
     rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure S ≤
       rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure T := by
-  let iS := rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion S
-  let iT := rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion T
-  let j := rationalIdeleDifferentialGenuinePrincipalBlockTransition S T hST
-  let muS := rationalIdeleDifferentialGenuinePrincipalBlockMeasure S
-  let muT := rationalIdeleDifferentialGenuinePrincipalBlockMeasure T
-  have hiT : Measurable iT :=
-    (continuous_rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion
-      T).measurable
-  have hj : Measurable j :=
-    (rationalIdeleDifferentialGenuinePrincipalBlockTransition_measurableEmbedding
-      S T hST).measurable
-  have hcomp : iT ∘ j = iS := by
-    funext x
-    exact
-      rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion_comp_transition
-        S T hST x
-  unfold rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure
-  change Measure.map iS muS ≤ Measure.map iT muT
-  calc
-    Measure.map iS muS = Measure.map (iT ∘ j) muS := by rw [hcomp]
-    _ = Measure.map iT (Measure.map j muS) := by
-      rw [Measure.map_map hiT hj]
-    _ ≤ Measure.map iT muT := by
-      apply Measure.map_mono _ hiT
-      rw [map_rationalIdeleDifferentialGenuinePrincipalBlockMeasure_transition
-        S T hST]
-      exact Measure.restrict_le_self
+  exact (Measure.map_le_and_comap_eq_of_transition
+    (rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion_measurableEmbedding T)
+    (rationalIdeleDifferentialGenuinePrincipalBlockTransition_measurableEmbedding S T hST)
+    (funext (rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion_comp_transition S T hST))
+    (rationalIdeleDifferentialGenuinePrincipalBlockMeasure_comap_transition S T hST)).1
 
 /-- The directed differential measure assembled from all finite-exceptional
 principal blocks. -/
@@ -153,22 +131,6 @@ theorem rationalFiniteIdeleDifferentialDirectedMeasure_apply
 
 /-! ## Exact block recovery -/
 
-/-- An ambient block cylinder evaluates on a block image as the original block
-measure. -/
-theorem rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure_apply_image
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (s : Set (RationalIdeleDifferentialGenuinePrincipalBlock S)) :
-    rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure S
-        (rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion S '' s) =
-      rationalIdeleDifferentialGenuinePrincipalBlockMeasure S s := by
-  unfold rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure
-  rw [
-    (rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion_measurableEmbedding
-      S).map_apply,
-    Set.preimage_image_eq _
-      (rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion_measurableEmbedding
-        S).injective]
-
 /-- Every larger ambient cylinder has the same value on an image from a
 smaller block. -/
 theorem
@@ -179,35 +141,13 @@ theorem
     rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure T
         (rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion S '' s) =
       rationalIdeleDifferentialGenuinePrincipalBlockMeasure S s := by
-  let iS := rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion S
-  let muT := rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure T
-  have hiS : MeasurableEmbedding iS :=
-    rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion_measurableEmbedding
-      S
-  have hcompat :
-      muT.comap iS = rationalIdeleDifferentialGenuinePrincipalBlockMeasure S := by
-    let iT := rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion T
-    let j := rationalIdeleDifferentialGenuinePrincipalBlockTransition S T hST
-    have hiT : MeasurableEmbedding iT :=
-      rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion_measurableEmbedding
-        T
-    have hj : MeasurableEmbedding j :=
-      rationalIdeleDifferentialGenuinePrincipalBlockTransition_measurableEmbedding
-        S T hST
-    have hcomp : iT ∘ j = iS := by
-      funext x
-      exact
-        rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion_comp_transition
-          S T hST x
-    unfold muT rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure
-    change (Measure.map iT
-      (rationalIdeleDifferentialGenuinePrincipalBlockMeasure T)).comap iS = _
-    rw [← hcomp,
-      ← Measure.comap_comap
-        hj.measurableSet_image' hiT.injective hiT.measurableSet_image',
-      hiT.comap_map,
-      rationalIdeleDifferentialGenuinePrincipalBlockMeasure_comap_transition]
-  rw [← hiS.comap_apply muT s, hcompat]
+  unfold rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure
+  rw [← (rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion_measurableEmbedding S).comap_apply,
+    (Measure.map_le_and_comap_eq_of_transition
+    (rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion_measurableEmbedding T)
+    (rationalIdeleDifferentialGenuinePrincipalBlockTransition_measurableEmbedding S T hST)
+    (funext (rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion_comp_transition S T hST))
+    (rationalIdeleDifferentialGenuinePrincipalBlockMeasure_comap_transition S T hST)).2]
 
 /-- Comapping the directed finite-idele measure to any principal block recovers
 its coherent block measure exactly. -/
@@ -216,31 +156,9 @@ theorem rationalFiniteIdeleDifferentialDirectedMeasure_comap_genuineBlock
     rationalFiniteIdeleDifferentialDirectedMeasure.comap
         (rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion S) =
       rationalIdeleDifferentialGenuinePrincipalBlockMeasure S := by
-  apply Measure.ext
-  intro s hs
-  let iS := rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion S
-  have hiS : MeasurableEmbedding iS :=
-    rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion_measurableEmbedding
-      S
-  rw [hiS.comap_apply]
   unfold rationalFiniteIdeleDifferentialDirectedMeasure
-  rw [Measure.directedSup_apply _ _ (hiS.measurableSet_image.mpr hs)]
-  apply le_antisymm
-  · apply iSup_le
-    intro T
-    let U := S ∪ T
-    calc
-      rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure T (iS '' s) ≤
-        rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure U (iS '' s) :=
-        rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure_mono
-          Finset.subset_union_right (iS '' s)
-      _ = rationalIdeleDifferentialGenuinePrincipalBlockMeasure S s :=
-        rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure_apply_image_of_subset
-          Finset.subset_union_left s
-  · exact le_iSup_of_le S
-      (le_of_eq
-        (rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure_apply_image
-          S s).symm)
+  exact Measure.comap_directedSup_eq_of_apply_image _ _ (rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion_measurableEmbedding S) S _
+    fun _ hT s => rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure_apply_image_of_subset hT s
 
 /-- Restricting the directed measure to a block image recovers the ambient
 pushforward of that block's coherent measure. -/

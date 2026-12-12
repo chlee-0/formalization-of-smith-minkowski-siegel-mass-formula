@@ -10,6 +10,10 @@ the rational diagonal subgroup in the block presentation exactly onto the
 rational diagonal subgroup in the ambient presentation, and therefore
 descends to the existing full-adelic left-coset carriers.
 
+The coefficient-extension naturality of the arbitrary-isometry Clifford
+transport, `rationalIsometryCliffordBaseChangeAlgEquiv_naturality`, is declared
+in `SMSFormula.RationalQuadraticIsometryGeneralSpinPointIsometry`.
+
 This file is purely algebraic.  It installs no topology or measurable
 structure and makes no Haar, quotient-measure, shell-measure, orbit-kernel, or
 cutoff comparison.
@@ -29,23 +33,6 @@ variable (e : U.quadraticForm.IsometryEquiv V.quadraticForm)
 variable {A B : Type*}
 variable [CommRing A] [Algebra ℚ A]
 variable [CommRing B] [Algebra ℚ B]
-
-/-- Rational-isometry Clifford transport commutes literally with extension of
-the coefficient algebra. -/
-theorem rationalIsometryCliffordBaseChangeAlgEquiv_naturality
-    (f : A →ₐ[ℚ] B) (z : U.cliffordCoordinateBaseChangeAlgebra A) :
-    rationalIsometryCliffordBaseChangeAlgEquiv U V e B
-        (U.cliffordCoordinateBaseChangeMap f z) =
-      V.cliffordCoordinateBaseChangeMap f
-        (rationalIsometryCliffordBaseChangeAlgEquiv U V e A z) := by
-  induction z using TensorProduct.induction_on with
-  | zero => simp
-  | add x y hx hy => simp only [map_add, hx, hy]
-  | tmul a z =>
-      rw [U.cliffordCoordinateBaseChangeMap_tmul,
-        rationalIsometryCliffordBaseChangeAlgEquiv_tmul,
-        rationalIsometryCliffordBaseChangeAlgEquiv_tmul,
-        V.cliffordCoordinateBaseChangeMap_tmul]
 
 namespace AnisotropicComplementPresentation
 

@@ -229,58 +229,6 @@ theorem coe_skewAdjointCongruenceLinearEquiv_symm_apply
         (W⁻¹ : Matrix (Fin n) (Fin n) ℚ) :=
   rfl
 
-/-- Congruence preserves the rational dimension of the skew-adjoint tangent
-space. -/
-theorem finrank_skewAdjointCongruenceForm
-    (F : Matrix (Fin n) (Fin n) ℚ) (W : GL (Fin n) ℚ) :
-    Module.finrank ℚ (skewAdjointMatricesLieSubalgebra F) =
-      Module.finrank ℚ
-        (skewAdjointMatricesLieSubalgebra
-          (skewAdjointCongruenceForm F W)) :=
-  (skewAdjointCongruenceLinearEquiv F W).finrank_eq
-
-/-- The source fixed basis transported by congruence and reindexed by the
-common tangent dimension. -/
-def skewAdjointCongruenceTransportedFinBasis
-    (F : Matrix (Fin n) (Fin n) ℚ) (W : GL (Fin n) ℚ) :
-    Module.Basis
-      (Fin (Module.finrank ℚ
-        (skewAdjointMatricesLieSubalgebra
-          (skewAdjointCongruenceForm F W))))
-      ℚ
-      (skewAdjointMatricesLieSubalgebra
-        (skewAdjointCongruenceForm F W)) :=
-  ((skewAdjointFinBasis F).map
-      (skewAdjointCongruenceLinearEquiv F W)).reindex
-    (Fin.castOrderIso (finrank_skewAdjointCongruenceForm F W))
-
-/-- The rational determinant comparing the congruence-transported source
-basis with the independently fixed target basis. -/
-def skewAdjointCongruenceDetScalar
-    (F : Matrix (Fin n) (Fin n) ℚ) (W : GL (Fin n) ℚ) : ℚ :=
-  (skewAdjointFinBasis (skewAdjointCongruenceForm F W)).det
-    (skewAdjointCongruenceTransportedFinBasis F W)
-
-/-- The congruence comparison determinant cannot vanish. -/
-theorem skewAdjointCongruenceDetScalar_ne_zero
-    (F : Matrix (Fin n) (Fin n) ℚ) (W : GL (Fin n) ℚ) :
-    skewAdjointCongruenceDetScalar F W ≠ 0 := by
-  rw [skewAdjointCongruenceDetScalar,
-    ← Module.Basis.det_basis
-      (skewAdjointCongruenceTransportedFinBasis F W)
-      (skewAdjointFinBasis (skewAdjointCongruenceForm F W)),
-    ← LinearEquiv.coe_det]
-  exact Units.ne_zero _
-
-/-- Evaluation of the target invariant top differential on the transported
-source basis is exactly the explicit congruence determinant. -/
-theorem skewAdjointDetForm_apply_congruenceTransportedFinBasis
-    (F : Matrix (Fin n) (Fin n) ℚ) (W : GL (Fin n) ℚ) :
-    skewAdjointDetForm (skewAdjointCongruenceForm F W)
-        (skewAdjointCongruenceTransportedFinBasis F W) =
-      skewAdjointCongruenceDetScalar F W :=
-  rfl
-
 end Matrix
 
 namespace Module.Basis

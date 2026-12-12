@@ -1,5 +1,6 @@
 import SMSFormula.RationalMuTwoCharacterCohomology
 import Mathlib.FieldTheory.Galois.Profinite
+import Mathlib.FieldTheory.Galois.Infinite
 
 /-!
 # The quadratic Kummer embedding

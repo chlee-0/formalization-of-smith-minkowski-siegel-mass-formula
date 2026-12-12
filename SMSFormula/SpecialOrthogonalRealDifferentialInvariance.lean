@@ -116,81 +116,6 @@ theorem specialFormPreservingSmoothRealChartCoordinateDensityENNReal_center
         (specialFormPreservingSmoothRealChartCoordinateDensity_eq_diagonalPartialJacobian
           F hF hdet g y).symm
 
-private theorem map_withDensity_measurableEquiv
-    {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
-    (e : α ≃ᵐ β) (μ : Measure α) {f : α → ENNReal} (hf : Measurable f) :
-    Measure.map e (μ.withDensity f) =
-      (Measure.map e μ).withDensity (f ∘ e.symm) := by
-  ext s hs
-  rw [e.map_apply, withDensity_apply _ (e.measurable hs),
-    withDensity_apply _ hs,
-    setLIntegral_map hs (hf.comp e.symm.measurable) e.measurable]
-  simp
-
-private theorem map_comap_measurableEquiv_of_commutes
-    {α β γ : Type*}
-    [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ]
-    (e : α ≃ᵐ β) (i : α → γ) (j : β → γ)
-    (hi : MeasurableEmbedding i) (hj : MeasurableEmbedding j)
-    (hcomm : ∀ x, j (e x) = i x)
-    (hrange : Set.range i = Set.range j) (μ : Measure γ) :
-    Measure.map e (Measure.comap i μ) = Measure.comap j μ := by
-  apply hj.map_injective
-  calc
-    Measure.map j (Measure.map e (Measure.comap i μ)) =
-        Measure.map (j ∘ e) (Measure.comap i μ) := by
-      rw [Measure.map_map hj.measurable e.measurable]
-    _ = Measure.map i (Measure.comap i μ) := by
-      apply Measure.map_congr
-      filter_upwards [] with x
-      exact hcomm x
-    _ = μ.restrict (Set.range i) := hi.map_comap μ
-    _ = μ.restrict (Set.range j) := congrArg μ.restrict hrange
-    _ = Measure.map j (Measure.comap j μ) := (hj.map_comap μ).symm
-
-/-- The two exact centered target-coordinate subtypes have the same range in
-the ambient skew-adjoint model. -/
-theorem range_specialFormPreservingSmoothRealChartTarget_center
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Set.range
-        (Subtype.val :
-          (specialFormPreservingSmoothRealChart F hF hdet g).target →
-            (skewAdjointMatricesLieSubalgebra
-              (F.map (algebraMap ℚ ℝ))).toSubmodule) =
-      Set.range
-        (Subtype.val :
-          (specialFormPreservingSmoothRealChart F hF hdet h).target →
-            (skewAdjointMatricesLieSubalgebra
-              (F.map (algebraMap ℚ ℝ))).toSubmodule) := by
-  rw [Subtype.range_val, Subtype.range_val]
-  ext z
-  constructor
-  · intro hz
-    let y : (specialFormPreservingSmoothRealChart F hF hdet g).target :=
-      ⟨z, hz⟩
-    let ey :=
-      specialFormPreservingSmoothRealChartTargetCenterHomeomorph
-        F hF hdet g h y
-    have hey : (ey.1 :
-        (skewAdjointMatricesLieSubalgebra
-          (F.map (algebraMap ℚ ℝ))).toSubmodule) = z :=
-      coe_specialFormPreservingSmoothRealChartTargetCenterHomeomorph_apply
-        F hF hdet g h y
-    exact hey ▸ ey.2
-  · intro hz
-    let y : (specialFormPreservingSmoothRealChart F hF hdet h).target :=
-      ⟨z, hz⟩
-    let ey :=
-      specialFormPreservingSmoothRealChartTargetCenterHomeomorph
-        F hF hdet h g y
-    have hey : (ey.1 :
-        (skewAdjointMatricesLieSubalgebra
-          (F.map (algebraMap ℚ ℝ))).toSubmodule) = z :=
-      coe_specialFormPreservingSmoothRealChartTargetCenterHomeomorph_apply
-        F hF hdet h g y
-    exact hey ▸ ey.2
-
 /-- The identity target-coordinate identification transports the restricted
 additive coordinate measure between any two centered target subtypes. -/
 theorem map_specialFormPreservingSmoothRealChartTargetCoordinateMeasure_center
@@ -216,18 +141,20 @@ theorem map_specialFormPreservingSmoothRealChartTargetCoordinateMeasure_center
         (skewAdjointMatricesLieSubalgebra
           (F.map (algebraMap ℚ ℝ))).toSubmodule :=
     Subtype.val
-  exact map_comap_measurableEquiv_of_commutes
-    e.toMeasurableEquiv iG iH
-    (MeasurableEmbedding.subtype_coe
-      (specialFormPreservingSmoothRealChart F hF hdet g).open_target.measurableSet)
-    (MeasurableEmbedding.subtype_coe
-      (specialFormPreservingSmoothRealChart F hF hdet h).open_target.measurableSet)
-    (fun y =>
-      coe_specialFormPreservingSmoothRealChartTargetCenterHomeomorph_apply
-        F hF hdet g h y)
-    (range_specialFormPreservingSmoothRealChartTarget_center
-      F hF hdet g h)
-    (Matrix.skewAdjointRealCoordinateDetMeasure F 0)
+  let X := (skewAdjointMatricesLieSubalgebra
+    (F.map (algebraMap ℚ ℝ))).toSubmodule
+  simpa only [show ((MeasurableEquiv.refl X : X ≃ᵐ X) : X → X) = id from rfl,
+    Measure.map_id] using
+    map_comap_eq_comap_map_of_measurableEquiv e.toMeasurableEquiv
+      (MeasurableEquiv.refl X) (i := iG) (j := iH)
+      (MeasurableEmbedding.subtype_coe
+        (specialFormPreservingSmoothRealChart F hF hdet g).open_target.measurableSet)
+      (MeasurableEmbedding.subtype_coe
+        (specialFormPreservingSmoothRealChart F hF hdet h).open_target.measurableSet)
+      (fun y =>
+        (coe_specialFormPreservingSmoothRealChartTargetCenterHomeomorph_apply
+          F hF hdet g h y).symm)
+      (Matrix.skewAdjointRealCoordinateDetMeasure F 0)
 
 /-- The identity target-coordinate identification transports the differential
 density measure between any two centered target subtypes. -/
@@ -265,25 +192,14 @@ theorem map_specialFormPreservingSmoothRealChartTargetDensityMeasure_center
     specialFormPreservingSmoothRealChartCoordinateDensityENNReal
       F hF hdet h
   change Measure.map e (μG.withDensity JG) = μH.withDensity JH
-  calc
-    Measure.map e (μG.withDensity JG) =
-        (Measure.map e μG).withDensity (JG ∘ e.symm) :=
-      map_withDensity_measurableEquiv e.toMeasurableEquiv μG
-        (measurable_specialFormPreservingSmoothRealChartCoordinateDensityENNReal
-          F hF hdet g)
-    _ = μH.withDensity (JG ∘ e.symm) := by
-      rw [show Measure.map e μG = μH from
-        map_specialFormPreservingSmoothRealChartTargetCoordinateMeasure_center
-          F hF hdet g h]
-    _ = μH.withDensity JH := by
-      apply withDensity_congr_ae
-      filter_upwards [] with y
-      have hy :=
-        specialFormPreservingSmoothRealChartCoordinateDensityENNReal_center
-          F hF hdet g h (e.symm y)
-      change JH (e (e.symm y)) = JG (e.symm y) at hy
-      rw [e.apply_symm_apply] at hy
-      exact hy.symm
+  have hJ : JG = JH ∘ e :=
+    funext fun y =>
+      (specialFormPreservingSmoothRealChartCoordinateDensityENNReal_center
+        F hF hdet g h y).symm
+  rw [hJ, map_withDensity_comp_of_measurable e μG JH e.continuous.measurable
+    (measurable_specialFormPreservingSmoothRealChartCoordinateDensityENNReal F hF hdet h),
+    show Measure.map e μG = μH from
+      map_specialFormPreservingSmoothRealChartTargetCoordinateMeasure_center F hF hdet g h]
 
 /-- Changing chart centers commutes pointwise with the target
 coordinates. It is stated pointwise to avoid dependent function equality. -/
@@ -342,167 +258,6 @@ theorem specialFormPreservingSmoothRealChartSourceHomeomorph_symm_target
   change B (E (A.symm y)) = e (A (A.symm y)) at hy
   rwa [A.apply_symm_apply] at hy
 
-private theorem map_map_symm_conjugate
-    {α β γ δ : Type*}
-    [MeasurableSpace α] [MeasurableSpace β]
-    [MeasurableSpace γ] [MeasurableSpace δ]
-    (A : α ≃ᵐ β) (B : γ ≃ᵐ δ) (E : α ≃ᵐ γ) (e : β ≃ᵐ δ)
-    (μ : Measure β) (ν : Measure δ)
-    (hcomm : ∀ y, E (A.symm y) = B.symm (e y))
-    (hmap : Measure.map e μ = ν) :
-    Measure.map E (Measure.map A.symm μ) = Measure.map B.symm ν := by
-  calc
-    Measure.map E (Measure.map A.symm μ) =
-        Measure.map (E ∘ A.symm) μ := by
-      rw [Measure.map_map E.measurable A.symm.measurable]
-    _ = Measure.map (B.symm ∘ e) μ := by
-      apply Measure.map_congr
-      filter_upwards [] with y
-      exact hcomm y
-    _ = Measure.map B.symm (Measure.map e μ) := by
-      symm
-      rw [Measure.map_map B.symm.measurable e.measurable]
-    _ = Measure.map B.symm ν := congrArg (Measure.map B.symm) hmap
-
-/-- The full source-coordinate center change transports the differential
-measure. Its underlying map is left multiplication by `h * g⁻¹`. -/
-theorem map_specialFormPreservingSmoothRealChartSourceDensityMeasure_center
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Measure.map
-        (specialFormPreservingSmoothRealChartSourceHomeomorph
-          F hF hdet g h)
-        (specialFormPreservingSmoothRealChartSourceDensityMeasure
-          F hF hdet g) =
-      specialFormPreservingSmoothRealChartSourceDensityMeasure
-        F hF hdet h := by
-  rw [specialFormPreservingSmoothRealChartSourceDensityMeasure,
-    specialFormPreservingSmoothRealChartSourceDensityMeasure]
-  exact map_map_symm_conjugate
-    (specialFormPreservingSmoothRealChart
-      F hF hdet g).toHomeomorphSourceTarget.toMeasurableEquiv
-    (specialFormPreservingSmoothRealChart
-      F hF hdet h).toHomeomorphSourceTarget.toMeasurableEquiv
-    (specialFormPreservingSmoothRealChartSourceHomeomorph
-      F hF hdet g h).toMeasurableEquiv
-    (specialFormPreservingSmoothRealChartTargetCenterHomeomorph
-      F hF hdet g h).toMeasurableEquiv
-    (specialFormPreservingSmoothRealChartTargetDensityMeasure
-      F hF hdet g)
-    (specialFormPreservingSmoothRealChartTargetDensityMeasure
-      F hF hdet h)
-    (specialFormPreservingSmoothRealChartSourceHomeomorph_symm_target
-      F hF hdet g h)
-    (map_specialFormPreservingSmoothRealChartTargetDensityMeasure_center
-      F hF hdet g h)
-
-/-- Inside an arbitrary centered chart, every disjoint atlas contribution is
-that chart's ambient differential measure restricted to the assigned piece. -/
-theorem restrict_specialFormPreservingSmoothRealChartCoverPieceMeasure_source
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (k : ℕ)
-    (h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    (specialFormPreservingSmoothRealChartCoverPieceMeasure
-      F hF hdet k).restrict
-        (specialFormPreservingSmoothRealChart F hF hdet h).source =
-      (specialFormPreservingSmoothRealChartAmbientDensityMeasure F hF hdet
-        h).restrict
-        (specialFormPreservingSmoothRealChartCoverPiece F hF hdet k) := by
-  let g :=
-    specialFormPreservingSmoothRealChartCoverCenter F hF hdet k
-  let P :=
-    specialFormPreservingSmoothRealChartCoverPiece F hF hdet k
-  let U :=
-    (specialFormPreservingSmoothRealChart F hF hdet h).source
-  let V :=
-    (specialFormPreservingSmoothRealChart F hF hdet g).source
-  have hP : MeasurableSet P :=
-    measurableSet_specialFormPreservingSmoothRealChartCoverPiece
-      F hF hdet k
-  have hU : MeasurableSet U :=
-    (specialFormPreservingSmoothRealChart F hF hdet h).open_source.measurableSet
-  have hPV : P ⊆ V :=
-    specialFormPreservingSmoothRealChartCoverPiece_subset_source
-      F hF hdet k
-  rw [specialFormPreservingSmoothRealChartCoverPieceMeasure_eq_restrict_ambient]
-  calc
-    ((specialFormPreservingSmoothRealChartAmbientDensityMeasure
-      F hF hdet g).restrict P).restrict U =
-        ((specialFormPreservingSmoothRealChartAmbientDensityMeasure
-          F hF hdet g).restrict U).restrict P := by
-      rw [Measure.restrict_restrict hU, Measure.restrict_restrict hP]
-      congr 1
-      exact Set.inter_comm _ _
-    _ = ((specialFormPreservingSmoothRealChartAmbientDensityMeasure
-          F hF hdet h).restrict V).restrict P := by
-      rw [restrict_specialFormPreservingSmoothRealChartAmbientDensityMeasure_overlap
-        F hF hdet g h]
-    _ = (specialFormPreservingSmoothRealChartAmbientDensityMeasure
-          F hF hdet h).restrict P := by
-      rw [Measure.restrict_restrict hP]
-      congr 1
-      exact Set.inter_eq_left.mpr hPV
-
-/-- The glued real differential measure restricts to every centered chart,
-not only the centers selected by the countable subcover. -/
-theorem restrict_specialFormPreservingSmoothRealDifferentialMeasure_source
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    (specialFormPreservingSmoothRealDifferentialMeasure
-      F hF hdet).restrict
-        (specialFormPreservingSmoothRealChart F hF hdet h).source =
-      specialFormPreservingSmoothRealChartAmbientDensityMeasure
-        F hF hdet h := by
-  let U :=
-    (specialFormPreservingSmoothRealChart F hF hdet h).source
-  let ν :=
-    specialFormPreservingSmoothRealChartAmbientDensityMeasure F hF hdet h
-  let P :=
-    specialFormPreservingSmoothRealChartCoverPiece F hF hdet
-  calc
-    (specialFormPreservingSmoothRealDifferentialMeasure
-      F hF hdet).restrict U =
-        Measure.sum (fun k =>
-          (specialFormPreservingSmoothRealChartCoverPieceMeasure
-            F hF hdet k).restrict U) := by
-      ext s hs
-      rw [Measure.restrict_apply hs,
-        specialFormPreservingSmoothRealDifferentialMeasure,
-        Measure.sum_apply _
-          (hs.inter
-            (specialFormPreservingSmoothRealChart
-              F hF hdet h).open_source.measurableSet),
-        Measure.sum_apply _ hs]
-      congr 1
-      funext k
-      rw [Measure.restrict_apply hs]
-    _ = Measure.sum (fun k => ν.restrict (P k)) := by
-      congr 1
-      funext k
-      exact
-        restrict_specialFormPreservingSmoothRealChartCoverPieceMeasure_source
-          F hF hdet k h
-    _ = ν := by
-      symm
-      exact measure_eq_sum_restrict_of_disjoint_iUnion_eq_univ ν P
-        (measurableSet_specialFormPreservingSmoothRealChartCoverPiece
-          F hF hdet)
-        (pairwiseDisjoint_specialFormPreservingSmoothRealChartCoverPiece
-          F hF hdet)
-        (iUnion_specialFormPreservingSmoothRealChartCoverPiece F hF hdet)
-
-/-- On an exact chart source, the center change from `g` to `a * g` is
-pointwise left multiplication by `a`. -/
-theorem mul_left_eq_specialFormPreservingSmoothRealChartSourceHomeomorph
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (a g : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ)))
-    (x : (specialFormPreservingSmoothRealChart F hF hdet g).source) :
-    (Homeomorph.mulLeft a) x.1 =
-      (specialFormPreservingSmoothRealChartSourceHomeomorph
-        F hF hdet g (a * g) x).1 := by
-  rw [coe_specialFormPreservingSmoothRealChartSourceHomeomorph_apply]
-  simp [mul_assoc]
-
 private theorem map_map_of_commutes
     {α β γ δ : Type*}
     [MeasurableSpace α] [MeasurableSpace β]
@@ -525,6 +280,48 @@ private theorem map_map_of_commutes
       symm
       rw [Measure.map_map hj E.measurable]
     _ = Measure.map j ν := congrArg (Measure.map j) hmap
+
+/-- The full source-coordinate center change transports the differential
+measure. Its underlying map is left multiplication by `h * g⁻¹`. -/
+theorem map_specialFormPreservingSmoothRealChartSourceDensityMeasure_center
+    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
+    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
+    Measure.map
+        (specialFormPreservingSmoothRealChartSourceHomeomorph
+          F hF hdet g h)
+        (specialFormPreservingSmoothRealChartSourceDensityMeasure
+          F hF hdet g) =
+      specialFormPreservingSmoothRealChartSourceDensityMeasure
+        F hF hdet h := by
+  rw [specialFormPreservingSmoothRealChartSourceDensityMeasure,
+    specialFormPreservingSmoothRealChartSourceDensityMeasure]
+  let A :=
+    (specialFormPreservingSmoothRealChart
+      F hF hdet g).toHomeomorphSourceTarget.toMeasurableEquiv
+  let B :=
+    (specialFormPreservingSmoothRealChart
+      F hF hdet h).toHomeomorphSourceTarget.toMeasurableEquiv
+  exact map_map_of_commutes
+    (specialFormPreservingSmoothRealChartSourceHomeomorph F hF hdet g h).toMeasurableEquiv
+    A.symm
+    (specialFormPreservingSmoothRealChartTargetCenterHomeomorph F hF hdet g h).toMeasurableEquiv
+    B.symm A.symm.measurable B.symm.measurable
+    (specialFormPreservingSmoothRealChartTargetDensityMeasure F hF hdet g)
+    (specialFormPreservingSmoothRealChartTargetDensityMeasure F hF hdet h)
+    (specialFormPreservingSmoothRealChartSourceHomeomorph_symm_target F hF hdet g h)
+    (map_specialFormPreservingSmoothRealChartTargetDensityMeasure_center F hF hdet g h)
+
+/-- On an exact chart source, the center change from `g` to `a * g` is
+pointwise left multiplication by `a`. -/
+theorem mul_left_eq_specialFormPreservingSmoothRealChartSourceHomeomorph
+    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
+    (a g : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ)))
+    (x : (specialFormPreservingSmoothRealChart F hF hdet g).source) :
+    (Homeomorph.mulLeft a) x.1 =
+      (specialFormPreservingSmoothRealChartSourceHomeomorph
+        F hF hdet g (a * g) x).1 := by
+  rw [coe_specialFormPreservingSmoothRealChartSourceHomeomorph_apply]
+  simp [mul_assoc]
 
 /-- Left multiplication transports one ambient centered chart measure to the
 chart measure centered at the translated center. -/

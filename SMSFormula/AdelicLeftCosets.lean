@@ -185,14 +185,6 @@ structure IsLeftCosetTransversal {G : Type u} [Group G]
     c₂ * c₁⁻¹ ∈ Gamma →
     c₂ = c₁
 
-/-- The chosen `Quot.out` representative slice is a left-coset
-transversal. -/
-theorem leftCosetRepresentativeSlice_isLeftCosetTransversal {G : Type u}
-    [Group G] (Gamma : Subgroup G) :
-    IsLeftCosetTransversal Gamma (leftCosetRepresentativeSlice Gamma) where
-  decomp := leftCosetRepresentativeSlice_decomp Gamma
-  unique := leftCosetRepresentativeSlice_unique Gamma
-
 namespace IsLeftCosetTransversal
 
 /-- The left translates of any concrete left-coset transversal cover the

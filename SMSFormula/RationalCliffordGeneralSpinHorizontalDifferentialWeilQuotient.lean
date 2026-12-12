@@ -1,5 +1,6 @@
 import SMSFormula.RationalCliffordGeneralSpinHorizontalDifferentialWeilFiber
 import SMSFormula.RationalCliffordGeneralSpinHorizontalFundamentalDomainComparison
+import SMSFormula.AdelicCrossedPeriodization
 
 /-!
 # The specialized differential-Weil quotient identity for horizontal GSpin
@@ -31,12 +32,6 @@ private abbrev GSpinDiagonal :=
   V.rationalCliffordGeneralSpinFullAdelicDiagonalSubgroup
 private abbrev SODiagonal :=
   V.rationalSpecialOrthogonalFullAdelicDiagonalSubgroup
-
-private local instance ideleDiagonalCountable : Countable IdeleDiagonal :=
-  rationalIdeleDiagonalSubgroup_countable
-
-private local instance gspinDiagonalCountable : Countable V.GSpinDiagonal :=
-  V.rationalCliffordGeneralSpinFullAdelicDiagonalSubgroup_countable
 
 /-! ## The exact rational diagonal sequence -/
 
@@ -164,265 +159,27 @@ private theorem range_rationalIdeleDiagonalToGSpin_eq_ker :
       _ = V.rationalCliffordGeneralSpinFullAdelicDiagonalHom g := by rw [hq]
       _ = gamma := hg
 
-/-- A definition-only rational diagonal lift of an `SO` diagonal point. -/
-private def rationalSODiagonalLift (delta : V.SODiagonal) : V.GSpinDiagonal :=
-  Classical.choose (V.rationalGSpinDiagonalToSO_surjective delta)
+/-- The rational idèle diagonal is the kernel of the diagonal projection. -/
+private def ideleDiagonalEquivKer :
+    IdeleDiagonal ≃ V.rationalGSpinDiagonalToSO.ker :=
+  ((MonoidHom.ofInjective V.rationalIdeleDiagonalToGSpin_injective).trans
+    (MulEquiv.subgroupCongr V.range_rationalIdeleDiagonalToGSpin_eq_ker)).toEquiv
 
-@[simp] private theorem rationalSODiagonalLift_spec (delta : V.SODiagonal) :
-    V.rationalGSpinDiagonalToSO (V.rationalSODiagonalLift delta) = delta :=
-  Classical.choose_spec (V.rationalGSpinDiagonalToSO_surjective delta)
+/-- The rational `GSpin` diagonal modulo its scalar kernel is the rational
+`SO` diagonal. -/
+private def quotientKerEquivSODiagonal :
+    V.GSpinDiagonal ⧸ V.rationalGSpinDiagonalToSO.ker ≃ V.SODiagonal :=
+  (QuotientGroup.quotientKerEquivOfSurjective _
+    V.rationalGSpinDiagonalToSO_surjective).toEquiv
 
-/-- The unique central diagonal coordinate left after removing the chosen
-`SO` lift. -/
-private def rationalGSpinDiagonalCentralCoordinate
-    (gamma : V.GSpinDiagonal) : IdeleDiagonal :=
-  Classical.choose (by
-    have hk : gamma * (V.rationalSODiagonalLift
-        (V.rationalGSpinDiagonalToSO gamma))⁻¹ ∈
-        V.rationalGSpinDiagonalToSO.ker := by
-      change V.rationalGSpinDiagonalToSO
-          (gamma * (V.rationalSODiagonalLift
-            (V.rationalGSpinDiagonalToSO gamma))⁻¹) = 1
-      rw [map_mul, map_inv, V.rationalSODiagonalLift_spec]
-      simp
-    rw [← V.range_rationalIdeleDiagonalToGSpin_eq_ker] at hk
-    exact hk)
-
-private theorem rationalGSpinDiagonalCentralCoordinate_spec
-    (gamma : V.GSpinDiagonal) :
-    V.rationalIdeleDiagonalToGSpin
-        (V.rationalGSpinDiagonalCentralCoordinate gamma) =
-      gamma * (V.rationalSODiagonalLift
-        (V.rationalGSpinDiagonalToSO gamma))⁻¹ :=
-  Classical.choose_spec (by
-    have hk : gamma * (V.rationalSODiagonalLift
-        (V.rationalGSpinDiagonalToSO gamma))⁻¹ ∈
-        V.rationalGSpinDiagonalToSO.ker := by
-      change V.rationalGSpinDiagonalToSO
-          (gamma * (V.rationalSODiagonalLift
-            (V.rationalGSpinDiagonalToSO gamma))⁻¹) = 1
-      rw [map_mul, map_inv, V.rationalSODiagonalLift_spec]
-      simp
-    rw [← V.range_rationalIdeleDiagonalToGSpin_eq_ker] at hk
-    exact hk)
-
-/-- Noncanonical but exact decomposition of the rational `GSpin` diagonal
-into its rational scalar kernel and rational `SO` image. -/
-private def rationalGSpinDiagonalEquivIdeleDiagonalProdSO :
-    V.GSpinDiagonal ≃ IdeleDiagonal × V.SODiagonal where
-  toFun gamma :=
-    (V.rationalGSpinDiagonalCentralCoordinate gamma,
-      V.rationalGSpinDiagonalToSO gamma)
-  invFun p :=
-    V.rationalIdeleDiagonalToGSpin p.1 * V.rationalSODiagonalLift p.2
-  left_inv gamma := by
-    apply Subtype.ext
-    have h := congrArg Subtype.val
-      (V.rationalGSpinDiagonalCentralCoordinate_spec gamma)
-    change
-      (V.rationalIdeleDiagonalToGSpin
-          (V.rationalGSpinDiagonalCentralCoordinate gamma) :
-        V.FullAdelicCliffordGeneralSpinGroup) *
-          V.rationalSODiagonalLift (V.rationalGSpinDiagonalToSO gamma) = gamma
-    rw [h]
-    simp [mul_assoc]
-  right_inv p := by
-    have hker : V.rationalGSpinDiagonalToSO
-        (V.rationalIdeleDiagonalToGSpin p.1) = 1 := by
-      change V.rationalIdeleDiagonalToGSpin p.1 ∈
-        V.rationalGSpinDiagonalToSO.ker
-      rw [← V.range_rationalIdeleDiagonalToGSpin_eq_ker]
-      exact ⟨p.1, rfl⟩
-    have hproj : V.rationalGSpinDiagonalToSO
-        (V.rationalIdeleDiagonalToGSpin p.1 *
-          V.rationalSODiagonalLift p.2) = p.2 := by
-      rw [map_mul, hker, V.rationalSODiagonalLift_spec, one_mul]
-    apply Prod.ext
-    · apply V.rationalIdeleDiagonalToGSpin_injective
-      rw [V.rationalGSpinDiagonalCentralCoordinate_spec]
-      rw [hproj]
-      simp
-    · exact hproj
-
-@[simp] private theorem rationalGSpinDiagonalEquivIdeleDiagonalProdSO_symm_coe
-    (eta : IdeleDiagonal) (delta : V.SODiagonal) :
-    ((V.rationalGSpinDiagonalEquivIdeleDiagonalProdSO).symm (eta, delta) :
-        V.FullAdelicCliffordGeneralSpinGroup) =
-      CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele eta *
-        (V.rationalSODiagonalLift delta :
-          V.FullAdelicCliffordGeneralSpinGroup) :=
+private theorem quotientKerEquivSODiagonal_apply
+    (xi : V.GSpinDiagonal ⧸ V.rationalGSpinDiagonalToSO.ker) :
+    ((V.quotientKerEquivSODiagonal xi : V.SODiagonal) :
+        V.FullAdelicSpecialOrthogonalGroup) =
+      V.fullAdelicCliffordGeneralSpinToSpecialOrthogonalHom
+        (Quotient.out (s := QuotientGroup.leftRel _) xi : V.GSpinDiagonal) := by
+  conv_lhs => rw [← QuotientGroup.out_eq' xi]
   rfl
-
-@[simp] private theorem rationalGSpinDiagonalEquivIdeleDiagonalProdSO_symm
-    (eta : IdeleDiagonal) (delta : V.SODiagonal) :
-    (V.rationalGSpinDiagonalEquivIdeleDiagonalProdSO).symm (eta, delta) =
-      V.rationalIdeleDiagonalToGSpin eta *
-        V.rationalSODiagonalLift delta :=
-  rfl
-
-/-- Reindexing the rational `GSpin` diagonal by the literal rational scalar
-kernel and the rational `SO` image. -/
-private theorem tsum_rationalGSpinDiagonal_eq_tsum_idele_so
-    (F : V.GSpinDiagonal → ℝ≥0∞) :
-    (∑' gamma : V.GSpinDiagonal, F gamma) =
-      ∑' delta : V.SODiagonal, ∑' eta : IdeleDiagonal,
-        F (V.rationalIdeleDiagonalToGSpin eta *
-          V.rationalSODiagonalLift delta) := by
-  calc
-    (∑' gamma : V.GSpinDiagonal, F gamma) =
-        ∑' p : IdeleDiagonal × V.SODiagonal,
-          F ((V.rationalGSpinDiagonalEquivIdeleDiagonalProdSO).symm p) :=
-      (V.rationalGSpinDiagonalEquivIdeleDiagonalProdSO.symm.tsum_eq F).symm
-    _ = ∑' eta : IdeleDiagonal, ∑' delta : V.SODiagonal,
-          F (V.rationalIdeleDiagonalToGSpin eta *
-            V.rationalSODiagonalLift delta) := by
-      rw [ENNReal.tsum_prod']
-      simp
-    _ = ∑' delta : V.SODiagonal, ∑' eta : IdeleDiagonal,
-          F (V.rationalIdeleDiagonalToGSpin eta *
-            V.rationalSODiagonalLift delta) := ENNReal.tsum_comm
-
-/-! ## Unfolding the central rational diagonal -/
-
-/-- The inner rational-scalar sum is exactly unfolded by the certified
-differential idele fundamental domain. -/
-private theorem lintegral_ideleDiagonal_periodization
-    (delta : V.SODiagonal)
-    (x : V.FullAdelicCliffordGeneralSpinGroup)
-    (f : V.FullAdelicCliffordGeneralSpinGroup → ℝ≥0∞)
-    (hf : Measurable f) :
-    ∫⁻ a in rationalIdeleMeasurableFundamentalDomain,
-        ∑' eta : IdeleDiagonal,
-          f ((V.rationalSODiagonalLift delta :
-                V.FullAdelicCliffordGeneralSpinGroup) *
-            (CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele
-                (eta : RationalAdeleˣ) *
-              (CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele
-                a * x)))
-      ∂rationalIdeleDifferentialHaarMeasure =
-      ∫⁻ a,
-        f ((V.rationalSODiagonalLift delta :
-              V.FullAdelicCliffordGeneralSpinGroup) *
-          CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele a * x)
-        ∂rationalIdeleDifferentialHaarMeasure := by
-  let phi : RationalAdeleˣ → ℝ≥0∞ := fun a ↦
-    f ((V.rationalSODiagonalLift delta :
-          V.FullAdelicCliffordGeneralSpinGroup) *
-      CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele a * x)
-  have hphi : Measurable phi := by
-    exact hf.comp
-      (continuous_const.mul
-        (V.continuous_fullAdelicCliffordGeneralSpinScalarGroupHom.comp
-          continuous_id) |>.mul continuous_const).measurable
-  have h :=
-    lintegral_restrict_leftPeriodize_eq_lintegral_of_isFundamentalDomain
-      (Gamma := IdeleDiagonal)
-      (μG := rationalIdeleDifferentialHaarMeasure)
-      (F := rationalIdeleMeasurableFundamentalDomain)
-      hphi rationalIdeleDifferentialHaar_isFundamentalDomain
-  change
-    (∫⁻ a in rationalIdeleMeasurableFundamentalDomain,
-      ∑' eta : IdeleDiagonal, phi ((eta : RationalAdeleˣ) * a)
-      ∂rationalIdeleDifferentialHaarMeasure) =
-      ∫⁻ a, phi a ∂rationalIdeleDifferentialHaarMeasure at h
-  simpa only [phi, map_mul, mul_assoc] using h
-
-/-- Integrating the rational `GSpin` periodization across the differential
-idele transversal leaves exactly the rational `SO` periodization of the
-ambient differential central-orbit integral. -/
-private theorem lintegral_leftPreperiodize_over_ideleDomain
-    (x : V.FullAdelicCliffordGeneralSpinGroup)
-    (f : V.FullAdelicCliffordGeneralSpinGroup → ℝ≥0∞)
-    (hf : Measurable f) :
-    ∫⁻ a in rationalIdeleMeasurableFundamentalDomain,
-        leftPreperiodize V.GSpinDiagonal f
-          (CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele a * x)
-        ∂rationalIdeleDifferentialHaarMeasure =
-      ∑' delta : V.SODiagonal,
-        ∫⁻ a,
-          f ((V.rationalSODiagonalLift delta :
-                V.FullAdelicCliffordGeneralSpinGroup) *
-            CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele a * x)
-          ∂rationalIdeleDifferentialHaarMeasure := by
-  have hterm : ∀ gamma : V.GSpinDiagonal,
-      AEMeasurable (fun a : RationalAdeleˣ ↦
-        f ((gamma : V.FullAdelicCliffordGeneralSpinGroup) *
-          (CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele a * x)))
-        (rationalIdeleDifferentialHaarMeasure.restrict
-          rationalIdeleMeasurableFundamentalDomain) := by
-    intro gamma
-    exact (hf.comp
-      (continuous_const.mul
-        ((V.continuous_fullAdelicCliffordGeneralSpinScalarGroupHom.comp
-          continuous_id).mul continuous_const)).measurable).aemeasurable
-  calc
-    ∫⁻ a in rationalIdeleMeasurableFundamentalDomain,
-        leftPreperiodize V.GSpinDiagonal f
-          (CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele a * x)
-        ∂rationalIdeleDifferentialHaarMeasure =
-      ∑' gamma : V.GSpinDiagonal,
-        ∫⁻ a in rationalIdeleMeasurableFundamentalDomain,
-          f ((gamma : V.FullAdelicCliffordGeneralSpinGroup) *
-            (CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele a * x))
-          ∂rationalIdeleDifferentialHaarMeasure := by
-      change
-        (∫⁻ a in rationalIdeleMeasurableFundamentalDomain,
-          ∑' gamma : V.GSpinDiagonal,
-            f ((gamma : V.FullAdelicCliffordGeneralSpinGroup) *
-              (CliffordGeneralSpinIntrinsicPoint.scalarGroupHom
-                V RationalAdele a * x))
-          ∂rationalIdeleDifferentialHaarMeasure) = _
-      rw [lintegral_tsum hterm]
-    _ = ∑' delta : V.SODiagonal, ∑' eta : IdeleDiagonal,
-        ∫⁻ a in rationalIdeleMeasurableFundamentalDomain,
-          f ((V.rationalSODiagonalLift delta :
-                V.FullAdelicCliffordGeneralSpinGroup) *
-            (CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele
-                (eta : RationalAdeleˣ) *
-              (CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele a * x)))
-          ∂rationalIdeleDifferentialHaarMeasure := by
-      rw [V.tsum_rationalGSpinDiagonal_eq_tsum_idele_so]
-      apply tsum_congr
-      intro delta
-      apply tsum_congr
-      intro eta
-      apply lintegral_congr
-      intro a
-      congr 1
-      calc
-        ((V.rationalIdeleDiagonalToGSpin eta *
-              V.rationalSODiagonalLift delta : V.GSpinDiagonal) :
-            V.FullAdelicCliffordGeneralSpinGroup) *
-            (CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele a * x) =
-          (CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele
-              (eta : RationalAdeleˣ) *
-            (V.rationalSODiagonalLift delta :
-              V.FullAdelicCliffordGeneralSpinGroup)) *
-            (CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele a * x) := rfl
-        _ = (V.rationalSODiagonalLift delta :
-              V.FullAdelicCliffordGeneralSpinGroup) *
-            (CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele
-                (eta : RationalAdeleˣ) *
-              (CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele a * x)) := by
-          rw [V.cliffordGeneralSpin_scalar_commutes RationalAdele
-            (eta : RationalAdeleˣ) (V.rationalSODiagonalLift delta)]
-          simp only [mul_assoc]
-    _ = ∑' delta : V.SODiagonal,
-        ∫⁻ a,
-          f ((V.rationalSODiagonalLift delta :
-                V.FullAdelicCliffordGeneralSpinGroup) *
-            CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele a * x)
-          ∂rationalIdeleDifferentialHaarMeasure := by
-      apply tsum_congr
-      intro delta
-      rw [← lintegral_tsum]
-      · exact V.lintegral_ideleDiagonal_periodization delta x f hf
-      · intro eta
-        exact (hf.comp
-          (continuous_const.mul
-            (continuous_const.mul
-              ((V.continuous_fullAdelicCliffordGeneralSpinScalarGroupHom.comp
-                continuous_id).mul continuous_const))).measurable).aemeasurable
 
 end RationalQuadraticSpaceMatrix
 
@@ -433,68 +190,6 @@ open RationalQuadraticSpaceMatrix
 variable {r : ℕ}
 
 set_option synthInstance.maxHeartbeats 400000
-
-private theorem projection_rationalSODiagonalLift
-    (L : PositiveDefiniteIntegralLattice (r + 2))
-    (delta : L.rationalQuadraticSpaceMatrix.SODiagonal) :
-    L.rationalQuadraticSpaceMatrix.fullAdelicCliffordGeneralSpinToSpecialOrthogonalHom
-        (L.rationalQuadraticSpaceMatrix.rationalSODiagonalLift delta) =
-      (delta :
-        L.rationalQuadraticSpaceMatrix.FullAdelicSpecialOrthogonalGroup) := by
-  exact congrArg Subtype.val
-    (L.rationalQuadraticSpaceMatrix.rationalSODiagonalLift_spec delta)
-
-/-- A rational `SO` translate of the ambient central fiber is the literal
-differential scalar orbit through the corresponding rational `GSpin` lift. -/
-private theorem lintegral_centralFiberAtSO_diagonal_mul_projection
-    (L : PositiveDefiniteIntegralLattice (r + 2))
-    (delta : L.rationalQuadraticSpaceMatrix.SODiagonal)
-    (x : L.rationalQuadraticSpaceMatrix.FullAdelicCliffordGeneralSpinGroup)
-    (f : L.rationalQuadraticSpaceMatrix.FullAdelicCliffordGeneralSpinGroup →
-      ℝ≥0∞)
-    (hf : Measurable f) :
-    ∫⁻ y, f y
-        ∂L.fullAdelicDifferentialCentralFiberKernelAtSO
-          ((delta :
-              L.rationalQuadraticSpaceMatrix.FullAdelicSpecialOrthogonalGroup) *
-            L.rationalQuadraticSpaceMatrix.fullAdelicCliffordGeneralSpinToSpecialOrthogonalHom
-              x) =
-      ∫⁻ a,
-        f ((L.rationalQuadraticSpaceMatrix.rationalSODiagonalLift delta :
-              L.rationalQuadraticSpaceMatrix.FullAdelicCliffordGeneralSpinGroup) *
-          CliffordGeneralSpinIntrinsicPoint.scalarGroupHom
-            L.rationalQuadraticSpaceMatrix RationalAdele a * x)
-        ∂rationalIdeleDifferentialHaarMeasure := by
-  let V := L.rationalQuadraticSpaceMatrix
-  let xdelta : V.FullAdelicCliffordGeneralSpinGroup :=
-    (V.rationalSODiagonalLift delta :
-      V.FullAdelicCliffordGeneralSpinGroup) * x
-  have hproj :
-      (delta : V.FullAdelicSpecialOrthogonalGroup) *
-          V.fullAdelicCliffordGeneralSpinToSpecialOrthogonalHom x =
-        V.fullAdelicCliffordGeneralSpinToSpecialOrthogonalHom xdelta := by
-    rw [map_mul, L.projection_rationalSODiagonalLift]
-  rw [hproj, L.fullAdelicDifferentialCentralFiberKernelAtSO_comp_projection,
-    V.fullAdelicDifferentialCentralFiberKernel_apply]
-  have horbit : Measurable (fun a : RationalAdeleˣ ↦
-      CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele a *
-        xdelta) :=
-    ((V.continuous_fullAdelicCliffordGeneralSpinScalarGroupHom.comp
-      continuous_id).mul continuous_const).measurable
-  rw [lintegral_map' hf.aemeasurable horbit.aemeasurable]
-  apply lintegral_congr
-  intro a
-  congr 1
-  change
-    CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele a *
-        ((V.rationalSODiagonalLift delta :
-          V.FullAdelicCliffordGeneralSpinGroup) * x) =
-      (V.rationalSODiagonalLift delta :
-          V.FullAdelicCliffordGeneralSpinGroup) *
-        CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele a * x
-  rw [← mul_assoc,
-    V.cliffordGeneralSpin_scalar_commutes RationalAdele a
-      (V.rationalSODiagonalLift delta), mul_assoc]
 
 /-- The measurable ambient `SO` function obtained by integrating a fixed
 test function over the descended differential central fiber. -/
@@ -512,6 +207,31 @@ private theorem measurable_differentialCentralFiberLIntegral
     (hf : Measurable f) :
     Measurable (L.differentialCentralFiberLIntegral f) := by
   exact hf.lintegral_kernel
+
+/-- The descended central-fiber integral over `π y` is the scalar orbit
+integral through `y`. -/
+private theorem differentialCentralFiberLIntegral_projection
+    (L : PositiveDefiniteIntegralLattice (r + 2))
+    (f : L.rationalQuadraticSpaceMatrix.FullAdelicCliffordGeneralSpinGroup →
+      ℝ≥0∞)
+    (hf : Measurable f)
+    (y : L.rationalQuadraticSpaceMatrix.FullAdelicCliffordGeneralSpinGroup) :
+    L.differentialCentralFiberLIntegral f
+        (L.rationalQuadraticSpaceMatrix.fullAdelicCliffordGeneralSpinToSpecialOrthogonalHom
+          y) =
+      ∫⁻ a,
+        f (CliffordGeneralSpinIntrinsicPoint.scalarGroupHom
+          L.rationalQuadraticSpaceMatrix RationalAdele a * y)
+        ∂rationalIdeleDifferentialHaarMeasure := by
+  have horbit : Measurable (fun a : RationalAdeleˣ ↦
+      CliffordGeneralSpinIntrinsicPoint.scalarGroupHom
+        L.rationalQuadraticSpaceMatrix RationalAdele a * y) :=
+    ((L.rationalQuadraticSpaceMatrix.continuous_fullAdelicCliffordGeneralSpinScalarGroupHom.comp
+      continuous_id).mul continuous_const).measurable
+  unfold differentialCentralFiberLIntegral
+  rw [L.fullAdelicDifferentialCentralFiberKernelAtSO_comp_projection,
+    L.rationalQuadraticSpaceMatrix.fullAdelicDifferentialCentralFiberKernel_apply,
+    lintegral_map' hf.aemeasurable horbit.aemeasurable]
 
 /-- Pointwise crossed-periodization identity on an ambient representative:
 the differential idele quotient of the rational `GSpin` periodization is the
@@ -548,31 +268,44 @@ private theorem lintegral_horizontalDifferentialWeil_periodization_mk
         V.fullAdelicCliffordGeneralSpinLeftQuotientToSpecialOrthogonal
           (V.fullAdelicCliffordGeneralSpinLeftQuotientMap x) := by
     exact (V.fullAdelicCliffordGeneralSpinLeftQuotientToSpecialOrthogonal_mk x).symm
-  rw [hhorizontal,
-    L.horizontalDifferentialWeilFiberKernelAtSO_comp_horizontalMap]
-  rw [V.lintegral_horizontalDifferentialWeilFiberMeasure_mk x _ hperiod]
+  letI : Countable rationalIdeleDiagonalSubgroup :=
+    rationalIdeleDiagonalSubgroup_countable
+  have hscalar : Continuous fun a : RationalAdeleˣ =>
+      (CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele a :
+        V.FullAdelicCliffordGeneralSpinGroup) :=
+    V.continuous_fullAdelicCliffordGeneralSpinScalarGroupHom.comp continuous_id
+  rw [hhorizontal, L.horizontalDifferentialWeilFiberKernelAtSO_comp_horizontalMap,
+    V.lintegral_horizontalDifferentialWeilFiberMeasure_mk x _ hperiod]
   change
     (∫⁻ a in rationalIdeleMeasurableFundamentalDomain,
       leftPreperiodize V.GSpinDiagonal f
-        (CliffordGeneralSpinIntrinsicPoint.scalarGroupHom
-          V RationalAdele a * x)
-      ∂rationalIdeleDifferentialHaarMeasure) = _
-  rw [V.lintegral_leftPreperiodize_over_ideleDomain x f hf]
-  change
-    (∑' delta : V.SODiagonal,
-      ∫⁻ a,
-        f ((V.rationalSODiagonalLift delta :
-              V.FullAdelicCliffordGeneralSpinGroup) *
-          CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele a * x)
-        ∂rationalIdeleDifferentialHaarMeasure) =
-      ∑' delta : V.SODiagonal,
-        L.differentialCentralFiberLIntegral f
-          ((delta : V.FullAdelicSpecialOrthogonalGroup) *
-            V.fullAdelicCliffordGeneralSpinToSpecialOrthogonalHom x)
-  apply tsum_congr
-  intro delta
-  exact (L.lintegral_centralFiberAtSO_diagonal_mul_projection
-    delta x f hf).symm
+        (CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele a * x)
+      ∂rationalIdeleDifferentialHaarMeasure) =
+      leftPreperiodize V.SODiagonal (L.differentialCentralFiberLIntegral f)
+        (V.fullAdelicCliffordGeneralSpinToSpecialOrthogonalHom x)
+  rw [← tsum_quotient_out_comp_eq_leftPreperiodize _ _ _ _
+    V.quotientKerEquivSODiagonal V.quotientKerEquivSODiagonal_apply]
+  simp_rw [leftPreperiodize_map_mul_eq_tsum_quotient _ _ _ _ V.ideleDiagonalEquivKer
+    (fun _ => rfl)]
+  have hphi : ∀ c : V.FullAdelicCliffordGeneralSpinGroup, Measurable fun m : RationalAdeleˣ =>
+      f (c * (CliffordGeneralSpinIntrinsicPoint.scalarGroupHom V RationalAdele m * x)) :=
+    fun c => hf.comp (continuous_const.mul (hscalar.mul continuous_const)).measurable
+  letI : Countable (V.GSpinDiagonal ⧸ V.rationalGSpinDiagonalToSO.ker) :=
+    Quotient.countable
+  refine (lintegral_tsum fun xi => ?_).trans (tsum_congr fun xi => ?_)
+  · exact (leftPreperiodize_measurable_of_countable _ (hphi _)).aemeasurable
+  refine (lintegral_restrict_leftPeriodize_eq_lintegral_of_isFundamentalDomain
+    (Gamma := rationalIdeleDiagonalSubgroup)
+    (μG := rationalIdeleDifferentialHaarMeasure)
+    (F := rationalIdeleMeasurableFundamentalDomain)
+    (hphi ((Quotient.out (s := QuotientGroup.leftRel _) xi : V.GSpinDiagonal) :
+      V.FullAdelicCliffordGeneralSpinGroup))
+    rationalIdeleDifferentialHaar_isFundamentalDomain).trans ?_
+  rw [L.differentialCentralFiberLIntegral_projection f hf]
+  refine lintegral_congr fun a => ?_
+  dsimp only
+  rw [← mul_assoc, ← mul_assoc,
+    V.cliffordGeneralSpin_scalar_commutes RationalAdele a]
 
 /-- Quotient-valued form of the pointwise crossed-periodization identity. -/
 private theorem lintegral_horizontalDifferentialWeil_periodization

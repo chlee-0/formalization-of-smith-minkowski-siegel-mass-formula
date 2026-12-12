@@ -98,39 +98,6 @@ noncomputable instance padicCliffordGeneralSpinGroupSecondCountableTopology_hori
 
 /-! ## Generic local transport helpers -/
 
-private theorem isLocallyFiniteMeasure_comap_openEmbedding
-    {X Y : Type*}
-    [TopologicalSpace X] [MeasurableSpace X] [BorelSpace X]
-    [TopologicalSpace Y] [MeasurableSpace Y] [BorelSpace Y]
-    (f : X → Y) (hf : IsOpenEmbedding f) (mu : Measure Y)
-    [IsLocallyFiniteMeasure mu] :
-    IsLocallyFiniteMeasure (Measure.comap f mu) := by
-  refine ⟨fun x ↦ ?_⟩
-  rcases mu.exists_isOpen_measure_lt_top (f x) with
-    ⟨U, hfxU, hU, hmuU⟩
-  refine ⟨f ⁻¹' U, (hU.preimage hf.continuous).mem_nhds hfxU, ?_⟩
-  rw [hf.measurableEmbedding.comap_apply]
-  exact lt_of_le_of_lt (measure_mono (Set.image_preimage_subset f U)) hmuU
-
-private theorem isLocallyFiniteMeasure_map_homeomorph
-    {X Y : Type*}
-    [TopologicalSpace X] [MeasurableSpace X] [BorelSpace X]
-    [TopologicalSpace Y] [MeasurableSpace Y] [BorelSpace Y]
-    (E : X ≃ₜ Y) (mu : Measure X) [IsLocallyFiniteMeasure mu] :
-    IsLocallyFiniteMeasure (Measure.map E mu) := by
-  refine ⟨fun y ↦ ?_⟩
-  rcases mu.exists_isOpen_measure_lt_top (E.symm y) with
-    ⟨U, hyU, hU, hmuU⟩
-  refine ⟨E.symm ⁻¹' U,
-    (hU.preimage E.symm.continuous).mem_nhds hyU, ?_⟩
-  rw [Measure.map_apply E.measurable
-    (hU.preimage E.symm.continuous).measurableSet]
-  have hpreimage : E ⁻¹' (E.symm ⁻¹' U) = U := by
-    ext x
-    simp
-  rw [hpreimage]
-  exact hmuU
-
 /-- The generic glued measure recovers the prescribed identity-source
 measure on the literal identity chart, not merely on a propositionally equal
 translate centered at `1`. -/
@@ -211,7 +178,7 @@ theorem realCliffordGeneralSpinCentralFiberIdentitySourceMeasure_isLocallyFinite
       V.realCliffordGeneralSpinCentralFiberIdentityChart.open_target.isOpenEmbedding_subtypeVal
       V.realCliffordGeneralSpinHorizontalDifferentialProductMeasure
   rw [identitySourceMeasure]
-  exact isLocallyFiniteMeasure_map_homeomorph
+  exact PositiveDefiniteIntegralLattice.isLocallyFiniteMeasure_map_homeomorph
     V.realCliffordGeneralSpinCentralFiberIdentityChart.toHomeomorphSourceTarget.symm
     (identityTargetMeasure V.realCliffordGeneralSpinCentralFiberIdentityChart
       V.realCliffordGeneralSpinHorizontalDifferentialProductMeasure)
@@ -253,7 +220,7 @@ theorem padicCliffordGeneralSpinCentralFiberIdentitySourceMeasure_isLocallyFinit
       (V.padicCliffordGeneralSpinCentralFiberIdentityChart p).open_target.isOpenEmbedding_subtypeVal
       (V.padicCliffordGeneralSpinHorizontalDifferentialProductMeasure p)
   rw [identitySourceMeasure]
-  exact isLocallyFiniteMeasure_map_homeomorph
+  exact PositiveDefiniteIntegralLattice.isLocallyFiniteMeasure_map_homeomorph
     (V.padicCliffordGeneralSpinCentralFiberIdentityChart p).toHomeomorphSourceTarget.symm
     (identityTargetMeasure
       (V.padicCliffordGeneralSpinCentralFiberIdentityChart p)
@@ -376,36 +343,6 @@ noncomputable def padicCliffordGeneralSpinHorizontalDifferentialHaarMeasure
   gluedMeasure (CliffordGeneralSpinIntrinsicPoint.centralFiberGroupHom V ℚ_[p])
     (V.padicCliffordGeneralSpinCentralFiberIdentityChart p)
     (V.padicCliffordGeneralSpinHorizontalDifferentialProductMeasure p)
-
-set_option backward.isDefEq.respectTransparency false in
-theorem restrict_realCliffordGeneralSpinHorizontalDifferentialHaarMeasure_source
-    (g : V.CliffordGeneralSpinIntrinsicPoint ℝ) :
-    V.realCliffordGeneralSpinHorizontalDifferentialHaarMeasure.restrict
-        (V.RealCliffordGeneralSpinTranslatedDifferentialChartSource g) =
-      Measure.map Subtype.val
-        (V.realCliffordGeneralSpinTranslatedDifferentialChartSourceMeasure g) :=
-  restrict_gluedMeasure_source
-    (G := V.CliffordGeneralSpinIntrinsicPoint ℝ)
-    (H := ℝˣ × V.specialOrthogonalMatrixGroup ℝ)
-    (CliffordGeneralSpinIntrinsicPoint.centralFiberGroupHom V ℝ)
-    V.realCliffordGeneralSpinCentralFiberIdentityChart
-    V.realCliffordGeneralSpinCentralFiberIdentityChart_coe
-    V.one_mem_realCliffordGeneralSpinCentralFiberIdentityChart_source
-    V.realCliffordGeneralSpinHorizontalDifferentialProductMeasure g
-
-theorem restrict_padicCliffordGeneralSpinHorizontalDifferentialHaarMeasure_source
-    (p : ℕ) [Fact (Nat.Prime p)]
-    (g : V.CliffordGeneralSpinIntrinsicPoint ℚ_[p]) :
-    (V.padicCliffordGeneralSpinHorizontalDifferentialHaarMeasure p).restrict
-        (V.PadicCliffordGeneralSpinTranslatedDifferentialChartSource p g) =
-      Measure.map Subtype.val
-        (V.padicCliffordGeneralSpinTranslatedDifferentialChartSourceMeasure p g) :=
-  restrict_gluedMeasure_source
-    (CliffordGeneralSpinIntrinsicPoint.centralFiberGroupHom V ℚ_[p])
-    (V.padicCliffordGeneralSpinCentralFiberIdentityChart p)
-    (V.padicCliffordGeneralSpinCentralFiberIdentityChart_coe p)
-    (V.one_mem_padicCliffordGeneralSpinCentralFiberIdentityChart_source p)
-    (V.padicCliffordGeneralSpinHorizontalDifferentialProductMeasure p) g
 
 set_option backward.isDefEq.respectTransparency false in
 /-- On the literal real identity chart, the ambient glued measure recovers

@@ -152,11 +152,6 @@ def lastCayleyProductFrameCLM :=
   (W.lastCayleyProductIntrinsicDerivative a ha p S dS z hS.hasFDerivAt hSO Y hY X hX
     hproduct).comp (lastCayleyProductFrameSourceCLM W p v)
 
-theorem lastCayleyProductFrameCLM_coe_linearMap :
-    (W.lastCayleyProductFrameCLM a ha p S dS z hS hSO Y hY X hX hproduct v :
-      _ →ₗ[ℚ_[p]] _) =
-      W.lastCayleyProductFrameMap a ha p S dS z hS.hasFDerivAt hSO Y hY X hX hproduct v := rfl
-
 /-- The typed actual product has the frame map as strict derivative. -/
 theorem hasStrictFDerivAt_lastCayleyProductFrameValue :
     HasStrictFDerivAt (W.lastCayleyProductFrameValue a ha p S z v)

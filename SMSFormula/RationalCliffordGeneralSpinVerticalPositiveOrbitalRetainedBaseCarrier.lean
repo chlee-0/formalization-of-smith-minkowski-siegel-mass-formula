@@ -217,12 +217,6 @@ def rationalFiniteIdeleDifferentialSquareTargetCarrier
     Set RationalFiniteAdeleˣ :=
   Set.range (rationalFiniteIdeleDifferentialSquareTargetToAmbient S)
 
-theorem measurableSet_rationalFiniteIdeleDifferentialSquareTargetCarrier
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    MeasurableSet (rationalFiniteIdeleDifferentialSquareTargetCarrier S) :=
-  (measurableEmbedding_rationalFiniteIdeleDifferentialSquareTargetToAmbient S)
-    |>.measurableSet_range
-
 /-- Finite differential idèle Haar restricts to the retained square targets
 and normalized integral tail with coefficient one. -/
 theorem rationalFiniteIdeleDifferentialHaarMeasure_restrict_squareTarget

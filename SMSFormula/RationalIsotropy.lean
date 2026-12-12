@@ -1,5 +1,6 @@
 import SMSFormula.QuadraticReflection
 import Mathlib.Algebra.QuadraticAlgebra.Basic
+import Mathlib.Analysis.RCLike.Basic
 import Mathlib.NumberTheory.Padics.PadicNumbers
 import Mathlib.NumberTheory.Padics.PadicVal.Defs
 

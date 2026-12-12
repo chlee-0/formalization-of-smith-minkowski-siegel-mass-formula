@@ -165,7 +165,8 @@ private theorem measurePreserving_dependentArrowProdEquivProdArrow
       simp_rw [Measure.pi_pi, Measure.prod_prod, Finset.prod_mul_distrib]
       rw [Measure.pi_pi, Measure.pi_pi]
 
-private theorem parallelComp_bind_prod
+/-- A parallel kernel composed with a product measure is the product of the two compositions. -/
+theorem parallelComp_bind_prod
     {A B C D : Type*}
     [MeasurableSpace A] [MeasurableSpace B] [MeasurableSpace C] [MeasurableSpace D]
     (κ : ProbabilityTheory.Kernel A C) (η : ProbabilityTheory.Kernel B D)
@@ -662,7 +663,9 @@ theorem map_cliffordGeneralSpinHorizontalDifferentialSOChartReassociationKernel_
     S x a
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem realDifferentialPairKernel_comp_spinMeasure
+/-- The real differential pair kernel binds the real Spin chart source measure
+to the product of the unit-square source measure and that Spin measure. -/
+theorem cliffordGeneralSpinHorizontalRealDifferentialPairKernel_comp_spinMeasure
     (L : PositiveDefiniteIntegralLattice (r + 2)) :
     L.cliffordGeneralSpinHorizontalRealDifferentialPairKernel ∘ₘ
         L.rationalQuadraticSpaceMatrix.realCliffordSpinCandidateIdentityChartSourceMeasure =
@@ -833,7 +836,7 @@ theorem cliffordGeneralSpinHorizontalDifferentialSOChartReassociationKernel_comp
   letI : ProbabilityTheory.IsSFiniteKernel κE := by
     unfold κE cliffordGeneralSpinHorizontalExceptionalDifferentialPairKernel
     infer_instance
-  have hR : κR ∘ₘ μR = νR := L.realDifferentialPairKernel_comp_spinMeasure
+  have hR : κR ∘ₘ μR = νR := L.cliffordGeneralSpinHorizontalRealDifferentialPairKernel_comp_spinMeasure
   have hE : κE ∘ₘ μE = νE := L.exceptionalDifferentialPairKernel_comp_spinMeasure B
   have hT : κT ∘ₘ μSO = νT :=
     L.cliffordGeneralSpinHorizontalIntegralCentralFiberTailKernelAtSO_comp_normalizedSO_canonical

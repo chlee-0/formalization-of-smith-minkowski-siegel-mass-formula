@@ -132,35 +132,10 @@ private theorem horizontalProdInvVolume_mul_prodVolume
         (V.padicCliffordGeneralSpinHorizontalIntegralVolume v)⁻¹) *
       ∏ v ∈ U,
         V.padicCliffordGeneralSpinHorizontalIntegralVolume v = 1 := by
-  classical
-  induction U using Finset.induction_on with
-  | empty => simp
-  | @insert v U hv ih =>
-      have hvGood := hgood v (Finset.mem_insert_self v U)
-      have hUGood : ∀ w ∈ U,
-          w ∉ V.cliffordGeneralSpinHorizontalExceptionalPlaces S :=
-        fun w hw ↦ hgood w (Finset.mem_insert_of_mem hw)
-      simp only [Finset.prod_insert hv]
-      calc
-        ((V.padicCliffordGeneralSpinHorizontalIntegralVolume v)⁻¹ *
-              ∏ w ∈ U,
-                (V.padicCliffordGeneralSpinHorizontalIntegralVolume w)⁻¹) *
-            (V.padicCliffordGeneralSpinHorizontalIntegralVolume v *
-              ∏ w ∈ U,
-                V.padicCliffordGeneralSpinHorizontalIntegralVolume w) =
-          ((V.padicCliffordGeneralSpinHorizontalIntegralVolume v)⁻¹ *
-              V.padicCliffordGeneralSpinHorizontalIntegralVolume v) *
-            ((∏ w ∈ U,
-                (V.padicCliffordGeneralSpinHorizontalIntegralVolume w)⁻¹) *
-              ∏ w ∈ U,
-                V.padicCliffordGeneralSpinHorizontalIntegralVolume w) := by
-                  ac_rfl
-        _ = 1 := by
-          rw [ENNReal.inv_mul_cancel
-            (V.padicCliffordGeneralSpinHorizontalIntegralVolume_ne_zero S
-              ⟨v, hvGood⟩)
-            (V.padicCliffordGeneralSpinHorizontalIntegralVolume_ne_top v),
-            ih hUGood, one_mul]
+  rw [← Finset.prod_mul_distrib]
+  exact Finset.prod_eq_one fun v hv ↦ ENNReal.inv_mul_cancel
+    (V.padicCliffordGeneralSpinHorizontalIntegralVolume_ne_zero S ⟨v, hgood v hv⟩)
+    (V.padicCliffordGeneralSpinHorizontalIntegralVolume_ne_top v)
 
 /-- Enlarging the exceptional set divides the global weight by the exact
 transition volume. -/

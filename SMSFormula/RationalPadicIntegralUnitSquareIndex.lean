@@ -1,6 +1,10 @@
 import SMSFormula.RationalPadicUnitSquareClass
 import SMSFormula.RationalDyadicSquareClass
-import SMSFormula.RationalCliffordGeneralSpinPadicIntegralCoordinates
+import SMSFormula.RationalTernaryHasseMinkowski
+import SMSFormula.PadicIntegralUnitsSubgroup
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+import Mathlib.MeasureTheory.Group.Measure
+import Mathlib.Tactic.NormNum.Parity
 
 /-!
 # Exact square index in compact p-adic unit groups
@@ -60,22 +64,6 @@ theorem dyadicUnitResidueHom_surjective :
   apply Units.ext
   simpa [dyadicUnitResidueHom, hxunit.unit_spec] using hx
 
-private theorem isSquare_unit_iff_isSquare_val
-    {K : Type*} [Field K] (x : Kˣ) :
-    IsSquare x ↔ IsSquare (x : K) := by
-  constructor
-  · rintro ⟨y, hy⟩
-    exact ⟨(y : K), congrArg Units.val hy⟩
-  · rintro ⟨y, hy⟩
-    have hy0 : y ≠ 0 := by
-      intro hyzero
-      have hxzero := hy
-      simp only [hyzero, zero_mul] at hxzero
-      exact x.ne_zero hxzero
-    refine ⟨Units.mk0 y hy0, ?_⟩
-    apply Units.ext
-    exact hy
-
 theorem mem_ker_padicUnitSquareClassHom_two_iff
     (u : ℤ_[2]ˣ) :
     u ∈ (padicUnitSquareClassHom 2).ker ↔
@@ -84,7 +72,7 @@ theorem mem_ker_padicUnitSquareClassHom_two_iff
   change (((Units.map PadicInt.Coe.ringHom.toMonoidHom u : ℚ_[2]ˣ) :
       SquareClass ℚ_[2]) = 1) ↔ _
   rw [QuotientGroup.eq_one_iff, Subgroup.mem_square,
-    isSquare_unit_iff_isSquare_val]
+    Units.isSquare_iff_isSquare_val]
   change IsSquare (((u : ℤ_[2]) : ℚ_[2])) ↔ _
   exact PadicInt.isSquare_coe_iff_toZModPow_three_eq_one_of_isUnit
     (Units.isUnit u)

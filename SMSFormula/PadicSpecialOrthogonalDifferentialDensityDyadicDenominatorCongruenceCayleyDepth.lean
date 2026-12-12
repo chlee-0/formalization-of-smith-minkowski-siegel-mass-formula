@@ -102,18 +102,6 @@ def localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceCay
   L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth 2 -
     padicValInt 2 L.pairingDeterminant - 1
 
-/-- The shifted subgroup still forces at least two powers of two in every
-matrix-difference entry. -/
-theorem two_le_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceCayleyDivisibilityExponent
-    (L : PositiveDefiniteIntegralLattice n) :
-    2 ≤
-      L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceCayleyDivisibilityExponent := by
-  unfold
-    localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceCayleyDivisibilityExponent
-  have hdepth :=
-    L.padicValInt_pairingDeterminant_add_three_le_localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth_dyadic
-  omega
-
 /-- Every entry of `G-1` for `g : H₂` is divisible by the full certified
 power `2^(k-v₂(pairingDeterminant)-1)`. -/
 theorem

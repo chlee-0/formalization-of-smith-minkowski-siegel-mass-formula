@@ -64,13 +64,4 @@ theorem coe_skewSymmetricPadicCongruenceDetCharacter_apply
           p (W : Matrix ι ι ℚ_[p])).toLinearMap :=
   rfl
 
-/-- The determinant character sends an inverse matrix unit to the inverse
-unit value. -/
-@[simp]
-theorem skewSymmetricPadicCongruenceDetCharacter_inv
-    (W : GL ι ℚ_[p]) :
-    skewSymmetricPadicCongruenceDetCharacter p W⁻¹ =
-      (skewSymmetricPadicCongruenceDetCharacter p W)⁻¹ :=
-  map_inv (skewSymmetricPadicCongruenceDetCharacter p) W
-
 end Matrix

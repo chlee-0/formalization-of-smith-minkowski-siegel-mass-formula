@@ -65,21 +65,4 @@ theorem coe_map_reindex_finZeroSucc
           Matrix (Unit ⊕ Fin d) (Unit ⊕ Fin d) ℚ_[p]) :=
   GeneralLinearGroup.coe_map_reindex _ _ _
 
-/-- In particular, a recursive lower-block lift becomes the
-reindexed matrix `fromBlocks 1 0 0 U` in the original successor
-coordinates. -/
-theorem coe_map_reindex_finZeroSucc_inrBlock
-    (U : GL (Fin d) ℤ_[p]) :
-    (GeneralLinearGroup.map PadicInt.Coe.ringHom
-          (GeneralLinearGroup.reindex (finZeroSuccEquiv d).symm
-            (GeneralLinearGroup.inrBlock U)) :
-        Matrix (Fin (d + 1)) (Fin (d + 1)) ℚ_[p]) =
-      Matrix.reindex (finZeroSuccEquiv d).symm
-        (finZeroSuccEquiv d).symm
-        (Matrix.fromBlocks 1 0 0
-          (GeneralLinearGroup.map PadicInt.Coe.ringHom U :
-            Matrix (Fin d) (Fin d) ℚ_[p])) := by
-  rw [GeneralLinearGroup.map_reindex, GeneralLinearGroup.coe_reindex,
-    GeneralLinearGroup.map_inrBlock, GeneralLinearGroup.coe_inrBlock]
-
 end Matrix.PadicPivot

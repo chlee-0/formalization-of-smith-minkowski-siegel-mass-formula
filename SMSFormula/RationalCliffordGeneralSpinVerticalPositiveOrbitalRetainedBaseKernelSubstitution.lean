@@ -127,36 +127,13 @@ theorem positiveSpinOrbitalKernelRestrictIdentityChart_retainedBasePoint
       Measure.map
         (fun u => L.cliffordGeneralSpinVerticalRetainedCylinderLiteralOrbit S x (root, u))
         source := by
-  dsimp only
-  let V := L.rationalQuadraticSpaceMatrix
-  let E := L.cliffordGeneralSpinHorizontalCentralExtensionExceptionalPlaces S
-  let B := E ∪ V.cliffordGeneralSpinHorizontalIntegralBadPlaces
-  let x := L.cliffordGeneralSpinVerticalRetainedBaseSOChartOrigin S q
-  let root : RationalQuadraticSpaceMatrix.RationalIdeleDifferentialFullSquareChartSource B :=
-    (z.1, z.2, a)
+  intro V E B x root j C source g base
   let scalar := RationalQuadraticSpaceMatrix.rationalIdeleDifferentialFullSquareChartToAmbient
     B root
   let origin := L.cliffordGeneralSpinHorizontalFullSOChartGSpinOrigin S x
   let scaled :=
     RationalQuadraticSpaceMatrix.CliffordGeneralSpinIntrinsicPoint.scalarGroupHom
       V RationalAdele scalar * origin
-  let j := Prod.map (L.retainedRealSpinSourceToOrbitPreimage S x)
-    (L.retainedSpinBlockSourceToOrbitPreimage S x)
-  let C := L.cliffordGeneralSpinHorizontalRetainedRealSpinOrbitPreimage S x ×ˢ
-    L.cliffordGeneralSpinHorizontalRetainedFiniteSpinOrbitPreimage S x
-  let source := ((L.cliffordSpinCandidateRealFiniteRawMeasure D).restrict C).comap j
-  let g := L.cliffordGeneralSpinHorizontalIntegralCentralFiberTailLift E
-    (L.cliffordGeneralSpinHorizontalCentralFiberExceptionalPlaces_good_admissible
-      (insert RationalQuadraticSpaceMatrix.rationalIdeleDyadicPlace S))
-    (L.cliffordGeneralSpinHorizontalCentralFiberExceptionalPlaces_good_odd
-      (insert RationalQuadraticSpaceMatrix.rationalIdeleDyadicPlace S)) q
-  let base :=
-    RationalQuadraticSpaceMatrix.rationalIdeleDifferentialRetainedBaseTargetToPositive B
-      ((Rat.unitSquareIdentityChart ℝ).toHomeomorphSourceTarget z.1,
-        (RationalQuadraticSpaceMatrix.rationalIdeleDifferentialExceptionalSquareChartToTarget
-          B z.2,
-          fun v => (a v) ^ 2 *
-            V.padicCliffordGeneralSpinHorizontalIntegralSimilitude E v (g v)))
   have hsim : L.fullAdelicCliffordGeneralSpinPositiveSimilitudeHom hr scaled = base := by
     apply Subtype.ext
     change V.fullAdelicCliffordGeneralSpinSimilitudeHom scaled = (base : RationalAdeleˣ)
@@ -221,14 +198,8 @@ theorem lintegral_positiveSpinOrbitalKernelRestrictIdentityChart_retainedBasePoi
     (∫⁻ w, f w ∂L.positiveSpinOrbitalKernelRestrictIdentityChart hr D S base) =
       ∫⁻ u, f (L.cliffordGeneralSpinVerticalRetainedCylinderLiteralOrbit S x (root, u))
         ∂source := by
-  dsimp only
+  intro V E B x root j C source g base
   rw [L.positiveSpinOrbitalKernelRestrictIdentityChart_retainedBasePoint hr D S z q a]
-  let V := L.rationalQuadraticSpaceMatrix
-  let E := L.cliffordGeneralSpinHorizontalCentralExtensionExceptionalPlaces S
-  let B := E ∪ V.cliffordGeneralSpinHorizontalIntegralBadPlaces
-  let x := L.cliffordGeneralSpinVerticalRetainedBaseSOChartOrigin S q
-  let root : RationalQuadraticSpaceMatrix.RationalIdeleDifferentialFullSquareChartSource B :=
-    (z.1, z.2, a)
   let literal := fun u =>
     L.cliffordGeneralSpinVerticalRetainedCylinderLiteralOrbit S x (root, u)
   have hliteral : Measurable literal := by
@@ -279,10 +250,7 @@ theorem lintegral_positiveSpinOrbitalKernelRestrictIdentityChart_retainedBase_di
         f (L.cliffordGeneralSpinVerticalRetainedCylinderLiteralOrbit S (x q)
           ((z.1, z.2, a), u))
         ∂source q ∂μScalar ∂μSO ∂μRE := by
-  dsimp only
-  let V := L.rationalQuadraticSpaceMatrix
-  let E := L.cliffordGeneralSpinHorizontalCentralExtensionExceptionalPlaces S
-  let B := E ∪ V.cliffordGeneralSpinHorizontalIntegralBadPlaces
+  intro V E B μRE μSO μScalar x j C source
   let κ := L.positiveSpinOrbitalKernelRestrictIdentityChart hr D S
   let carrier := V.cliffordGeneralSpinHorizontalIdentityChartFullAdelicCarrier E
   have hcarrier : MeasurableSet carrier :=

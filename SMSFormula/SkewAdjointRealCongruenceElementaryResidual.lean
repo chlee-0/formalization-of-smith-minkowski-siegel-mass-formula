@@ -608,51 +608,13 @@ def skewAdjointRealCongruenceElementaryReindexDetScalar
       (skewAdjointCongruenceForm_det_ne_zero F hdet W)).reindex
     (skewAdjointRealCongruenceSourceElementaryIndexEquiv F hF hdet W))
 
-private theorem basis_det_reindex_both
-    {K ι ι' M : Type*} [Field K]
-    [Fintype ι] [DecidableEq ι]
-    [Fintype ι'] [DecidableEq ι']
-    [AddCommGroup M] [Module K M]
-    (b b' : Module.Basis ι K M) (e : ι ≃ ι') :
-    (b.reindex e).det (b'.reindex e) = b.det b' := by
-  rw [Module.Basis.det_apply, Module.Basis.det_apply]
-  have hmatrix :
-      (b.reindex e).toMatrix (b'.reindex e) =
-        Matrix.reindex e e (b.toMatrix b') := by
-    ext i j
-    simp [Module.Basis.toMatrix_apply, Matrix.reindex_apply]
-  rw [hmatrix, Matrix.det_reindex_self]
-
-private theorem basis_abs_det_reindex_reindex
-    {ι ι' M : Type*} [Fintype ι] [DecidableEq ι]
-    [Fintype ι'] [DecidableEq ι']
-    [AddCommGroup M] [Module ℝ M]
-    (b : Module.Basis ι ℝ M) (e e' : ι ≃ ι') :
-    |(b.reindex e).det (b.reindex e')| = 1 := by
-  rw [Module.Basis.det_apply]
-  have hmatrix :
-      (b.reindex e).toMatrix (b.reindex e') =
-        (b.toMatrix b).submatrix e.symm e'.symm := by
-    ext i j
-    simp [Module.Basis.toMatrix_apply]
-    by_cases h : i = e (e'.symm j)
-    · subst i
-      simp [Matrix.one_apply]
-    · have h' : e.symm i ≠ e'.symm j := by
-        intro hij
-        apply h
-        rw [← hij, e.apply_symm_apply]
-      simp [h, h']
-  rw [hmatrix, Matrix.abs_det_submatrix_equiv_equiv,
-    Module.Basis.toMatrix_self, Matrix.det_one, abs_one]
-
 /-- The independent finite reindexings contribute only the retained signed
 permutation determinant, whose absolute value is one. -/
 theorem abs_skewAdjointRealCongruenceElementaryReindexDetScalar
     (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm)
     (hdet : F.det ≠ 0) (W : GL (Fin n) ℚ) :
     |skewAdjointRealCongruenceElementaryReindexDetScalar F hF hdet W| = 1 := by
-  exact basis_abs_det_reindex_reindex
+  exact Module.Basis.abs_det_reindex_reindex
     (skewAdjointFormElementaryRealBasis
       (skewAdjointCongruenceForm F W)
       (skewAdjointCongruenceForm_isSymm F hF W)
@@ -689,7 +651,7 @@ theorem skewAdjointRealCongruenceFormElementaryDetScalar_eq_reindex_mul_det_pow
   have hBC : B.det C' =
       (((W : Matrix (Fin n) (Fin n) ℚ).det : ℚ) : ℝ) ^ (n - 1) := by
     rw [show B.det C' = D.det C by
-      exact basis_det_reindex_both _ _ _]
+      exact Module.Basis.det_reindex_reindex _ _ _]
     exact skewAdjointFormElementaryRealBasis_det_congruenceTransported
       F hF hdet W
   rw [skewAdjointRealCongruenceFormElementaryDetScalar,

@@ -118,20 +118,6 @@ def skewAdjointFormElementaryPadicUniformCoordinateBall
       Set (skewAdjointMatricesLieSubalgebra
         (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule)
 
-/-- The defining dilation maps the level-zero form-adapted lattice exactly
-onto the level-`k` form-adapted ball. -/
-theorem image_skewAdjointFormElementaryPadicCoordinateLattice_dilation
-    (p k : ℕ) [Fact (Nat.Prime p)]
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm)
-    (hdet : F.det ≠ 0) :
-    skewAdjointPadicUniformCoordinateDilation F p k ''
-        (skewAdjointFormElementaryPadicCoordinateLattice p F hF hdet :
-          Set (skewAdjointMatricesLieSubalgebra
-            (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule) =
-      skewAdjointFormElementaryPadicUniformCoordinateBall
-        p k F hF hdet :=
-  rfl
-
 /-- Every form-adapted uniform coordinate ball is clopen. -/
 theorem isClopen_skewAdjointFormElementaryPadicUniformCoordinateBall
     (p k : ℕ) [Fact (Nat.Prime p)]
@@ -140,50 +126,12 @@ theorem isClopen_skewAdjointFormElementaryPadicUniformCoordinateBall
     IsClopen
       (skewAdjointFormElementaryPadicUniformCoordinateBall
         p k F hF hdet) := by
+  let e := (skewAdjointPadicUniformCoordinateDilation F p k).toHomeomorph
   rw [skewAdjointFormElementaryPadicUniformCoordinateBall]
-  have himage :
-      (skewAdjointPadicUniformCoordinateDilation F p k) ''
-          (skewAdjointFormElementaryPadicCoordinateLattice p F hF hdet :
-            Set _) =
-        (skewAdjointPadicUniformCoordinateDilation F p k).symm ⁻¹'
-          (skewAdjointFormElementaryPadicCoordinateLattice p F hF hdet :
-            Set _) := by
-    ext Y
-    constructor
-    · rintro ⟨X, hX, rfl⟩
-      change
-        (skewAdjointPadicUniformCoordinateDilation F p k).symm
-            (skewAdjointPadicUniformCoordinateDilation F p k X) ∈
-          (skewAdjointFormElementaryPadicCoordinateLattice
-            p F hF hdet : Set _)
-      rw [(skewAdjointPadicUniformCoordinateDilation
-        F p k).symm_apply_apply]
-      exact hX
-    · intro hY
-      exact
-        ⟨(skewAdjointPadicUniformCoordinateDilation F p k).symm Y,
-          hY,
-          (skewAdjointPadicUniformCoordinateDilation F p k).apply_symm_apply Y⟩
-  rw [himage]
-  exact IsClopen.preimage
-    (isClopen_skewAdjointFormElementaryPadicCoordinateLattice
-      p F hF hdet)
-    (skewAdjointPadicUniformCoordinateDilation
-      F p k).toHomeomorph.symm.continuous
-
-/-- Every form-adapted uniform coordinate ball is compact. -/
-theorem isCompact_skewAdjointFormElementaryPadicUniformCoordinateBall
-    (p k : ℕ) [Fact (Nat.Prime p)]
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm)
-    (hdet : F.det ≠ 0) :
-    IsCompact
-      (skewAdjointFormElementaryPadicUniformCoordinateBall
-        p k F hF hdet) := by
-  rw [skewAdjointFormElementaryPadicUniformCoordinateBall]
-  exact
-    (skewAdjointFormElementaryPadicCoordinateLattice
-      p F hF hdet).isCompact.image
-        (skewAdjointPadicUniformCoordinateDilation F p k).continuous
+  change IsClopen (e '' (skewAdjointFormElementaryPadicCoordinateLattice p F hF hdet : Set _))
+  rw [e.image_eq_preimage_symm]
+  exact (isClopen_skewAdjointFormElementaryPadicCoordinateLattice p F hF hdet).preimage
+    e.symm.continuous
 
 /-- Every form-adapted uniform coordinate ball is open. -/
 theorem isOpen_skewAdjointFormElementaryPadicUniformCoordinateBall
@@ -221,45 +169,24 @@ theorem mem_skewAdjointFormElementaryPadicUniformCoordinateBall_iff_upper
         ‖(F.map (algebraMap ℚ ℚ_[p]) *
           (X : Matrix (Fin n) (Fin n) ℚ_[p])) q.1.1 q.1.2‖ ≤
             ‖(p : ℚ_[p]) ^ k‖ := by
-  constructor
-  · rintro ⟨Y, hY, rfl⟩ q
-    rw [skewAdjointPadicUniformCoordinateDilation_apply]
-    have hYq :=
-      (mem_skewAdjointFormElementaryPadicCoordinateLattice_iff_upper
-        p F hF hdet Y).1 hY q
-    change
-      ‖(F.map (algebraMap ℚ ℚ_[p]) *
-        (((p : ℚ_[p]) ^ k • Y :
-          (skewAdjointMatricesLieSubalgebra
-            (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule) :
-          Matrix (Fin n) (Fin n) ℚ_[p])) q.1.1 q.1.2‖ ≤ _
-    simp only [Submodule.coe_smul,
-      Matrix.mul_smul, smul_eq_mul, Matrix.smul_apply, norm_mul]
-    simpa using
-      mul_le_mul_of_nonneg_left hYq (norm_nonneg ((p : ℚ_[p]) ^ k))
-  · intro hX
-    let A := skewAdjointPadicUniformCoordinateDilation F p k
-    let Y := A.symm X
-    refine ⟨Y, ?_, A.apply_symm_apply X⟩
-    apply
-      (mem_skewAdjointFormElementaryPadicCoordinateLattice_iff_upper
-        p F hF hdet Y).2
-    intro q
-    have hXq := hX q
-    have hXY : X = A Y := (A.apply_symm_apply X).symm
-    rw [hXY, skewAdjointPadicUniformCoordinateDilation_apply] at hXq
-    change
-      ‖(F.map (algebraMap ℚ ℚ_[p]) *
-        ((((p : ℚ_[p]) ^ k) • Y :
-          (skewAdjointMatricesLieSubalgebra
-            (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule) :
-          Matrix (Fin n) (Fin n) ℚ_[p])) q.1.1 q.1.2‖ ≤
-        ‖(p : ℚ_[p]) ^ k‖ at hXq
-    simp only [Submodule.coe_smul, Matrix.mul_smul, smul_eq_mul,
-      Matrix.smul_apply, norm_mul] at hXq
-    have hpne : ((p : ℚ_[p]) ^ k) ≠ 0 :=
-      pow_ne_zero _ (by exact_mod_cast (Fact.out : Nat.Prime p).ne_zero)
-    have hp : 0 < ‖(p : ℚ_[p]) ^ k‖ := norm_pos_iff.mpr hpne
-    nlinarith [hXq]
+  let A := skewAdjointPadicUniformCoordinateDilation F p k
+  let Y := A.symm X
+  have hXY : A Y = X := A.apply_symm_apply X
+  have hpne : ((p : ℚ_[p]) ^ k) ≠ 0 :=
+    pow_ne_zero _ (by exact_mod_cast (Fact.out : Nat.Prime p).ne_zero)
+  have hp : 0 < ‖(p : ℚ_[p]) ^ k‖ := norm_pos_iff.mpr hpne
+  rw [← hXY]
+  change A Y ∈ A '' (skewAdjointFormElementaryPadicCoordinateLattice p F hF hdet : Set _) ↔ _
+  rw [A.injective.mem_set_image]
+  change Y ∈ skewAdjointFormElementaryPadicCoordinateLattice p F hF hdet ↔ _
+  rw [mem_skewAdjointFormElementaryPadicCoordinateLattice_iff_upper]
+  dsimp only [A]
+  rw [skewAdjointPadicUniformCoordinateDilation_apply]
+  refine forall_congr' fun q ↦ ?_
+  simp only [Submodule.coe_smul, Matrix.mul_smul, Matrix.smul_apply, smul_eq_mul, norm_mul]
+  conv_rhs =>
+    rhs
+    rw [← mul_one ‖(p : ℚ_[p]) ^ k‖]
+  exact (mul_le_mul_iff_right₀ hp).symm
 
 end Matrix

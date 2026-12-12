@@ -31,16 +31,6 @@ theorem nnnorm_det_skewAdjointPadicCayleyTangentFactor
   simpa only [coe_nnnorm, NNReal.coe_pow] using
     norm_det_skewAdjointPadicCayleyTangentFactor F p
 
-/-- The inverse nonnegative modulus is the corresponding power of the inverse
-nonnegative p-adic norm of `2`. -/
-theorem inv_nnnorm_det_skewAdjointPadicCayleyTangentFactor
-    (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)] :
-    ‖LinearMap.det
-        (skewAdjointPadicCayleyTangentFactor F p).toLinearMap‖₊⁻¹ =
-      ‖(2 : ℚ_[p])‖₊⁻¹ ^
-        Module.finrank ℚ (skewAdjointMatricesLieSubalgebra F) := by
-  rw [nnnorm_det_skewAdjointPadicCayleyTangentFactor, inv_pow]
-
 /-- The nonnegative p-adic norm of `2` is one away from the dyadic place. -/
 theorem nnnorm_two_padic_eq_one_of_ne_two
     (p : ℕ) [Fact (Nat.Prime p)] (hp_two : p ≠ 2) :

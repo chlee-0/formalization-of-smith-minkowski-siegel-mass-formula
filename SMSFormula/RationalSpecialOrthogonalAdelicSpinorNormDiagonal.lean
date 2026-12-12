@@ -40,18 +40,6 @@ local instance adelicSpinorNormDiagonalPrimeFact
     Fact (Nat.Prime (Rat.HeightOneSpectrum.primesEquiv v).1) :=
   ⟨(Rat.HeightOneSpectrum.primesEquiv v).2⟩
 
-/-- The existing rational full-adelic diagonal is the ordinary scalar-
-extension map on the special-orthogonal matrix group. -/
-theorem rationalSpecialOrthogonalFullAdelicDiagonalHom_eq_map
-    (g : V.RationalSpecialOrthogonalGroup) :
-    V.rationalSpecialOrthogonalFullAdelicDiagonalHom g =
-      V.specialOrthogonalMatrixGroupMap
-        (Algebra.ofId ℚ RationalAdele) g := by
-  apply Subtype.ext
-  apply Subtype.ext
-  apply Units.ext
-  rfl
-
 /-- The real component of a rational full-adelic diagonal point is its direct
 real scalar extension. -/
 theorem fullAdelicSpecialOrthogonalRealFinite_apply_rationalDiagonal_real

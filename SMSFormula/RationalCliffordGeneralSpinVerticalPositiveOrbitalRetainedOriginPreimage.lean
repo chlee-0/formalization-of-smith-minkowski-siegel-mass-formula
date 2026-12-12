@@ -152,36 +152,6 @@ theorem preimage_cliffordSpinCandidateRealFiniteOrbitAt_fullSOChartGSpinOrigin
       exact L.fullSOChartGSpinOrigin_realFinite S x]
   rfl
 
-theorem measurableSet_cliffordGeneralSpinHorizontalRetainedRealSpinOrbitPreimage
-    (L : PositiveDefiniteIntegralLattice (r + 2))
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (x : L.rationalQuadraticSpaceMatrix.CliffordGeneralSpinHorizontalFullSOChartSource
-      (L.cliffordGeneralSpinHorizontalCentralExtensionExceptionalPlaces S ∪
-        L.rationalQuadraticSpaceMatrix.cliffordGeneralSpinHorizontalIntegralBadPlaces)) :
-    MeasurableSet
-      (L.cliffordGeneralSpinHorizontalRetainedRealSpinOrbitPreimage S x) := by
-  exact
-    L.rationalQuadraticSpaceMatrix.realCliffordGeneralSpinCentralFiberIdentityChart
-      |>.open_source.measurableSet.preimage
-        ((L.rationalQuadraticSpaceMatrix
-          |>.continuous_cliffordSpinCandidateToCliffordGeneralSpinHom ℝ).mul
-            continuous_const).measurable
-
-theorem measurableSet_cliffordGeneralSpinHorizontalRetainedFiniteSpinOrbitPreimage
-    (L : PositiveDefiniteIntegralLattice (r + 2))
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (x : L.rationalQuadraticSpaceMatrix.CliffordGeneralSpinHorizontalFullSOChartSource
-      (L.cliffordGeneralSpinHorizontalCentralExtensionExceptionalPlaces S ∪
-        L.rationalQuadraticSpaceMatrix.cliffordGeneralSpinHorizontalIntegralBadPlaces)) :
-    MeasurableSet
-      (L.cliffordGeneralSpinHorizontalRetainedFiniteSpinOrbitPreimage S x) := by
-  let V := L.rationalQuadraticSpaceMatrix
-  let E := L.cliffordGeneralSpinHorizontalCentralExtensionExceptionalPlaces S
-  exact
-    (V.measurableSet_cliffordGeneralSpinHorizontalIdentityChartFiniteAdelicCarrier E).preimage
-      ((V.continuous_cliffordSpinCandidateToCliffordGeneralSpinHom
-        RationalFiniteAdele).mul continuous_const).measurable
-
 /-- Raw real--finite Spin mass of the retained-origin carrier preimage is the
 product of its explicit component masses. -/
 theorem cliffordSpinCandidateRealFiniteRawMeasure_spinOrbit_fullSOChartGSpinOrigin

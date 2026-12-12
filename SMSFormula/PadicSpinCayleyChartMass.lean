@@ -36,15 +36,6 @@ noncomputable local instance cayleyChartMassSkewAdjointBorelSpace :
     BorelSpace (skewAdjointMatricesLieSubalgebra (V.pairingMatrix.map (algebraMap ℚ ℚ_[p]))).toSubmodule :=
   ⟨rfl⟩
 
-theorem padicSkewAdjointIdentityChart_target_subset_cayleySource :
-    (V.padicCliffordSpinCandidateSkewAdjointIdentityChart p).target ⊆
-      Matrix.skewAdjointPadicCayleySource V.pairingMatrix p := by
-  intro y hy
-  change y ∈ ((V.padicCliffordSpinCandidateIdentityChart p).trans
-    (V.padicSpecialOrthogonalCayleyIdentityChart p)).target at hy
-  rw [OpenPartialHomeomorph.trans_target] at hy
-  simpa using hy.1
-
 /-- The chart mass formula: in a fixed neighbourhood of the zero coordinate, the Spin mass of the
 chart preimage of a measurable coordinate set is `‖2‖^d` times its normalized Haar mass. -/
 theorem exists_nhds_padicSpinChart_mass :

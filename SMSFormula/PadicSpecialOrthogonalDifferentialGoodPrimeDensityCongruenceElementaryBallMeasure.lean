@@ -68,6 +68,17 @@ theorem
   unfold localDensityDenominatorExponent
   rw [Nat.choose_two_right]
 
+/-- The selected local-density denominator exponent is the density
+depth times the rational skew-adjoint tangent rank. -/
+theorem
+    localDensityDenominatorExponent_eq_mul_finrank_skewAdjoint_rationalFormMatrix
+    (L : PositiveDefiniteIntegralLattice n) (k : ℕ) :
+    localDensityDenominatorExponent n k =
+      k * Module.finrank ℚ
+        (skewAdjointMatricesLieSubalgebra L.rationalFormMatrix) :=
+  (L.mul_finrank_skewAdjoint_rationalFormMatrix_eq_localDensityDenominatorExponent
+    k).symm
+
 /-- At a Schulze--Pillot good prime, the normalized form-adapted coordinate
 mass of the density kernel is exactly the inverse prime power appearing in
 the selected local-density denominator. -/

@@ -36,10 +36,6 @@ def nonsplitEvenIdentityOrthogonalOrderExpression (q s : ℕ) : ℕ :=
 
 /-! ### Euler-product endpoints -/
 
-@[simp] theorem finiteOrthogonalOrderEulerProduct_zero (q : ℕ) :
-    finiteOrthogonalOrderEulerProduct q 0 = 1 := by
-  simp [finiteOrthogonalOrderEulerProduct]
-
 /-- Adjoining the literal top index `s+1` appends its Euler factor. -/
 theorem finiteOrthogonalOrderEulerProduct_succ (q s : ℕ) :
     finiteOrthogonalOrderEulerProduct q (s + 1) =

@@ -237,25 +237,10 @@ theorem blockToAmbientHorizontalIntegralTail_measurePreserving
         μ (e.symm w))
       (Measure.infinitePi ν) := by
     refine ⟨fiber.measurable, ?_⟩
-    change Measure.map
-        (fun g w ↦
-          P.blockToAmbientPadicHorizontalIntegralSubgroupContinuousMulEquiv
-            hx hS (e.symm w) (g w))
-        (Measure.infinitePi fun w : V.CliffordGeneralSpinHorizontalIntegralPlace S ↦
-          μ (e.symm w)) = Measure.infinitePi ν
-    rw [Measure.infinitePi_map_pi
-      (μ := fun w : V.CliffordGeneralSpinHorizontalIntegralPlace S ↦
-        μ (e.symm w))
-      (f := fun w g ↦
-        P.blockToAmbientPadicHorizontalIntegralSubgroupContinuousMulEquiv
-          hx hS (e.symm w) g)
-      (fun w ↦
-        (P.blockToAmbientPadicHorizontalIntegralSubgroupContinuousMulEquiv
-          hx hS (e.symm w)).measurable)]
-    congr 1
-    funext w
-    exact (P.blockToAmbientPadicHorizontalIntegralSubgroup_measurePreserving
-      hx hS (e.symm w)).map_eq
+    have hLocal w := P.blockToAmbientPadicHorizontalIntegralSubgroup_measurePreserving
+      hx hS (e.symm w)
+    exact Measure.infinitePi_map_pi_eq (fun w ↦ μ (e.symm w)) ν
+      (fun w ↦ (hLocal w).measurable) (fun w ↦ (hLocal w).map_eq)
   simpa only [blockToAmbientHorizontalIntegralTailMeasurableEquiv,
     cliffordGeneralSpinHorizontalNormalizedIntegralTailMeasure,
     e, μ, ν, reindex, fiber] using hFiber.comp hReindex

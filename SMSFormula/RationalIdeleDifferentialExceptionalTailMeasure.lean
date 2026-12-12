@@ -1,3 +1,4 @@
+import SMSFormula.InfinitePiSubtypeProdPartition
 import SMSFormula.RationalIdeleDifferentialLocalFactor
 
 /-!
@@ -115,21 +116,11 @@ noncomputable instance
     rationalPadicIdeleIntegralFactorMeasure_isMulLeftInvariant v.1
   refine ⟨fun g ↦ ?_⟩
   unfold rationalIdeleDifferentialNormalizedIntegralTailMeasure
-  change
-    Measure.map (fun x v ↦ g v * x v)
-        (Measure.infinitePi fun v : {v // v ∉ S} ↦
-          rationalPadicIdeleIntegralFactorMeasure v.1) =
-      Measure.infinitePi fun v : {v // v ∉ S} ↦
-        rationalPadicIdeleIntegralFactorMeasure v.1
-  rw [Measure.infinitePi_map_pi
-    (μ := fun v : {v // v ∉ S} ↦
-      rationalPadicIdeleIntegralFactorMeasure v.1)
-    (f := fun v x ↦ g v * x)
-    (fun v ↦ measurable_const_mul (g v))]
-  congr 1
-  funext v
-  exact map_mul_left_eq_self
-    (rationalPadicIdeleIntegralFactorMeasure v.1) (g v)
+  exact Measure.infinitePi_map_pi_eq
+    (fun v : {v // v ∉ S} ↦
+      rationalPadicIdeleIntegralFactorMeasure v.1) _
+    (f := fun v x ↦ g v * x) (fun v ↦ measurable_const_mul (g v))
+    (fun v ↦ map_mul_left_eq_self _ (g v))
 
 /-! ## Inclusion into the unrestricted complement product -/
 
@@ -156,11 +147,6 @@ theorem rationalIdeleDifferentialIntegralTailInclusion_apply
     rationalIdeleDifferentialIntegralTailInclusion S z v = (z v).1 :=
   rfl
 
-theorem continuous_rationalIdeleDifferentialIntegralTailInclusion
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    Continuous (rationalIdeleDifferentialIntegralTailInclusion S) :=
-  continuous_pi fun v ↦ continuous_subtype_val.comp (continuous_apply v)
-
 /-- Tail inclusion exposes the infinite product of the literal restricted
 ambient local Haar measures. -/
 theorem map_rationalIdeleDifferentialNormalizedIntegralTailMeasure
@@ -178,24 +164,12 @@ theorem map_rationalIdeleDifferentialNormalizedIntegralTailMeasure
     rationalPadicIdeleIntegralFactorMeasure_isProbability v.1
   unfold rationalIdeleDifferentialIntegralTailInclusion
     rationalIdeleDifferentialNormalizedIntegralTailMeasure
-  change
-    Measure.map (fun z v ↦ (z v).1)
-        (Measure.infinitePi fun v : {v // v ∉ S} ↦
-          rationalPadicIdeleIntegralFactorMeasure v.1) =
-      Measure.infinitePi fun v : {v // v ∉ S} ↦
-        (rationalPadicIdeleDifferentialHaarMeasure v.1).restrict
-          (padicIntegralUnitsSubgroup
-            (Rat.HeightOneSpectrum.primesEquiv v.1).1 :
-            Set ℚ_[(Rat.HeightOneSpectrum.primesEquiv v.1).1]ˣ)
-  rw [Measure.infinitePi_map_pi
-    (μ := fun v : {v // v ∉ S} ↦
-      rationalPadicIdeleIntegralFactorMeasure v.1)
-    (f := fun _ z ↦
-      (z.1 : ℚ_[(Rat.HeightOneSpectrum.primesEquiv _).1]ˣ))
-    (fun _ ↦ continuous_subtype_val.measurable)]
-  congr 1
-  funext v
-  exact map_rationalPadicIdeleIntegralFactorMeasure v.1
+  exact Measure.infinitePi_map_pi_eq
+    (fun v : {v // v ∉ S} ↦
+      rationalPadicIdeleIntegralFactorMeasure v.1) _
+    (f := fun _ x ↦ (x.1 : ℚ_[(Rat.HeightOneSpectrum.primesEquiv _).1]ˣ))
+    (fun _ ↦ continuous_subtype_val.measurable)
+    (fun v ↦ map_rationalPadicIdeleIntegralFactorMeasure v.1)
 
 /-! ## Finite exceptional product -/
 

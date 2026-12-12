@@ -1,6 +1,9 @@
 import SMSFormula.AdelicGaussianFiberEulerRatioShellWeight
 import SMSFormula.AdelicGaussianFiberEulerRatioMeasure
-import SMSFormula.AdelicGaussianCapstoneIntegralAssembly
+import SMSFormula.AdelicGaussianCapstoneSimpleInputs
+import SMSFormula.AdelicGaussianCapstoneLocalOrbitMassData
+import SMSFormula.AdelicGaussianIntegralRepresentativeShellsBasics
+import SMSFormula.RationalAdeleShellRepresentationNumber
 
 /-!
 # Theta identity at an integral representative for every Euler fiber measure (rank at least four)

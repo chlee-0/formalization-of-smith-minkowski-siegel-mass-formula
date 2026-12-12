@@ -93,49 +93,13 @@ theorem exists_concreteRealSpecialOrthogonalDifferentialMeasure_univ_eq_det_mul_
     exists_positive_diagonal_realDifferentialMeasure_mass
       L.rationalFormMatrix (L.form_symm.map _) hpos
   refine ⟨d, W, hd, hdiag, ?_⟩
-  have hmass' :
-      specialFormPreservingSmoothRealDifferentialMeasure
-          L.rationalFormMatrix (L.form_symm.map _)
-          L.rationalFormMatrix_det_ne_zero Set.univ =
-        (↑((Real.toNNReal
-          |Matrix.skewAdjointRealCongruenceDetScalar
-            L.rationalFormMatrix W|)⁻¹) : ℝ≥0∞) *
-          specialFormPreservingSmoothRealDifferentialMeasure
-            (Matrix.diagonal d)
-            (positiveDiagonalForm_isSymm d)
-            (positiveDiagonalForm_det_ne_zero d hd)
-            Set.univ := by
-    calc
-      _ =
-          (↑((Real.toNNReal
-            |Matrix.skewAdjointRealCongruenceDetScalar
-              L.rationalFormMatrix W|)⁻¹) : ℝ≥0∞) *
-            specialFormPreservingSmoothRealDifferentialMeasure
-              (Matrix.skewAdjointCongruenceForm L.rationalFormMatrix W)
-              (skewAdjointCongruenceForm_isSymm
-                L.rationalFormMatrix (L.form_symm.map _) W)
-              (skewAdjointCongruenceForm_det_ne_zero
-                L.rationalFormMatrix L.rationalFormMatrix_det_ne_zero W)
-              Set.univ := hmass
-      _ = _ := congrArg
-        (fun x : ℝ≥0∞ =>
-          (↑((Real.toNNReal
-            |Matrix.skewAdjointRealCongruenceDetScalar
-              L.rationalFormMatrix W|)⁻¹) : ℝ≥0∞) * x)
-        (specialFormPreservingSmoothRealDifferentialMeasure_univ_congr
-          (Matrix.skewAdjointCongruenceForm L.rationalFormMatrix W)
-          (Matrix.diagonal d) hdiag
-          (skewAdjointCongruenceForm_isSymm
-            L.rationalFormMatrix (L.form_symm.map _) W)
-          (skewAdjointCongruenceForm_det_ne_zero
-            L.rationalFormMatrix L.rationalFormMatrix_det_ne_zero W)
-          (positiveDiagonalForm_isSymm d)
-          (positiveDiagonalForm_det_ne_zero d hd))
-  rw [L.concreteRealSpecialOrthogonalDifferentialMeasure_univ]
-  rw [
-    hmass',
-    positiveDiagonalSmoothRealDifferentialMeasure_univ_eq_det_mul_gamma_rank
-      n d hd
-  ]
+  rw [L.concreteRealSpecialOrthogonalDifferentialMeasure_univ, hmass]
+  congr 1
+  calc
+    _ = specialFormPreservingSmoothRealDifferentialMeasure (Matrix.diagonal d)
+          (positiveDiagonalForm_isSymm d) (positiveDiagonalForm_det_ne_zero d hd)
+          Set.univ :=
+      specialFormPreservingSmoothRealDifferentialMeasure_univ_congr _ _ hdiag _ _ _ _
+    _ = _ := positiveDiagonalSmoothRealDifferentialMeasure_univ_eq_det_mul_gamma_rank n d hd
 
 end PositiveDefiniteIntegralLattice

@@ -37,6 +37,27 @@ structure IsLeftWeilQuotientMeasure {G : Type u} [Group G] [MeasurableSpace G]
     ∀ f : G → ℝ≥0∞,
       ∫⁻ X, leftPeriodize Gamma f X ∂μX = ∫⁻ y, f y ∂μG
 
+/-- Sound left Weil quotient-measure interface for measurable nonnegative
+integrands. -/
+structure IsLeftMeasurableWeilQuotientMeasure
+    {G : Type u} [Group G] [MeasurableSpace G]
+    (Gamma : Subgroup G) [MeasurableSpace (leftCosetSet Gamma)]
+    (μG : Measure G) (μX : Measure (leftCosetSet Gamma)) : Prop where
+  lintegral_leftPeriodize_eq :
+    ∀ f : G → ℝ≥0∞, Measurable f →
+      ∫⁻ X, leftPeriodize Gamma f X ∂μX = ∫⁻ y, f y ∂μG
+
+/-- The arbitrary-integrand Weil interface implies the measurable-integrand
+interface. -/
+theorem IsLeftWeilQuotientMeasure.toIsLeftMeasurableWeilQuotientMeasure
+    {G : Type u} [Group G] [MeasurableSpace G]
+    {Gamma : Subgroup G} [MeasurableSpace (leftCosetSet Gamma)]
+    {μG : Measure G} {μX : Measure (leftCosetSet Gamma)}
+    (hWeil : IsLeftWeilQuotientMeasure Gamma μG μX) :
+    IsLeftMeasurableWeilQuotientMeasure Gamma μG μX where
+  lintegral_leftPeriodize_eq f _ :=
+    hWeil.lintegral_leftPeriodize_eq f
+
 /-- Setwise formula for the pushforward of a measure restricted to a
 fundamental-domain candidate. -/
 theorem map_restrict_apply_eq_inter_preimage

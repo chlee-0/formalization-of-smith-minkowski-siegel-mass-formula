@@ -1,5 +1,7 @@
-import SMSFormula.RationalQuadraticIsometrySpinCandidateGeneralTopology
-import SMSFormula.RationalQuadraticIsometryGeneralSpinHaarModulus
+import SMSFormula.RationalCliffordSpinMatrixAction
+import SMSFormula.SkewAdjointRectangularConjugation
+import SMSFormula.SkewAdjointAlgebraicBaseChange
+import SMSFormula.RationalPadicNormProductFormula
 
 /-!
 # Tangent modulus under an arbitrary rational quadratic isometry
@@ -70,8 +72,8 @@ theorem rationalIsometryMatrix_form_congruence :
     (rationalIsometryMatrix U V e)ᵀ * V.pairingMatrix *
         rationalIsometryMatrix U V e = U.pairingMatrix := by
   have hcomp :
-      V.nativeRationalQuadraticForm.comp e.toLinearEquiv.toLinearMap =
-        U.nativeRationalQuadraticForm := by
+      V.quadraticForm.comp e.toLinearEquiv.toLinearMap =
+        U.quadraticForm := by
     apply QuadraticMap.ext
     intro y
     exact e.map_app y
@@ -85,148 +87,11 @@ transports the full skew-adjoint tangent space across the native coordinate
 types. -/
 def rationalIsometrySkewAdjointLinearEquiv :
     skewAdjointMatricesLieSubalgebra U.pairingMatrix ≃ₗ[ℚ]
-      skewAdjointMatricesLieSubalgebra V.pairingMatrix where
-  toFun X := by
-    let M := rationalIsometryMatrix U V e
-    let N := rationalIsometryInverseMatrix U V e
-    refine ⟨M * X.1 * N, ?_⟩
-    rw [mem_skewAdjointMatricesLieSubalgebra,
-      mem_skewAdjointMatricesSubmodule]
-    have hX := X.property
-    rw [mem_skewAdjointMatricesLieSubalgebra,
-      mem_skewAdjointMatricesSubmodule] at hX
-    have hMN : M * N = 1 :=
-      rationalIsometryMatrix_mul_inverseMatrix U V e
-    have hform : Mᵀ * V.pairingMatrix * M = U.pairingMatrix :=
-      rationalIsometryMatrix_form_congruence U V e
-    have hleft : Mᵀ * V.pairingMatrix = U.pairingMatrix * N := by
-      calc
-        Mᵀ * V.pairingMatrix = (Mᵀ * V.pairingMatrix) *
-            (1 : Matrix (Fin s) (Fin s) ℚ) := by rw [Matrix.mul_one]
-        _ = (Mᵀ * V.pairingMatrix) * (M * N) := by rw [hMN]
-        _ = (Mᵀ * V.pairingMatrix * M) * N := by
-          simp only [Matrix.mul_assoc]
-        _ = U.pairingMatrix * N := by rw [hform]
-    have hright : Nᵀ * U.pairingMatrix = V.pairingMatrix * M := by
-      calc
-        Nᵀ * U.pairingMatrix = Nᵀ * (Mᵀ * V.pairingMatrix * M) := by rw [hform]
-        _ = (Nᵀ * Mᵀ) * V.pairingMatrix * M := by
-          simp only [Matrix.mul_assoc]
-        _ = (M * N)ᵀ * V.pairingMatrix * M := by rw [Matrix.transpose_mul]
-        _ = V.pairingMatrix * M := by rw [hMN, Matrix.transpose_one]; simp
-    simp only [Matrix.IsSkewAdjoint, Matrix.IsAdjointPair,
-      Matrix.mul_neg] at hX ⊢
-    calc
-      (M * X.1 * N)ᵀ * V.pairingMatrix =
-          (Nᵀ * (X.1ᵀ * Mᵀ)) * V.pairingMatrix := by
-            rw [Matrix.transpose_mul, Matrix.transpose_mul]
-      _ = Nᵀ * X.1ᵀ * (Mᵀ * V.pairingMatrix) := by
-            simp only [Matrix.mul_assoc]
-      _ = Nᵀ * X.1ᵀ * (U.pairingMatrix * N) := by rw [hleft]
-      _ = Nᵀ * (X.1ᵀ * U.pairingMatrix) * N := by
-            simp only [Matrix.mul_assoc]
-      _ = Nᵀ * (-(U.pairingMatrix * X.1)) * N := by rw [hX]
-      _ = -((Nᵀ * U.pairingMatrix) * X.1 * N) := by
-            simp only [Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc]
-      _ = -((V.pairingMatrix * M) * X.1 * N) := by rw [hright]
-      _ = -(V.pairingMatrix * (M * X.1 * N)) := by
-            simp only [Matrix.mul_assoc]
-  invFun Y := by
-    let M := rationalIsometryMatrix U V e
-    let N := rationalIsometryInverseMatrix U V e
-    refine ⟨N * Y.1 * M, ?_⟩
-    rw [mem_skewAdjointMatricesLieSubalgebra,
-      mem_skewAdjointMatricesSubmodule]
-    have hY := Y.property
-    rw [mem_skewAdjointMatricesLieSubalgebra,
-      mem_skewAdjointMatricesSubmodule] at hY
-    have hMN : M * N = 1 :=
-      rationalIsometryMatrix_mul_inverseMatrix U V e
-    have hform : Mᵀ * V.pairingMatrix * M = U.pairingMatrix :=
-      rationalIsometryMatrix_form_congruence U V e
-    have hleft : Mᵀ * V.pairingMatrix = U.pairingMatrix * N := by
-      calc
-        Mᵀ * V.pairingMatrix = (Mᵀ * V.pairingMatrix) *
-            (1 : Matrix (Fin s) (Fin s) ℚ) := by rw [Matrix.mul_one]
-        _ = (Mᵀ * V.pairingMatrix) * (M * N) := by rw [hMN]
-        _ = (Mᵀ * V.pairingMatrix * M) * N := by
-          simp only [Matrix.mul_assoc]
-        _ = U.pairingMatrix * N := by rw [hform]
-    simp only [Matrix.IsSkewAdjoint, Matrix.IsAdjointPair,
-      Matrix.mul_neg] at hY ⊢
-    calc
-      (N * Y.1 * M)ᵀ * U.pairingMatrix =
-          (Mᵀ * (Y.1ᵀ * Nᵀ)) * U.pairingMatrix := by
-            rw [Matrix.transpose_mul, Matrix.transpose_mul]
-      _ = Mᵀ * Y.1ᵀ * (Nᵀ * U.pairingMatrix) := by
-            simp only [Matrix.mul_assoc]
-      _ = Mᵀ * Y.1ᵀ * (V.pairingMatrix * M) := by
-            have hright : Nᵀ * U.pairingMatrix = V.pairingMatrix * M := by
-              calc
-                Nᵀ * U.pairingMatrix =
-                    Nᵀ * (Mᵀ * V.pairingMatrix * M) := by rw [hform]
-                _ = (Nᵀ * Mᵀ) * V.pairingMatrix * M := by
-                  simp only [Matrix.mul_assoc]
-                _ = (M * N)ᵀ * V.pairingMatrix * M := by
-                  rw [Matrix.transpose_mul]
-                _ = V.pairingMatrix * M := by
-                  rw [hMN, Matrix.transpose_one]
-                  simp
-            rw [hright]
-      _ = Mᵀ * (Y.1ᵀ * V.pairingMatrix) * M := by
-            simp only [Matrix.mul_assoc]
-      _ = Mᵀ * (-(V.pairingMatrix * Y.1)) * M := by rw [hY]
-      _ = -((Mᵀ * V.pairingMatrix) * Y.1 * M) := by
-            simp only [Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc]
-      _ = -((U.pairingMatrix * N) * Y.1 * M) := by rw [hleft]
-      _ = -(U.pairingMatrix * (N * Y.1 * M)) := by
-            simp only [Matrix.mul_assoc]
-  left_inv X := by
-    apply Subtype.ext
-    change rationalIsometryInverseMatrix U V e *
-          (rationalIsometryMatrix U V e * X.1 *
-            rationalIsometryInverseMatrix U V e) *
-          rationalIsometryMatrix U V e = X.1
-    calc
-      _ = (rationalIsometryInverseMatrix U V e *
-            rationalIsometryMatrix U V e) * X.1 *
-          (rationalIsometryInverseMatrix U V e *
-            rationalIsometryMatrix U V e) := by
-              simp only [Matrix.mul_assoc]
-      _ = X.1 := by
-        rw [rationalIsometryInverseMatrix_mul_matrix U V e]
-        simp
-  right_inv Y := by
-    apply Subtype.ext
-    change rationalIsometryMatrix U V e *
-          (rationalIsometryInverseMatrix U V e * Y.1 *
-            rationalIsometryMatrix U V e) *
-          rationalIsometryInverseMatrix U V e = Y.1
-    calc
-      _ = (rationalIsometryMatrix U V e *
-            rationalIsometryInverseMatrix U V e) * Y.1 *
-          (rationalIsometryMatrix U V e *
-            rationalIsometryInverseMatrix U V e) := by
-              simp only [Matrix.mul_assoc]
-      _ = Y.1 := by
-        rw [rationalIsometryMatrix_mul_inverseMatrix U V e]
-        simp
-  map_add' X Y := by
-    apply Subtype.ext
-    change rationalIsometryMatrix U V e * (X.1 + Y.1) *
-        rationalIsometryInverseMatrix U V e =
-      rationalIsometryMatrix U V e * X.1 *
-          rationalIsometryInverseMatrix U V e +
-        rationalIsometryMatrix U V e * Y.1 *
-          rationalIsometryInverseMatrix U V e
-    rw [Matrix.mul_add, Matrix.add_mul]
-  map_smul' a X := by
-    apply Subtype.ext
-    change rationalIsometryMatrix U V e * (a • X.1) *
-        rationalIsometryInverseMatrix U V e =
-      a • (rationalIsometryMatrix U V e * X.1 *
-        rationalIsometryInverseMatrix U V e)
-    simp
+      skewAdjointMatricesLieSubalgebra V.pairingMatrix :=
+  Matrix.skewAdjointRectangularConjugation U.pairingMatrix V.pairingMatrix
+    (rationalIsometryMatrix U V e) (rationalIsometryInverseMatrix U V e)
+    (rationalIsometryMatrix_mul_inverseMatrix U V e) (rationalIsometryInverseMatrix_mul_matrix U V e)
+    (rationalIsometryMatrix_form_congruence U V e)
 
 @[simp]
 theorem coe_rationalIsometrySkewAdjointLinearEquiv_apply
@@ -235,7 +100,7 @@ theorem coe_rationalIsometrySkewAdjointLinearEquiv_apply
         Matrix (Fin s) (Fin s) ℚ) =
       rationalIsometryMatrix U V e * X.1 *
         rationalIsometryInverseMatrix U V e := by
-  simp [rationalIsometrySkewAdjointLinearEquiv]
+  rfl
 
 /-- The source fixed tangent basis, transported through the isometry and
 reindexed by the forced equality of tangent dimensions. -/

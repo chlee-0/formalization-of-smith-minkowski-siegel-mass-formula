@@ -1,5 +1,5 @@
 import SMSFormula.RationalQuadraticIsometryGeneralSpinFiniteExceptionalOverlapMeasure
-import SMSFormula.RationalCliffordGeneralSpinHorizontalFiniteAdelicHaar
+import SMSFormula.RationalCliffordGeneralSpinHorizontalIntegralTailAmbient
 
 /-!
 # Finite integral support for rational GSpin presentation transport
@@ -22,134 +22,8 @@ namespace RationalQuadraticSpaceMatrix
 
 variable {n : ℕ}
 
-local instance presentationIntegralSupportDecidableEq :
-    DecidableEq (IsDedekindDomain.HeightOneSpectrum ℤ) :=
-  Classical.decEq _
-
-local instance presentationIntegralSupportPrimeFact
-    (v : IsDedekindDomain.HeightOneSpectrum ℤ) :
-    Fact (Nat.Prime (Rat.HeightOneSpectrum.primesEquiv v).1) :=
-  ⟨(Rat.HeightOneSpectrum.primesEquiv v).2⟩
-
-/-- Every compact subset of finite-adelic intrinsic `GSpin` lies in one of
-the existing genuine horizontal principal blocks. -/
-theorem isCompact_subset_cliffordGeneralSpinHorizontalGenuinePrincipalBlock
-    (V : RationalQuadraticSpaceMatrix n)
-    {K : Set V.FiniteAdelicCliffordGeneralSpinGroup}
-    (hK : IsCompact K) :
-    ∃ S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ),
-      K ⊆ {g |
-        V.IsCliffordGeneralSpinHorizontalPrincipalRestrictedFamily S
-          (V.finiteAdelicCliffordGeneralSpinRestrictedFamilyMap g)} := by
-  let U := fun S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ) =>
-    {g : V.FiniteAdelicCliffordGeneralSpinGroup |
-      V.IsCliffordGeneralSpinHorizontalPrincipalRestrictedFamily S
-        (V.finiteAdelicCliffordGeneralSpinRestrictedFamilyMap g)}
-  have hUopen : ∀ S, IsOpen (U S) := fun S =>
-    V.isOpen_cliffordGeneralSpinHorizontalGenuinePrincipalBlock S
-  have hcover : K ⊆ ⋃ S, U S := by
-    intro g hg
-    obtain ⟨S, hS⟩ :=
-      V.exists_mem_cliffordGeneralSpinHorizontalGenuinePrincipalBlock g
-    exact Set.mem_iUnion.2 ⟨S, hS⟩
-  obtain ⟨T, hT⟩ := hK.elim_finite_subcover U hUopen hcover
-  let S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ) := T.biUnion id
-  refine ⟨S, ?_⟩
-  intro g hg
-  have hgT := hT hg
-  rw [Set.mem_iUnion] at hgT
-  obtain ⟨R, hgT⟩ := hgT
-  rw [Set.mem_iUnion] at hgT
-  obtain ⟨hRT, hgR⟩ := hgT
-  intro v hvS
-  exact hgR v fun hvR => by
-    have hvR' : v ∈ R ∨
-        v ∈ V.cliffordGeneralSpinHorizontalIntegralBadPlaces :=
-      Finset.mem_union.mp hvR
-    apply hvS
-    apply Finset.mem_union.mpr
-    exact hvR'.elim
-      (fun hvR => Or.inl (Finset.mem_biUnion.2 ⟨R, hRT, hvR⟩))
-      Or.inr
-
-/-- Embed the already fixed normalized integral tail into the intrinsic
-finite-adelic group by putting the identity in every exceptional coordinate.
--/
-def cliffordGeneralSpinHorizontalIntegralTailAmbientMap
-    (V : RationalQuadraticSpaceMatrix n)
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    V.CliffordGeneralSpinHorizontalIntegralTail S →
-      V.FiniteAdelicCliffordGeneralSpinGroup :=
-  fun g ↦
-    ((V.cliffordGeneralSpinHorizontalGenuineRestrictedPrincipalBlockHomeomorph
-          S).symm
-      (V.cliffordGeneralSpinHorizontalExceptionalTailRestrictedPrincipalBlockHomeomorph
-          S (1, g))).1
-
-theorem continuous_cliffordGeneralSpinHorizontalIntegralTailAmbientMap
-    (V : RationalQuadraticSpaceMatrix n)
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    Continuous (V.cliffordGeneralSpinHorizontalIntegralTailAmbientMap S) := by
-  exact continuous_subtype_val.comp
-    ((V.cliffordGeneralSpinHorizontalGenuineRestrictedPrincipalBlockHomeomorph
-        S).symm.continuous.comp
-      ((V.cliffordGeneralSpinHorizontalExceptionalTailRestrictedPrincipalBlockHomeomorph
-          S).continuous.comp
-        (continuous_const.prodMk continuous_id)))
-
-/-- At every good place, the global integral-tail embedding has the original
-local integral point as its exact component. -/
-theorem cliffordGeneralSpinHorizontalIntegralTailAmbientMap_component
-    (V : RationalQuadraticSpaceMatrix n)
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (g : V.CliffordGeneralSpinHorizontalIntegralTail S)
-    (v : V.CliffordGeneralSpinHorizontalIntegralPlace S) :
-    V.finiteAdelicCliffordGeneralSpinHeightOneComponentHom v.1
-        (V.cliffordGeneralSpinHorizontalIntegralTailAmbientMap S g) =
-      (g v).1 := by
-  let h := V.finiteAdelicCliffordGeneralSpinHeightOneComponents_assembly
-    ((V.cliffordGeneralSpinHorizontalExceptionalTailRestrictedPrincipalBlockHomeomorph
-      S (1, g)).1)
-  have hv := congrFun h v.1
-  change V.finiteAdelicCliffordGeneralSpinHeightOneComponentsHom
-      (V.finiteAdelicCliffordGeneralSpinRestrictedFamilyAssembly
-        ((V.cliffordGeneralSpinHorizontalExceptionalTailRestrictedPrincipalBlockHomeomorph
-          S (1, g)).1)) v.1 = (g v).1
-  rw [hv]
-  exact
-    V.cliffordGeneralSpinHorizontalExceptionalTailToRestrictedPrincipalBlock_apply_notMem
-      S (1, g) v.1 v.2
-
-/-- A continuous map out of a finite-adelic intrinsic `GSpin` group sends the
-entire fixed compact integral tail into one target principal block. -/
-theorem exists_integralTail_image_mem_cliffordGeneralSpinHorizontalPrincipalBlock
-    {r s : ℕ}
-    (U : RationalQuadraticSpaceMatrix r)
-    (V : RationalQuadraticSpaceMatrix s)
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (f : U.FiniteAdelicCliffordGeneralSpinGroup →
-      V.FiniteAdelicCliffordGeneralSpinGroup)
-    (hf : Continuous f) :
-    ∃ T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ),
-      ∀ g : U.CliffordGeneralSpinHorizontalIntegralTail S,
-        V.IsCliffordGeneralSpinHorizontalPrincipalRestrictedFamily T
-          (V.finiteAdelicCliffordGeneralSpinRestrictedFamilyMap
-            (f (U.cliffordGeneralSpinHorizontalIntegralTailAmbientMap S g))) := by
-  letI (v : U.CliffordGeneralSpinHorizontalIntegralPlace S) :
-      CompactSpace
-        (U.padicCliffordGeneralSpinHorizontalIntegralSubgroup S v) :=
-    isCompact_iff_compactSpace.mp
-      (U.isCompact_padicCliffordGeneralSpinHorizontalIntegralSubgroup S v)
-  letI : CompactSpace (U.CliffordGeneralSpinHorizontalIntegralTail S) := by
-    infer_instance
-  let F := f ∘ U.cliffordGeneralSpinHorizontalIntegralTailAmbientMap S
-  have hF : Continuous F :=
-    hf.comp (U.continuous_cliffordGeneralSpinHorizontalIntegralTailAmbientMap S)
-  have hK : IsCompact (F '' Set.univ) := isCompact_univ.image hF
-  obtain ⟨T, hT⟩ :=
-    V.isCompact_subset_cliffordGeneralSpinHorizontalGenuinePrincipalBlock hK
-  refine ⟨T, fun g => ?_⟩
-  exact hT ⟨g, Set.mem_univ g, rfl⟩
+attribute [local instance] presentationIntegralSupportDecidableEq
+  presentationIntegralSupportPrimeFact
 
 namespace AnisotropicComplementPresentation
 
@@ -262,19 +136,6 @@ theorem exists_horizontalIntegralTailPresentationSupport
       simp only [S, Finset.mem_union] at hvSr ⊢
       tauto
 
-/-- The fixed finite support obtained from the two existing compact integral
-tails.  This selects a finite place set, not a local chart or a group point. -/
-def horizontalIntegralTailPresentationSupport
-    (hx : V.nativeRationalQuadraticForm x ≠ 0) :
-    Finset (IsDedekindDomain.HeightOneSpectrum ℤ) :=
-  Classical.choose (P.exists_horizontalIntegralTailPresentationSupport hx)
-
-theorem horizontalIntegralTailPresentationSupport_spec
-    (hx : V.nativeRationalQuadraticForm x ≠ 0) :
-    P.IsHorizontalIntegralTailPresentationSupport hx
-      (P.horizontalIntegralTailPresentationSupport hx) :=
-  Classical.choose_spec (P.exists_horizontalIntegralTailPresentationSupport hx)
-
 /-- Outside any certified presentation support, the local presentation map
 carries the fixed block integral subgroup into the fixed ambient integral
 subgroup.  The proof inserts one local point into the already normalized
@@ -342,6 +203,31 @@ theorem IsHorizontalIntegralTailPresentationSupport.reverse_integral
   rw [P.ambientToBlockFiniteAdelicGeneralSpin_heightOneComponent_commutes,
     V.cliffordGeneralSpinHorizontalIntegralTailAmbientMap_component] at himg
   simpa [z] using himg
+
+/-- A certified horizontal presentation support remains certified after
+enlarging its finite set of places. -/
+theorem IsHorizontalIntegralTailPresentationSupport.mono
+    (hx : V.nativeRationalQuadraticForm x ≠ 0)
+    {S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)}
+    (hS : P.IsHorizontalIntegralTailPresentationSupport hx S)
+    (hST : S ⊆ T) :
+    P.IsHorizontalIntegralTailPresentationSupport hx T := by
+  rcases hS with ⟨hB, hA, hd, hf, hr⟩
+  refine ⟨hB.trans hST, hA.trans hST, hd.trans hST, ?_, ?_⟩
+  · intro g v hvT
+    apply hf g v
+    intro hvS
+    apply hvT
+    rcases Finset.mem_union.mp hvS with hv | hv
+    · exact Finset.mem_union_left _ (hST hv)
+    · exact Finset.mem_union_right _ hv
+  · intro g v hvT
+    apply hr g v
+    intro hvS
+    apply hvT
+    rcases Finset.mem_union.mp hvS with hv | hv
+    · exact Finset.mem_union_left _ (hST hv)
+    · exact Finset.mem_union_right _ hv
 
 end AnisotropicComplementPresentation
 end RationalQuadraticSpaceMatrix

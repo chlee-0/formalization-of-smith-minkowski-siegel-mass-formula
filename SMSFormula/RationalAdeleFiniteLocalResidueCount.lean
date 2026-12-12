@@ -90,14 +90,6 @@ theorem integralIndicator_intDiv (m : ℕ) (hm : m ≠ 0) (k : ℤ) :
 
 /-! ## The congruence indicator and its periodicity -/
 
-private theorem finiteAdelicQuadraticFormValue_nsmul'
-    (V : RationalQuadraticSpaceMatrix n) (m : ℕ) (x : Fin n → RationalFiniteAdele) :
-    V.finiteAdelicQuadraticFormValue (m • x) =
-      (m : RationalFiniteAdele) ^ 2 * V.finiteAdelicQuadraticFormValue x := by
-  simp only [RationalQuadraticSpaceMatrix.finiteAdelicQuadraticFormValue, Matrix.mulVec,
-    dotProduct, Pi.smul_apply, nsmul_eq_mul, Finset.mul_sum]
-  ring_nf
-
 private theorem dotProduct_polar_nsmul
     (V : RationalQuadraticSpaceMatrix n) (m : ℕ) (x u : Fin n → RationalFiniteAdele) :
     dotProduct x (V.finiteAdelicPolarMatrix.mulVec (m • u)) =
@@ -141,7 +133,7 @@ theorem congruenceIndicator_add_dilation (L : PositiveDefiniteIntegralLattice n)
             dotProduct X
               (L.rationalQuadraticSpaceMatrix.finiteAdelicPolarMatrix.mulVec U))) := by
     rw [RationalQuadraticSpaceMatrix.finiteAdelicQuadraticFormValue_add,
-      finiteAdelicQuadraticFormValue_nsmul', dotProduct_polar_nsmul]
+      RationalQuadraticSpaceMatrix.finiteAdelicQuadraticFormValue_nsmul, dotProduct_polar_nsmul]
     ring
   have hshift : (m : RationalFiniteAdele) *
       L.rationalQuadraticSpaceMatrix.finiteAdelicQuadraticFormValue U +

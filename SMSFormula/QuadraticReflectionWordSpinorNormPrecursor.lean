@@ -107,24 +107,6 @@ def reflectionPairSquareClassValues (g : Q.IsometryEquiv Q) :
     eval Q (flattenPairs Q ps) = g ∧
       reflectionPairSquareClassProduct Q ps = c}
 
-/-- Every isometry has at least one reflection-word square-class value. -/
-theorem squareClassValues_nonempty
-    (hQ : Q.associated.Nondegenerate) (g : Q.IsometryEquiv Q) :
-    (squareClassValues Q g).Nonempty := by
-  obtain ⟨xs, hxs, -⟩ := exists_reflectionWord_eval_eq Q hQ g
-  exact ⟨squareClassProduct Q xs, xs, hxs, rfl⟩
-
-omit [CharZero K] [FiniteDimensional K M] in
-/-- A bounded reflection-pair value is in particular a reflection-word
-value. -/
-theorem reflectionPairSquareClassValues_subset_squareClassValues
-    (g : Q.IsometryEquiv Q) :
-    reflectionPairSquareClassValues Q g ⊆ squareClassValues Q g := by
-  intro c hc
-  obtain ⟨ps, hps, hc⟩ := hc
-  refine ⟨flattenPairs Q ps, hps, ?_⟩
-  rw [squareClassProduct_flattenPairs, hc]
-
 /-- Every determinant-one isometry of a nondegenerate finite-dimensional form
 has a bounded reflection-pair square-class representative. -/
 theorem reflectionPairSquareClassValues_nonempty_of_det_eq_one
@@ -181,16 +163,6 @@ def SpinorNormFactorizationIndependent : Prop :=
       squareClassProduct Q xs = squareClassProduct Q ys
 
 omit [CharZero K] [FiniteDimensional K M] in
-/-- Full reflection-word independence implies the minimal pair independence
-needed on determinant-one isometries. -/
-theorem SpinorNormFactorizationIndependent.reflectionPairs
-    (hind : SpinorNormFactorizationIndependent Q) :
-    ReflectionPairSpinorNormFactorizationIndependent Q := by
-  intro ps qs hpq
-  rw [← squareClassProduct_flattenPairs, ← squareClassProduct_flattenPairs]
-  exact hind _ _ hpq
-
-omit [CharZero K] [FiniteDimensional K M] in
 /-- Factorization independence is exactly singleton-valuedness of every
 presentation fiber. -/
 theorem spinorNormFactorizationIndependent_iff_subsingleton_values :
@@ -234,15 +206,6 @@ theorem spinorNormCandidate_eq_squareClassProduct
     (hxs : eval Q xs = g) :
     spinorNormCandidate Q hQ g = squareClassProduct Q xs := by
   exact hind _ _ ((eval_chosenReflectionWord Q hQ g).trans hxs.symm)
-
-/-- Under factorization independence, the candidate sends the identity
-isometry to the trivial square class. -/
-theorem spinorNormCandidate_refl
-    (hQ : Q.associated.Nondegenerate)
-    (hind : SpinorNormFactorizationIndependent Q) :
-    spinorNormCandidate Q hQ (.refl Q) = 1 := by
-  rw [spinorNormCandidate_eq_squareClassProduct Q hQ hind (.refl Q) [] rfl]
-  exact squareClassProduct_nil Q
 
 /-- Under factorization independence, the candidate is multiplicative for
 composition of quadratic isometries.  This is the homomorphism law before

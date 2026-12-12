@@ -1,4 +1,4 @@
-import SMSFormula.RationalAdeleVectorShiftedGaussianFiniteTheta
+import SMSFormula.RationalAdeleVectorCenteredGaussianSummability
 
 /-!
 # Right-half-plane matrix Gaussian theta transformation

@@ -28,18 +28,8 @@ variable (P : V.AnisotropicComplementPresentation x m)
 private theorem continuous_linearMap_pi
     {A : Type*} [CommRing A] [TopologicalSpace A] [IsTopologicalRing A]
     {r s : ℕ} (f : (Fin r → A) →ₗ[A] (Fin s → A)) :
-    Continuous f := by
-  have hfun : (fun y ↦ f y) =
-      fun y ↦ ∑ i, y i • f (Pi.single i (1 : A)) := by
-    funext y
-    calc
-      f y = f (∑ i, y i • (Pi.single i (1 : A) : Fin r → A)) := by
-        rw [commutativeScalarExtension_single_sum A y]
-      _ = ∑ i, y i • f (Pi.single i (1 : A)) := by
-        simp
-  change Continuous (fun y ↦ f y)
-  rw [hfun]
-  fun_prop
+    Continuous f :=
+  f.continuous_on_pi
 
 /-- The scalar-extended block-to-ambient equivalence is continuous for the
 native finite product topologies. -/

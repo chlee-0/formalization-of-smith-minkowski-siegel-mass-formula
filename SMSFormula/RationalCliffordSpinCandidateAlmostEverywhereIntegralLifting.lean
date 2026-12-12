@@ -127,17 +127,6 @@ theorem specialOrthogonalPolynomial_coeff_mem_padicInt_of_not_mem_badPlaces
     rw [hd0]
     exact (PadicInt.subring _).zero_mem
 
-/-- A multivariable rational polynomial evaluated at p-adically integral
-coefficients and variables is p-adically integral. -/
-theorem specialOrthogonalPolynomial_eval₂_mem_padicInt
-    (p : ℕ) [Fact p.Prime]
-    (P : specialOrthogonalPolynomialRing (n := n))
-    (X : Fin n × Fin n → ℚ_[p])
-    (hc : ∀ d, algebraMap ℚ ℚ_[p] (P.coeff d) ∈ PadicInt.subring p)
-    (hX : ∀ i, X i ∈ PadicInt.subring p) :
-    P.eval₂ (algebraMap ℚ ℚ_[p]) X ∈ PadicInt.subring p := by
-  exact MvPolynomial.eval₂_mem (fun d _ => hc d) hX
-
 /-- Evaluation of a polynomial representative is ordinary multivariable
 evaluation in the displayed `SO` matrix coordinates.  Naming this equality
 avoids expensive definitional comparison of the quotient coordinate maps in

@@ -60,11 +60,9 @@ theorem
     (L : PositiveDefiniteIntegralLattice n) (p : ℕ) [Fact (Nat.Prime p)] (hp2 : p ≠ 2) :
     Function.Surjective
       (L.localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceQuotientToDeterminantLossQuotient
-        p hp2) := by
-  intro t
-  obtain ⟨g, hg⟩ :=
-    L.surjective_denominatorCongruenceToDeterminantLossQuotient p hp2 t
-  exact ⟨QuotientGroup.mk g, hg⟩
+        p hp2) :=
+  Function.Surjective.of_comp (g := QuotientGroup.mk)
+    (L.surjective_denominatorCongruenceToDeterminantLossQuotient p hp2)
 
 /-- The descended absolute-class map is injective, by the exact principal-
 kernel equality criterion rather than by finite cardinality. -/
@@ -74,15 +72,11 @@ theorem
     Function.Injective
       (L.localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceQuotientToDeterminantLossQuotient
         p hp2) := by
-  intro q r hqr
-  induction q using Quotient.inductionOn' with
-  | _ g =>
-      induction r using Quotient.inductionOn' with
-      | _ h =>
-          apply QuotientGroup.eq_iff_div_mem.mpr
-          exact
-            (L.denominatorCongruenceToDeterminantLossQuotient_eq_iff_mul_inv_mem_principalKernel
-              p hp2 g h).1 hqr
+  intro q r
+  exact Quotient.inductionOn₂ q r fun g h hrel ↦
+    QuotientGroup.eq_iff_div_mem.mpr
+      ((L.denominatorCongruenceToDeterminantLossQuotient_eq_iff_mul_inv_mem_principalKernel
+        p hp2 g h).1 hrel)
 
 /-- The finite quotient equivalence predicted by the denominator-
 congruence Cayley route. -/

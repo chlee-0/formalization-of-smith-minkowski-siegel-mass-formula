@@ -1,5 +1,5 @@
 import SMSFormula.Applications.Unimodular.GenusClosure.OddDiagonalization
-import SMSFormula.Applications.Unimodular.GenusClosure.UnimodularBinaryGauss
+import SMSFormula.Applications.Unimodular.GenusClosure.UnimodularBinaryGaussTheta
 
 noncomputable section
 

@@ -159,10 +159,4 @@ theorem coe_identitySpecialOrthogonalLastColumnStabilizerContinuousMulEquiv_appl
       identitySpecialOrthogonalLastColumnFiberEmbedGroup n g :=
   rfl
 
-theorem identitySpecialOrthogonalLastColumnStabilizerContinuousMulEquiv_toMulEquiv :
-    (identitySpecialOrthogonalLastColumnStabilizerContinuousMulEquiv n).toMulEquiv =
-      identitySpecialOrthogonalLastColumnStabilizerMulEquiv n := by
-  ext g
-  rfl
-
 end PositiveDefiniteIntegralLattice

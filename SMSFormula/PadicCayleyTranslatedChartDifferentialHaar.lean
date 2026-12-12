@@ -1,5 +1,6 @@
 import SMSFormula.PadicCayleyTranslatedChartDifferentialInvariance
 import Mathlib.MeasureTheory.Measure.Haar.Unique
+import SMSFormula.MeasureOpenCover
 
 /-!
 # Haar properties of the corrected p-adic differential
@@ -123,47 +124,6 @@ theorem
       |>.isOpenPosMeasure_map
         (skewAdjointPadicCayleyTranslatedHomeomorph F p hF c).surjective
 
-/-- The p-adic special-orthogonal group is locally compact. This is obtained
-from one exact translated Cayley chart and does not use a measure. -/
-theorem padicCayleySpecialOrthogonalGroup_locallyCompact
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.det ≠ 0) :
-    LocallyCompactSpace
-      (specialFormPreservingMatrixSubgroup
-        (F.map (algebraMap ℚ ℚ_[p]))) := by
-  let g :
-      specialFormPreservingMatrixSubgroup
-        (F.map (algebraMap ℚ ℚ_[p])) := 1
-  let e := skewAdjointPadicCayleyTranslatedHomeomorph F p hF g
-  let proper : ProperSpace
-      (skewAdjointMatricesLieSubalgebra
-        (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule :=
-    FiniteDimensional.proper ℚ_[p]
-      (skewAdjointMatricesLieSubalgebra
-        (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule
-  let ambientCompact : LocallyCompactSpace
-      (skewAdjointMatricesLieSubalgebra
-        (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule :=
-    @locallyCompact_of_proper _ _ proper
-  letI : LocallyCompactSpace (Matrix.skewAdjointPadicCayleySource F p) :=
-    @IsOpen.locallyCompactSpace _ _ ambientCompact _
-      (Matrix.isOpen_skewAdjointPadicCayleySource F p)
-  letI : LocallyCompactSpace
-      (padicCayleySpecialOrthogonalTranslatedTarget F p g) :=
-    e.symm.isOpenEmbedding.locallyCompactSpace
-  let x : padicCayleySpecialOrthogonalTranslatedTarget F p g :=
-    ⟨g, self_mem_padicCayleySpecialOrthogonalTranslatedTarget F p g⟩
-  rcases exists_compact_mem_nhds x with ⟨K, hK, hxK⟩
-  let j :
-      padicCayleySpecialOrthogonalTranslatedTarget F p g →
-        specialFormPreservingMatrixSubgroup
-          (F.map (algebraMap ℚ ℚ_[p])) :=
-    Subtype.val
-  have hj : IsOpenEmbedding j :=
-    (isOpen_padicCayleySpecialOrthogonalTranslatedTarget
-      F p g).isOpenEmbedding_subtypeVal
-  exact (hK.image hj.continuous).locallyCompactSpace_of_mem_nhds_of_group
-    (hj.image_mem_nhds.mpr hxK)
-
 /-- The globally glued corrected p-adic differential is positive on every
 nonempty open group set. -/
 theorem
@@ -172,35 +132,14 @@ theorem
     (hF : F.det ≠ 0) :
     Measure.IsOpenPosMeasure
       (padicCayleySpecialOrthogonalDifferentialMeasure p n F hF) := by
-  refine ⟨fun U hU hUne ↦ ?_⟩
-  rcases hUne with ⟨x, hxU⟩
-  let T := padicCayleySpecialOrthogonalTranslatedTarget F p x
-  let ν :=
-    padicCayleySpecialOrthogonalTranslatedTargetDifferentialMeasure
-      p n F hF x
-  letI : Measure.IsOpenPosMeasure ν :=
-    padicCayleySpecialOrthogonalTranslatedTargetDifferentialMeasure_isOpenPosMeasure
-      p n F hF x
-  let W : Set T := Subtype.val ⁻¹' U
-  have hW : IsOpen W := hU.preimage continuous_subtype_val
-  have hWne : W.Nonempty :=
-    ⟨⟨x, self_mem_padicCayleySpecialOrthogonalTranslatedTarget F p x⟩,
-      hxU⟩
-  exact ne_of_gt <| calc
-    0 < ν W := hW.measure_pos ν hWne
-    _ = padicCayleySpecialOrthogonalTranslatedAmbientDifferentialMeasure
-        p n F hF x U := by
-      rw [
-        padicCayleySpecialOrthogonalTranslatedAmbientDifferentialMeasure,
-        Measure.map_apply continuous_subtype_val.measurable
-          hU.measurableSet]
-    _ = (padicCayleySpecialOrthogonalDifferentialMeasure
-        p n F hF).restrict T U := by
-      rw [
-        restrict_padicCayleySpecialOrthogonalDifferentialMeasure_translatedTarget
-          p n F hFsymm hF x]
-    _ ≤ padicCayleySpecialOrthogonalDifferentialMeasure p n F hF U :=
-      Measure.restrict_apply_le T U
+  refine isOpenPosMeasure_of_comap_open_cover _
+    (padicCayleySpecialOrthogonalTranslatedTarget F p)
+    (isOpen_padicCayleySpecialOrthogonalTranslatedTarget F p)
+    (self_mem_padicCayleySpecialOrthogonalTranslatedTarget F p) ?_
+  intro x
+  rw [comap_padicCayleySpecialOrthogonalDifferentialMeasure_translatedTarget p n F hFsymm hF x]
+  exact padicCayleySpecialOrthogonalTranslatedTargetDifferentialMeasure_isOpenPosMeasure
+    p n F hF x
 
 /-- The corrected p-adic differential is finite on compact sets. -/
 theorem

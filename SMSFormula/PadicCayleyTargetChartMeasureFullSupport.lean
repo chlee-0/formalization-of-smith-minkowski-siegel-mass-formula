@@ -1,22 +1,13 @@
-import SMSFormula.PadicCayleyHomeomorph
-import SMSFormula.PadicCayleyCoordinateJacobianDensityENNRealPositive
 import SMSFormula.PadicCayleyDomainOpenness
-import Mathlib.MeasureTheory.Measure.Regular
-import SMSFormula.PadicCayleyIdentityDifferential
+import SMSFormula.SkewAdjointPadicMeasure
 import Mathlib.MeasureTheory.Measure.Support
 
 /-!
-# Full support of the p-adic Cayley chart measures
+# Coordinate measure on the p-adic Cayley source
 
-The additive Haar coordinate measure is first comapped to the exact Cayley
-source subtype. It is positive on nonempty open sets and absolutely continuous
-with respect to the weighted source-subtype density measure. Consequently the
-weighted source measure is positive on nonempty opens. The Cayley homeomorphism
-transports this property to the exact target subtype, giving full support,
-positive total mass, and nonzero source and target chart measures.
-
-This file does not extend the measure to the full special-orthogonal carrier,
-prove group invariance, or glue charts.
+Pulling back the additive Haar coordinate measure to the open Cayley source
+gives a measure positive on every nonempty open set. Pushing it through the
+inclusion recovers the ambient measure restricted to the source.
 -/
 
 noncomputable section

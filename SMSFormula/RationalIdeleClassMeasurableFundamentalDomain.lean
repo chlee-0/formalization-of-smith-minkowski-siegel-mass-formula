@@ -50,10 +50,6 @@ def rationalIdeleClassPieceSection (m : ℕ) :
   (rationalIdeleClassSliceSection m).comp
     (rationalIdeleClassPieceToSliceBase m)
 
-theorem measurable_rationalIdeleClassPieceSection (m : ℕ) :
-    Measurable (rationalIdeleClassPieceSection m) :=
-  (rationalIdeleClassPieceSection m).continuous.measurable
-
 @[simp]
 theorem rationalIdeleClassQuotientMap_pieceSection
     (m : ℕ) (y : rationalIdeleClassPiece m) :
@@ -71,16 +67,6 @@ theorem measurableSet_rationalIdeleFundamentalSourcePiece (m : ℕ) :
   (measurableSet_rationalIdeleClassPiece m).preimage
       (rationalIdeleClassQuotientMap_isCoveringMap.continuous.measurable) |>.inter
     (isOpen_rationalIdeleClassSliceSource m).measurableSet
-
-theorem pairwiseDisjoint_rationalIdeleFundamentalSourcePiece :
-    Pairwise (Function.onFun Disjoint rationalIdeleFundamentalSourcePiece) := by
-  intro m k hmk
-  change Disjoint (rationalIdeleFundamentalSourcePiece m)
-    (rationalIdeleFundamentalSourcePiece k)
-  rw [Set.disjoint_left]
-  intro x hxm hxk
-  exact Set.disjoint_left.mp
-    (pairwiseDisjoint_rationalIdeleClassPiece hmk) hxm.1 hxk.1
 
 theorem range_rationalIdeleClassPieceSection (m : ℕ) :
     Set.range (rationalIdeleClassPieceSection m) =

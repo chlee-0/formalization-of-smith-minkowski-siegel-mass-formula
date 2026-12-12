@@ -1,7 +1,7 @@
-import SMSFormula.SkewSymmetricPadicGeneralCongruenceCharacter
-import SMSFormula.PadicCayleyLeftTrivializedInversePowerDeterminant
-import SMSFormula.SkewAdjointPadicMeasureGeneralTransport
-import SMSFormula.PadicCayleyLeftTrivializedInverseModulus
+import Mathlib.Algebra.Lie.SkewAdjoint
+import Mathlib.Analysis.Matrix.Normed
+import Mathlib.NumberTheory.Padics.PadicNumbers
+import Mathlib.Topology.Algebra.Group.Matrix
 
 /-!
 # P-adic Cayley coordinate Jacobian density

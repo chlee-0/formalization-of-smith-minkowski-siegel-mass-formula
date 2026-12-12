@@ -46,17 +46,4 @@ theorem norm_integralUnitPart (x : ℚ_[p]) (hx : x ≠ 0) :
   exact inv_mul_cancel₀ (zpow_ne_zero _ (by
     exact_mod_cast (Fact.out : p.Prime).ne_zero))
 
-@[simp]
-theorem valuation_integralUnitPart (x : ℚ_[p]) (hx : x ≠ 0) :
-    valuation ((integralUnitPart p x hx : ℤ_[p]) : ℚ_[p]) = 0 := by
-  rw [coe_integralUnitPart, Padic.valuation_mul hx]
-  · rw [Padic.valuation_zpow, Padic.valuation_p]
-    omega
-  · exact zpow_ne_zero _ (by
-      exact_mod_cast (Fact.out : p.Prime).ne_zero)
-
-theorem norm_p_zpow_valuation_eq (x : ℚ_[p]) (hx : x ≠ 0) :
-    ‖(p : ℚ_[p]) ^ x.valuation‖ = ‖x‖ := by
-  rw [Padic.norm_p_zpow, Padic.norm_eq_zpow_neg_valuation hx]
-
 end Padic

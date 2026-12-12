@@ -60,16 +60,4 @@ theorem coe_skewAdjointPadicCayleyLeftTrivializedEndomorphism_apply
         (1 - (X : Matrix ι ι ℚ_[p]))⁻¹) :=
   coe_skewAdjointPadicCayleyLeftTrivializedPoint F p X H hX
 
-/-- Composing the intrinsic endomorphism with the canonical ambient
-inclusion recovers the ambient left-trivialized derivative. -/
-theorem skewAdjointPadicAmbientInclusion_comp_cayleyLeftTrivializedEndomorphism
-    (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)]
-    (X : (skewAdjointMatricesLieSubalgebra
-      (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule)
-    (hX : X ∈ skewAdjointPadicCayleySource F p) :
-    (skewAdjointPadicAmbientInclusion F p).comp
-        (skewAdjointPadicCayleyLeftTrivializedEndomorphism F p X hX) =
-      skewAdjointPadicCayleyLeftTrivializedDerivative F p X :=
-  rfl
-
 end Matrix

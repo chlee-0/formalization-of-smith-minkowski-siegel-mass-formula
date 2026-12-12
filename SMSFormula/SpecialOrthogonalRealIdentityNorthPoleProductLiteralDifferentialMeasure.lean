@@ -101,20 +101,6 @@ theorem identitySpecialOrthogonalNorthPoleProductLiteralProductToMapped_lowerPro
         (n + 1) p.1
   · rfl
 
-theorem identitySpecialOrthogonalNorthPoleProductLowerProductToLiteral_literalProductToMapped
-    (n : ℕ) (p :
-      identitySpecialOrthogonalGroup n ×
-        Metric.ball (0 : EuclideanSpace ℝ (Fin (n + 1))) 1) :
-    identitySpecialOrthogonalNorthPoleProductLowerProductToLiteral n
-        (identitySpecialOrthogonalNorthPoleProductLiteralProductToMapped
-          n p) =
-      p := by
-  apply Prod.ext
-  · exact
-      identitySpecialOrthogonalMappedIdentityGroupToLiteral_rightInverse
-        (n + 1) p.1
-  · rfl
-
 /-- Literal differential Haar restricted to the literal identity chart, times
 the intrinsic positive-hemisphere coordinate sphere measure. -/
 def identitySpecialOrthogonalNorthPoleProductLiteralLowerDifferentialSphereMeasure

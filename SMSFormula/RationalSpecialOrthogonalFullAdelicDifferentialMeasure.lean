@@ -149,16 +149,6 @@ theorem realFiniteInvariantDifferentialGroupMeasure_ne_zero
     Pi.zero_apply] at huniv
   exact (mul_ne_zero hfinite hreal) huniv
 
-/-- Left invariance of the literal real/finite differential product. -/
-theorem realFiniteInvariantDifferentialGroupMeasure_isMulLeftInvariant
-    (V : RationalQuadraticSpaceMatrix n) :
-    Measure.IsMulLeftInvariant
-      V.realFiniteInvariantDifferentialGroupMeasure := by
-  letI : Measure.IsHaarMeasure
-      V.realFiniteInvariantDifferentialGroupMeasure :=
-    V.realFiniteInvariantDifferentialGroupMeasure_isHaarMeasure
-  infer_instance
-
 set_option backward.isDefEq.respectTransparency false in
 /-- The literal real/finite differential product is regular. -/
 theorem realFiniteInvariantDifferentialGroupMeasure_regular

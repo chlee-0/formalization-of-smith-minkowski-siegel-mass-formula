@@ -196,17 +196,6 @@ theorem fullAdelicSpecialOrthogonalThetaOnLeftQuotient_mk
       V.fullAdelicSpecialOrthogonalTheta Phi g :=
   rfl
 
-/-- The ordinary `GSpin` theta is exactly the direct `SO` theta at its
-represented orthogonal matrix. -/
-theorem fullAdelicCliffordGeneralSpinTheta_eq_specialOrthogonalTheta
-    (V : RationalQuadraticSpaceMatrix n)
-    (Phi : (Fin n → RationalAdele) → ℝ≥0∞)
-    (g : V.FullAdelicCliffordGeneralSpinGroup) :
-    V.fullAdelicCliffordGeneralSpinTheta Phi g =
-      V.fullAdelicSpecialOrthogonalTheta Phi
-        (V.fullAdelicCliffordGeneralSpinToSpecialOrthogonalHom g) := by
-  rfl
-
 /-- Section-free factorization of ordinary theta through the horizontal
 projection to the rational `SO` quotient. -/
 theorem fullAdelicCliffordGeneralSpinThetaOnLeftQuotient_eq_specialOrthogonalTheta

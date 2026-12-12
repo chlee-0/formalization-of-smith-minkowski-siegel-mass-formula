@@ -28,29 +28,6 @@ variable (e : W.quadraticForm.IsometryEquiv Z.quadraticForm)
 
 /-! ## Measurable Weil quotient transport -/
 
-private theorem leftPreperiodize_equiv_of_subgroup_map
-    {G H : Type*} [Group G] [Group H]
-    (e : G ≃* H) (Gamma : Subgroup G) (Delta : Subgroup H)
-    (hmap : Gamma.map e.toMonoidHom = Delta)
-    (f : H → ℝ≥0∞) (y : G) :
-    leftPreperiodize Gamma (fun z => f (e z)) y =
-      leftPreperiodize Delta f (e y) := by
-  unfold leftPreperiodize
-  let eGamma : Gamma ≃ Delta :=
-    ((e.subgroupMap Gamma).trans
-      (MulEquiv.subgroupCongr hmap)).toEquiv
-  calc
-    (∑' gamma : Gamma, f (e ((gamma : G) * y))) =
-        ∑' gamma : Gamma,
-          f (((eGamma gamma : Delta) : H) * e y) := by
-      apply tsum_congr
-      intro gamma
-      rw [map_mul]
-      rfl
-    _ = ∑' delta : Delta, f ((delta : H) * e y) := by
-      exact eGamma.tsum_eq
-        (fun delta : Delta => f ((delta : H) * e y))
-
 /-- Left preperiodization commutes with the exact full-adelic Spin and
 rational-diagonal arbitrary-isometry equivalences. -/
 theorem rationalIsometrySpinCandidate_leftPreperiodize_commutes

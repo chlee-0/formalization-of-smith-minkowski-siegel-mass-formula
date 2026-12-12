@@ -1,33 +1,12 @@
 import SMSFormula.Applications.Examples.BinaryInstantiation
+import SMSFormula.ArchimedeanMassFactorValues
 import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 
-/-! Concrete special values for the product computations of the ternary example. -/
+/-! Concrete special values for the product computations of the ternary example.  The
+archimedean values `archimedeanMassFactor_three`/`_four` live in
+`SMSFormula.ArchimedeanMassFactorValues`. -/
 
 noncomputable section
-
-namespace PositiveDefiniteIntegralLattice
-
-theorem archimedeanMassFactor_three : archimedeanMassFactor 3 = (Real.pi ^ 2)⁻¹ := by
-  have hg : Real.Gamma (3 / 2) = (1 / 2) * Real.sqrt Real.pi := by
-    rw [show (3 / 2 : ℝ) = 1 / 2 + 1 by norm_num,
-      Real.Gamma_add_one (s := (1 / 2 : ℝ)) (by norm_num), Real.Gamma_one_half_eq]
-  unfold archimedeanMassFactor
-  norm_num [Finset.prod_range_succ, Real.Gamma_one, Real.Gamma_one_half_eq, hg,
-    Real.rpow_neg, Real.rpow_natCast]
-  field_simp [Real.pi_ne_zero]
-  nlinarith [Real.sq_sqrt Real.pi_pos.le]
-
-theorem archimedeanMassFactor_four : archimedeanMassFactor 4 = (Real.pi ^ 4)⁻¹ := by
-  have hg : Real.Gamma (3 / 2) = (1 / 2) * Real.sqrt Real.pi := by
-    rw [show (3 / 2 : ℝ) = 1 / 2 + 1 by norm_num,
-      Real.Gamma_add_one (s := (1 / 2 : ℝ)) (by norm_num), Real.Gamma_one_half_eq]
-  unfold archimedeanMassFactor
-  norm_num [Finset.prod_range_succ, Real.Gamma_one, Real.Gamma_two,
-    Real.Gamma_one_half_eq, hg, Real.rpow_neg, Real.rpow_natCast]
-  field_simp [Real.pi_ne_zero]
-  nlinarith [Real.sq_sqrt Real.pi_pos.le]
-
-end PositiveDefiniteIntegralLattice
 
 namespace MassFormulaReleaseExamples
 

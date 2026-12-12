@@ -1,4 +1,5 @@
 import SMSFormula.Applications.Unimodular.GenusClosure.BinaryDualQuotient
+import SMSFormula.Applications.Unimodular.GenusClosure.UnimodularBinaryGaussTheta
 import SMSFormula.Applications.Unimodular.GenusClosure.DiagonalClassification
 import SMSFormula.Applications.Unimodular.TypeIIObstruction
 
@@ -119,47 +120,12 @@ theorem dualGaussIntegral_one_eq_binaryPhaseSum {n : ℕ} (lattice : PositiveDef
       rw [← hcast, binaryFormPolarQuotientEquiv_intCast,
         polarQuotientPhase_pairingMatrix_intCast lattice hunimodular]
 
-theorem matrixNorm_integral {n : ℕ} (lattice : PositiveDefiniteIntegralLattice n) (vector : Fin n → ℤ) :
-    matrixNorm ((lattice.pairingMatrix.map (Int.cast : ℤ → R8)).map modFour)
-      (fun index => (vector index : R4)) = (lattice.quadForm vector : R4) := by
-  rw [lattice.quadForm_eq_dotProduct]
-  simp [matrixNorm, Matrix.mulVec, dotProduct]
-
-theorem binaryMatrixGauss_integral {n : ℕ} (lattice : PositiveDefiniteIntegralLattice n) :
-    binaryMatrixGauss (lattice.pairingMatrix.map (Int.cast : ℤ → R8)) =
-      ∑ vector : Fin n → R2,
-        quarticPhase (lattice.quadForm (fun index => (vector index).val) : R4) := by
-  unfold binaryMatrixGauss
-  apply Finset.sum_congr rfl
-  intro vector _
-  have hlift : (fun index => bitLift (vector index)) =
-      fun index => (((vector index).val : ℤ) : R4) := by
-    funext index
-    simp [bitLift]
-  rw [hlift, matrixNorm_integral]
-
 theorem star_quarticPhase_neg (value : R4) :
     (starRingEnd ℂ) (quarticPhase (-value)) = quarticPhase value := by
   simp only [quarticPhase_eq_stdAddChar]
   have hchar : 0 < ringChar (ZMod 4) := by rw [ZMod.ringChar_zmod_n]; decide
   rw [AddChar.starComp_apply hchar]
   simp only [AddChar.inv_apply, neg_neg]
-
-theorem unimodular_binaryGauss {n : ℕ} (lattice : PositiveDefiniteIntegralLattice n)
-    (hunimodular : lattice.IsUnimodular) :
-    binaryMatrixGauss (lattice.pairingMatrix.map (Int.cast : ℤ → R8)) =
-      (1 + Complex.I) ^ n := by
-  by_cases hn : n = 0
-  · subst n
-    simp [binaryMatrixGauss, matrixNorm, dotProduct, quarticPhase]
-  have hdual := dualGaussIntegral_one_eq_binaryPhaseSum lattice hunimodular
-  rw [dualGaussIntegral_one_of_unimodular lattice hn hunimodular] at hdual
-  have hconjugate := congrArg (starRingEnd ℂ) hdual
-  have hI : (starRingEnd ℂ) Complex.I = -Complex.I := by simp
-  simp only [map_pow, map_sub, map_one, hI, sub_neg_eq_add, map_sum,
-    star_quarticPhase_neg] at hconjugate
-  rw [binaryMatrixGauss_integral]
-  exact hconjugate.symm
 
 theorem normalizes_unimodular_of_diagonal_certificate (word : List R8)
     (lattice : PositiveDefiniteIntegralLattice word.length) (hunimodular : lattice.IsUnimodular)

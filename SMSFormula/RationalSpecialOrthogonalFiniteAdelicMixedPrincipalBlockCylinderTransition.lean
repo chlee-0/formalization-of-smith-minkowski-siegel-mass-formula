@@ -1,4 +1,5 @@
 import SMSFormula.RationalSpecialOrthogonalFiniteAdelicMixedPrincipalBlockProductComap
+import SMSFormula.InfinitePiSubtypeProdPartition
 
 /-!
 # Measure transitions for mixed finite-adelic principal-block cylinders
@@ -10,9 +11,10 @@ infinite tail split as the literal old/new product measures.  Consequently,
 comapping the `T` mixed-block cylinder along the direct block embedding gives
 the literal transition volume times the `S` mixed-block cylinder.
 
-The infinite-tail proof is a direct product-measure argument.  A reusable
-partition theorem for `Measure.infinitePi` is proved from finite-cylinder
-uniqueness and then combined with explicit reindexing equivalences.  No
+The infinite-tail proof is a direct product-measure argument.  The reusable
+partition theorem for `Measure.infinitePi`
+(`SMSFormula.InfinitePiSubtypeProdPartition`) is combined with explicit
+reindexing equivalences.  No
 topology or measure is transported through the restricted-family block
 equivalence, and no global finite-adelic measure is constructed.
 -/
@@ -21,75 +23,6 @@ noncomputable section
 
 open MeasureTheory
 open scoped BigOperators ENNReal
-
-namespace MeasureTheory.Measure
-
-variable {ι : Type*} {X : ι → Type*}
-  [∀ i, MeasurableSpace (X i)]
-
-/-- Splitting the coordinates of an infinite product of probability measures
-by a decidable predicate is measure preserving. -/
-theorem measurePreserving_infinitePiEquivPiSubtypeProd
-    (μ : ∀ i, Measure (X i))
-    [∀ i, IsProbabilityMeasure (μ i)]
-    (p : ι → Prop) [DecidablePred p] :
-    MeasurePreserving
-      (MeasurableEquiv.piEquivPiSubtypeProd X p)
-      (Measure.infinitePi μ)
-      ((Measure.infinitePi fun i : Subtype p => μ i).prod
-        (Measure.infinitePi fun i : {i // ¬ p i} => μ i)) := by
-  set e := (MeasurableEquiv.piEquivPiSubtypeProd X p).symm
-  refine MeasurePreserving.symm e ?_
-  refine ⟨e.measurable, ?_⟩
-  apply Measure.eq_infinitePi
-  intro s t ht
-  rw [e.map_apply]
-  have hpre :
-      e ⁻¹' Set.pi (s : Set ι) t =
-        Set.pi (s.subtype p : Set (Subtype p)) (fun i => t i) ×ˢ
-          Set.pi (s.subtype (fun i => ¬ p i) : Set {i // ¬ p i})
-            (fun i => t i) := by
-    ext ⟨f, g⟩
-    simp only [Set.mem_preimage, Set.mem_pi, Set.mem_prod, Finset.mem_coe,
-      Finset.mem_subtype, e]
-    constructor
-    · intro h
-      constructor
-      · intro i hi
-        simpa [e, Equiv.piEquivPiSubtypeProd_symm_apply, i.2] using h i hi
-      · intro i hi
-        simpa [e, Equiv.piEquivPiSubtypeProd_symm_apply, i.2] using h i hi
-    · rintro ⟨hf, hg⟩ i hi
-      by_cases hpi : p i
-      · simpa [e, Equiv.piEquivPiSubtypeProd_symm_apply, hpi] using
-          hf ⟨i, hpi⟩ hi
-      · simpa [e, Equiv.piEquivPiSubtypeProd_symm_apply, hpi] using
-          hg ⟨i, hpi⟩ hi
-  rw [hpre, Measure.prod_prod, Measure.infinitePi_pi, Measure.infinitePi_pi]
-  · have hp :
-        (∏ i ∈ s.subtype p, μ i (t i)) =
-          ∏ i ∈ (s.filter p).attach, μ i.1 (t i.1) := by
-        unfold Finset.subtype
-        rw [Finset.prod_map]
-        rfl
-    have hnp :
-        (∏ i ∈ s.subtype (fun i => ¬ p i), μ i (t i)) =
-          ∏ i ∈ (s.filter (fun i => ¬ p i)).attach,
-            μ i.1 (t i.1) := by
-        unfold Finset.subtype
-        rw [Finset.prod_map]
-        rfl
-    rw [hp, hnp,
-      Finset.prod_attach (s.filter p) (fun i => μ i (t i)),
-      Finset.prod_attach (s.filter (fun i => ¬ p i))
-        (fun i => μ i (t i))]
-    exact Finset.prod_filter_mul_prod_filter_not s p (fun i => μ i (t i))
-  · intro i hi
-    exact ht i
-  · intro i hi
-    exact ht i
-
-end MeasureTheory.Measure
 
 namespace RationalQuadraticSpaceMatrix
 
@@ -394,38 +327,6 @@ theorem
           (fun v : {v // v ∉ T} =>
             V.heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure v.1)
           (tailCommonIndexEquiv S T hST).symm)
-  letI : SFinite
-      (Measure.infinitePi fun v : {v : {v // v ∉ S} // p v} =>
-        V.heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure v.1.1) := by
-    letI : IsProbabilityMeasure
-        (Measure.infinitePi fun v : {v : {v // v ∉ S} // p v} =>
-          V.heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure v.1.1) :=
-      inferInstance
-    letI : IsFiniteMeasure
-        (Measure.infinitePi fun v : {v : {v // v ∉ S} // p v} =>
-          V.heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure v.1.1) :=
-      IsZeroOrProbabilityMeasure.toIsFiniteMeasure _
-    letI : SigmaFinite
-        (Measure.infinitePi fun v : {v : {v // v ∉ S} // p v} =>
-          V.heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure v.1.1) :=
-      IsFiniteMeasure.toSigmaFinite _
-    infer_instance
-  letI : SFinite
-      (Measure.infinitePi fun v : {v : {v // v ∉ S} // ¬ p v} =>
-        V.heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure v.1.1) := by
-    letI : IsProbabilityMeasure
-        (Measure.infinitePi fun v : {v : {v // v ∉ S} // ¬ p v} =>
-          V.heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure v.1.1) :=
-      inferInstance
-    letI : IsFiniteMeasure
-        (Measure.infinitePi fun v : {v : {v // v ∉ S} // ¬ p v} =>
-          V.heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure v.1.1) :=
-      IsZeroOrProbabilityMeasure.toIsFiniteMeasure _
-    letI : SigmaFinite
-        (Measure.infinitePi fun v : {v : {v // v ∉ S} // ¬ p v} =>
-          V.heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure v.1.1) :=
-      IsFiniteMeasure.toSigmaFinite _
-    infer_instance
   have hCombined := (hNew.prod hCommon).comp hPart
   have hfun :
       (Prod.map newReindex commonReindex) ∘

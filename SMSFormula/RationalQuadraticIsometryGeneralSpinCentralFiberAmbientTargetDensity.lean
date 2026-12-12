@@ -55,13 +55,6 @@ def ambientRealCentralFiberSourceOverlapToIdentitySource
       V.realCliffordGeneralSpinCentralFiberIdentityChart.source :=
   fun g => ⟨g.1, g.2.2⟩
 
-theorem measurableSet_ambientRealCentralFiberSourceOverlapWithinIdentitySource
-    (hx : V.nativeRationalQuadraticForm x ≠ 0) :
-    MeasurableSet
-      (P.ambientRealCentralFiberSourceOverlapWithinIdentitySource hx) :=
-  (P.blockToAmbientTransportedRealCentralFiberIdentityChart hx).open_source.measurableSet.preimage
-    continuous_subtype_val.measurable
-
 theorem preimage_ambientRealCentralFiberSourceOverlapWithinIdentitySource
     (hx : V.nativeRationalQuadraticForm x ≠ 0) :
     (Subtype.val : V.realCliffordGeneralSpinCentralFiberIdentityChart.source → _) ⁻¹'

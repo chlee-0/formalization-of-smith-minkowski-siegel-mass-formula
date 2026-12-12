@@ -95,16 +95,4 @@ theorem skewAdjointFixedPadicBasis_det_formElementary
   simpa only [skewAdjointScalarExtensionFinBasis,
     skewAdjointFixedFormElementaryDetScalar] using h
 
-/-- The p-adic fixed/form-adapted basis comparison determinant is nonzero. -/
-theorem skewAdjointFixedPadicBasis_det_formElementary_ne_zero
-    (p : ℕ) [Fact (Nat.Prime p)]
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm)
-    (hdet : F.det ≠ 0) :
-    (skewAdjointScalarExtensionFinBasis (K := ℚ_[p]) F).det
-        (skewAdjointFormElementaryPadicFinBasis p F hF hdet) ≠ 0 := by
-  rw [skewAdjointFixedPadicBasis_det_formElementary]
-  intro hz
-  apply skewAdjointFixedFormElementaryDetScalar_ne_zero F hF hdet
-  exact (algebraMap ℚ ℚ_[p]).injective (by simpa using hz)
-
 end Matrix

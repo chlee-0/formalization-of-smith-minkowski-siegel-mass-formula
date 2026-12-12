@@ -210,12 +210,11 @@ theorem exists_mem_rationalIdeleDifferentialGenuinePrincipalBlock
     (a : RationalFiniteAdeleˣ) :
     ∃ S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ),
       IsRationalIdeleDifferentialGenuinePrincipalBlock S a := by
-  refine ⟨finiteIdeleNormSupport a, ?_⟩
-  intro v hv
-  rw [mem_padicIntegralUnitsSubgroup_iff]
-  have h := (not_mem_finiteIdeleNormSupport_iff a v).1 hv
-  exact ⟨(mem_adicCompletionIntegers_iff_padic v _).1 h.1,
-    (mem_adicCompletionIntegers_iff_padic v _).1 h.2⟩
+  classical
+  have hfinite := Filter.eventually_cofinite.mp
+    (eventually_finiteAdelicUnitHeightOneComponent_mem_padicIntegralUnitsSubgroup a)
+  refine ⟨hfinite.toFinset, fun v hv ↦ ?_⟩
+  simpa using hv
 
 /-- Left translation of an ambient block cylinder is dominated by the block
 cylinder whose exceptional set also contains the translator. -/
@@ -235,107 +234,30 @@ private theorem
   let gU : RationalIdeleDifferentialGenuinePrincipalBlock U :=
     rationalIdeleDifferentialGenuinePrincipalBlockInclusion
       S U Finset.subset_union_left gS
-  let muT := rationalIdeleDifferentialGenuinePrincipalBlockMeasure T
-  let muU := rationalIdeleDifferentialGenuinePrincipalBlockMeasure U
-  let valT := rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion T
-  let valU := rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion U
-  let leftG : RationalFiniteAdeleˣ → RationalFiniteAdeleˣ := fun a ↦ g * a
-  let leftGU : RationalIdeleDifferentialGenuinePrincipalBlock U →
-      RationalIdeleDifferentialGenuinePrincipalBlock U := fun a ↦ gU * a
-  have hi : MeasurableEmbedding i :=
-    rationalIdeleDifferentialGenuinePrincipalBlockTransition_measurableEmbedding
-      T U Finset.subset_union_right
-  have hmapi : Measure.map i muT ≤ muU := by
-    rw [map_rationalIdeleDifferentialGenuinePrincipalBlockMeasure_transition
-      T U Finset.subset_union_right]
+  have hmapi : Measure.map i (rationalIdeleDifferentialGenuinePrincipalBlockMeasure T) ≤
+      rationalIdeleDifferentialGenuinePrincipalBlockMeasure U := by
+    rw [map_rationalIdeleDifferentialGenuinePrincipalBlockMeasure_transition T U Finset.subset_union_right]
     exact Measure.restrict_le_self
-  have hleftG : Measurable leftG := measurable_const_mul g
-  have hleftGU : Measurable leftGU := measurable_const_mul gU
   unfold rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure
-  change Measure.map leftG (Measure.map valT muT) ≤ Measure.map valU muU
-  calc
-    Measure.map leftG (Measure.map valT muT) =
-        Measure.map valU (Measure.map leftGU (Measure.map i muT)) := by
-      rw [Measure.map_map hleftG
-          (continuous_rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion
-            T).measurable,
-        Measure.map_map hleftGU hi.measurable,
-        Measure.map_map
-          (continuous_rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion
-            U).measurable
-          (hleftGU.comp hi.measurable)]
-      apply congrArg (fun f ↦ Measure.map f muT)
-      funext a
-      change g * a.1 = (gU * i a).1
-      rw [rationalIdeleDifferentialGenuinePrincipalBlock_mul_val]
-      change g * a.1 = g * (i a).1
-      rw [rationalIdeleDifferentialGenuinePrincipalBlockTransition_val]
-    _ ≤ Measure.map valU (Measure.map leftGU muU) := by
-      exact Measure.map_mono
-        (Measure.map_mono hmapi hleftGU)
-        (continuous_rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion
-          U).measurable
-    _ = Measure.map valU muU := by
-      rw [Measure.IsMulLeftInvariant.map_mul_left_eq_self gU]
-
-/-- Every ambient left translation sends the directed differential measure
-below itself. -/
-theorem rationalFiniteIdeleDifferentialDirectedMeasure_map_mul_left_le
-    (g : RationalFiniteAdeleˣ) :
-    Measure.map (fun a ↦ g * a) rationalFiniteIdeleDifferentialDirectedMeasure ≤
-      rationalFiniteIdeleDifferentialDirectedMeasure := by
-  obtain ⟨S, hg⟩ :=
-    exists_mem_rationalIdeleDifferentialGenuinePrincipalBlock g
-  apply Measure.le_iff.2
-  intro A hA
-  have hleft : Measurable (fun a : RationalFiniteAdeleˣ ↦ g * a) :=
-    measurable_const_mul g
-  rw [Measure.map_apply hleft hA]
-  unfold rationalFiniteIdeleDifferentialDirectedMeasure
-  rw [Measure.directedSup_apply _ _ (hleft hA),
-    Measure.directedSup_apply _ _ hA]
-  apply iSup_le
-  intro T
-  calc
-    rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure T
-        ((fun a ↦ g * a) ⁻¹' A) =
-      Measure.map (fun a ↦ g * a)
-        (rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure T) A := by
-      rw [Measure.map_apply hleft hA]
-    _ ≤ rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure
-        (S ∪ T) A :=
-      rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure_map_mul_left_le
-        g S hg T A
-    _ ≤ ⨆ U, rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure U A :=
-      le_iSup
-        (fun U ↦ rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure U A)
-        (S ∪ T)
+  apply Measure.map_map_le_of_transition
+    (rationalIdeleDifferentialGenuinePrincipalBlockTransition_measurableEmbedding T U Finset.subset_union_right).measurable
+    (continuous_rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion T).measurable
+    (continuous_rationalIdeleDifferentialGenuinePrincipalBlockAmbientInclusion U).measurable
+    (measurable_const_mul g) (measurable_const_mul gU) ?_ hmapi
+    (Measure.IsMulLeftInvariant.map_mul_left_eq_self gU)
+  funext a
+  change g * a.1 = (gU * i a).1
+  rw [rationalIdeleDifferentialGenuinePrincipalBlock_mul_val]
+  change g * a.1 = g * (i a).1
+  rw [rationalIdeleDifferentialGenuinePrincipalBlockTransition_val]
 
 /-- The directed differential finite-idele measure is globally left
 invariant. -/
 instance rationalFiniteIdeleDifferentialDirectedMeasure_isMulLeftInvariant :
     Measure.IsMulLeftInvariant rationalFiniteIdeleDifferentialDirectedMeasure := by
-  constructor
-  intro g
-  apply le_antisymm
-  · exact rationalFiniteIdeleDifferentialDirectedMeasure_map_mul_left_le g
-  · let leftG : RationalFiniteAdeleˣ → RationalFiniteAdeleˣ := fun a ↦ g * a
-    let leftGInv : RationalFiniteAdeleˣ → RationalFiniteAdeleˣ :=
-      fun a ↦ g⁻¹ * a
-    have hleftG : Measurable leftG := measurable_const_mul g
-    have hleftGInv : Measurable leftGInv := measurable_const_mul g⁻¹
-    calc
-      rationalFiniteIdeleDifferentialDirectedMeasure =
-          Measure.map leftG
-            (Measure.map leftGInv rationalFiniteIdeleDifferentialDirectedMeasure) := by
-        rw [Measure.map_map hleftG hleftGInv]
-        have hfun : leftG ∘ leftGInv = id := by
-          funext a
-          simp [leftG, leftGInv]
-        rw [hfun, Measure.map_id]
-      _ ≤ Measure.map leftG rationalFiniteIdeleDifferentialDirectedMeasure := by
-        exact Measure.map_mono
-          (rationalFiniteIdeleDifferentialDirectedMeasure_map_mul_left_le g⁻¹)
-          hleftG
+  unfold rationalFiniteIdeleDifferentialDirectedMeasure
+  refine Measure.directedSup_isMulLeftInvariant _ _ fun g T => ?_
+  obtain ⟨S, hg⟩ := exists_mem_rationalIdeleDifferentialGenuinePrincipalBlock g
+  exact ⟨S ∪ T, rationalIdeleDifferentialGenuinePrincipalBlockAmbientMeasure_map_mul_left_le g S hg T⟩
 
 end RationalQuadraticSpaceMatrix

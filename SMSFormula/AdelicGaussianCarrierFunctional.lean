@@ -131,12 +131,4 @@ def gaussianCarrierContinuousFunctional (L : PositiveDefiniteIntegralLattice n) 
     (gaussianCarrierTraceUnit L b a (NeZero.ne c))
     (fun x ↦ le_of_eq (gaussianCarrierTraceUnit_apply L b a (NeZero.ne c) x).symm)
 
-@[simp] theorem gaussianCarrierContinuousFunctional_apply (L : PositiveDefiniteIntegralLattice n) (hn : 4 < n)
-    {b : ℝ} (hb : 0 < b) (a : RationalAdele) (c : ℕ) [NeZero c]
-    (f : realGaussianCore L b) :
-    gaussianCarrierContinuousFunctional L hn hb a c
-        ((gaussianCarrierTrace L b a c).rangeRestrict f) =
-      L.rationalQuadraticSpaceMatrix.realValueDensity (localizeGaussianCore L b c f).val a :=
-  gaussianCarrierTraceDensity_apply L hn hb a c f
-
 end PositiveDefiniteIntegralLattice.IntegralFiniteAdelePhase

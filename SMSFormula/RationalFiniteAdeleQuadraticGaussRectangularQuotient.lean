@@ -102,13 +102,6 @@ theorem rectangularResidueToPolarMatrixQuotient_apply_intCast
   rw [coordinateResidueEquivIntegralFiniteAdeleModDilation_apply_intCast]
   rfl
 
-/-- Cardinality of the rectangular source residue cube. -/
-theorem rectangularResidue_card
-    (L : PositiveDefiniteIntegralLattice n) (m : ℕ) [NeZero m] :
-    Fintype.card (Fin n → ZMod (m * L.polarDeterminant.natAbs)) =
-      (m * L.polarDeterminant.natAbs) ^ n := by
-  simp
-
 /-- Every fiber of the rectangular presentation has the expected fixed
 overcount `|polarDeterminant L|^(n-1)`.  This is a cardinal statement about the canonical
 quotient map; no representatives of either quotient are selected. -/

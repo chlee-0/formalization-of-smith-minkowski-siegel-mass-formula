@@ -1,3 +1,4 @@
+import SMSFormula.InfinitePiSubtypeProdPartition
 import SMSFormula.MeasureInversionTransport
 import SMSFormula.RationalCliffordGeneralSpinHorizontalBlockHaar
 import SMSFormula.RationalCliffordGeneralSpinHorizontalFiniteAdelicHaarRegularity
@@ -154,20 +155,11 @@ instance cliffordGeneralSpinHorizontalNormalizedIntegralTailMeasure_isInvInvaria
       S v
   constructor
   unfold cliffordGeneralSpinHorizontalNormalizedIntegralTailMeasure
-  change
-    Measure.map (fun x v ↦ (x v)⁻¹)
-        (Measure.infinitePi fun v : V.CliffordGeneralSpinHorizontalIntegralPlace S ↦
-          V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S v) =
-      Measure.infinitePi fun v : V.CliffordGeneralSpinHorizontalIntegralPlace S ↦
-        V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S v
-  rw [Measure.infinitePi_map_pi
-    (μ := fun v : V.CliffordGeneralSpinHorizontalIntegralPlace S ↦
-      V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S v)
-    (f := fun _ x ↦ x⁻¹) (fun _ ↦ measurable_inv)]
-  congr 1
-  funext v
-  exact Measure.map_inv_eq_self
-    (V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S v)
+  exact Measure.infinitePi_map_pi_eq
+    (fun v : V.CliffordGeneralSpinHorizontalIntegralPlace S ↦
+      V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S v) _
+    (f := fun _ x ↦ x⁻¹) (fun _ ↦ measurable_inv)
+    (fun _ ↦ Measure.map_inv_eq_self _)
 
 instance cliffordGeneralSpinHorizontalExceptionalProductMeasure_isInvInvariant
     (V : RationalQuadraticSpaceMatrix n)

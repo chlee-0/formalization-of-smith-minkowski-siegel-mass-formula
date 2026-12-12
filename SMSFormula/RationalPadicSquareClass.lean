@@ -1,6 +1,7 @@
 import SMSFormula.RationalHilbertSymbol
 import Mathlib.NumberTheory.Padics.Hensel
 import Mathlib.NumberTheory.Padics.RingHoms
+import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 
 /-!
 # Odd-prime square classes of rational p-adic elements

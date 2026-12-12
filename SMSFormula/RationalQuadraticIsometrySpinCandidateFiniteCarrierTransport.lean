@@ -1,25 +1,21 @@
-import SMSFormula.RationalQuadraticIsometryGeneralSpinTopology
 import SMSFormula.RationalCliffordSpinCandidateAdelicGeneralSpinQuotientExactness
-import SMSFormula.RationalQuadraticIsometryGeneralSpinRealHaarFactor
-import SMSFormula.RationalQuadraticIsometryGeneralSpinPadicGroupHaarFactor
 import SMSFormula.RationalCliffordSpinCandidateLocalPointMapRestriction
-import SMSFormula.RationalQuadraticIsometryGeneralSpinIntegralSupport
 import SMSFormula.RationalCliffordGeneralSpinVerticalPositiveOrbitalRetainedFiniteLocal
 import SMSFormula.RationalCliffordSpinCandidateRawDifferentialVolumeProductPrecursor
 import SMSFormula.RationalCliffordSpinCandidateFiniteAdelicHaar
-import SMSFormula.RationalQuadraticIsometryGeneralSpinFiniteAdelicHaarFactor
 
 /-!
-# Finite Spin carrier transport across a rational presentation
+# Canonical assembly of the finite Spin exceptional/tail source
 
 The exceptional-product/integral-tail source is assembled through the
 existing mixed and genuine finite-adelic Spin carriers.  This module proves
-that the assembly commutes with the intrinsic Spin presentation equivalence
-and transports the coherent supported finite measure by the exact scalar
-already forced on the source.
+that the assembly has the expected local components and sends the raw and
+coherently weighted sources to the existing finite-adelic carrier measures.
 
-No new chart, complement lattice, global finite Haar normalization, quotient
-measure, or scalar-one comparison is introduced.
+No rational presentation, new chart, complement lattice, global finite Haar
+normalization, quotient measure, or scalar-one comparison is used.  The
+monotonicity of presentation supports is in
+`RationalQuadraticIsometryGeneralSpinIntegralSupport`.
 -/
 
 noncomputable section
@@ -243,45 +239,6 @@ theorem map_finiteAdelicCliffordSpinCandidateCoherentAdmissibleExceptionalTailTo
   exact
     (V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockAmbientMeasure_eq_weight_smul
       S).symm
-
-namespace AnisotropicComplementPresentation
-
-variable {m : ℕ}
-variable {V : RationalQuadraticSpaceMatrix n} {x : Fin n → ℚ}
-variable (P : V.AnisotropicComplementPresentation x m)
-
-/-- A certified horizontal presentation support remains certified after
-enlarging its finite set of places. -/
-theorem IsHorizontalIntegralTailPresentationSupport.mono
-    (hx : V.nativeRationalQuadraticForm x ≠ 0)
-    {S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)}
-    (hS : P.IsHorizontalIntegralTailPresentationSupport hx S)
-    (hST : S ⊆ T) :
-    P.IsHorizontalIntegralTailPresentationSupport hx T := by
-  rcases hS with ⟨hB, hA, hd, hf, hr⟩
-  refine ⟨hB.trans hST, hA.trans hST, hd.trans hST, ?_, ?_⟩
-  · intro g v hvT
-    apply hf g v
-    intro hvS
-    apply hvT
-    rcases Finset.mem_union.mp hvS with hv | hv
-    · exact Finset.mem_union_left _ (hST hv)
-    · exact Finset.mem_union_right _ hv
-  · intro g v hvT
-    apply hr g v
-    intro hvS
-    apply hvT
-    rcases Finset.mem_union.mp hvS with hv | hv
-    · exact Finset.mem_union_left _ (hST hv)
-    · exact Finset.mem_union_right _ hv
-
-/-! ## Placewise presentation formulas -/
-
-/-! ## Exact source/carrier square -/
-
-/-! ## Coherent supported finite measure transport -/
-
-end AnisotropicComplementPresentation
 
 end RationalQuadraticSpaceMatrix
 

@@ -37,7 +37,8 @@ local instance finiteAdelicRestrictedFamilyPrimeFact
 
 /-! ## The restricted-family subgroup -/
 
-private theorem heightOnePadicSpecialOrthogonalIsIntegral_one
+/-- The identity of the height-one p-adic special orthogonal group is integral. -/
+theorem heightOnePadicSpecialOrthogonalIsIntegral_one
     (V : RationalQuadraticSpaceMatrix n)
     (v : IsDedekindDomain.HeightOneSpectrum ℤ) :
     V.HeightOnePadicSpecialOrthogonalIsIntegral v 1 := by
@@ -60,7 +61,8 @@ private theorem heightOnePadicSpecialOrthogonalIsIntegral_one
       simp
     · simp [h]
 
-private theorem heightOnePadicSpecialOrthogonalIsIntegral_mul
+/-- Integral height-one p-adic special orthogonal elements are closed under products. -/
+theorem heightOnePadicSpecialOrthogonalIsIntegral_mul
     (V : RationalQuadraticSpaceMatrix n)
     (v : IsDedekindDomain.HeightOneSpectrum ℤ)
     {g h : V.HeightOnePadicSpecialOrthogonalGroup v}
@@ -84,7 +86,8 @@ private theorem heightOnePadicSpecialOrthogonalIsIntegral_mul
       rw [map_mul]
       exact Subring.mul_mem _ (hh.2 i k) (hg.2 k j)
 
-private theorem heightOnePadicSpecialOrthogonalIsIntegral_inv
+/-- Integral height-one p-adic special orthogonal elements are closed under inverses. -/
+theorem heightOnePadicSpecialOrthogonalIsIntegral_inv
     (V : RationalQuadraticSpaceMatrix n)
     (v : IsDedekindDomain.HeightOneSpectrum ℤ)
     {g : V.HeightOnePadicSpecialOrthogonalGroup v}

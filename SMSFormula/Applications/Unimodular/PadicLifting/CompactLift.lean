@@ -1,6 +1,6 @@
 import Mathlib.NumberTheory.Padics.ProperSpace
 import Mathlib.Topology.Instances.Matrix
-import Mathlib.Tactic
+import Mathlib.Tactic.FunProp
 import SMSFormula.StandardAxiomsGuard
 
 /-!

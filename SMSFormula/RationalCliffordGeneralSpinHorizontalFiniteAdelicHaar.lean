@@ -213,49 +213,22 @@ private theorem
   let gU : V.CliffordGeneralSpinHorizontalGenuinePrincipalBlock U :=
     V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockInclusion
       S U Finset.subset_union_left gS
-  let μT := V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockMeasure T
-  let μU := V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockMeasure U
-  let valT := V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion T
-  let valU := V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion U
-  let leftG : V.FiniteAdelicCliffordGeneralSpinGroup →
-      V.FiniteAdelicCliffordGeneralSpinGroup := fun a ↦ g * a
-  let leftGU : V.CliffordGeneralSpinHorizontalGenuinePrincipalBlock U →
-      V.CliffordGeneralSpinHorizontalGenuinePrincipalBlock U := fun a ↦ gU * a
-  have hi : MeasurableEmbedding i :=
-    V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockTransition_measurableEmbedding
-      T U Finset.subset_union_right
-  have hmapi : Measure.map i μT ≤ μU := by
-    rw [V.map_cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockMeasure_transition
-      T U Finset.subset_union_right]
+  have hmapi : Measure.map i (V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockMeasure T) ≤
+      V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockMeasure U := by
+    rw [V.map_cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockMeasure_transition T U Finset.subset_union_right]
     exact Measure.restrict_le_self
-  have hleftG : Measurable leftG := measurable_const_mul g
-  have hleftGU : Measurable leftGU := measurable_const_mul gU
   unfold cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockAmbientMeasure
-  change Measure.map leftG (Measure.map valT μT) ≤ Measure.map valU μU
-  calc
-    Measure.map leftG (Measure.map valT μT) =
-        Measure.map valU (Measure.map leftGU (Measure.map i μT)) := by
-      rw [Measure.map_map hleftG
-          (V.continuous_cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion
-            T).measurable,
-        Measure.map_map hleftGU hi.measurable,
-        Measure.map_map
-          (V.continuous_cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion
-            U).measurable
-          (hleftGU.comp hi.measurable)]
-      apply congrArg (fun f ↦ Measure.map f μT)
-      funext a
-      change g * a.1 = (gU * i a).1
-      rw [V.cliffordGeneralSpinHorizontalGenuinePrincipalBlock_mul_val]
-      change g * a.1 = g * (i a).1
-      rw [V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockTransition_val]
-    _ ≤ Measure.map valU (Measure.map leftGU μU) := by
-      exact Measure.map_mono
-        (Measure.map_mono hmapi hleftGU)
-        (V.continuous_cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion
-          U).measurable
-    _ = Measure.map valU μU := by
-      rw [Measure.IsMulLeftInvariant.map_mul_left_eq_self gU]
+  apply Measure.map_map_le_of_transition
+    (V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockTransition_measurableEmbedding T U Finset.subset_union_right).measurable
+    (V.continuous_cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion T).measurable
+    (V.continuous_cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion U).measurable
+    (measurable_const_mul g) (measurable_const_mul gU) ?_ hmapi
+    (Measure.IsMulLeftInvariant.map_mul_left_eq_self gU)
+  funext a
+  change g * a.1 = (gU * i a).1
+  rw [V.cliffordGeneralSpinHorizontalGenuinePrincipalBlock_mul_val]
+  change g * a.1 = g * (i a).1
+  rw [V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockTransition_val]
 
 /-- Every ambient left translation sends the directed horizontal measure
 below itself. -/
@@ -265,35 +238,9 @@ theorem finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure_map_mul_left_le
     Measure.map (fun a ↦ g * a)
         V.finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure ≤
       V.finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure := by
-  obtain ⟨S, hg⟩ :=
-    V.exists_mem_cliffordGeneralSpinHorizontalGenuinePrincipalBlock g
-  apply Measure.le_iff.2
-  intro A hA
-  have hleft : Measurable
-      (fun a : V.FiniteAdelicCliffordGeneralSpinGroup ↦ g * a) :=
-    measurable_const_mul g
-  rw [Measure.map_apply hleft hA]
+  obtain ⟨S, hg⟩ := V.exists_mem_cliffordGeneralSpinHorizontalGenuinePrincipalBlock g
   unfold finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure
-  rw [Measure.directedSup_apply _ _ (hleft hA),
-    Measure.directedSup_apply _ _ hA]
-  apply iSup_le
-  intro T
-  calc
-    V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockAmbientMeasure T
-        ((fun a ↦ g * a) ⁻¹' A) =
-      Measure.map (fun a ↦ g * a)
-        (V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockAmbientMeasure T) A := by
-      rw [Measure.map_apply hleft hA]
-    _ ≤ V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockAmbientMeasure
-        (S ∪ T) A :=
-      V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockAmbientMeasure_map_mul_left_le
-        g S hg T A
-    _ ≤ ⨆ U,
-        V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockAmbientMeasure U A :=
-      le_iSup
-        (fun U ↦
-          V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockAmbientMeasure U A)
-        (S ∪ T)
+  exact Measure.map_mul_left_directedSup_le _ _ g fun T => ⟨S ∪ T, V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockAmbientMeasure_map_mul_left_le g S hg T⟩
 
 /-- The directed horizontal finite-adelic `GSpin` measure is globally left
 invariant. -/
@@ -301,31 +248,9 @@ instance finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure_isMulLeftInvarian
     (V : RationalQuadraticSpaceMatrix n) :
     Measure.IsMulLeftInvariant
       V.finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure := by
-  constructor
-  intro g
-  apply le_antisymm
-  · exact V.finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure_map_mul_left_le g
-  · let leftG : V.FiniteAdelicCliffordGeneralSpinGroup →
-        V.FiniteAdelicCliffordGeneralSpinGroup := fun a ↦ g * a
-    let leftGInv : V.FiniteAdelicCliffordGeneralSpinGroup →
-        V.FiniteAdelicCliffordGeneralSpinGroup := fun a ↦ g⁻¹ * a
-    have hleftG : Measurable leftG := measurable_const_mul g
-    have hleftGInv : Measurable leftGInv := measurable_const_mul g⁻¹
-    calc
-      V.finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure =
-          Measure.map leftG
-            (Measure.map leftGInv
-              V.finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure) := by
-        rw [Measure.map_map hleftG hleftGInv]
-        have hfun : leftG ∘ leftGInv = id := by
-          funext a
-          simp [leftG, leftGInv]
-        rw [hfun, Measure.map_id]
-      _ ≤ Measure.map leftG
-          V.finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure := by
-        exact Measure.map_mono
-          (V.finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure_map_mul_left_le
-            g⁻¹)
-          hleftG
+  unfold finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure
+  refine Measure.directedSup_isMulLeftInvariant _ _ fun g T => ?_
+  obtain ⟨S, hg⟩ := V.exists_mem_cliffordGeneralSpinHorizontalGenuinePrincipalBlock g
+  exact ⟨S ∪ T, V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockAmbientMeasure_map_mul_left_le g S hg T⟩
 
 end RationalQuadraticSpaceMatrix

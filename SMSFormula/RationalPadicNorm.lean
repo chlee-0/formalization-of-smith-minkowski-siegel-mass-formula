@@ -285,240 +285,6 @@ theorem ternary_gramIsotropic_finiteField
     linear_combination hu
 
 set_option maxHeartbeats 1200000 in
-/-- At an odd prime, a symmetric ternary p-adic integral form with unit
-determinant has a nontrivial integral zero. -/
-theorem exists_padicInt_ternary_isotropic
-    {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2)
-    (A : Matrix (Fin 3) (Fin 3) ℤ_[p])
-    (hA_symm : A.IsSymm) (hA_det : IsUnit A.det) :
-    ∃ v : Fin 3 → ℤ_[p], v ≠ 0 ∧ dotProduct v (Matrix.mulVec A v) = 0 := by
-  let Ar : Matrix (Fin 3) (Fin 3) (ZMod p) := A.map PadicInt.toZMod
-  have hAr_symm : Ar.IsSymm := hA_symm.map PadicInt.toZMod
-  have hAr_det : Ar.det ≠ 0 := by
-    have hunit : IsUnit (PadicInt.toZMod A.det) :=
-      hA_det.map PadicInt.toZMod
-    have hdet : Ar.det = PadicInt.toZMod A.det := by
-      simpa [Ar] using (RingHom.map_det PadicInt.toZMod A).symm
-    rw [hdet]
-    exact hunit.ne_zero
-  obtain ⟨r, hr_ne, hr⟩ := ternary_gramIsotropic_finiteField
-    Ar hAr_symm hAr_det (by
-      simpa [ZMod.ringChar_zmod_n] using hpodd)
-  have hmul_ne : Matrix.mulVec Ar r ≠ 0 := by
-    intro hzero
-    exact hr_ne (Matrix.eq_zero_of_mulVec_eq_zero hAr_det hzero)
-  have htwo : (2 : ZMod p) ≠ 0 := by
-    intro h
-    have hpdiv : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h
-    rcases (Nat.dvd_prime Nat.prime_two).mp hpdiv with hp1 | hp2
-    · exact (Fact.out : p.Prime).ne_one hp1
-    · exact hpodd hp2
-  have hgradient :
-      (2 : ZMod p) * Matrix.mulVec Ar r 0 ≠ 0 ∨
-        (2 : ZMod p) * Matrix.mulVec Ar r 1 ≠ 0 ∨
-          (2 : ZMod p) * Matrix.mulVec Ar r 2 ≠ 0 := by
-    by_cases h0 : Matrix.mulVec Ar r 0 ≠ 0
-    · exact Or.inl (mul_ne_zero htwo h0)
-    · right
-      by_cases h1 : Matrix.mulVec Ar r 1 ≠ 0
-      · exact Or.inl (mul_ne_zero htwo h1)
-      · right
-        apply mul_ne_zero htwo
-        intro h2
-        apply hmul_ne
-        funext i
-        fin_cases i
-        · exact not_ne_iff.mp h0
-        · exact not_ne_iff.mp h1
-        · exact h2
-  let x0 : ℤ_[p] := (r 0).val
-  let y0 : ℤ_[p] := (r 1).val
-  let z0 : ℤ_[p] := (r 2).val
-  have hx0 : PadicInt.toZMod x0 = r 0 := by
-    apply ZMod.val_injective
-    simp [x0]
-  have hy0 : PadicInt.toZMod y0 = r 1 := by
-    apply ZMod.val_injective
-    simp [y0]
-  have hz0 : PadicInt.toZMod z0 = r 2 := by
-    apply ZMod.val_injective
-    simp [z0]
-  rcases hgradient with hgradient | hgradient | hgradient
-  · let F : Polynomial ℤ_[p] :=
-      Polynomial.C (A 0 0) * Polynomial.X ^ 2 +
-        Polynomial.C ((A 0 1 + A 1 0) * y0 +
-          (A 0 2 + A 2 0) * z0) * Polynomial.X +
-        Polynomial.C (A 1 1 * y0 * y0 +
-          (A 1 2 + A 2 1) * z0 * y0 + A 2 2 * z0 * z0)
-    have hF : PadicInt.toZMod (F.eval x0) = 0 := by
-      simp [F, hx0, hy0, hz0, Ar, gramQuadraticValue, Matrix.mulVec,
-        dotProduct, Fin.sum_univ_three] at hr ⊢
-      linear_combination hr
-    have hderiv_eq :
-        PadicInt.toZMod (F.derivative.eval x0) =
-          (2 : ZMod p) * Matrix.mulVec Ar r 0 := by
-      simp [F, hx0, hy0, hz0, Ar, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_three, hA_symm.apply 0 1, hA_symm.apply 0 2]
-      ring
-    obtain ⟨x, hx, hxres⟩ :=
-      PadicInt.exists_polynomial_root_of_simple_root_mod_p_with_residue
-        F x0 hF (hderiv_eq ▸ hgradient)
-    refine ⟨![x, y0, z0], ?_, ?_⟩
-    · intro hzero
-      apply hr_ne
-      funext i
-      fin_cases i
-      · have hxi : x = 0 := by simpa using congrFun hzero 0
-        calc
-          r 0 = PadicInt.toZMod x := (hxres.trans hx0).symm
-          _ = 0 := by simp [hxi]
-      · have hyi : y0 = 0 := by simpa using congrFun hzero 1
-        calc
-          r 1 = PadicInt.toZMod y0 := hy0.symm
-          _ = 0 := by simp [hyi]
-      · have hzi : z0 = 0 := by simpa using congrFun hzero 2
-        calc
-          r 2 = PadicInt.toZMod z0 := hz0.symm
-          _ = 0 := by simp [hzi]
-    · have hx' :
-          A 0 0 * x ^ 2 +
-            ((A 0 1 + A 1 0) * y0 + (A 0 2 + A 2 0) * z0) * x +
-            (A 1 1 * y0 * y0 + (A 1 2 + A 2 1) * z0 * y0 +
-              A 2 2 * z0 * z0) = 0 := by
-        simpa [F] using hx
-      simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
-      linear_combination hx'
-  · let F : Polynomial ℤ_[p] :=
-      Polynomial.C (A 1 1) * Polynomial.X ^ 2 +
-        Polynomial.C ((A 0 1 + A 1 0) * x0 +
-          (A 1 2 + A 2 1) * z0) * Polynomial.X +
-        Polynomial.C (A 0 0 * x0 * x0 +
-          (A 0 2 + A 2 0) * z0 * x0 + A 2 2 * z0 * z0)
-    have hF : PadicInt.toZMod (F.eval y0) = 0 := by
-      simp [F, hx0, hy0, hz0, Ar, gramQuadraticValue, Matrix.mulVec,
-        dotProduct, Fin.sum_univ_three] at hr ⊢
-      linear_combination hr
-    have hderiv_eq :
-        PadicInt.toZMod (F.derivative.eval y0) =
-          (2 : ZMod p) * Matrix.mulVec Ar r 1 := by
-      simp [F, hx0, hy0, hz0, Ar, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_three, hA_symm.apply 1 0, hA_symm.apply 1 2]
-      ring
-    obtain ⟨y, hy, hyres⟩ :=
-      PadicInt.exists_polynomial_root_of_simple_root_mod_p_with_residue
-        F y0 hF (hderiv_eq ▸ hgradient)
-    refine ⟨![x0, y, z0], ?_, ?_⟩
-    · intro hzero
-      apply hr_ne
-      funext i
-      fin_cases i
-      · have hxi : x0 = 0 := by simpa using congrFun hzero 0
-        calc
-          r 0 = PadicInt.toZMod x0 := hx0.symm
-          _ = 0 := by simp [hxi]
-      · have hyi : y = 0 := by simpa using congrFun hzero 1
-        calc
-          r 1 = PadicInt.toZMod y := (hyres.trans hy0).symm
-          _ = 0 := by simp [hyi]
-      · have hzi : z0 = 0 := by simpa using congrFun hzero 2
-        calc
-          r 2 = PadicInt.toZMod z0 := hz0.symm
-          _ = 0 := by simp [hzi]
-    · have hy' :
-          A 1 1 * y ^ 2 +
-            ((A 0 1 + A 1 0) * x0 + (A 1 2 + A 2 1) * z0) * y +
-            (A 0 0 * x0 * x0 + (A 0 2 + A 2 0) * z0 * x0 +
-              A 2 2 * z0 * z0) = 0 := by
-        simpa [F] using hy
-      simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
-      linear_combination hy'
-  · let F : Polynomial ℤ_[p] :=
-      Polynomial.C (A 2 2) * Polynomial.X ^ 2 +
-        Polynomial.C ((A 0 2 + A 2 0) * x0 +
-          (A 1 2 + A 2 1) * y0) * Polynomial.X +
-        Polynomial.C (A 0 0 * x0 * x0 +
-          (A 0 1 + A 1 0) * y0 * x0 + A 1 1 * y0 * y0)
-    have hF : PadicInt.toZMod (F.eval z0) = 0 := by
-      simp [F, hx0, hy0, hz0, Ar, gramQuadraticValue, Matrix.mulVec,
-        dotProduct, Fin.sum_univ_three] at hr ⊢
-      linear_combination hr
-    have hderiv_eq :
-        PadicInt.toZMod (F.derivative.eval z0) =
-          (2 : ZMod p) * Matrix.mulVec Ar r 2 := by
-      simp [F, hx0, hy0, hz0, Ar, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_three, hA_symm.apply 2 0, hA_symm.apply 2 1]
-      ring
-    obtain ⟨z, hz, hzres⟩ :=
-      PadicInt.exists_polynomial_root_of_simple_root_mod_p_with_residue
-        F z0 hF (hderiv_eq ▸ hgradient)
-    refine ⟨![x0, y0, z], ?_, ?_⟩
-    · intro hzero
-      apply hr_ne
-      funext i
-      fin_cases i
-      · have hxi : x0 = 0 := by simpa using congrFun hzero 0
-        calc
-          r 0 = PadicInt.toZMod x0 := hx0.symm
-          _ = 0 := by simp [hxi]
-      · have hyi : y0 = 0 := by simpa using congrFun hzero 1
-        calc
-          r 1 = PadicInt.toZMod y0 := hy0.symm
-          _ = 0 := by simp [hyi]
-      · have hzi : z = 0 := by simpa using congrFun hzero 2
-        calc
-          r 2 = PadicInt.toZMod z := (hzres.trans hz0).symm
-          _ = 0 := by simp [hzi]
-    · have hz' :
-          A 2 2 * z ^ 2 +
-            ((A 0 2 + A 2 0) * x0 + (A 1 2 + A 2 1) * y0) * z +
-            (A 0 0 * x0 * x0 + (A 0 1 + A 1 0) * y0 * x0 +
-              A 1 1 * y0 * y0) = 0 := by
-        simpa [F] using hz
-      simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
-      linear_combination hz'
-
-/-- A symmetric unimodular ternary p-adic integral form is isotropic over
-`ℚ_[p]` at every odd prime. -/
-theorem ternary_gramIsotropic_padic_of_integral
-    {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2)
-    (A : Matrix (Fin 3) (Fin 3) ℤ_[p])
-    (hA_symm : A.IsSymm) (hA_det : IsUnit A.det) :
-    GramIsotropic (A.map PadicInt.Coe.ringHom) := by
-  obtain ⟨v, hv_ne, hv⟩ :=
-    exists_padicInt_ternary_isotropic hpodd A hA_symm hA_det
-  refine ⟨fun i ↦ (v i : ℚ_[p]), ?_, ?_⟩
-  · intro hzero
-    apply hv_ne
-    funext i
-    have hi := congrFun hzero i
-    apply Subtype.ext
-    exact hi
-  · have hmap := congrArg (fun z : ℤ_[p] ↦ (z : ℚ_[p])) hv
-    simpa [gramQuadraticValue, Matrix.mulVec, dotProduct] using hmap
-
-/-- A symmetric unimodular ternary p-adic integral form represents every
-p-adic scalar at an odd prime. -/
-theorem exists_ternary_gramQuadraticValue_eq_padic_of_integral
-    {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2)
-    (A : Matrix (Fin 3) (Fin 3) ℤ_[p])
-    (hA_symm : A.IsSymm) (hA_det : IsUnit A.det)
-    (c : ℚ_[p]) :
-    ∃ v : Fin 3 → ℚ_[p],
-      gramQuadraticValue (A.map PadicInt.Coe.ringHom) v = c := by
-  have hsymm : (A.map PadicInt.Coe.ringHom).IsSymm :=
-    hA_symm.map PadicInt.Coe.ringHom
-  have hdet : (A.map PadicInt.Coe.ringHom).det ≠ 0 := by
-    have hdet_eq : (A.map PadicInt.Coe.ringHom).det = (A.det : ℚ_[p]) := by
-      simpa using (RingHom.map_det PadicInt.Coe.ringHom A).symm
-    rw [hdet_eq]
-    intro hzero
-    apply hA_det.ne_zero
-    apply Subtype.ext
-    exact hzero
-  exact exists_ternary_gramQuadraticValue_eq_of_gramIsotropic
-    (A.map PadicInt.Coe.ringHom) hsymm hdet (by norm_num)
-    (ternary_gramIsotropic_padic_of_integral hpodd A hA_symm hA_det) c
-
 private def gramQuadraticValueRing
     {R : Type*} [CommRing R] {n : ℕ}
     (A : Matrix (Fin n) (Fin n) R) (x : Fin n → R) : R :=
@@ -739,6 +505,35 @@ theorem exists_gramQuadraticValue_eq_padic_of_integral
     (A.map PadicInt.Coe.ringHom) hsymm hdet (by norm_num)
     (gramIsotropic_padic_of_integral hpodd hn A hA_symm hA_det) c
 
+/-- At an odd prime, a symmetric ternary p-adic integral form with unit
+determinant has a nontrivial integral zero. -/
+theorem exists_padicInt_ternary_isotropic
+    {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2)
+    (A : Matrix (Fin 3) (Fin 3) ℤ_[p])
+    (hA_symm : A.IsSymm) (hA_det : IsUnit A.det) :
+    ∃ v : Fin 3 → ℤ_[p], v ≠ 0 ∧ dotProduct v (Matrix.mulVec A v) = 0 :=
+  exists_padicInt_isotropic hpodd (by norm_num) A hA_symm hA_det
+
+/-- A symmetric unimodular ternary p-adic integral form is isotropic over
+`ℚ_[p]` at every odd prime. -/
+theorem ternary_gramIsotropic_padic_of_integral
+    {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2)
+    (A : Matrix (Fin 3) (Fin 3) ℤ_[p])
+    (hA_symm : A.IsSymm) (hA_det : IsUnit A.det) :
+    GramIsotropic (A.map PadicInt.Coe.ringHom) :=
+  gramIsotropic_padic_of_integral hpodd (by norm_num) A hA_symm hA_det
+
+/-- A symmetric unimodular ternary p-adic integral form represents every
+p-adic scalar at an odd prime. -/
+theorem exists_ternary_gramQuadraticValue_eq_padic_of_integral
+    {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2)
+    (A : Matrix (Fin 3) (Fin 3) ℤ_[p])
+    (hA_symm : A.IsSymm) (hA_det : IsUnit A.det)
+    (c : ℚ_[p]) :
+    ∃ v : Fin 3 → ℚ_[p],
+      gramQuadraticValue (A.map PadicInt.Coe.ringHom) v = c :=
+  exists_gramQuadraticValue_eq_padic_of_integral hpodd (by norm_num) A hA_symm hA_det c
+
 /-- Every nonsingular symmetric quaternary form over an odd finite field is
 isotropic. -/
 theorem quaternary_gramIsotropic_finiteField
@@ -746,32 +541,8 @@ theorem quaternary_gramIsotropic_finiteField
     (A : Matrix (Fin 4) (Fin 4) K)
     (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
     (hchar : ringChar K ≠ 2) :
-    GramIsotropic A := by
-  obtain ⟨d, P, hd, hP⟩ :=
-    exists_gramMatrix_congr_diagonal A hA_symm hA_det hchar
-  let D : Matrix (Fin 3) (Fin 3) K :=
-    Matrix.diagonal ![d 0, d 1, d 2]
-  have hD_symm : D.IsSymm := by simp [D]
-  have hD_det : D.det ≠ 0 := by
-    simp [D, Matrix.det_diagonal, Fin.prod_univ_three, hd]
-  obtain ⟨u, hu_ne, hu⟩ :=
-    ternary_gramIsotropic_finiteField D hD_symm hD_det hchar
-  apply (gramIsotropic_iff_of_isCongruent
-    (show A.IsCongruent (Matrix.diagonal d) from ⟨P, hP⟩)).mpr
-  refine ⟨![u 0, u 1, u 2, 0], ?_, ?_⟩
-  · intro hzero
-    apply hu_ne
-    funext i
-    fin_cases i
-    · exact congrFun hzero 0
-    · exact congrFun hzero 1
-    · exact congrFun hzero 2
-  · have hd_eq : d = ![d 0, d 1, d 2, d 3] := by
-      funext i
-      fin_cases i <;> rfl
-    rw [hd_eq]
-    simpa [D, gramQuadraticValue, Matrix.mulVec, dotProduct,
-      Fin.sum_univ_three, Fin.sum_univ_four] using hu
+    GramIsotropic A :=
+  gramIsotropic_finiteField (by norm_num) A hA_symm hA_det hchar
 
 /-- At an odd prime, a symmetric quaternary p-adic integral form with unit
 determinant has a nontrivial integral zero. -/
@@ -779,21 +550,8 @@ theorem exists_padicInt_quaternary_isotropic
     {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2)
     (A : Matrix (Fin 4) (Fin 4) ℤ_[p])
     (hA_symm : A.IsSymm) (hA_det : IsUnit A.det) :
-    ∃ v : Fin 4 → ℤ_[p], v ≠ 0 ∧ dotProduct v (Matrix.mulVec A v) = 0 := by
-  let Ar : Matrix (Fin 4) (Fin 4) (ZMod p) := A.map PadicInt.toZMod
-  have hAr_symm : Ar.IsSymm := hA_symm.map PadicInt.toZMod
-  have hAr_det : Ar.det ≠ 0 := by
-    have hunit : IsUnit (PadicInt.toZMod A.det) :=
-      hA_det.map PadicInt.toZMod
-    have hdet : Ar.det = PadicInt.toZMod A.det := by
-      simpa [Ar] using (RingHom.map_det PadicInt.toZMod A).symm
-    rw [hdet]
-    exact hunit.ne_zero
-  obtain ⟨r, hr_ne, hr⟩ := quaternary_gramIsotropic_finiteField
-    Ar hAr_symm hAr_det (by
-      simpa [ZMod.ringChar_zmod_n] using hpodd)
-  exact exists_padicInt_isotropic_of_residue_isotropic
-    hpodd A hA_symm hA_det r hr_ne hr
+    ∃ v : Fin 4 → ℤ_[p], v ≠ 0 ∧ dotProduct v (Matrix.mulVec A v) = 0 :=
+  exists_padicInt_isotropic hpodd (by norm_num) A hA_symm hA_det
 
 /-- A symmetric unimodular quaternary p-adic integral form is isotropic over
 `ℚ_[p]` at every odd prime. -/
@@ -801,18 +559,8 @@ theorem quaternary_gramIsotropic_padic_of_integral
     {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2)
     (A : Matrix (Fin 4) (Fin 4) ℤ_[p])
     (hA_symm : A.IsSymm) (hA_det : IsUnit A.det) :
-    GramIsotropic (A.map PadicInt.Coe.ringHom) := by
-  obtain ⟨v, hv_ne, hv⟩ :=
-    exists_padicInt_quaternary_isotropic hpodd A hA_symm hA_det
-  refine ⟨fun i ↦ (v i : ℚ_[p]), ?_, ?_⟩
-  · intro hzero
-    apply hv_ne
-    funext i
-    have hi := congrFun hzero i
-    apply Subtype.ext
-    exact hi
-  · have hmap := congrArg (fun z : ℤ_[p] ↦ (z : ℚ_[p])) hv
-    simpa [gramQuadraticValue, Matrix.mulVec, dotProduct] using hmap
+    GramIsotropic (A.map PadicInt.Coe.ringHom) :=
+  gramIsotropic_padic_of_integral hpodd (by norm_num) A hA_symm hA_det
 
 /-- A symmetric unimodular quaternary p-adic integral form represents every
 p-adic scalar at an odd prime. -/
@@ -822,21 +570,8 @@ theorem exists_quaternary_gramQuadraticValue_eq_padic_of_integral
     (hA_symm : A.IsSymm) (hA_det : IsUnit A.det)
     (c : ℚ_[p]) :
     ∃ v : Fin 4 → ℚ_[p],
-      gramQuadraticValue (A.map PadicInt.Coe.ringHom) v = c := by
-  have hsymm : (A.map PadicInt.Coe.ringHom).IsSymm :=
-    hA_symm.map PadicInt.Coe.ringHom
-  have hdet : (A.map PadicInt.Coe.ringHom).det ≠ 0 := by
-    have hdet_eq : (A.map PadicInt.Coe.ringHom).det = (A.det : ℚ_[p]) := by
-      simpa using (RingHom.map_det PadicInt.Coe.ringHom A).symm
-    rw [hdet_eq]
-    intro hzero
-    apply hA_det.ne_zero
-    apply Subtype.ext
-    exact hzero
-  exact exists_quaternary_gramQuadraticValue_eq_of_gramIsotropic
-    (A.map PadicInt.Coe.ringHom) hsymm hdet (by norm_num)
-    (quaternary_gramIsotropic_padic_of_integral
-      hpodd A hA_symm hA_det) c
+      gramQuadraticValue (A.map PadicInt.Coe.ringHom) v = c :=
+  exists_gramQuadraticValue_eq_padic_of_integral hpodd (by norm_num) A hA_symm hA_det c
 
 /-- Every nonsingular symmetric quinary form over an odd finite field is
 isotropic. -/
@@ -845,33 +580,8 @@ theorem quinary_gramIsotropic_finiteField
     (A : Matrix (Fin 5) (Fin 5) K)
     (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
     (hchar : ringChar K ≠ 2) :
-    GramIsotropic A := by
-  obtain ⟨d, P, hd, hP⟩ :=
-    exists_gramMatrix_congr_diagonal A hA_symm hA_det hchar
-  let D : Matrix (Fin 4) (Fin 4) K :=
-    Matrix.diagonal ![d 0, d 1, d 2, d 3]
-  have hD_symm : D.IsSymm := by simp [D]
-  have hD_det : D.det ≠ 0 := by
-    simp [D, Matrix.det_diagonal, Fin.prod_univ_four, hd]
-  obtain ⟨u, hu_ne, hu⟩ :=
-    quaternary_gramIsotropic_finiteField D hD_symm hD_det hchar
-  apply (gramIsotropic_iff_of_isCongruent
-    (show A.IsCongruent (Matrix.diagonal d) from ⟨P, hP⟩)).mpr
-  refine ⟨![u 0, u 1, u 2, u 3, 0], ?_, ?_⟩
-  · intro hzero
-    apply hu_ne
-    funext i
-    fin_cases i
-    · exact congrFun hzero 0
-    · exact congrFun hzero 1
-    · exact congrFun hzero 2
-    · exact congrFun hzero 3
-  · have hd_eq : d = ![d 0, d 1, d 2, d 3, d 4] := by
-      funext i
-      fin_cases i <;> rfl
-    rw [hd_eq]
-    simpa [D, gramQuadraticValue, Matrix.mulVec, dotProduct,
-      Fin.sum_univ_four, Fin.sum_univ_five] using hu
+    GramIsotropic A :=
+  gramIsotropic_finiteField (by norm_num) A hA_symm hA_det hchar
 
 /-- At an odd prime, a symmetric quinary p-adic integral form with unit
 determinant has a nontrivial integral zero. -/
@@ -879,21 +589,8 @@ theorem exists_padicInt_quinary_isotropic
     {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2)
     (A : Matrix (Fin 5) (Fin 5) ℤ_[p])
     (hA_symm : A.IsSymm) (hA_det : IsUnit A.det) :
-    ∃ v : Fin 5 → ℤ_[p], v ≠ 0 ∧ dotProduct v (Matrix.mulVec A v) = 0 := by
-  let Ar : Matrix (Fin 5) (Fin 5) (ZMod p) := A.map PadicInt.toZMod
-  have hAr_symm : Ar.IsSymm := hA_symm.map PadicInt.toZMod
-  have hAr_det : Ar.det ≠ 0 := by
-    have hunit : IsUnit (PadicInt.toZMod A.det) :=
-      hA_det.map PadicInt.toZMod
-    have hdet : Ar.det = PadicInt.toZMod A.det := by
-      simpa [Ar] using (RingHom.map_det PadicInt.toZMod A).symm
-    rw [hdet]
-    exact hunit.ne_zero
-  obtain ⟨r, hr_ne, hr⟩ := quinary_gramIsotropic_finiteField
-    Ar hAr_symm hAr_det (by
-      simpa [ZMod.ringChar_zmod_n] using hpodd)
-  exact exists_padicInt_isotropic_of_residue_isotropic
-    hpodd A hA_symm hA_det r hr_ne hr
+    ∃ v : Fin 5 → ℤ_[p], v ≠ 0 ∧ dotProduct v (Matrix.mulVec A v) = 0 :=
+  exists_padicInt_isotropic hpodd (by norm_num) A hA_symm hA_det
 
 /-- A symmetric unimodular quinary p-adic integral form is isotropic over
 `ℚ_[p]` at every odd prime. -/
@@ -901,18 +598,8 @@ theorem quinary_gramIsotropic_padic_of_integral
     {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2)
     (A : Matrix (Fin 5) (Fin 5) ℤ_[p])
     (hA_symm : A.IsSymm) (hA_det : IsUnit A.det) :
-    GramIsotropic (A.map PadicInt.Coe.ringHom) := by
-  obtain ⟨v, hv_ne, hv⟩ :=
-    exists_padicInt_quinary_isotropic hpodd A hA_symm hA_det
-  refine ⟨fun i ↦ (v i : ℚ_[p]), ?_, ?_⟩
-  · intro hzero
-    apply hv_ne
-    funext i
-    have hi := congrFun hzero i
-    apply Subtype.ext
-    exact hi
-  · have hmap := congrArg (fun z : ℤ_[p] ↦ (z : ℚ_[p])) hv
-    simpa [gramQuadraticValue, Matrix.mulVec, dotProduct] using hmap
+    GramIsotropic (A.map PadicInt.Coe.ringHom) :=
+  gramIsotropic_padic_of_integral hpodd (by norm_num) A hA_symm hA_det
 
 /-- A symmetric unimodular quinary p-adic integral form represents every
 p-adic scalar at an odd prime. -/
@@ -922,21 +609,8 @@ theorem exists_quinary_gramQuadraticValue_eq_padic_of_integral
     (hA_symm : A.IsSymm) (hA_det : IsUnit A.det)
     (c : ℚ_[p]) :
     ∃ v : Fin 5 → ℚ_[p],
-      gramQuadraticValue (A.map PadicInt.Coe.ringHom) v = c := by
-  have hsymm : (A.map PadicInt.Coe.ringHom).IsSymm :=
-    hA_symm.map PadicInt.Coe.ringHom
-  have hdet : (A.map PadicInt.Coe.ringHom).det ≠ 0 := by
-    have hdet_eq : (A.map PadicInt.Coe.ringHom).det = (A.det : ℚ_[p]) := by
-      simpa using (RingHom.map_det PadicInt.Coe.ringHom A).symm
-    rw [hdet_eq]
-    intro hzero
-    apply hA_det.ne_zero
-    apply Subtype.ext
-    exact hzero
-  exact exists_quinary_gramQuadraticValue_eq_of_gramIsotropic
-    (A.map PadicInt.Coe.ringHom) hsymm hdet (by norm_num)
-    (quinary_gramIsotropic_padic_of_integral
-      hpodd A hA_symm hA_det) c
+      gramQuadraticValue (A.map PadicInt.Coe.ringHom) v = c :=
+  exists_gramQuadraticValue_eq_padic_of_integral hpodd (by norm_num) A hA_symm hA_det c
 
 /-- If `d` and `c` are p-adic integral units and the residue of `d` is a
 nonsquare at an odd prime, then `x² - d y² = c` has an integral solution. -/

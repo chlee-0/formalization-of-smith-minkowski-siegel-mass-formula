@@ -639,17 +639,6 @@ private theorem localPadicLatticeStabilizerReduction_det_sq
   rw [hmapdet]
   simpa using h
 
-/-- Every determinant in the concrete finite reduction image has square one. -/
-theorem localPadicLatticeStabilizerReductionRangeDeterminant_sq
-    (L : PositiveDefiniteIntegralLattice n) (p k : ℕ) [Fact (Nat.Prime p)]
-    (u : (L.localPadicLatticeStabilizerReduction p k).range) :
-    L.localPadicLatticeStabilizerReductionRangeDeterminant p k u ^ 2 = 1 := by
-  rcases u.2 with ⟨g, hg⟩
-  apply Units.ext
-  change u.1.1.det ^ 2 = 1
-  rw [← hg]
-  exact L.localPadicLatticeStabilizerReduction_det_sq p k g
-
 /-- Reduction maps the integral special-orthogonal stabilizer into the
 determinant-one part of the finite reduction image. No converse or index-two
 statement is asserted. -/
@@ -1075,14 +1064,6 @@ theorem localPadicIntegralReflectionNormGeneratorData_nonempty
       simpa [q] using hcorrection i j
   }⟩
 
-/-- Odd-prime compatibility specialization of the general norm-generator
-existence theorem. -/
-theorem localPadicIntegralReflectionNormGeneratorData_nonempty_of_ne_two
-    (L : PositiveDefiniteIntegralLattice n) [NeZero n]
-    (p : ℕ) [Fact (Nat.Prime p)] (_hp_two : p ≠ 2) :
-    Nonempty (LocalPadicIntegralReflectionNormGeneratorData L p) :=
-  localPadicIntegralReflectionNormGeneratorData_nonempty L p
-
 /-- Every positive-dimensional integral local lattice has integral reflection
 data, including at the dyadic prime. -/
 theorem localPadicIntegralReflectionData_nonempty
@@ -1092,13 +1073,6 @@ theorem localPadicIntegralReflectionData_nonempty
   obtain ⟨d⟩ :=
     localPadicIntegralReflectionNormGeneratorData_nonempty L p
   exact ⟨d.reflectionData⟩
-
-/-- Odd-prime compatibility specialization of integral reflection existence. -/
-theorem localPadicIntegralReflectionData_nonempty_of_ne_two
-    (L : PositiveDefiniteIntegralLattice n) [NeZero n]
-    (p : ℕ) [Fact (Nat.Prime p)] (_hp_two : p ≠ 2) :
-    Nonempty (LocalPadicIntegralReflectionData L p) :=
-  localPadicIntegralReflectionData_nonempty L p
 
 /-- The integral reflection matrix associated to a conditional certificate. -/
 def LocalPadicIntegralReflectionData.matrix
@@ -1266,15 +1240,6 @@ theorem exists_padicIntegralOrthogonal_det_neg_one
     exact d.matrix_preserves_form
   · rw [d.integralGL_val]
     exact d.matrix_det
-
-/-- Odd-prime compatibility specialization of integral orientation. -/
-theorem exists_padicIntegralOrthogonal_det_neg_one_of_ne_two
-    (L : PositiveDefiniteIntegralLattice n) [NeZero n]
-    (p : ℕ) [Fact (Nat.Prime p)] (_hp_two : p ≠ 2) :
-    ∃ R : GL (Fin n) ℤ_[p],
-      R.1ᵀ * L.pairingMatrix_padic p * R.1 = L.pairingMatrix_padic p ∧
-        R.1.det = -1 :=
-  exists_padicIntegralOrthogonal_det_neg_one L p
 
 /-- The exact p-adic source-tower limit as an integral general-linear
 element. -/
@@ -1944,23 +1909,6 @@ theorem localPadicLatticeStabilizerReductionRangeToGramCongruenceSolutions_injec
   apply Subtype.ext
   apply Units.ext
   exact congrArg Subtype.val huv
-
-/-- The reduction image is no larger than the raw finite Gram congruence
-solution set. Equality requires a separate lifting theorem. -/
-theorem natCard_localPadicLatticeStabilizerReduction_range_le
-    (L : PositiveDefiniteIntegralLattice n) (p k : ℕ) [Fact (Nat.Prime p)] :
-    Nat.card (L.localPadicLatticeStabilizerReduction p k).range ≤
-      gramCongruenceSolutionCount L p k := by
-  calc
-    Nat.card (L.localPadicLatticeStabilizerReduction p k).range ≤
-        Nat.card {X // X ∈ gramCongruenceSolutionMatrices L p k} :=
-      Nat.card_le_card_of_injective
-        (L.localPadicLatticeStabilizerReductionRangeToGramCongruenceSolutions
-          p k)
-        (L.localPadicLatticeStabilizerReductionRangeToGramCongruenceSolutions_injective
-          p k)
-    _ = gramCongruenceSolutionCount L p k := by
-      simp [gramCongruenceSolutionCount, Nat.card_eq_fintype_card]
 
 theorem continuous_localPadicLatticeStabilizerReduction
     (L : PositiveDefiniteIntegralLattice n) (p k : ℕ) [Fact (Nat.Prime p)] :

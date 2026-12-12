@@ -1,13 +1,5 @@
-import SMSFormula.RationalSpecialOrthogonalDifferentialNormalization
 import SMSFormula.SpecialOrthogonalRealChartMeasure
-import SMSFormula.PadicCayleyHomeomorph
-import SMSFormula.PadicCayleyCoordinateJacobianDensityENNRealPositive
-import SMSFormula.PadicCayleyDomainOpenness
-import SMSFormula.SkewSymmetricPadicGeneralCongruenceCharacter
-import SMSFormula.PadicCayleyLeftTrivializedInversePowerDeterminant
-import SMSFormula.SkewAdjointPadicMeasureGeneralTransport
-import SMSFormula.PadicCayleyLeftTrivializedInverseModulus
-import SMSFormula.PadicCayleyTangentModulus
+import SMSFormula.MeasureMapTransport
 
 /-!
 # Compatibility of differential measures on real chart overlaps
@@ -55,85 +47,6 @@ local instance realOverlapModelBorelSpace
       (skewAdjointMatricesLieSubalgebra
         (F.map (algebraMap ℚ ℝ))).toSubmodule :=
   ⟨rfl⟩
-
-private theorem map_withDensity_measurableEquiv
-    {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
-    (e : α ≃ᵐ β) (μ : Measure α) {f : α → ENNReal} (hf : Measurable f) :
-    Measure.map e (μ.withDensity f) =
-      (Measure.map e μ).withDensity (f ∘ e.symm) := by
-  ext s hs
-  rw [e.map_apply, withDensity_apply _ (e.measurable hs),
-    withDensity_apply _ hs,
-    setLIntegral_map hs (hf.comp e.symm.measurable) e.measurable]
-  simp
-
-private theorem map_withDensity_of_density_cocycle
-    {α β : Type*} [TopologicalSpace α] [TopologicalSpace β]
-    [MeasurableSpace α] [MeasurableSpace β]
-    [BorelSpace α] [BorelSpace β]
-    (e : α ≃ₜ β) (μ : Measure α) (ν : Measure β)
-    {J f : α → ENNReal} {g : β → ENNReal}
-    (hJ : Measurable J) (hg : Measurable g)
-    (hmap : Measure.map e (μ.withDensity J) = ν)
-    (hcocycle : ∀ x, f x = g (e x) * J x) :
-    Measure.map e (μ.withDensity f) = ν.withDensity g := by
-  have hge : Measurable (g ∘ e) := hg.comp e.continuous.measurable
-  calc
-    Measure.map e (μ.withDensity f) =
-        Measure.map e (μ.withDensity ((g ∘ e) * J)) := by
-      apply congrArg (Measure.map e)
-      apply withDensity_congr_ae
-      filter_upwards [] with x
-      exact hcocycle x
-    _ = Measure.map e (μ.withDensity (J * (g ∘ e))) := by
-      apply congrArg (Measure.map e)
-      apply withDensity_congr_ae
-      filter_upwards [] with x
-      exact mul_comm _ _
-    _ = Measure.map e ((μ.withDensity J).withDensity (g ∘ e)) := by
-      rw [withDensity_mul μ hJ hge]
-    _ = (Measure.map e (μ.withDensity J)).withDensity
-          ((g ∘ e) ∘ e.symm) :=
-      map_withDensity_measurableEquiv e.toMeasurableEquiv (μ.withDensity J) hge
-    _ = ν.withDensity g := by
-      rw [hmap]
-      apply withDensity_congr_ae
-      filter_upwards [] with y
-      simp [Function.comp_def]
-
-private theorem map_conjugate_homeomorph
-    {α β γ δ : Type*}
-    [TopologicalSpace α] [TopologicalSpace β] [TopologicalSpace γ]
-    [TopologicalSpace δ]
-    [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ]
-    [MeasurableSpace δ]
-    [BorelSpace α] [BorelSpace β] [BorelSpace γ] [BorelSpace δ]
-    (E : α ≃ₜ δ) (eL : α ≃ₜ β) (T : β ≃ₜ γ) (eR : δ ≃ₜ γ)
-    (νL : Measure α) (μL : Measure β) (μR : Measure γ) (νR : Measure δ)
-    (hcomm : ∀ x, eR (E x) = T (eL x))
-    (hL : Measure.map eL νL = μL)
-    (hT : Measure.map T μL = μR)
-    (hR : Measure.map eR νR = μR) :
-    Measure.map E νL = νR := by
-  calc
-    Measure.map E νL = Measure.map (eR.symm ∘ T ∘ eL) νL := by
-      apply Measure.map_congr
-      filter_upwards [] with x
-      apply eR.injective
-      change eR (E x) = eR (eR.symm (T (eL x)))
-      rw [eR.apply_symm_apply]
-      exact hcomm x
-    _ = Measure.map eR.symm (Measure.map T (Measure.map eL νL)) := by
-      symm
-      rw [Measure.map_map T.continuous.measurable eL.continuous.measurable,
-        Measure.map_map eR.symm.continuous.measurable
-          (T.continuous.measurable.comp eL.continuous.measurable)]
-    _ = Measure.map eR.symm (Measure.map T μL) := by rw [hL]
-    _ = Measure.map eR.symm μR := by rw [hT]
-    _ = Measure.map eR.symm (Measure.map eR νR) := by rw [hR]
-    _ = νR := by
-      rw [Measure.map_map eR.symm.continuous.measurable eR.continuous.measurable]
-      simp
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The exact real overlap transition pushes the left coordinate measure
@@ -221,23 +134,6 @@ theorem map_specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageMeas
         eR.continuous.measurable]
       simp
 
-theorem specialFormPreservingSmoothRealChartSourceOverlapCoordinateDensity_cocycle
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ)))
-    (y : specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageFromLeft
-      F hF hdet g h) :
-    specialFormPreservingSmoothRealChartSourceOverlapCoordinateDensityFromLeft
-        F hF hdet g h y =
-      specialFormPreservingSmoothRealChartSourceOverlapCoordinateTransitionJacobian
-          F hF hdet g h y *
-        specialFormPreservingSmoothRealChartSourceOverlapCoordinateDensityFromRight
-          F hF hdet g h
-          (specialFormPreservingSmoothRealChartSourceOverlapCoordinateHomeomorph
-            F hF hdet g h y) := by
-  rw [
-    specialFormPreservingSmoothRealChartSourceOverlapCoordinateDensity_center_change]
-  exact mul_comm _ _
-
 /-- The invariant differential density makes the exact real coordinate
 transition measure preserving. -/
 theorem map_specialFormPreservingSmoothRealChartSourceOverlapCoordinateDensityMeasure
@@ -254,93 +150,32 @@ theorem map_specialFormPreservingSmoothRealChartSourceOverlapCoordinateDensityMe
         F hF hdet g h).withDensity
         (specialFormPreservingSmoothRealChartSourceOverlapCoordinateDensityFromRight
           F hF hdet g h) := by
-  refine map_withDensity_of_density_cocycle
-    (e :=
-      specialFormPreservingSmoothRealChartSourceOverlapCoordinateHomeomorph
-        F hF hdet g h)
-    (μ :=
-      specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageMeasureFromLeft
-        F hF hdet g h)
-    (ν :=
-      specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageMeasureFromRight
-        F hF hdet g h)
-    (J :=
-      specialFormPreservingSmoothRealChartSourceOverlapCoordinateTransitionJacobian
-        F hF hdet g h)
-    (f :=
-      specialFormPreservingSmoothRealChartSourceOverlapCoordinateDensityFromLeft
-        F hF hdet g h)
-    (g :=
-      specialFormPreservingSmoothRealChartSourceOverlapCoordinateDensityFromRight
-        F hF hdet g h) ?_ ?_ ?_ ?_
+  let T := specialFormPreservingSmoothRealChartSourceOverlapCoordinateHomeomorph
+    F hF hdet g h
+  refine map_withDensity_of_ae_density_cocycle T
+    (specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageMeasureFromLeft
+      F hF hdet g h)
+    (specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageMeasureFromRight
+      F hF hdet g h)
+    (specialFormPreservingSmoothRealChartSourceOverlapCoordinateTransitionJacobian
+      F hF hdet g h)
+    (specialFormPreservingSmoothRealChartSourceOverlapCoordinateDensityFromLeft
+      F hF hdet g h)
+    (specialFormPreservingSmoothRealChartSourceOverlapCoordinateDensityFromRight
+      F hF hdet g h) T.continuous.measurable ?_ ?_ ?_ ?_
   · exact
-      measurable_specialFormPreservingSmoothRealChartSourceOverlapCoordinateTransitionJacobian
-        F hF hdet g h
+      (measurable_specialFormPreservingSmoothRealChartSourceOverlapCoordinateTransitionJacobian
+        F hF hdet g h).aemeasurable
   · exact
       measurable_specialFormPreservingSmoothRealChartSourceOverlapCoordinateDensityFromRight
         F hF hdet g h
   · exact
       map_specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageMeasureFromLeft_withJacobian
         F hF hdet g h
-  · intro y
+  · filter_upwards [] with y
     exact
       specialFormPreservingSmoothRealChartSourceOverlapCoordinateDensity_center_change
         F hF hdet g h y
-
-/-- The invariant differential measures induced by two centered real charts
-agree after transport across their exact native overlap transition. -/
-theorem map_specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageDensityMeasure
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Measure.map
-        (specialFormPreservingSmoothRealChartTargetOverlapCoordinateHomeomorph
-          F hF hdet g h)
-        (specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageDensityMeasureFromLeft
-          F hF hdet g h) =
-      specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageDensityMeasureFromRight
-        F hF hdet g h := by
-  refine map_conjugate_homeomorph
-    (E :=
-      specialFormPreservingSmoothRealChartTargetOverlapCoordinateHomeomorph
-        F hF hdet g h)
-    (eL :=
-      specialFormPreservingSmoothRealChartTargetOverlapCoordinateFromLeftHomeomorph
-        F hF hdet g h)
-    (T :=
-      specialFormPreservingSmoothRealChartSourceOverlapCoordinateHomeomorph
-        F hF hdet g h)
-    (eR :=
-      specialFormPreservingSmoothRealChartTargetOverlapCoordinateFromRightHomeomorph
-        F hF hdet g h)
-    (νL :=
-      specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageDensityMeasureFromLeft
-        F hF hdet g h)
-    (μL :=
-      (specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageMeasureFromLeft
-        F hF hdet g h).withDensity
-          (specialFormPreservingSmoothRealChartSourceOverlapCoordinateDensityFromLeft
-            F hF hdet g h))
-    (μR :=
-      (specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageMeasureFromRight
-        F hF hdet g h).withDensity
-          (specialFormPreservingSmoothRealChartSourceOverlapCoordinateDensityFromRight
-            F hF hdet g h))
-    (νR :=
-      specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageDensityMeasureFromRight
-        F hF hdet g h) ?_ ?_ ?_ ?_
-  · intro y
-    exact
-        specialFormPreservingSmoothRealChartTargetOverlapCoordinateHomeomorph_apply
-          F hF hdet g h y
-  · exact
-      map_specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageDensityMeasureFromLeft_eq_coordinateImageMeasure_withDensity
-        F hF hdet g h
-  · exact
-      map_specialFormPreservingSmoothRealChartSourceOverlapCoordinateDensityMeasure
-        F hF hdet g h
-  · exact
-      map_specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageDensityMeasureFromRight_eq_coordinateImageMeasure_withDensity
-        F hF hdet g h
 
 /-- The invariant density measure induced on a common group overlap by the
 chart centered at `g`. -/

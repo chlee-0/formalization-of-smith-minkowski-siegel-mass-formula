@@ -113,11 +113,16 @@ abbrev CS := TensorProduct V.specialOrthogonalCoordinateRing
   V.cliffordSpinCandidateCoordinateRing
 
 local instance : Algebra ℚ V.CS :=
+  -- The explicit proof avoids a slow `SMulCommClass` search; the value is unchanged.
+  haveI : SMulCommClass V.specialOrthogonalCoordinateRing ℚ
+      V.cliffordSpinCandidateCoordinateRing := instSMulCommClass
   Algebra.TensorProduct.leftAlgebra (R := V.specialOrthogonalCoordinateRing)
     (S := ℚ) (A := V.cliffordSpinCandidateCoordinateRing)
     (B := V.cliffordSpinCandidateCoordinateRing)
 
 def csLeftQ : V.cliffordSpinCandidateCoordinateRing →ₐ[ℚ] V.CS :=
+  haveI : SMulCommClass V.specialOrthogonalCoordinateRing ℚ
+      V.cliffordSpinCandidateCoordinateRing := instSMulCommClass
   (Algebra.TensorProduct.includeLeft
     (R := V.specialOrthogonalCoordinateRing) (S := ℚ)
     (A := V.cliffordSpinCandidateCoordinateRing)

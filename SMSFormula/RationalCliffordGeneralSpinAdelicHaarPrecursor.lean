@@ -101,12 +101,6 @@ noncomputable instance
   unfold fullAdelicCliffordGeneralSpinReferenceHaarMeasure Measure.haar
   infer_instance
 
-/-- The reference Haar measure is regular. -/
-theorem fullAdelicCliffordGeneralSpinReferenceHaarMeasure_regular :
-    V.fullAdelicCliffordGeneralSpinReferenceHaarMeasure.Regular := by
-  unfold fullAdelicCliffordGeneralSpinReferenceHaarMeasure Measure.haar
-  infer_instance
-
 /-! ## Quotient measures from a fundamental domain -/
 
 /-- Push the reference Haar restricted to a proposed fundamental domain to

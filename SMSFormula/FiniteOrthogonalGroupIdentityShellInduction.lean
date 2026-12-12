@@ -66,22 +66,6 @@ theorem evenIdentityNonsplitShellCardinality_succ_of_split_of_neg_one_nonsquare
   simpa only [EvenIdentityNonsplitShellCardinality,
     show 2 * (m + 1) + 2 = 2 * ((m + 1) + 1) by omega] using hid
 
-/-- For identity forms, the nonsplit state remains nonsplit after two
-dimensions when `-1` is square. -/
-theorem evenIdentityNonsplitShellCardinality_succ_of_neg_one_square
-    {K : Type*} [Field K] [Fintype K]
-    (hchar : ringChar K ≠ 2) (hq : 2 ≤ Nat.card K)
-    (m : ℕ) (h : EvenIdentityNonsplitShellCardinality K m)
-    (t : K) (ht : t ^ 2 = -1) :
-    EvenIdentityNonsplitShellCardinality K (m + 1) := by
-  have hblocks :=
-    zeroNonzeroShellCardinality_twoStep_of_evenIdentityNonsplit_of_neg_one_square
-      hchar (1 : Matrix (Fin (2 * (m + 1))) (Fin (2 * (m + 1))) K)
-      m hq h t ht
-  have hid := zeroNonzeroShellCardinality_identity_of_twoBlocks hblocks
-  simpa only [EvenIdentityNonsplitShellCardinality,
-    show 2 * (m + 1) + 2 = 2 * ((m + 1) + 1) by omega] using hid
-
 /-- For identity forms, the nonsplit state becomes split after two dimensions
 when `-1` is nonsquare. -/
 theorem evenIdentitySplitShellCardinality_succ_of_nonsplit_of_neg_one_nonsquare

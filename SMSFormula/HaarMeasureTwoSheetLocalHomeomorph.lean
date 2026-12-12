@@ -207,27 +207,8 @@ theorem isInvInvariant_of_isMulRightInvariant
     [LocallyCompactSpace G] [SecondCountableTopology G]
     [MeasurableSpace G] [BorelSpace G]
     (μ : Measure G) [IsHaarMeasure μ] [IsMulRightInvariant μ] :
-    IsInvInvariant μ := by
-  constructor
-  let c : ℝ≥0∞ := haarScalarFactor μ.inv μ
-  have hc : μ.inv = c • μ := isMulLeftInvariant_eq_smul μ.inv μ
-  have hdouble : map Inv.inv (map Inv.inv μ) = c ^ 2 • μ := by
-    rw [← inv_def μ, hc, Measure.map_smul, ← inv_def μ, hc,
-      smul_smul, pow_two]
-  have mueq : μ = c ^ 2 • μ := by
-    rw [map_map continuous_inv.measurable continuous_inv.measurable] at hdouble
-    simpa only [inv_involutive, Function.Involutive.comp_self,
-      Measure.map_id] using hdouble
-  have K : PositiveCompacts G := Classical.arbitrary _
-  have hc_sq : c ^ 2 = 1 ^ 2 := by
-    apply (ENNReal.mul_left_inj
-      (measure_pos_of_nonempty_interior μ K.interior_nonempty).ne'
-      K.isCompact.measure_lt_top.ne).1
-    conv_rhs => rw [mueq]
-    simp
-  have hc_one : c = 1 :=
-    (ENNReal.pow_right_strictMono two_ne_zero).injective hc_sq
-  rw [hc, hc_one, one_smul]
+    IsInvInvariant μ :=
+  isInvInvariant_of_isMulRightInvariant_of_regular μ
 
 /-- Inversion invariance descends from a Haar pushforward through a group
 homomorphism. Injectivity of the homomorphism is not required. -/

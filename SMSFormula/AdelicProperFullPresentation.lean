@@ -184,15 +184,12 @@ private lemma exists_pos_quadratic_lower_bound
             Continuous.matrix_mulVec continuous_const continuous_id'
         · exact ⟨_, ⟨fun i => if i = ⟨0, Nat.pos_of_ne_zero hn⟩ then 1 else 0,
             by norm_num, rfl⟩⟩
-      obtain ⟨c, hc₁, hc₂⟩ := h_least
-      use c
-      have hpos := hA.2
-      simp_all +decide [Finsupp.sum_fintype, dotProduct, Matrix.mulVec]
-      obtain ⟨x, hx₁, hx₂⟩ := hc₁
-      specialize hpos (show Finsupp.equivFunOnFinite.symm x ≠ 0 from by
-        intro h
-        simp_all +decide [Finsupp.ext_iff])
-      simp_all +decide [mul_assoc, Finset.mul_sum _ _ _]
+      obtain ⟨c, ⟨x, hx, rfl⟩, hc₂⟩ := h_least
+      have hx0 : x ≠ 0 := by
+        rintro rfl
+        simp at hx
+      refine ⟨x ⬝ᵥ A.mulVec x, ?_, fun v hv => hc₂ _ ⟨v, hv, rfl⟩⟩
+      simpa using hA.dotProduct_mulVec_pos hx0
     obtain ⟨c, hc₀, hc⟩ := h_cont_pos_def
     use c
     refine ⟨hc₀, fun v => ?_⟩
@@ -1098,21 +1095,6 @@ noncomputable def concreteFullAdelicSpecialOrthogonalReferenceHaarMeasure
   Measure.map
     L.fullAdelicSpecialOrthogonalGroupRealFiniteContinuousEquiv.symm
     L.concreteRealFiniteSpecialOrthogonalReferenceHaarMeasure
-
-/-- The real/finite splitting pushes the full reference measure back to the
-product of the two normalized factor measures. -/
-theorem concreteFullAdelicSpecialOrthogonalReferenceHaarMeasure_map_eq
-    (L : PositiveDefiniteIntegralLattice n) :
-    Measure.map L.fullAdelicSpecialOrthogonalGroupRealFiniteContinuousEquiv
-        L.concreteFullAdelicSpecialOrthogonalReferenceHaarMeasure =
-      L.concreteRealFiniteSpecialOrthogonalReferenceHaarMeasure := by
-  rw [concreteFullAdelicSpecialOrthogonalReferenceHaarMeasure,
-    Measure.map_map]
-  · simp
-  · exact L.fullAdelicSpecialOrthogonalGroupRealFiniteContinuousEquiv
-      |>.continuous.measurable
-  · exact L.fullAdelicSpecialOrthogonalGroupRealFiniteContinuousEquiv.symm
-      |>.continuous.measurable
 
 instance concreteFullAdelicSpecialOrthogonalReferenceHaarMeasure_isSigmaFinite
     (L : PositiveDefiniteIntegralLattice n) :

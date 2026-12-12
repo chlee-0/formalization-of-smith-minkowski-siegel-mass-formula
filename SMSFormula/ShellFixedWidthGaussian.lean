@@ -139,11 +139,6 @@ noncomputable def fixedWidthSpan (Q : QuadraticForm ℝ E) (hQ : Continuous Q) (
         rw [smul_mul_assoc]
         exact Submodule.smul_mem _ _ h)
 
-theorem fixedWidthSpan_coe (Q : QuadraticForm ℝ E) (hQ : Continuous Q) (b : ℝ) (i : C(X, E))
-    {a : ℝ} (hshell : ∀ x : X, Q (i x) = a) :
-    (fixedWidthSpan Q hQ b i hshell : Set C(X, ℝ)) =
-      (Submodule.span ℝ (fixedWidthFamily Q hQ b i) : Set C(X, ℝ)) := rfl
-
 /-- The fixed-width span separates points, the centre placed at one of the two. -/
 theorem separatesPoints_fixedWidthSpan (Q : QuadraticForm ℝ E) (hQ : Continuous Q)
     (hpos : Q.PosDef) {b : ℝ} (hb : 0 < b) {i : C(X, E)} (hi : Function.Injective i) {a : ℝ}

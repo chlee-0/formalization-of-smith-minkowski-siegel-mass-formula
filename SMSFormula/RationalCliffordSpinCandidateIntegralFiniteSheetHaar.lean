@@ -306,8 +306,9 @@ theorem padicCliffordSpinCandidateIntegralIdentityChart_source_mass_eq_imageTarg
         S v (V.padicCliffordSpinCandidateIntegralIdentityChart S v).source =
       V.heightOnePadicCliffordSpinCandidateIntegralImageMeasure S v
         (V.heightOnePadicCliffordSpinCandidateIntegralImageIdentityTargetPatch S v) := by
-  rw [V.padicCliffordSpinCandidateIntegralIdentityChart_source_mass_eq_ambient_target_mass S v,
-    V.heightOnePadicCliffordSpinCandidateIntegralImageIdentityTargetPatch_mass_eq_ambient_target_mass S v]
+  exact (V.padicCliffordSpinCandidateIntegralIdentityChart_source_mass_eq_ambient_target_mass S v).trans
+    (V.heightOnePadicCliffordSpinCandidateIntegralImageIdentityTargetPatch_mass_eq_ambient_target_mass
+      S v).symm
 
 theorem isOpen_heightOnePadicCliffordSpinCandidateIntegralImageIdentityTargetPatch
     (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
@@ -638,8 +639,11 @@ theorem map_finiteAdelicCliffordSpinCandidateAdmissibleIntegralLocalFactorMeasur
           S v) =
       (2 : NNReal) •
         V.heightOnePadicCliffordSpinCandidateIntegralImageMeasure S v := by
-  rw [V.map_finiteAdelicCliffordSpinCandidateAdmissibleIntegralLocalFactorMeasure_eq_haarScalar_smul_imageMeasure
-    S v, V.heightOnePadicCliffordSpinCandidateIntegralPointMapHaarScalar_eq_two S v]
+  exact
+    (V.map_finiteAdelicCliffordSpinCandidateAdmissibleIntegralLocalFactorMeasure_eq_haarScalar_smul_imageMeasure
+      S v).trans
+      (congrArg (fun c : NNReal => c • V.heightOnePadicCliffordSpinCandidateIntegralImageMeasure S v)
+        (V.heightOnePadicCliffordSpinCandidateIntegralPointMapHaarScalar_eq_two S v))
 
 /-- Combining the genuine two-sheet Haar scalar with the finite-index image
 comparison gives the exact division-free local volume identity. Computing

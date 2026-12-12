@@ -302,25 +302,11 @@ theorem tsum_polarArchimedeanBruhatFactor_add_mul_int (L : PositiveDefiniteInteg
 
 /-! ## The dual Bruhat family on `ℚ` -/
 
-private theorem rationalAdele_algebraMap_fst_dualPoisson (q : ℚ) :
-    (algebraMap ℚ RationalAdele q).1 = algebraMap ℚ RationalInfiniteAdele q :=
-  DFunLike.congr_fun
-    (RingHom.ext_rat
-      ((RingHom.fst RationalInfiniteAdele RationalFiniteAdele).comp (algebraMap ℚ RationalAdele))
-      (algebraMap ℚ RationalInfiniteAdele)) q
-
-private theorem rationalAdele_algebraMap_snd_dualPoisson (q : ℚ) :
-    (algebraMap ℚ RationalAdele q).2 = algebraMap ℚ RationalFiniteAdele q :=
-  DFunLike.congr_fun
-    (RingHom.ext_rat
-      ((RingHom.snd RationalInfiniteAdele RationalFiniteAdele).comp (algebraMap ℚ RationalAdele))
-      (algebraMap ℚ RationalFiniteAdele)) q
-
 theorem rationalAdeleRealScalar_algebraMap_rat (q : ℚ) :
     RationalQuadraticSpaceMatrix.rationalAdeleRealScalar (algebraMap ℚ RationalAdele q) =
       (q : ℝ) := by
   rw [RationalQuadraticSpaceMatrix.rationalAdeleRealScalar,
-    rationalAdele_algebraMap_fst_dualPoisson, rationalInfiniteAdeleContinuousAddEquivReal_algebraMap]
+    rationalAdele_algebraMap_fst, rationalInfiniteAdeleContinuousAddEquivReal_algebraMap]
   simp
 
 /-- The dual Bruhat family factors as archimedean factor times dual finite Gauss integral. -/
@@ -334,7 +320,7 @@ theorem rationalAdeleRankOneBruhatCoefficient_polarGaussianDual_eq_archimedean_m
     RationalQuadraticSpaceMatrix.rationalAdeleRankOneAdelicBruhatCoefficient_polarGaussianDual_eq_real_mul_finiteAt
       L (by simpa using hc),
     RationalQuadraticSpaceMatrix.polarRealGaussianFourierProduct_zero,
-    rationalAdeleRealScalar_algebraMap_rat, rationalAdele_algebraMap_snd_dualPoisson]
+    rationalAdeleRealScalar_algebraMap_rat, rationalAdele_algebraMap_snd]
   rfl
 
 /-- The Weyl transform of the standard test at scale `c⁻¹` is a nonzero multiple of the dual test

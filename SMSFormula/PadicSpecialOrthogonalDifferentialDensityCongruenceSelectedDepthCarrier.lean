@@ -205,6 +205,112 @@ namespace Matrix
 
 variable {n : ℕ}
 
+/-- Scalar extension commutes with the integral forward Cayley formula once
+the integral denominator is a matrix unit. -/
+theorem map_cayleyRingForwardMatrix_padicInt
+    {p : ℕ} [Fact (Nat.Prime p)]
+    (X : Matrix (Fin n) (Fin n) ℤ_[p])
+    (hX : X ∈ cayleyRingSource) :
+    (cayleyRingForwardMatrix X).map PadicInt.Coe.ringHom =
+      cayleyRingForwardMatrix (X.map PadicInt.Coe.ringHom) := by
+  let A : Matrix (Fin n) (Fin n) ℤ_[p] := 1 - X
+  have hA : IsUnit A := hX
+  have hAinvmap := Matrix.map_nonsing_inv_of_isUnit PadicInt.Coe.ringHom A hA
+  change
+    ((1 + X) * A⁻¹).map PadicInt.Coe.ringHom =
+      (1 + X.map PadicInt.Coe.ringHom) *
+        (1 - X.map PadicInt.Coe.ringHom)⁻¹
+  rw [Matrix.map_mul, hAinvmap]
+  congr 1
+  · rw [Matrix.map_add _ (fun a b ↦
+      map_add PadicInt.Coe.ringHom a b),
+      Matrix.map_one PadicInt.Coe.ringHom
+        (map_zero PadicInt.Coe.ringHom) (map_one PadicInt.Coe.ringHom)]
+  · congr 1
+    rw [show A = 1 - X from rfl,
+      Matrix.map_sub _ (fun a b ↦
+        map_sub PadicInt.Coe.ringHom a b),
+      Matrix.map_one PadicInt.Coe.ringHom
+        (map_zero PadicInt.Coe.ringHom) (map_one PadicInt.Coe.ringHom)]
+
+/-- Package an integral forward Cayley matrix as a matrix unit when its
+denominator is already known to be a unit and its numerator and denominator
+determinants agree.  The unit has the same given finite reduction. -/
+theorem exists_padicInt_cayley_GL_of_source_and_reduction
+    {p k : ℕ} [Fact (Nat.Prime p)]
+    (X : Matrix (Fin n) (Fin n) ℤ_[p])
+    (hX : X ∈ cayleyRingSource)
+    (hdet : (1 + X).det = (1 - X).det)
+    (hreduce : ∀ i j,
+      PadicInt.toZModPow k (cayleyRingForwardMatrix X i j) =
+        (1 : Matrix (Fin n) (Fin n) (ZMod (p ^ k))) i j) :
+    ∃ U : GL (Fin n) ℤ_[p],
+      U.1 = cayleyRingForwardMatrix X ∧
+      (∀ i j,
+        PadicInt.toZModPow k (U.1 i j) =
+          (1 : Matrix (Fin n) (Fin n) (ZMod (p ^ k))) i j) ∧
+      (Matrix.GeneralLinearGroup.map PadicInt.Coe.ringHom U).1 =
+        cayleyRingForwardMatrix (X.map PadicInt.Coe.ringHom) := by
+  let A : Matrix (Fin n) (Fin n) ℤ_[p] := 1 - X
+  have hA : IsUnit A := hX
+  have hAdet : IsUnit A.det := (Matrix.isUnit_iff_isUnit_det A).mp hA
+  let C : Matrix (Fin n) (Fin n) ℤ_[p] := cayleyRingForwardMatrix X
+  have hCdet : C.det = 1 := by
+    change ((1 + X) * A⁻¹).det = 1
+    rw [Matrix.det_mul, hdet, mul_comm]
+    exact Matrix.det_nonsing_inv_mul_det A hAdet
+  have hCunit : IsUnit C := by
+    apply (Matrix.isUnit_iff_isUnit_det _).mpr
+    rw [hCdet]
+    exact isUnit_one
+  let U : GL (Fin n) ℤ_[p] := hCunit.unit
+  have hU : U.1 = C := hCunit.unit_spec
+  refine ⟨U, hU, ?_, ?_⟩
+  · intro i j
+    rw [hU]
+    exact hreduce i j
+  · change U.1.map PadicInt.Coe.ringHom =
+      cayleyRingForwardMatrix (X.map PadicInt.Coe.ringHom)
+    rw [hU]
+    exact map_cayleyRingForwardMatrix_padicInt X hX
+
+private theorem padicInt_cayleyRingForwardMatrix_toZModPow_eq_one
+    {p k : ℕ} [Fact (Nat.Prime p)] (X : Matrix (Fin n) (Fin n) ℤ_[p])
+    (hsource : X ∈ cayleyRingSource)
+    (hX : ∀ i j, X i j ∈ (Ideal.span {(p : ℤ_[p]) ^ k} : Ideal ℤ_[p])) :
+    ∀ i j, PadicInt.toZModPow k (cayleyRingForwardMatrix X i j) =
+      (1 : Matrix (Fin n) (Fin n) (ZMod (p ^ k))) i j := by
+  have htwoX : ∀ i j,
+      (cayleyRingTwoMatrix (ι := Fin n) (R := ℤ_[p]) * X) i j ∈
+        (Ideal.span {(p : ℤ_[p]) ^ k} : Ideal ℤ_[p]) := by
+    intro i j
+    rw [Matrix.mul_apply]
+    apply Ideal.sum_mem
+    intro a _
+    exact Ideal.mul_mem_left _ _ (hX a j)
+  have hD : ∀ i j,
+      (cayleyRingForwardMatrix X - 1) i j ∈
+        (Ideal.span {(p : ℤ_[p]) ^ k} : Ideal ℤ_[p]) := by
+    intro i j
+    rw [cayleyRingForwardMatrix_sub_one X hsource, Matrix.mul_apply]
+    apply Ideal.sum_mem
+    intro a _
+    exact Ideal.mul_mem_right _ _ (htwoX i a)
+  intro i j
+  have hker := hD i j
+  rw [← PadicInt.ker_toZModPow k, RingHom.mem_ker] at hker
+  change
+    PadicInt.toZModPow k
+      (cayleyRingForwardMatrix X i j - (1 : Matrix (Fin n) (Fin n) ℤ_[p]) i j) = 0 at hker
+  rw [map_sub] at hker
+  have hone :
+      PadicInt.toZModPow k
+          ((1 : Matrix (Fin n) (Fin n) ℤ_[p]) i j) =
+        (1 : Matrix (Fin n) (Fin n) (ZMod (p ^ k))) i j := by
+    by_cases hij : i = j <;> simp [Matrix.one_apply, hij]
+  rw [hone] at hker
+  exact sub_eq_zero.mp hker
+
 /-- An integral Cayley transform is an integral matrix unit congruent to one
 as soon as the numerator and denominator determinants agree.  This version
 does not require the integral form matrix to be a unit. -/
@@ -221,90 +327,10 @@ theorem exists_padicInt_cayley_GL_toZModPow_eq_one_of_det_one_add_eq_det_one_sub
           (1 : Matrix (Fin n) (Fin n) (ZMod (p ^ k))) i j) ∧
       (Matrix.GeneralLinearGroup.map PadicInt.Coe.ringHom U).1 =
         cayleyRingForwardMatrix (X.map PadicInt.Coe.ringHom) := by
-  let A : Matrix (Fin n) (Fin n) ℤ_[p] := 1 - X
-  have hA : IsUnit A :=
+  have hA : X ∈ cayleyRingSource :=
     padicIntMatrix_one_sub_isUnit_of_mem_span_pow hk X hX
-  have hAdet : IsUnit A.det := (Matrix.isUnit_iff_isUnit_det A).mp hA
-  let C : Matrix (Fin n) (Fin n) ℤ_[p] := cayleyRingForwardMatrix X
-  have hCdet : C.det = 1 := by
-    change ((1 + X) * A⁻¹).det = 1
-    rw [Matrix.det_mul, hdet, mul_comm]
-    exact Matrix.det_nonsing_inv_mul_det A hAdet
-  have hCunit : IsUnit C := by
-    apply (Matrix.isUnit_iff_isUnit_det _).mpr
-    rw [hCdet]
-    exact isUnit_one
-  let U : GL (Fin n) ℤ_[p] := hCunit.unit
-  have hU : U.1 = C := hCunit.unit_spec
-  have htwoX : ∀ i j,
-      (cayleyRingTwoMatrix (ι := Fin n) (R := ℤ_[p]) * X) i j ∈
-        (Ideal.span {(p : ℤ_[p]) ^ k} : Ideal ℤ_[p]) := by
-    intro i j
-    rw [Matrix.mul_apply]
-    apply Ideal.sum_mem
-    intro a _
-    exact Ideal.mul_mem_left _ _ (hX a j)
-  have hD : ∀ i j,
-      (C - 1) i j ∈
-        (Ideal.span {(p : ℤ_[p]) ^ k} : Ideal ℤ_[p]) := by
-    intro i j
-    rw [show C = cayleyRingForwardMatrix X from rfl,
-      cayleyRingForwardMatrix_sub_one X hA, Matrix.mul_apply]
-    apply Ideal.sum_mem
-    intro a _
-    exact Ideal.mul_mem_right _ _ (htwoX i a)
-  have hreduce : ∀ i j,
-      PadicInt.toZModPow k (U.1 i j) =
-        (1 : Matrix (Fin n) (Fin n) (ZMod (p ^ k))) i j := by
-    intro i j
-    have hker := hD i j
-    rw [← PadicInt.ker_toZModPow k, RingHom.mem_ker] at hker
-    change
-      PadicInt.toZModPow k
-        (C i j - (1 : Matrix (Fin n) (Fin n) ℤ_[p]) i j) = 0 at hker
-    rw [map_sub] at hker
-    have hone :
-        PadicInt.toZModPow k
-            ((1 : Matrix (Fin n) (Fin n) ℤ_[p]) i j) =
-          (1 : Matrix (Fin n) (Fin n) (ZMod (p ^ k))) i j := by
-      by_cases hij : i = j <;> simp [Matrix.one_apply, hij]
-    rw [hone] at hker
-    rw [hU]
-    exact sub_eq_zero.mp hker
-  have hAinvmap :
-      A⁻¹.map PadicInt.Coe.ringHom =
-        (A.map PadicInt.Coe.ringHom)⁻¹ := by
-    rw [show A⁻¹ = (hA.unit⁻¹).1 by
-      rw [Matrix.coe_units_inv, hA.unit_spec]]
-    change
-      (Matrix.GeneralLinearGroup.map
-          PadicInt.Coe.ringHom hA.unit⁻¹).1 =
-        (A.map PadicInt.Coe.ringHom)⁻¹
-    rw [map_inv, Matrix.coe_units_inv]
-    congr 1
-  have hmap :
-      (Matrix.GeneralLinearGroup.map PadicInt.Coe.ringHom U).1 =
-        cayleyRingForwardMatrix (X.map PadicInt.Coe.ringHom) := by
-    change U.1.map PadicInt.Coe.ringHom =
-      cayleyRingForwardMatrix (X.map PadicInt.Coe.ringHom)
-    rw [hU]
-    change
-      ((1 + X) * A⁻¹).map PadicInt.Coe.ringHom =
-        (1 + X.map PadicInt.Coe.ringHom) *
-          (1 - X.map PadicInt.Coe.ringHom)⁻¹
-    rw [Matrix.map_mul, hAinvmap]
-    congr 1
-    · rw [Matrix.map_add _ (fun a b ↦
-        map_add PadicInt.Coe.ringHom a b),
-        Matrix.map_one PadicInt.Coe.ringHom
-          (map_zero PadicInt.Coe.ringHom) (map_one PadicInt.Coe.ringHom)]
-    · congr 1
-      rw [show A = 1 - X from rfl,
-        Matrix.map_sub _ (fun a b ↦
-          map_sub PadicInt.Coe.ringHom a b),
-        Matrix.map_one PadicInt.Coe.ringHom
-          (map_zero PadicInt.Coe.ringHom) (map_one PadicInt.Coe.ringHom)]
-  exact ⟨U, hU, hreduce, hmap⟩
+  exact exists_padicInt_cayley_GL_of_source_and_reduction
+    X hA hdet (padicInt_cayleyRingForwardMatrix_toZModPow_eq_one X hA hX)
 
 end Matrix
 
@@ -312,10 +338,11 @@ namespace PositiveDefiniteIntegralLattice
 
 variable {n : ℕ}
 
-/-- An integral skew-adjoint lift divisible by the selected prime power maps
-under the integral Cayley transform into the selected density kernel. -/
+/-- A skew-adjoint integral coordinate belongs to the selected density source
+whenever its integral forward Cayley transform has the selected principal
+reduction. The integral Cayley denominator is a unit. -/
 theorem
-    mem_localPadicSpecialOrthogonalDifferentialDensityCongruenceSourceAmbientSet_of_integral_skewAdjoint_lift_mem_span_pow
+    mem_localPadicSpecialOrthogonalDifferentialDensityCongruenceSourceAmbientSet_of_integral_forwardCayley_reduction
     (L : PositiveDefiniteIntegralLattice n) (p : ℕ) [Fact (Nat.Prime p)]
     (X :
       (skewAdjointMatricesLieSubalgebra
@@ -324,22 +351,25 @@ theorem
       (skewAdjointMatricesLieSubalgebra
         (L.pairingMatrix_padic p)).toSubmodule)
     (hXzmap :
-      (Xz : Matrix (Fin n) (Fin n) ℤ_[p]).map
-          PadicInt.Coe.ringHom =
+      (Xz : Matrix (Fin n) (Fin n) ℤ_[p]).map PadicInt.Coe.ringHom =
         (X : Matrix (Fin n) (Fin n) ℚ_[p]))
-    (hXzmem : ∀ i j,
-      (Xz : Matrix (Fin n) (Fin n) ℤ_[p]) i j ∈
-        (Ideal.span
-          {(p : ℤ_[p]) ^
-            L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p} :
-          Ideal ℤ_[p])) :
+    (hXzsource :
+      (Xz : Matrix (Fin n) (Fin n) ℤ_[p]) ∈ Matrix.cayleyRingSource)
+    (hreduce : ∀ i j,
+      PadicInt.toZModPow
+          (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p)
+          (cayleyRingForwardMatrix
+            (Xz : Matrix (Fin n) (Fin n) ℤ_[p]) i j) =
+        (1 : Matrix (Fin n) (Fin n)
+          (ZMod
+            (p ^
+              L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth
+                p))) i j) :
     X ∈
       L.localPadicSpecialOrthogonalDifferentialDensityCongruenceSourceAmbientSet
         p := by
   let k :=
     L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p
-  have hk : 1 ≤ k := le_trans (by norm_num)
-    (L.two_le_localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p)
   have hdet :
       (1 + (Xz : Matrix (Fin n) (Fin n) ℤ_[p])).det =
         (1 - (Xz : Matrix (Fin n) (Fin n) ℤ_[p])).det := by
@@ -377,15 +407,11 @@ theorem
       _ = ((1 - (Xz : Matrix (Fin n) (Fin n) ℤ_[p])).det : ℚ_[p]) :=
         (PadicInt.Coe.ringHom.map_det _).symm
   obtain ⟨U, hU, hUreduce, hUmap⟩ :=
-    exists_padicInt_cayley_GL_toZModPow_eq_one_of_det_one_add_eq_det_one_sub
-      hk (Xz : Matrix (Fin n) (Fin n) ℤ_[p]) hXzmem hdet
+    Matrix.exists_padicInt_cayley_GL_of_source_and_reduction
+      (Xz : Matrix (Fin n) (Fin n) ℤ_[p]) hXzsource hdet hreduce
   have hdenom :
       IsUnit (1 - (X : Matrix (Fin n) (Fin n) ℚ_[p])) := by
-    have hz :
-        IsUnit (1 - (Xz : Matrix (Fin n) (Fin n) ℤ_[p])) :=
-      padicIntMatrix_one_sub_isUnit_of_mem_span_pow
-        hk (Xz : Matrix (Fin n) (Fin n) ℤ_[p]) hXzmem
-    have hmap := hz.map (RingHom.mapMatrix PadicInt.Coe.ringHom)
+    have hmap := hXzsource.map (RingHom.mapMatrix PadicInt.Coe.ringHom)
     change IsUnit
       ((1 - (Xz : Matrix (Fin n) (Fin n) ℤ_[p])).map
         PadicInt.Coe.ringHom) at hmap
@@ -394,8 +420,7 @@ theorem
       Matrix.map_one PadicInt.Coe.ringHom
         (map_zero PadicInt.Coe.ringHom) (map_one PadicInt.Coe.ringHom),
       hXzmap] using hmap
-  let xSource :
-      Matrix.skewAdjointPadicCayleySource L.rationalFormMatrix p :=
+  let xSource : Matrix.skewAdjointPadicCayleySource L.rationalFormMatrix p :=
     ⟨X, hdenom⟩
   let t :
       padicCayleySpecialOrthogonalTranslatedTarget
@@ -480,6 +505,39 @@ theorem
         xSource).1 ∈
       L.localPadicSpecialOrthogonalDifferentialDensityCongruenceAmbientSet p
   exact ⟨gd, hgkernel, rfl⟩
+
+/-- An integral skew-adjoint lift divisible by the selected prime power maps
+under the integral Cayley transform into the selected density kernel. -/
+theorem
+    mem_localPadicSpecialOrthogonalDifferentialDensityCongruenceSourceAmbientSet_of_integral_skewAdjoint_lift_mem_span_pow
+    (L : PositiveDefiniteIntegralLattice n) (p : ℕ) [Fact (Nat.Prime p)]
+    (X :
+      (skewAdjointMatricesLieSubalgebra
+        (L.rationalFormMatrix.map (algebraMap ℚ ℚ_[p]))).toSubmodule)
+    (Xz :
+      (skewAdjointMatricesLieSubalgebra
+        (L.pairingMatrix_padic p)).toSubmodule)
+    (hXzmap :
+      (Xz : Matrix (Fin n) (Fin n) ℤ_[p]).map
+          PadicInt.Coe.ringHom =
+        (X : Matrix (Fin n) (Fin n) ℚ_[p]))
+    (hXzmem : ∀ i j,
+      (Xz : Matrix (Fin n) (Fin n) ℤ_[p]) i j ∈
+        (Ideal.span
+          {(p : ℤ_[p]) ^
+            L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p} :
+          Ideal ℤ_[p])) :
+    X ∈
+      L.localPadicSpecialOrthogonalDifferentialDensityCongruenceSourceAmbientSet
+        p := by
+  let k :=
+    L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p
+  have hk : 1 ≤ k := le_trans (by norm_num)
+    (L.two_le_localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p)
+  have hsource : (Xz : Matrix (Fin n) (Fin n) ℤ_[p]) ∈ cayleyRingSource :=
+    padicIntMatrix_one_sub_isUnit_of_mem_span_pow hk _ hXzmem
+  exact L.mem_localPadicSpecialOrthogonalDifferentialDensityCongruenceSourceAmbientSet_of_integral_forwardCayley_reduction
+    p X Xz hXzmap hsource (Matrix.padicInt_cayleyRingForwardMatrix_toZModPow_eq_one _ hsource hXzmem)
 
 /-- The selected principal density kernel contains the explicit
 form-elementary ball obtained by adding the determinant valuation to the

@@ -78,6 +78,14 @@ example : invariantHopfInvariantTripleAlgebra V =
     Algebra.TensorProduct.leftAlgebra (R := ℚ) (S := ℚ)
       (A := V.C) (B := V.CC) := rfl
 
+/- Below this point, `Module ℚ ↥V.C` searches return `Algebra.toModule` after slow failed
+`LieAlgebra.toModule` and `NormedSpace.toModule` branches. Trying `Algebra.toModule` first skips
+them. The second line keeps the instances that the searches already return on tensor products,
+polynomial rings and `ℚ`, so every constant of this module keeps its elaborated type and value.
+The abbreviations and local instances above are elaborated without these priorities. -/
+attribute [local instance 2000] Algebra.toModule
+attribute [local instance 3000] TensorProduct.instModule AddMonoidAlgebra.module Semiring.toModule
+
 /-- Fixed-ring inclusion is the subtype coercion on elements. -/
 @[simp] theorem negOneInvariantInclusionAlgHom_apply (c : V.C) :
     V.negOneInvariantInclusionAlgHom c = c.1 := rfl

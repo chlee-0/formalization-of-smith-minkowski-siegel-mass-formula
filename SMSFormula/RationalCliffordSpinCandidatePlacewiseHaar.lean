@@ -137,18 +137,6 @@ theorem map_ambientSourceMeasure_mulLeft
 
 /-! ## Global invariance of the glued measure -/
 
-private theorem measure_eq_sum_restrict_coverPiece
-    (e : OpenPartialHomeomorph G H) (hone : (1 : G) ∈ e.source)
-    (ν : Measure G) :
-    ν = Measure.sum (fun k ↦ ν.restrict (coverPiece e k)) := by
-  calc
-    ν = ν.restrict Set.univ := Measure.restrict_univ.symm
-    _ = ν.restrict (⋃ k, coverPiece e k) := by
-      rw [iUnion_coverPiece e hone]
-    _ = Measure.sum (fun k ↦ ν.restrict (coverPiece e k)) :=
-      Measure.restrict_iUnion (pairwiseDisjoint_coverPiece e)
-        (measurableSet_coverPiece e)
-
 /-- Measures agreeing after restriction to every translated source are equal
 globally. -/
 theorem measure_eq_of_restrict_source_eq

@@ -1,3 +1,4 @@
+import SMSFormula.InfinitePiSubtypeProdPartition
 import SMSFormula.HaarMeasureUnimodularInversion
 import SMSFormula.MeasureInversionTransport
 import SMSFormula.PadicCayleySpecialOrthogonalDifferentialUnimodular
@@ -237,21 +238,11 @@ instance
       V v.1
   constructor
   unfold finiteAdelicSpecialOrthogonalNormalizedIntegralTailMeasure
-  change
-    Measure.map (fun x v ↦ (x v)⁻¹)
-        (Measure.infinitePi fun v : {v // v ∉ S} ↦
-          V.heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure v.1) =
-      Measure.infinitePi fun v : {v // v ∉ S} ↦
-        V.heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure v.1
-  rw [Measure.infinitePi_map_pi
-    (μ := fun v : {v // v ∉ S} ↦
-      V.heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure v.1)
-    (f := fun _ x ↦ x⁻¹)
-    (fun _ ↦ measurable_inv)]
-  congr 1
-  funext v
-  exact Measure.map_inv_eq_self
-    (V.heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure v.1)
+  exact Measure.infinitePi_map_pi_eq
+    (fun v : {v // v ∉ S} ↦
+      V.heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure v.1) _
+    (f := fun _ x ↦ x⁻¹) (fun _ ↦ measurable_inv)
+    (fun _ ↦ Measure.map_inv_eq_self _)
 
 /-- The exceptional finite product is inversion invariant. -/
 instance finiteAdelicSpecialOrthogonalExceptionalProductMeasure_isInvInvariant

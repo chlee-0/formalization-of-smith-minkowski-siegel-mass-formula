@@ -99,61 +99,6 @@ local instance retainedCylinderOrderIntegralSOTailBorelSpace
       (L.rationalQuadraticSpaceMatrix.FiniteAdelicSpecialOrthogonalIntegralTail S) :=
   Pi.borelSpace
 
-private theorem retainedCylinderOrder_parallelComp_bind_prod
-    {A B C D : Type*}
-    [MeasurableSpace A] [MeasurableSpace B] [MeasurableSpace C] [MeasurableSpace D]
-    (κ : ProbabilityTheory.Kernel A C) (η : ProbabilityTheory.Kernel B D)
-    [ProbabilityTheory.IsSFiniteKernel κ] [ProbabilityTheory.IsSFiniteKernel η]
-    (μ : Measure A) (ν : Measure B) [SFinite μ] [SFinite ν] :
-    (κ ∥ₖ η) ∘ₘ (μ.prod ν) = (κ ∘ₘ μ).prod (η ∘ₘ ν) := by
-  let kμ := ProbabilityTheory.Kernel.const Unit μ
-  let kν := ProbabilityTheory.Kernel.const Unit ν
-  have h := ProbabilityTheory.Kernel.parallelComp_comp_prod
-    (κ := kμ) (κ' := kν) (η := κ) (η' := η)
-  have h' := congrArg (fun k => k ()) h
-  simpa only [ProbabilityTheory.Kernel.comp_apply,
-    ProbabilityTheory.Kernel.prod_apply,
-    ProbabilityTheory.Kernel.const_apply] using h'
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem retainedCylinderOrder_realPairKernel_comp_spinMeasure
-    (L : PositiveDefiniteIntegralLattice (r + 2)) :
-    L.cliffordGeneralSpinHorizontalRealDifferentialPairKernel ∘ₘ
-        L.rationalQuadraticSpaceMatrix.realCliffordSpinCandidateIdentityChartSourceMeasure =
-      RationalQuadraticSpaceMatrix.realUnitSquareIdentityChartAmbientSourceMeasure.prod
-        L.rationalQuadraticSpaceMatrix.realCliffordSpinCandidateIdentityChartSourceMeasure := by
-  let V := L.rationalQuadraticSpaceMatrix
-  let μS := V.realCliffordSpinCandidateIdentityChartSourceMeasure
-  let μA := RationalQuadraticSpaceMatrix.realUnitSquareIdentityChartAmbientSourceMeasure
-  letI : SigmaFinite V.realInvariantDifferentialGroupMeasure :=
-    PositiveDefiniteIntegralLattice.specialFormPreservingSmoothRealDifferentialMeasure_sigmaFinite
-      V.pairingMatrix V.form_symm V.form_det_ne_zero
-  let realSpinChart := V.realCliffordSpinCandidateIdentityChart
-  letI : SigmaFinite V.realCliffordSpinCandidateIdentityChartTargetMeasure := by
-    apply SigmaFinite.of_map _ continuous_subtype_val.measurable.aemeasurable
-    rw [RationalQuadraticSpaceMatrix.realCliffordSpinCandidateIdentityChartTargetMeasure,
-      map_comap_subtype_coe realSpinChart.open_target.measurableSet]
-    infer_instance
-  letI : SigmaFinite μS := by
-    rw [show μS = V.realCliffordSpinCandidateIdentityChartSourceMeasure by rfl,
-      RationalQuadraticSpaceMatrix.realCliffordSpinCandidateIdentityChartSourceMeasure]
-    exact realSpinChart.toHomeomorphSourceTarget.symm.toMeasurableEquiv.sigmaFinite_map
-  letI : SigmaFinite (Measure.haar : Measure ℝˣ) :=
-    Measure.IsHaarMeasure.sigmaFinite _
-  letI : SigmaFinite μA := by
-    apply SigmaFinite.of_map _ continuous_subtype_val.measurable.aemeasurable
-    rw [show μA =
-      RationalQuadraticSpaceMatrix.realUnitSquareIdentityChartAmbientSourceMeasure by rfl,
-      RationalQuadraticSpaceMatrix.realUnitSquareIdentityChartAmbientSourceMeasure,
-      map_comap_subtype_coe (Rat.unitSquareIdentityChart ℝ).open_source.measurableSet]
-    infer_instance
-  change
-    ((ProbabilityTheory.Kernel.id ×ₖ ProbabilityTheory.Kernel.const _ μA).map Prod.swap) ∘ₘ μS =
-      μA.prod μS
-  rw [← Measure.map_comp _ _ measurable_swap]
-  rw [← Measure.compProd_eq_comp_prod, Measure.compProd_const]
-  exact Measure.prod_swap
-
 set_option backward.isDefEq.respectTransparency false in
 /-- The horizontal reassociation bind is exactly the product measure exposed
 by the retained outer integral: real differential/Spin pair, exceptional
@@ -213,7 +158,7 @@ theorem cliffordGeneralSpinHorizontalReassociationBind_eq_retainedProducts
     unfold κE cliffordGeneralSpinHorizontalExceptionalDifferentialPairKernel
     infer_instance
   have hR : κR ∘ₘ μSpinR = μR :=
-    L.retainedCylinderOrder_realPairKernel_comp_spinMeasure
+    L.cliffordGeneralSpinHorizontalRealDifferentialPairKernel_comp_spinMeasure
   have hT : κT ∘ₘ μSO = μG :=
     L.cliffordGeneralSpinHorizontalIntegralCentralFiberTailKernelAtSO_comp_normalizedSO_canonical
       (insert RationalQuadraticSpaceMatrix.rationalIdeleDyadicPlace S)
@@ -221,10 +166,10 @@ theorem cliffordGeneralSpinHorizontalReassociationBind_eq_retainedProducts
     μR.prod ((κE ∘ₘ μES).prod μG)
   calc
     _ = (κR ∘ₘ μSpinR).prod ((κE ∥ₖ κT) ∘ₘ (μES.prod μSO)) :=
-      retainedCylinderOrder_parallelComp_bind_prod κR (κE ∥ₖ κT)
+      parallelComp_bind_prod κR (κE ∥ₖ κT)
         μSpinR (μES.prod μSO)
     _ = (κR ∘ₘ μSpinR).prod ((κE ∘ₘ μES).prod (κT ∘ₘ μSO)) := by
-      rw [retainedCylinderOrder_parallelComp_bind_prod κE κT μES μSO]
+      rw [parallelComp_bind_prod κE κT μES μSO]
     _ = _ := by rw [hR, hT]
 
 /-- The ordered retained-cylinder integral is the horizontal differential

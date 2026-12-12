@@ -1,5 +1,6 @@
 import SMSFormula.RationalCliffordSpinCandidateFiniteAdelicDirectedMeasure
 import Mathlib.MeasureTheory.Measure.Regular
+import SMSFormula.MeasureOpenCover
 
 /-!
 # Haar packaging for the directed finite-adelic Clifford--Spin measure
@@ -139,125 +140,6 @@ local instance finiteAdelicSpinHaarGenuineBorelSpace
       (V.FiniteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlock S) :=
   Subtype.borelSpace _
 
-/-! ## Haar measures on the explicit block factors -/
-
-/-- The finite exceptional product is Haar for the componentwise group law. -/
-theorem
-    finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure_isHaarMeasure
-    (V : RationalQuadraticSpaceMatrix n)
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    Measure.IsHaarMeasure
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure
-        S) := by
-  letI (v : {v // v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S}) :
-      Measure.IsHaarMeasure
-        (V.heightOnePadicCliffordSpinCandidateChartGluedGroupMeasure v.1) :=
-    V.heightOnePadicCliffordSpinCandidateChartGluedGroupMeasure_isHaarMeasure
-      v.1
-  unfold
-    finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure
-  exact Measure.pi.isHaarMeasure _
-
-/-- The normalized integral tail is Haar on its compact product group. -/
-theorem
-    finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure_isHaarMeasure
-    (V : RationalQuadraticSpaceMatrix n)
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    Measure.IsHaarMeasure
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
-        S) := by
-  letI (v : V.CliffordSpinCandidateAdmissibleIntegralPlace S) :
-      CompactSpace
-        (V.FiniteAdelicCliffordSpinCandidateAdmissibleIntegralLocalFactor S v) :=
-    V.finiteAdelicCliffordSpinCandidateAdmissiblePrincipalBlockLocalFactorCompactSpace
-      S v.1 v.2
-  letI : CompactSpace
-      (V.FiniteAdelicCliffordSpinCandidateAdmissibleIntegralTail S) := by
-    infer_instance
-  letI : Measure.IsMulLeftInvariant
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
-        S) :=
-    V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure_isMulLeftInvariant
-      S
-  apply Measure.isHaarMeasure_of_isCompact_nonempty_interior
-    (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
-      S) Set.univ
-  · exact isCompact_univ
-  · rw [interior_univ]
-    exact Set.univ_nonempty
-  · simp
-  · simp
-
-/-- The exceptional Haar product times the compact normalized tail is Haar. -/
-theorem
-    finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure_isHaarMeasure
-    (V : RationalQuadraticSpaceMatrix n)
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    Measure.IsHaarMeasure
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-        S) := by
-  letI : Measure.IsHaarMeasure
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure
-        S) :=
-    V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure_isHaarMeasure
-      S
-  letI : Measure.IsHaarMeasure
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
-        S) :=
-    V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure_isHaarMeasure
-      S
-  letI : SigmaFinite
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure
-        S) :=
-    V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure_isSigmaFinite
-      S
-  letI : SFinite
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure
-        S) := by
-    infer_instance
-  letI : IsProbabilityMeasure
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
-        S) :=
-    V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure_isProbability
-      S
-  letI : IsFiniteMeasure
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
-        S) := by
-    infer_instance
-  letI : SFinite
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
-        S) := by
-    infer_instance
-  unfold
-    finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-  exact Measure.prod.instIsHaarMeasure
-    (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure S)
-    (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure S)
-
-/-- The raw mixed-block cylinder is Haar after multiplicative homeomorphic
-transport. -/
-theorem
-    finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockCylinderMeasure_isHaarMeasure
-    (V : RationalQuadraticSpaceMatrix n)
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    Measure.IsHaarMeasure
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockCylinderMeasure
-        S) := by
-  letI : Measure.IsHaarMeasure
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-        S) :=
-    V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure_isHaarMeasure
-      S
-  unfold
-    finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockCylinderMeasure
-  change Measure.IsHaarMeasure
-    (Measure.map
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailMixedContinuousMulEquiv
-        S)
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-        S))
-  infer_instance
-
 /-- Every coherently scaled genuine block measure is Haar. -/
 theorem
     finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockMeasure_isHaarMeasure
@@ -309,81 +191,41 @@ noncomputable instance
     (V.cliffordSpinCandidatePointCoordinateMap_isEmbedding RationalFiniteAdele)
       |>.secondCountableTopology
 
+private theorem haar_comap_genuineBlock
+    (V : RationalQuadraticSpaceMatrix n)
+    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
+    Measure.IsHaarMeasure (V.finiteAdelicCliffordSpinCandidateCoherentGroupMeasure.comap
+      (Subtype.val : V.FiniteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlock S → _)) := by
+  change Measure.IsHaarMeasure (V.finiteAdelicCliffordSpinCandidateCoherentGroupMeasure.comap
+    (V.finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlockInclusionHom S))
+  rw [V.finiteAdelicCliffordSpinCandidateCoherentGroupMeasure_comap_genuineBlock]
+  exact V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockMeasure_isHaarMeasure S
+
 /-- Exact recovery on the open Haar blocks makes the directed full measure
 locally finite. -/
 instance finiteAdelicCliffordSpinCandidateCoherentGroupMeasure_isLocallyFinite
     (V : RationalQuadraticSpaceMatrix n) :
     IsLocallyFiniteMeasure
       V.finiteAdelicCliffordSpinCandidateCoherentGroupMeasure := by
-  constructor
-  intro x
-  obtain ⟨S, hxS⟩ :=
-    V.exists_mem_finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlock
-      x
-  let iS :=
-    V.finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlockInclusionHom
-      S
-  let xS :
-      V.FiniteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlock S :=
-    ⟨x, hxS⟩
-  let μS :=
-    V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockMeasure
-      S
-  letI : LocallyCompactSpace
-      (V.FiniteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlock S) :=
-    V.finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlockLocallyCompactSpace
-      S
-  letI : Measure.IsHaarMeasure μS :=
-    V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockMeasure_isHaarMeasure
-      S
-  letI : IsLocallyFiniteMeasure μS := by infer_instance
-  obtain ⟨U, hxU, hUopen, hUfinite⟩ := μS.exists_isOpen_measure_lt_top xS
-  refine ⟨iS '' U, ?_, ?_⟩
-  · have hiSOpen : IsOpenEmbedding iS :=
-      (V.isOpen_finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlock
-        S).isOpenEmbedding_subtypeVal
-    exact (hiSOpen.isOpenMap U hUopen).mem_nhds ⟨xS, hxU, rfl⟩
-  · rw [←
-      (V.finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlockInclusion_measurableEmbedding
-        S).comap_apply,
-      V.finiteAdelicCliffordSpinCandidateCoherentGroupMeasure_comap_genuineBlock]
-    exact hUfinite
+  refine isLocallyFiniteMeasure_of_comap_indexed_open_cover _ _
+    (V.isOpen_finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlock)
+    (V.exists_mem_finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlock) ?_
+  intro S
+  letI : LocallyCompactSpace (V.FiniteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlock S) :=
+    V.finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlockLocallyCompactSpace S
+  letI := haar_comap_genuineBlock V S
+  exact inferInstanceAs (IsLocallyFiniteMeasure (V.finiteAdelicCliffordSpinCandidateCoherentGroupMeasure.comap
+    (Subtype.val : V.FiniteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlock S → _)))
 
 /-- The directed full measure is positive on every nonempty open set. -/
 theorem finiteAdelicCliffordSpinCandidateCoherentGroupMeasure_isOpenPosMeasure
     (V : RationalQuadraticSpaceMatrix n) :
     Measure.IsOpenPosMeasure
       V.finiteAdelicCliffordSpinCandidateCoherentGroupMeasure := by
-  constructor
-  intro U hU hUne
-  obtain ⟨x, hxU⟩ := hUne
-  obtain ⟨S, hxS⟩ :=
-    V.exists_mem_finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlock
-      x
-  let iS :=
-    V.finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlockInclusionHom
-      S
-  let μS :=
-    V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockMeasure
-      S
-  letI : Measure.IsHaarMeasure μS :=
-    V.finiteAdelicCliffordSpinCandidateCoherentGenuineAdmissiblePrincipalBlockMeasure_isHaarMeasure
-      S
-  let W : Set
-      (V.FiniteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlock S) :=
-    iS ⁻¹' U
-  have hWopen : IsOpen W := hU.preimage continuous_subtype_val
-  have hWne : W.Nonempty := ⟨⟨x, hxS⟩, hxU⟩
-  have hWsub : iS '' W ⊆ U := Set.image_preimage_subset iS U
-  exact ne_of_gt <| calc
-      0 < μS W := hWopen.measure_pos μS hWne
-      _ = V.finiteAdelicCliffordSpinCandidateCoherentGroupMeasure (iS '' W) := by
-        rw [←
-          (V.finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlockInclusion_measurableEmbedding
-            S).comap_apply,
-          V.finiteAdelicCliffordSpinCandidateCoherentGroupMeasure_comap_genuineBlock]
-      _ ≤ V.finiteAdelicCliffordSpinCandidateCoherentGroupMeasure U :=
-        measure_mono hWsub
+  exact isOpenPosMeasure_of_comap_indexed_open_cover _ _
+    (V.isOpen_finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlock)
+    (V.exists_mem_finiteAdelicCliffordSpinCandidateGenuineAdmissiblePrincipalBlock)
+    (fun S => (haar_comap_genuineBlock V S).toIsOpenPosMeasure)
 
 /-- The directed finite-adelic Spin measure is a genuine Haar measure at its
 explicit coherent block scale. -/

@@ -1,4 +1,5 @@
 import SMSFormula.RationalPadicNorm
+import Mathlib.Tactic.NormNum.ModEq
 
 /-!
 # Rational dyadic square classes

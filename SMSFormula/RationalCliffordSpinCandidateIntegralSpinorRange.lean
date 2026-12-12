@@ -674,54 +674,6 @@ theorem heightOnePadicSpecialOrthogonalIntegralSpinorNormRangeDegree_ge_two_of_n
     pairingMatrix_padic_det_isUnit_of_not_mem_cliffordSpinCandidateOddUnimodularBadPlaces
       L v.1 hv
 
-/-- The constructive nontrivial range element and the independent
-unit-valuedness upper inclusion evaluate the restricted range degree as two. -/
-theorem heightOnePadicSpecialOrthogonalIntegralSpinorNormRangeDegree_eq_two_of_rank_add_two
-    (L : PositiveDefiniteIntegralLattice (r + 2))
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (v : L.rationalQuadraticSpaceMatrix.CliffordSpinCandidateAdmissibleIntegralPlace S)
-    (hpodd : (Rat.HeightOneSpectrum.primesEquiv v.1).1 ≠ 2)
-    (hdet : IsUnit
-      (L.pairingMatrix_padic (Rat.HeightOneSpectrum.primesEquiv v.1).1).det)
-    (hunit :
-      L.rationalQuadraticSpaceMatrix.CliffordSpinCandidateIntegralSpinorNormUnitValuedAt
-        v.1) :
-    L.rationalQuadraticSpaceMatrix.heightOnePadicSpecialOrthogonalIntegralSpinorNormRangeDegree
-        v.1 = 2 := by
-  apply Nat.le_antisymm
-  · exact
-      L.rationalQuadraticSpaceMatrix.heightOnePadicSpecialOrthogonalIntegralSpinorNormRangeDegree_le_two_of_unitValued
-        v.1 hpodd hunit
-  · exact
-      heightOnePadicSpecialOrthogonalIntegralSpinorNormRangeDegree_ge_two_of_rank_add_two
-        L S v hpodd hdet
-
-/-- With integral lifting supplied independently, the completed two-sheet
-formula and the exact range degree identify the integral Spin and `SO`
-differential volumes. -/
-theorem heightOnePadicCliffordSpinCandidateIntegralVolume_eq_soIntegralVolume_of_rank_add_two
-    (L : PositiveDefiniteIntegralLattice (r + 2))
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (v : L.rationalQuadraticSpaceMatrix.CliffordSpinCandidateAdmissibleIntegralPlace S)
-    (hpodd : (Rat.HeightOneSpectrum.primesEquiv v.1).1 ≠ 2)
-    (hdet : IsUnit
-      (L.pairingMatrix_padic (Rat.HeightOneSpectrum.primesEquiv v.1).1).det)
-    (hunit :
-      L.rationalQuadraticSpaceMatrix.CliffordSpinCandidateIntegralSpinorNormUnitValuedAt
-        v.1)
-    (hlift :
-      L.rationalQuadraticSpaceMatrix.CliffordSpinCandidateIntegralLiftingAt S v) :
-    L.rationalQuadraticSpaceMatrix.heightOnePadicCliffordSpinCandidateChartGluedIntegralVolume
-        v.1 =
-      L.rationalQuadraticSpaceMatrix.heightOnePadicSpecialOrthogonalIntegralVolume
-        v.1 := by
-  apply
-    L.rationalQuadraticSpaceMatrix.heightOnePadicCliffordSpinCandidateIntegralVolume_eq_soIntegralVolume_of_lifting_of_spinorRangeDegree_eq_two
-      S v hlift
-  exact
-    heightOnePadicSpecialOrthogonalIntegralSpinorNormRangeDegree_eq_two_of_rank_add_two
-      L S v hpodd hdet hunit
-
 /-- Outside the explicit odd-unimodular bad-place set, the remaining
 unit-valuedness certificate is exactly the upper arithmetic input needed to
 evaluate the restricted integral spinor range. -/

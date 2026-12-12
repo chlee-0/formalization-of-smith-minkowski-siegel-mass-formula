@@ -146,18 +146,4 @@ theorem finiteAdelicInvariantDifferentialGroupMeasure_isHaarMeasure
   · rw [V.finiteAdelicInvariantDifferentialGroupMeasure_emptyBlock]
     exact ENNReal.one_ne_top
 
-/-- The general finite-adelic invariant-differential measure is regular. -/
-theorem finiteAdelicInvariantDifferentialGroupMeasure_regular
-    (V : RationalQuadraticSpaceMatrix n) :
-    Measure.Regular V.finiteAdelicInvariantDifferentialGroupMeasure := by
-  letI : RegularSpace V.FiniteAdelicSpecialOrthogonalGroup :=
-    IsTopologicalGroup.regularSpace V.FiniteAdelicSpecialOrthogonalGroup
-  letI : TopologicalSpace.PseudoMetrizableSpace
-      V.FiniteAdelicSpecialOrthogonalGroup :=
-    TopologicalSpace.PseudoMetrizableSpace.of_regularSpace_secondCountableTopology
-      V.FiniteAdelicSpecialOrthogonalGroup
-  exact
-    Measure.Regular.of_sigmaCompactSpace_of_isLocallyFiniteMeasure
-      V.finiteAdelicInvariantDifferentialGroupMeasure
-
 end RationalQuadraticSpaceMatrix

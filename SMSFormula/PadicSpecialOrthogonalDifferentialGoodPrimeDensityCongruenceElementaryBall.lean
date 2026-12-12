@@ -177,17 +177,7 @@ theorem exists_padicInt_cayley_GL_toZModPow_eq_one
     rw [hone] at hker
     rw [hU]
     exact sub_eq_zero.mp hker
-  have hAinvmap :
-      A⁻¹.map PadicInt.Coe.ringHom =
-        (A.map PadicInt.Coe.ringHom)⁻¹ := by
-    rw [show A⁻¹ = (hA.unit⁻¹).1 by
-      rw [Matrix.coe_units_inv, hA.unit_spec]]
-    change
-      (Matrix.GeneralLinearGroup.map
-          PadicInt.Coe.ringHom hA.unit⁻¹).1 =
-        (A.map PadicInt.Coe.ringHom)⁻¹
-    rw [map_inv, Matrix.coe_units_inv]
-    congr 1
+  have hAinvmap := Matrix.map_nonsing_inv_of_isUnit PadicInt.Coe.ringHom A hA
   have hmap :
       (Matrix.GeneralLinearGroup.map PadicInt.Coe.ringHom U).1 =
         cayleyRingForwardMatrix
@@ -316,16 +306,10 @@ theorem
         simp [inv_pow]
   have hFunit : IsUnit Fz := by
     exact L.pairingMatrix_padic_isUnit_of_not_mem_massBadPrimeSet q hq
-  let U : GL (Fin n) ℤ_[q.1] := hFunit.unit
-  let B : Matrix (Fin n) (Fin n) ℤ_[q.1] := (U⁻¹).1
+  let B : Matrix (Fin n) (Fin n) ℤ_[q.1] := Fz⁻¹
   let Xzm : Matrix (Fin n) (Fin n) ℤ_[q.1] := B * Yz
-  have hBmap :
-      B.map PadicInt.Coe.ringHom = Fq⁻¹ := by
-    change
-      (Matrix.GeneralLinearGroup.map PadicInt.Coe.ringHom U⁻¹).1 =
-        Fq⁻¹
-    rw [map_inv, Matrix.coe_units_inv]
-    congr 1
+  have hBmap : B.map PadicInt.Coe.ringHom = Fq⁻¹ :=
+    Matrix.map_nonsing_inv_of_isUnit PadicInt.Coe.ringHom Fz hFunit
   have hFqdet : IsUnit Fq.det := by
     apply (Matrix.isUnit_iff_isUnit_det _).mp
     exact hFunit.map (RingHom.mapMatrix PadicInt.Coe.ringHom)

@@ -33,57 +33,10 @@ namespace RationalQuadraticSpaceMatrix
 
 variable {n : ℕ} (V : RationalQuadraticSpaceMatrix n)
 
-/-- Full adelic intrinsic `GSpin` is Polish for its existing finite-coordinate
-topology.  The right uniformity is complete by local compactness, while the
-existing adelic Borel comparison supplies second countability. -/
-noncomputable def
-    fullAdelicCliffordGeneralSpinGroupPolishSpaceForMeasurableDescent :
-    PolishSpace V.FullAdelicCliffordGeneralSpinGroup := by
-  letI : T2Space RationalFiniteAdele := RestrictedProduct.instT2Space
-  letI : T2Space RationalInfiniteAdele :=
-    rationalInfiniteAdeleHomeomorphReal.symm.t2Space
-  letI : T2Space RationalAdele := by
-    change T2Space (RationalInfiniteAdele × RationalFiniteAdele)
-    infer_instance
-  letI : SecondCountableTopology V.FullAdelicCliffordGeneralSpinGroup :=
-    V.fullAdelicCliffordGeneralSpinGroupSecondCountableTopology
-  letI : UniformSpace V.FullAdelicCliffordGeneralSpinGroup :=
-    IsTopologicalGroup.rightUniformSpace _
-  letI : IsRightUniformGroup V.FullAdelicCliffordGeneralSpinGroup := ⟨rfl⟩
-  letI : FirstCountableTopology V.FullAdelicCliffordGeneralSpinGroup :=
-    TopologicalSpace.SecondCountableTopology.to_firstCountableTopology _
-  letI : CompleteSpace V.FullAdelicCliffordGeneralSpinGroup :=
-    IsRightUniformGroup.completeSpace_of_weaklyLocallyCompactSpace
-  haveI : (𝓤 V.FullAdelicCliffordGeneralSpinGroup).IsCountablyGenerated := by
-    rw [uniformity_eq_comap_nhds_one'
-      V.FullAdelicCliffordGeneralSpinGroup]
-    exact Filter.comap.isCountablyGenerated _ _
-  letI : T1Space V.FullAdelicCliffordGeneralSpinGroup := T2Space.t1Space
-  letI : T0Space V.FullAdelicCliffordGeneralSpinGroup := T1Space.t0Space
-  letI : TopologicalSpace.IsCompletelyMetrizableSpace
-      V.FullAdelicCliffordGeneralSpinGroup :=
-    TopologicalSpace.IsCompletelyMetrizableSpace.of_completeSpace_metrizable
-  exact {}
-
-/-- The existing Borel measurable structure on full adelic intrinsic `GSpin`
-is standard Borel. -/
-noncomputable def
-    fullAdelicCliffordGeneralSpinGroupStandardBorelSpaceForMeasurableDescent :
-    StandardBorelSpace V.FullAdelicCliffordGeneralSpinGroup := by
-  letI : PolishSpace V.FullAdelicCliffordGeneralSpinGroup :=
-    V.fullAdelicCliffordGeneralSpinGroupPolishSpaceForMeasurableDescent
-  infer_instance
-
 end RationalQuadraticSpaceMatrix
 
-namespace PositiveDefiniteIntegralLattice
-
-variable {r : ℕ}
-
-set_option synthInstance.maxHeartbeats 600000
-set_option maxHeartbeats 1800000
-
-private theorem countablySeparated_of_measurableEquiv
+/-- Countable separation transfers backwards along a measurable equivalence. -/
+theorem MeasurableEquiv.countablySeparated
     {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     (e : α ≃ᵐ β) [CountablySeparated β] : CountablySeparated α := by
   refine ⟨?_⟩
@@ -98,21 +51,12 @@ private theorem countablySeparated_of_measurableEquiv
     intro s hs
     simpa only [Set.mem_preimage] using hxy (e ⁻¹' s) ⟨s, hs, rfl⟩
 
-private theorem countablySeparated_subtype
-    {α : Type*} [MeasurableSpace α] [CountablySeparated α]
-    (s : Set α) : CountablySeparated s := by
-  refine ⟨?_⟩
-  rcases (inferInstance : CountablySeparated α).countably_separated.1 with
-    ⟨S, hScount, hSmeas, hSsep⟩
-  refine ⟨⟨(fun t : Set α => Subtype.val ⁻¹' t) '' S,
-    hScount.image _, ?_, ?_⟩⟩
-  · rintro _ ⟨t, ht, rfl⟩
-    exact measurable_subtype_coe (hSmeas t ht)
-  · intro x _ y _ hxy
-    apply Subtype.ext
-    apply hSsep x.1 (Set.mem_univ _) y.1 (Set.mem_univ _)
-    intro t ht
-    simpa only [Set.mem_preimage] using hxy (Subtype.val ⁻¹' t) ⟨t, ht, rfl⟩
+namespace PositiveDefiniteIntegralLattice
+
+variable {r : ℕ}
+
+set_option synthInstance.maxHeartbeats 600000
+set_option maxHeartbeats 1800000
 
 /-- The rational adelic `SO` quotient of a lattice form is countably
 separated through its exact measurable proper-domain model. -/
@@ -153,26 +97,13 @@ theorem fullAdelicSpecialOrthogonalLeftQuotient_countablySeparated
     T2Space.t1Space
   letI : CountablyGenerated L.ConcreteFullAdelicSpecialOrthogonalGroup :=
     BorelSpace.countablyGenerated
-  letI : SeparatesPoints L.ConcreteFullAdelicSpecialOrthogonalGroup := by
-    constructor
-    intro x y hxy
-    by_contra hne
-    have hmeas : MeasurableSet ({y}ᶜ :
-        Set L.ConcreteFullAdelicSpecialOrthogonalGroup) :=
-      (isClosed_singleton : IsClosed ({y} :
-        Set L.ConcreteFullAdelicSpecialOrthogonalGroup)).isOpen_compl.measurableSet
-    have hx : x ∈ ({y}ᶜ :
-        Set L.ConcreteFullAdelicSpecialOrthogonalGroup) := by
-      simpa only [Set.mem_compl_iff, Set.mem_singleton_iff] using hne
-    exact (hxy _ hmeas hx) (by simp)
   letI : CountablySeparated L.ConcreteFullAdelicSpecialOrthogonalGroup :=
     countablySeparated_of_separatesPoints
   letI : CountablySeparated
       {z : L.ConcreteFullAdelicSpecialOrthogonalGroup //
         z ∈ L.concreteFullAdelicProperTransversal} := by
-    exact countablySeparated_subtype
-      L.concreteFullAdelicProperTransversal
-  exact countablySeparated_of_measurableEquiv e
+    infer_instance
+  exact e.countablySeparated
 
 /-- The representative-independent horizontal fiber-Haar family is measurable
 on the lattice rational adelic `SO` quotient.  The standard-Borel source is

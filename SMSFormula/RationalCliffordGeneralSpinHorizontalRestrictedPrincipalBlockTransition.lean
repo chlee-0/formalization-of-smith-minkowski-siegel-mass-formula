@@ -1,4 +1,8 @@
+import SMSFormula.MeasureProdComap
 import SMSFormula.RationalCliffordGeneralSpinHorizontalRestrictedPrincipalBlock
+import SMSFormula.InfinitePiSubtypeProdPartition
+import SMSFormula.MeasurePiComap
+import SMSFormula.MeasurePiScale
 
 /-!
 # Coherent transitions for horizontal GSpin restricted-family blocks
@@ -456,27 +460,9 @@ theorem cliffordGeneralSpinHorizontalNewIntegralProductMeasure_eq_transitionVolu
   unfold cliffordGeneralSpinHorizontalNewIntegralProductMeasure
     cliffordGeneralSpinHorizontalNewNormalizedIntegralProductMeasure
     cliffordGeneralSpinHorizontalTransitionVolume
-  letI (v : {v // v ∈
-      V.cliffordGeneralSpinHorizontalExceptionalPlaces T \
-        V.cliffordGeneralSpinHorizontalExceptionalPlaces S}) :
-      SigmaFinite
-        (V.padicCliffordGeneralSpinHorizontalIntegralFactorMeasure S
-          ⟨v.1, (Finset.mem_sdiff.mp v.2).2⟩) :=
-    IsFiniteMeasure.toSigmaFinite _
-  letI (v : {v // v ∈
-      V.cliffordGeneralSpinHorizontalExceptionalPlaces T \
-        V.cliffordGeneralSpinHorizontalExceptionalPlaces S}) :
-      SigmaFinite
-        (V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S
-          ⟨v.1, (Finset.mem_sdiff.mp v.2).2⟩) :=
-    IsFiniteMeasure.toSigmaFinite _
-  apply Measure.pi_eq
-  intro s hs
-  rw [Measure.smul_apply, Measure.pi_pi _ s]
-  simp only [smul_eq_mul]
-  simp_rw [padicCliffordGeneralSpinHorizontalIntegralFactorMeasure_eq_volume_smul_normalized,
-    Measure.smul_apply, smul_eq_mul]
-  exact Finset.prod_mul_distrib.symm
+  exact Measure.pi_eq_prod_smul _ _ _ fun v ↦
+    V.padicCliffordGeneralSpinHorizontalIntegralFactorMeasure_eq_volume_smul_normalized
+      S ⟨v.1, (Finset.mem_sdiff.mp v.2).2⟩
 
 /-- Componentwise inclusion of the new integral coordinates into the new
 unrestricted coordinates. -/
@@ -519,94 +505,18 @@ theorem cliffordGeneralSpinHorizontalNewExceptionalProductMeasure_comap_inclusio
         (V.padicCliffordGeneralSpinHorizontalIntegralFactorMeasure S
           ⟨v.1, (Finset.mem_sdiff.mp v.2).2⟩) :=
     IsFiniteMeasure.toSigmaFinite _
-  rw [cliffordGeneralSpinHorizontalNewIntegralProductMeasure]
-  symm
-  apply Measure.pi_eq
-  intro s hs
-  rw [(V.cliffordGeneralSpinHorizontalNewIntegralExceptionalInclusion_measurableEmbedding
-    S T).comap_apply]
-  change
-    V.cliffordGeneralSpinHorizontalNewExceptionalProductMeasure S T
-        (Pi.map (fun v
-          (g : V.padicCliffordGeneralSpinHorizontalIntegralSubgroup S
-            ⟨v.1, (Finset.mem_sdiff.mp v.2).2⟩) ↦
-              (g : V.HeightOnePadicCliffordGeneralSpinGroup v.1)) ''
-          Set.pi Set.univ s) = _
-  rw [Set.piMap_image_univ_pi]
-  unfold cliffordGeneralSpinHorizontalNewExceptionalProductMeasure
-  rw [Measure.pi_pi]
-  congr 1
-  funext v
-  unfold heightOnePadicCliffordGeneralSpinHorizontalHaarMeasure
-    padicCliffordGeneralSpinHorizontalIntegralFactorMeasure
-  exact
-    (((V.isOpen_padicCliffordGeneralSpinHorizontalIntegralSubgroup S
-      ⟨v.1, (Finset.mem_sdiff.mp v.2).2⟩).isOpenEmbedding_subtypeVal
-        |>.measurableEmbedding).comap_apply
-      (V.padicCliffordGeneralSpinHorizontalDifferentialHaarMeasure
-        (Rat.HeightOneSpectrum.primesEquiv v.1).1) (s v)).symm
+  rw [cliffordGeneralSpinHorizontalNewExceptionalProductMeasure,
+    cliffordGeneralSpinHorizontalNewIntegralProductMeasure]
+  let f := fun (v : {v // v ∈ V.cliffordGeneralSpinHorizontalExceptionalPlaces T \
+      V.cliffordGeneralSpinHorizontalExceptionalPlaces S})
+    (g : V.padicCliffordGeneralSpinHorizontalIntegralSubgroup
+      S ⟨v.1, (Finset.mem_sdiff.mp v.2).2⟩) ↦ g.1
+  refine Measure.comap_piMap (f := f) (fun i ↦ ?_)
+    (V.cliffordGeneralSpinHorizontalNewIntegralExceptionalInclusion_measurableEmbedding S T) _ _ (fun _ ↦ rfl)
+  exact (V.isOpen_padicCliffordGeneralSpinHorizontalIntegralSubgroup
+    S ⟨i.1, (Finset.mem_sdiff.mp i.2).2⟩).isOpenEmbedding_subtypeVal.measurableEmbedding
 
 /-! ## Exact product splittings -/
-
-private theorem measurePreserving_horizontalInfinitePiEquivPiSubtypeProd
-    {ι : Type*} {X : ι → Type*} [∀ i, MeasurableSpace (X i)]
-    (μ : ∀ i, Measure (X i)) [∀ i, IsProbabilityMeasure (μ i)]
-    (p : ι → Prop) [DecidablePred p] :
-    MeasurePreserving
-      (MeasurableEquiv.piEquivPiSubtypeProd X p)
-      (Measure.infinitePi μ)
-      ((Measure.infinitePi fun i : Subtype p ↦ μ i).prod
-        (Measure.infinitePi fun i : {i // ¬ p i} ↦ μ i)) := by
-  set e := (MeasurableEquiv.piEquivPiSubtypeProd X p).symm
-  refine MeasurePreserving.symm e ?_
-  refine ⟨e.measurable, ?_⟩
-  apply Measure.eq_infinitePi
-  intro s t ht
-  rw [e.map_apply]
-  have hpre :
-      e ⁻¹' Set.pi (s : Set ι) t =
-        Set.pi (s.subtype p : Set (Subtype p)) (fun i ↦ t i) ×ˢ
-          Set.pi (s.subtype (fun i ↦ ¬ p i) : Set {i // ¬ p i})
-            (fun i ↦ t i) := by
-    ext ⟨f, g⟩
-    simp only [Set.mem_preimage, Set.mem_pi, Set.mem_prod, Finset.mem_coe,
-      Finset.mem_subtype, e]
-    constructor
-    · intro h
-      constructor
-      · intro i hi
-        simpa [e, Equiv.piEquivPiSubtypeProd_symm_apply, i.2] using h i hi
-      · intro i hi
-        simpa [e, Equiv.piEquivPiSubtypeProd_symm_apply, i.2] using h i hi
-    · rintro ⟨hf, hg⟩ i hi
-      by_cases hpi : p i
-      · simpa [e, Equiv.piEquivPiSubtypeProd_symm_apply, hpi] using
-          hf ⟨i, hpi⟩ hi
-      · simpa [e, Equiv.piEquivPiSubtypeProd_symm_apply, hpi] using
-          hg ⟨i, hpi⟩ hi
-  rw [hpre, Measure.prod_prod, Measure.infinitePi_pi, Measure.infinitePi_pi]
-  · have hp :
-        (∏ i ∈ s.subtype p, μ i (t i)) =
-          ∏ i ∈ (s.filter p).attach, μ i.1 (t i.1) := by
-        unfold Finset.subtype
-        rw [Finset.prod_map]
-        rfl
-    have hnp :
-        (∏ i ∈ s.subtype (fun i ↦ ¬ p i), μ i (t i)) =
-          ∏ i ∈ (s.filter (fun i ↦ ¬ p i)).attach,
-            μ i.1 (t i.1) := by
-        unfold Finset.subtype
-        rw [Finset.prod_map]
-        rfl
-    rw [hp, hnp,
-      Finset.prod_attach (s.filter p) (fun i ↦ μ i (t i)),
-      Finset.prod_attach (s.filter (fun i ↦ ¬ p i))
-        (fun i ↦ μ i (t i))]
-    exact Finset.prod_filter_mul_prod_filter_not s p (fun i ↦ μ i (t i))
-  · intro i hi
-    exact ht i
-  · intro i hi
-    exact ht i
 
 private def horizontalExceptionalOldIndexEquiv
     (V : RationalQuadraticSpaceMatrix n)
@@ -784,7 +694,7 @@ theorem cliffordGeneralSpinHorizontalNormalizedIntegralTailMeasure_map_transitio
     v : V.CliffordGeneralSpinHorizontalIntegralPlace T ↦
       (horizontalTailCommonLocalHomeomorph V S T hST v).toMeasurableEquiv
   let commonReindex := commonIndexReindex.trans commonFiberReindex
-  have hPart := measurePreserving_horizontalInfinitePiEquivPiSubtypeProd
+  have hPart := Measure.measurePreserving_infinitePiEquivPiSubtypeProd
     (fun v : V.CliffordGeneralSpinHorizontalIntegralPlace S ↦
       V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S v) p
   have hNew :
@@ -827,26 +737,9 @@ theorem cliffordGeneralSpinHorizontalNormalizedIntegralTailMeasure_map_transitio
               (horizontalTailCommonPlace V S T hST v))
         (V.cliffordGeneralSpinHorizontalNormalizedIntegralTailMeasure T) := by
     refine ⟨commonFiberReindex.measurable, ?_⟩
-    unfold cliffordGeneralSpinHorizontalNormalizedIntegralTailMeasure
-    change
-      Measure.map
-          (fun g v ↦ horizontalTailCommonLocalHomeomorph V S T hST v (g v))
-          (Measure.infinitePi fun
-            v : V.CliffordGeneralSpinHorizontalIntegralPlace T ↦
-              V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S
-                (horizontalTailCommonPlace V S T hST v)) =
-        Measure.infinitePi fun
-          v : V.CliffordGeneralSpinHorizontalIntegralPlace T ↦
-            V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure T v
-    rw [Measure.infinitePi_map_pi
-      (μ := fun v : V.CliffordGeneralSpinHorizontalIntegralPlace T ↦
-        V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S
-          (horizontalTailCommonPlace V S T hST v))
-      (f := fun v g ↦ horizontalTailCommonLocalHomeomorph V S T hST v g)
-      (fun v ↦ (horizontalTailCommonLocalHomeomorph V S T hST v).measurable)]
-    congr 1
-    funext v
-    exact (horizontalTailCommonLocalHomeomorph_measurePreserving V S T hST v).map_eq
+    exact Measure.infinitePi_map_pi_eq _ _
+      (fun v ↦ (horizontalTailCommonLocalHomeomorph V S T hST v).measurable)
+      (fun v ↦ (horizontalTailCommonLocalHomeomorph_measurePreserving V S T hST v).map_eq)
   have hCommon :
       MeasurePreserving commonReindex
         (Measure.infinitePi fun
@@ -854,38 +747,15 @@ theorem cliffordGeneralSpinHorizontalNormalizedIntegralTailMeasure_map_transitio
             V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S v.1)
         (V.cliffordGeneralSpinHorizontalNormalizedIntegralTailMeasure T) :=
     hCommonFiber.comp hCommonIndex
-  letI : SFinite
-      (Measure.infinitePi fun v : {v : V.CliffordGeneralSpinHorizontalIntegralPlace S // p v} ↦
+  have hTailSFinite (q : V.CliffordGeneralSpinHorizontalIntegralPlace S → Prop) :
+      SFinite (Measure.infinitePi fun v : Subtype q ↦
         V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S v.1) := by
-    letI : IsProbabilityMeasure
-        (Measure.infinitePi fun v : {v : V.CliffordGeneralSpinHorizontalIntegralPlace S // p v} ↦
-          V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S v.1) :=
-      inferInstance
-    letI : IsFiniteMeasure
-        (Measure.infinitePi fun v : {v : V.CliffordGeneralSpinHorizontalIntegralPlace S // p v} ↦
-          V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S v.1) :=
-      IsZeroOrProbabilityMeasure.toIsFiniteMeasure _
-    letI : SigmaFinite
-        (Measure.infinitePi fun v : {v : V.CliffordGeneralSpinHorizontalIntegralPlace S // p v} ↦
-          V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S v.1) :=
-      IsFiniteMeasure.toSigmaFinite _
+    letI (v : Subtype q) : IsProbabilityMeasure
+        (V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S v.1) :=
+      V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure_isProbability S v.1
     infer_instance
-  letI : SFinite
-      (Measure.infinitePi fun v : {v : V.CliffordGeneralSpinHorizontalIntegralPlace S // ¬ p v} ↦
-        V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S v.1) := by
-    letI : IsProbabilityMeasure
-        (Measure.infinitePi fun v : {v : V.CliffordGeneralSpinHorizontalIntegralPlace S // ¬ p v} ↦
-          V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S v.1) :=
-      inferInstance
-    letI : IsFiniteMeasure
-        (Measure.infinitePi fun v : {v : V.CliffordGeneralSpinHorizontalIntegralPlace S // ¬ p v} ↦
-          V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S v.1) :=
-      IsZeroOrProbabilityMeasure.toIsFiniteMeasure _
-    letI : SigmaFinite
-        (Measure.infinitePi fun v : {v : V.CliffordGeneralSpinHorizontalIntegralPlace S // ¬ p v} ↦
-          V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S v.1) :=
-      IsFiniteMeasure.toSigmaFinite _
-    infer_instance
+  letI := hTailSFinite p
+  letI := hTailSFinite (fun v ↦ ¬ p v)
   have hCombined := (MeasurePreserving.prod
     (μa := Measure.infinitePi fun
       v : {v : V.CliffordGeneralSpinHorizontalIntegralPlace S // p v} ↦
@@ -906,44 +776,6 @@ theorem cliffordGeneralSpinHorizontalNormalizedIntegralTailMeasure_map_transitio
     using hCombined.map_eq
 
 /-! ## Nested source comparison -/
-
-private theorem horizontalComapProdMap
-    {α β γ δ : Type*}
-    [MeasurableSpace α] [MeasurableSpace β]
-    [MeasurableSpace γ] [MeasurableSpace δ]
-    {f : α → β} {g : γ → δ}
-    (hf : MeasurableEmbedding f) (hg : MeasurableEmbedding g)
-    (μ : Measure β) (ν : Measure δ)
-    [SigmaFinite μ] [SigmaFinite ν]
-    [SigmaFinite (μ.comap f)] [SigmaFinite (ν.comap g)] :
-    (μ.prod ν).comap (Prod.map f g) =
-      (μ.comap f).prod (ν.comap g) := by
-  symm
-  apply Measure.prod_eq
-  intro s t hs ht
-  rw [(hf.prodMap hg).comap_apply, Set.prodMap_image_prod,
-    Measure.prod_prod, hf.comap_apply, hg.comap_apply]
-
-private theorem horizontalComapIdProdMapId
-    {γ δ ε ζ : Type*}
-    [MeasurableSpace γ] [MeasurableSpace δ]
-    [MeasurableSpace ε] [MeasurableSpace ζ]
-    {f : γ → δ} (hf : MeasurableEmbedding f)
-    (μ : Measure ε) (ν : Measure δ) (κ : Measure ζ)
-    [SigmaFinite μ] [SigmaFinite ν] [SigmaFinite κ]
-    [SigmaFinite (ν.comap f)] :
-    (μ.prod (ν.prod κ)).comap
-        (Prod.map (fun x ↦ x) (Prod.map f (fun x ↦ x))) =
-      μ.prod ((ν.comap f).prod κ) := by
-  have hμ : MeasurableEmbedding (fun x : ε ↦ x) := MeasurableEmbedding.id
-  have hκ : MeasurableEmbedding (fun x : ζ ↦ x) := MeasurableEmbedding.id
-  letI : SigmaFinite (κ.comap (fun x ↦ x)) := by rw [Measure.comap_id]; infer_instance
-  letI : SigmaFinite (μ.comap (fun x ↦ x)) := by rw [Measure.comap_id]; infer_instance
-  letI : SigmaFinite ((ν.prod κ).comap (Prod.map f (fun x ↦ x))) := by
-    rw [horizontalComapProdMap hf hκ, Measure.comap_id]
-    infer_instance
-  rw [horizontalComapProdMap hμ (hf.prodMap hκ), Measure.comap_id,
-    horizontalComapProdMap hf hκ, Measure.comap_id]
 
 /-- Split the larger source into old exceptional, new unrestricted, and
 common-tail coordinates. -/
@@ -1125,7 +957,7 @@ theorem cliffordGeneralSpinHorizontalTransitionSourceProduct_comap
     rw [V.cliffordGeneralSpinHorizontalNewExceptionalProductMeasure_comap_inclusion S T]
     infer_instance
   unfold cliffordGeneralSpinHorizontalTransitionSourceInclusion
-  rw [horizontalComapIdProdMapId
+  rw [Measure.comap_id_prodMap_id
       (V.cliffordGeneralSpinHorizontalNewIntegralExceptionalInclusion_measurableEmbedding
         S T)
       (V.cliffordGeneralSpinHorizontalExceptionalProductMeasure S)

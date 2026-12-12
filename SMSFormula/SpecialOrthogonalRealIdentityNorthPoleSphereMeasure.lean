@@ -40,19 +40,6 @@ def identitySpecialOrthogonalNorthPoleCoordinateSphereMeasure (n : ℕ) :
     (identitySpecialOrthogonalNorthPoleCoordinateHomeomorph n)
     (identitySpecialOrthogonalNorthPoleHemisphereSphereMeasure n)
 
-/-- Mapping the coordinate measure back through the north-pole chart recovers
-the positive-hemisphere sphere measure. -/
-theorem map_identitySpecialOrthogonalNorthPoleCoordinateSphereMeasure_symm
-    (n : ℕ) :
-    Measure.map
-        (identitySpecialOrthogonalNorthPoleCoordinateHomeomorph n).symm
-        (identitySpecialOrthogonalNorthPoleCoordinateSphereMeasure n) =
-      identitySpecialOrthogonalNorthPoleHemisphereSphereMeasure n := by
-  rw [identitySpecialOrthogonalNorthPoleCoordinateSphereMeasure]
-  exact MeasurableEquiv.map_map_symm
-    (identitySpecialOrthogonalNorthPoleCoordinateHomeomorph
-      n).symm.toMeasurableEquiv
-
 /-- The coordinate pushforward has exactly the sphere mass of the positive
 hemisphere. -/
 theorem identitySpecialOrthogonalNorthPoleCoordinateSphereMeasure_univ
@@ -70,26 +57,6 @@ theorem identitySpecialOrthogonalNorthPoleCoordinateSphereMeasure_univ
   rw [comap_subtype_coe_apply
     (measurableSet_identitySpecialOrthogonalNorthPoleHemisphere n)]
   simp
-
-theorem identitySpecialOrthogonalNorthPoleCoordinateSphereMeasure_univ_pos
-    (n : ℕ) :
-    0 <
-      identitySpecialOrthogonalNorthPoleCoordinateSphereMeasure n
-        Set.univ := by
-  rw [identitySpecialOrthogonalNorthPoleCoordinateSphereMeasure_univ]
-  exact
-    (isOpen_identitySpecialOrthogonalNorthPoleHemisphere n).measure_pos _
-      ⟨identitySpecialOrthogonalNorthPole n,
-        identitySpecialOrthogonalNorthPole_mem_hemisphere n⟩
-
-theorem identitySpecialOrthogonalNorthPoleCoordinateSphereMeasure_ne_zero
-    (n : ℕ) :
-    identitySpecialOrthogonalNorthPoleCoordinateSphereMeasure n ≠ 0 := by
-  intro h
-  have hpos :=
-    identitySpecialOrthogonalNorthPoleCoordinateSphereMeasure_univ_pos n
-  rw [h] at hpos
-  simp at hpos
 
 theorem identitySpecialOrthogonalNorthPoleCoordinateSphereMeasure_univ_lt_top
     (n : ℕ) :
@@ -168,20 +135,6 @@ def identitySpecialOrthogonalNorthPoleCoordinateDensity
   ENNReal.ofReal
     (identitySpecialOrthogonalNorthPoleFinalCoordinate v)⁻¹
 
-theorem identitySpecialOrthogonalNorthPoleCoordinateDensity_pos
-    {n : ℕ} {v : EuclideanSpace ℝ (Fin n)}
-    (hv : v ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin n)) 1) :
-    0 < identitySpecialOrthogonalNorthPoleCoordinateDensity v := by
-  rw [identitySpecialOrthogonalNorthPoleCoordinateDensity,
-    ENNReal.ofReal_pos]
-  exact inv_pos.mpr
-    (identitySpecialOrthogonalNorthPoleFinalCoordinate_pos hv)
-
-theorem identitySpecialOrthogonalNorthPoleCoordinateDensity_ne_top
-    (n : ℕ) (v : EuclideanSpace ℝ (Fin n)) :
-    identitySpecialOrthogonalNorthPoleCoordinateDensity v ≠ ⊤ :=
-  ENNReal.ofReal_ne_top
-
 theorem measurable_identitySpecialOrthogonalNorthPoleCoordinateDensity
     (n : ℕ) :
     Measurable
@@ -189,29 +142,6 @@ theorem measurable_identitySpecialOrthogonalNorthPoleCoordinateDensity
   exact ENNReal.continuous_ofReal.measurable.comp
     ((continuous_identitySpecialOrthogonalNorthPoleFinalCoordinate
       n).measurable.inv)
-
-/-- The candidate graph density is continuous on the exact open ball. -/
-theorem continuousOn_identitySpecialOrthogonalNorthPoleCoordinateDensity
-    (n : ℕ) :
-    ContinuousOn
-      (identitySpecialOrthogonalNorthPoleCoordinateDensity (n := n))
-      (Metric.ball (0 : EuclideanSpace ℝ (Fin n)) 1) := by
-  apply ENNReal.continuous_ofReal.comp_continuousOn
-  apply
-    (continuous_identitySpecialOrthogonalNorthPoleFinalCoordinate
-      n).continuousOn.inv₀
-  intro v hv
-  exact
-    (identitySpecialOrthogonalNorthPoleFinalCoordinate_pos hv).ne'
-
-/-- On the open-ball subtype the candidate graph density is continuous. -/
-theorem continuous_identitySpecialOrthogonalNorthPoleCoordinateDensity_subtype
-    (n : ℕ) :
-    Continuous
-      (fun v : Metric.ball (0 : EuclideanSpace ℝ (Fin n)) 1 =>
-        identitySpecialOrthogonalNorthPoleCoordinateDensity v.1) :=
-  (continuousOn_identitySpecialOrthogonalNorthPoleCoordinateDensity
-    n).comp_continuous continuous_subtype_val (fun v => v.2)
 
 /-- The graph-density candidate has the required unit Jacobian normalization
 at the north pole. -/

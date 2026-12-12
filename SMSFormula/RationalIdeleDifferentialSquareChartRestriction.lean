@@ -408,12 +408,6 @@ def rationalIdeleDifferentialFullSquareChartCarrier
     Set RationalAdeleˣ :=
   Set.range (rationalIdeleDifferentialFullSquareChartToAmbient S)
 
-theorem measurableSet_rationalIdeleDifferentialFullSquareChartCarrier
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    MeasurableSet (rationalIdeleDifferentialFullSquareChartCarrier S) :=
-  (measurableEmbedding_rationalIdeleDifferentialFullSquareChartToAmbient S)
-    |>.measurableSet_range
-
 /-- Full differential idele Haar restricts to the scalar square
 chart with coefficient one. -/
 theorem rationalIdeleDifferentialHaarMeasure_restrict_squareChart

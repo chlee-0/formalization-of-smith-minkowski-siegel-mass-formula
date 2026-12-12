@@ -81,51 +81,6 @@ theorem realFiniteDifferentialStabilizerProductMeasure_univ
     Measure.prod_prod,
     L.finiteAdelicSpecialOrthogonalDifferentialStabilizerMeasure_univ P]
 
-/-- The real/finite differential product has nonzero total mass. -/
-theorem realFiniteDifferentialStabilizerProductMeasure_univ_ne_zero
-    (L : PositiveDefiniteIntegralLattice n) {P : ℝ} (hP : 0 < P) :
-    L.realFiniteDifferentialStabilizerProductMeasure P Set.univ ≠ 0 := by
-  rw [L.realFiniteDifferentialStabilizerProductMeasure_univ hP]
-  exact mul_ne_zero
-    L.concreteRealSpecialOrthogonalDifferentialMeasure_univ_ne_zero
-    (L.localPadicSpecialOrthogonalDifferentialFiniteStabilizerVolume_ne_zero P)
-
-/-- The real/finite differential product measure itself is nonzero. -/
-theorem realFiniteDifferentialStabilizerProductMeasure_ne_zero
-    (L : PositiveDefiniteIntegralLattice n) {P : ℝ} (hP : 0 < P) :
-    L.realFiniteDifferentialStabilizerProductMeasure P ≠ 0 := by
-  intro hzero
-  apply L.realFiniteDifferentialStabilizerProductMeasure_univ_ne_zero hP
-  rw [hzero]
-  rfl
-
-/-- A positive finite-place cutoff limit makes the literal real/finite product
-a finite measure. -/
-theorem realFiniteDifferentialStabilizerProductMeasure_isFinite
-    (L : PositiveDefiniteIntegralLattice n) {P : ℝ} (hP : 0 < P) :
-    IsFiniteMeasure
-      (L.realFiniteDifferentialStabilizerProductMeasure P) := by
-  letI : IsFiniteMeasure
-      L.concreteRealSpecialOrthogonalDifferentialMeasure :=
-    L.concreteRealSpecialOrthogonalDifferentialMeasure_isFinite
-  letI : IsFiniteMeasure
-      (L.finiteAdelicSpecialOrthogonalDifferentialStabilizerMeasure P) :=
-    L.finiteAdelicSpecialOrthogonalDifferentialStabilizerMeasure_isFinite hP
-  letI : SigmaFinite
-      L.concreteRealSpecialOrthogonalDifferentialMeasure :=
-    IsFiniteMeasure.toSigmaFinite _
-  letI : SigmaFinite
-      (L.finiteAdelicSpecialOrthogonalDifferentialStabilizerMeasure P) :=
-    IsFiniteMeasure.toSigmaFinite _
-  letI : SFinite
-      L.concreteRealSpecialOrthogonalDifferentialMeasure := by
-    infer_instance
-  letI : SFinite
-      (L.finiteAdelicSpecialOrthogonalDifferentialStabilizerMeasure P) := by
-    infer_instance
-  unfold realFiniteDifferentialStabilizerProductMeasure
-  infer_instance
-
 /-- Componentwise left invariance of the two differential factors makes their
 literal product left invariant. -/
 theorem realFiniteDifferentialStabilizerProductMeasure_isMulLeftInvariant

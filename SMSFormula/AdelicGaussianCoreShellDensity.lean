@@ -72,6 +72,67 @@ noncomputable local instance coreShellTargetBorelSpace
   ⟨rfl⟩
 
 set_option maxHeartbeats 1600000 in
+/-- Ratio-parametric form of `ratio_mul_representedNormTheta_core_eq`: for every ratio `ρ` and
+every measurable `φ ≥ 0`,
+`ρ · Θ_a(φ) = (h_amb/h_low) · (ρ · ∫⁻_{X_a} φ dM_native) · τ_W/τ_V`.  No Riesz identity is used. -/
+theorem ratio_mul_representedNormTheta_eq_of_ratio
+    (A : PositiveDefiniteIntegralLattice (r + 2)) [Nonempty (Fin (r + 2))]
+    (hr : 1 ≤ r)
+    (instA : Fintype A.ConcreteProperRationalDoubleCosetSet)
+    {ambientCutoffProduct : ℝ}
+    (hAmbientCutoffProduct : 0 < ambientCutoffProduct)
+    (hconvA : massLocalInverseProductTendsTo A ambientCutoffProduct)
+    (L : PositiveDefiniteIntegralLattice (s + 2)) [Nonempty (Fin (s + 2))]
+    (hs : 1 ≤ s)
+    (instL : Fintype L.ConcreteProperRationalDoubleCosetSet)
+    {lowerCutoffProduct : ℝ}
+    (hLowerCutoffProduct : 0 < lowerCutoffProduct)
+    (hconvL : massLocalInverseProductTendsTo L lowerCutoffProduct)
+    (a : A.rationalQuadraticSpaceMatrix.RepresentedNonzeroRationalNorm)
+    (x : a.rationalVectorFiber A.rationalQuadraticSpaceMatrix)
+    (e : L.rationalQuadraticSpaceMatrix.quadraticForm.IsometryEquiv
+      (A.rationalQuadraticSpaceMatrix.nativeRationalQuadraticForm |>.orthogonalRestriction x.1))
+    (hLocal : A.rationalQuadraticSpaceMatrix.OneShellSpinCoefficientLocallyNonempty)
+    (f : ℝ → ℝ≥0∞) (hf : Measurable f)
+    (hcutoffMass_ne_zero : rationalIdeleClassLogCutoffLIntegral f ≠ 0)
+    (hcutoffMass_ne_top : rationalIdeleClassLogCutoffLIntegral f ≠ ⊤)
+    (ρ : ℝ≥0∞) (φ : (Fin (r + 2) → RationalAdele) → ℝ≥0∞) (hφm : Measurable φ) :
+    let hx : A.rationalQuadraticSpaceMatrix.nativeRationalQuadraticForm x.1 ≠ 0 := by
+      rw [x.property]; exact a.property.1
+    let V := A.rationalQuadraticSpaceMatrix
+    let DAmbient := cliffordSpinCandidateRawOnoTamagawaDataOfLattice
+      A (by omega) instA hAmbientCutoffProduct hconvA
+    let P := integralLatticeAnisotropicComplementPresentation L V x.1 e
+    let ambientHorizontalScalar :=
+      A.periodizedHorizontalRawSOFiberHaarBoundRightHaarScalar
+        (by omega) instA hAmbientCutoffProduct hconvA
+    let lowerHorizontalScalar :=
+      L.periodizedHorizontalRawSOFiberHaarBoundRightHaarScalar
+        (by omega) instL hLowerCutoffProduct hconvL
+    let M := nativeShellMeasureOnValueFiber A P hx
+    ρ * A.probabilityNormalizedFullAdelicCliffordGeneralSpinRepresentedNormTheta
+          hr instA hAmbientCutoffProduct hconvA a φ f =
+      ((ambientHorizontalScalar : ℝ≥0∞) / (lowerHorizontalScalar : ℝ≥0∞)) *
+        (ρ * ∫⁻ y, φ y.val ∂M) *
+        V.representedNormOneShellSpinTamagawaCoefficient DAmbient hLocal a := by
+  have hx : A.rationalQuadraticSpaceMatrix.nativeRationalQuadraticForm x.1 ≠ 0 := by
+    rw [x.property]; exact a.property.1
+  dsimp only
+  have htheta :=
+    probabilityNormalizedFullAdelicCliffordGeneralSpinRepresentedNormTheta_eq_horizontalRatio_mul_shell_mul_coefficient
+      A hr instA hAmbientCutoffProduct hconvA L hs instL hLowerCutoffProduct hconvL a x e hLocal
+      φ hφm f hf hcutoffMass_ne_zero hcutoffMass_ne_top
+  simp only at htheta
+  have hS : ∫⁻ y, φ y.val ∂nativeShellMeasureOnValueFiber A
+        (integralLatticeAnisotropicComplementPresentation L A.rationalQuadraticSpaceMatrix x.1 e) hx =
+      ∫⁻ y, φ y.1 ∂(integralLatticeAnisotropicComplementPresentation L A.rationalQuadraticSpaceMatrix
+        x.1 e).anisotropicRationalAmbientShellMeasure hx := by
+    rw [lintegral_nativeShellMeasureOnValueFiber]
+    rfl
+  rw [htheta, hS]
+  ring
+
+set_option maxHeartbeats 1600000 in
 /-- The one-shell comparison for every nonnegative core test: for a represented nonzero norm `a`
 with supplied rational vector `x` and local complement-lattice witness `e`, the Riesz ratio times
 the normalized represented-norm theta contribution is
@@ -131,20 +192,14 @@ theorem ratio_mul_representedNormTheta_core_eq
         V.representedNormOneShellSpinTamagawaCoefficient DAmbient hLocal a := by
   have hx : A.rationalQuadraticSpaceMatrix.nativeRationalQuadraticForm x.1 ≠ 0 := by
     rw [x.property]; exact a.property.1
-  dsimp only
-  have htheta :=
-    probabilityNormalizedFullAdelicCliffordGeneralSpinRepresentedNormTheta_eq_horizontalRatio_mul_shell_mul_coefficient
-      A hr instA hAmbientCutoffProduct hconvA L hs instL hLowerCutoffProduct hconvL a x e hLocal
-      (fun y ↦ ENNReal.ofReal (ψ.val y)) hψm f hf
-      hcutoffMass_ne_zero hcutoffMass_ne_top
-  have hriesz := ofReal_realValueDensity_core_eq_ratio_mul_lintegral
-    A (integralLatticeAnisotropicComplementPresentation L A.rationalQuadraticSpaceMatrix x.1 e) hx hn
+  have hriesz := ofReal_realValueDensity_core_eq_ratio_mul_lintegral A
+    (integralLatticeAnisotropicComplementPresentation L A.rationalQuadraticSpaceMatrix x.1 e) hx hn
     hb x₀ K hc ho ψ hψ
-  simp only at htheta hriesz
-  rw [htheta, hriesz, lintegral_nativeShellMeasureOnValueFiber A
-    (integralLatticeAnisotropicComplementPresentation L A.rationalQuadraticSpaceMatrix x.1 e) hx]
-  ring_nf
-  conv_rhs => rw [mul_right_comm]
-  rfl
+  simp only at hriesz
+  dsimp only
+  rw [hriesz]
+  exact ratio_mul_representedNormTheta_eq_of_ratio A hr instA hAmbientCutoffProduct hconvA
+    L hs instL hLowerCutoffProduct hconvL a x e hLocal f hf hcutoffMass_ne_zero
+    hcutoffMass_ne_top _ (fun y ↦ ENNReal.ofReal (ψ.val y)) hψm
 
 end PositiveDefiniteIntegralLattice

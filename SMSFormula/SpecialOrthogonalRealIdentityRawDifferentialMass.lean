@@ -91,19 +91,4 @@ theorem identitySpecialOrthogonalDifferentialMeasure_univ_eq_det_mul_gamma
     _ = a * gammaMass := by
       rw [hnormalized]
 
-/-- Reciprocal form of the raw identity-model differential mass.  The inverse
-is deliberately left around the complete determinant-times-Gamma product. -/
-theorem identitySpecialOrthogonalDifferentialMeasure_univ_inv_eq
-    (n : ℕ) :
-    (identitySpecialOrthogonalDifferentialMeasure n Set.univ)⁻¹ =
-      ((Real.toNNReal
-          |(identitySpecialOrthogonalFixedElementaryDetScalar (n + 1) : ℝ)| :
-            ℝ≥0∞) *
-        ENNReal.ofReal
-          ((2 : ℝ) ^ n *
-              Real.pi ^ ((n : ℝ) * ((n : ℝ) + 3) / 4) /
-            (∏ k ∈ Finset.range n,
-              Real.Gamma (((k + 2 : ℕ) : ℝ) / 2))))⁻¹ := by
-  rw [identitySpecialOrthogonalDifferentialMeasure_univ_eq_det_mul_gamma]
-
 end PositiveDefiniteIntegralLattice

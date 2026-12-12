@@ -57,11 +57,6 @@ theorem valueDifferential_rightInverse [CharZero field]
     Nat.cast_ofNat]
   rw [inv_mul_cancel₀ (mul_ne_zero two_ne_zero hpoint), mul_one]
 
-theorem valueDifferential_surjective [CharZero field]
-    (form : QuadraticForm field space) (point : space) (hpoint : form point ≠ 0) :
-    Function.Surjective (form.valueDifferential point) :=
-  (form.valueDifferential_rightInverse point hpoint).surjective
-
 theorem valueDifferential_ker [CharZero field]
     (form : QuadraticForm field space) (point : space) :
     (form.valueDifferential point).ker = form.anisotropicOrthogonal point := by

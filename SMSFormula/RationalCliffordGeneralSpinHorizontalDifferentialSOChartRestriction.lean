@@ -470,6 +470,10 @@ theorem
   letI : SigmaFinite μchart := by
     unfold μchart cliffordGeneralSpinHorizontalExceptionalSOChartSourceMeasure
     infer_instance
+  -- The instance search for `SFinite μT` tries topological instances on the
+  -- infinite product first; give the finite-measure route directly.
+  haveI : SFinite μT :=
+    @MeasureTheory.instSFiniteOfSigmaFinite _ _ μT (IsFiniteMeasure.toSigmaFinite _)
   have hprod :
       (Measure.map chart μchart).prod μT =
         Measure.map (Prod.map chart id) (μchart.prod μT) := by
@@ -498,7 +502,8 @@ theorem
     _ = Measure.map val
         ((V.finiteAdelicSpecialOrthogonalBlockWeight S •
           Measure.map genuine.symm (Measure.map mixed (μE.prod μT))).restrict
-            (genuine.symm '' (mixed '' D))) := by rw [hsource, hpreimage]
+            (genuine.symm '' (mixed '' D))) :=
+      congrArg₂ (fun ν s => Measure.map val (ν.restrict s)) hsource hpreimage
     _ = V.finiteAdelicSpecialOrthogonalBlockWeight S •
         Measure.map f (μchart.prod μT) := by
       rw [Measure.restrict_smul, Measure.map_smul]

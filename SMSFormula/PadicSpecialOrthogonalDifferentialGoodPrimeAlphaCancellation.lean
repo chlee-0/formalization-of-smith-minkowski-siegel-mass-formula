@@ -23,21 +23,6 @@ namespace PositiveDefiniteIntegralLattice
 
 variable {n : ℕ}
 
-private theorem ennreal_eq_of_mul_eq_mul_right
-    {a b c : ℝ≥0∞} (hc0 : c ≠ 0) (hctop : c ≠ ⊤)
-    (h : a * c = b * c) :
-    a = b := by
-  calc
-    a = a * 1 := (mul_one a).symm
-    _ = a * (c * c⁻¹) := by
-      rw [ENNReal.mul_inv_cancel hc0 hctop]
-    _ = (a * c) * c⁻¹ := by rw [mul_assoc]
-    _ = (b * c) * c⁻¹ := by rw [h]
-    _ = b * (c * c⁻¹) := by rw [mul_assoc]
-    _ = b * 1 := by
-      rw [ENNReal.mul_inv_cancel hc0 hctop]
-    _ = b := mul_one b
-
 /-- At the selected corrected differential density depth, the real
 Schulze--Pillot local factor becomes an exact finite `ENNReal` product after
 multiplication by two. -/
@@ -185,7 +170,7 @@ theorem
       A = B
   constructor
   · intro h
-    apply ennreal_eq_of_mul_eq_mul_right hQ0 hQtop
+    apply (ENNReal.mul_left_inj hQ0 hQtop).mp
     calc
       A * (Q : ℝ≥0∞) =
           L.localPadicSpecialOrthogonalDifferentialStabilizerVolume q.1 *
@@ -196,9 +181,9 @@ theorem
       _ = B * (Q : ℝ≥0∞) :=
         halpha
   · intro h
-    apply ennreal_eq_of_mul_eq_mul_right
+    apply (ENNReal.mul_left_inj
       (by norm_num : (2 : ℝ≥0∞) ≠ 0)
-      (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)
+      (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)).mp
     calc
       L.localPadicSpecialOrthogonalDifferentialStabilizerVolume q.1 *
           (2 : ℝ≥0∞) =

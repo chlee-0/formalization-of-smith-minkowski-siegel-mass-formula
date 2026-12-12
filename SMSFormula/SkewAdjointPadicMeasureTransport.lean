@@ -1,5 +1,5 @@
+import SMSFormula.MeasureAddHaarMap
 import SMSFormula.SkewAdjointPadicMeasure
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
 # Integral coordinate transport of the p-adic skew-adjoint measure
@@ -19,35 +19,6 @@ open MeasureTheory
 open scoped Matrix.Norms.Operator
 
 namespace Matrix
-
-private theorem map_addHaarMeasure_eq_self_of_image_eq
-    {V K : Type*} [NontriviallyNormedField K] [CompleteSpace K]
-    [NormedAddCommGroup V] [NormedSpace K V] [FiniteDimensional K V]
-    [MeasurableSpace V] [BorelSpace V] [SecondCountableTopology V]
-    (C : TopologicalSpace.PositiveCompacts V) (e : V ≃L[K] V)
-    (hC : e '' (C : Set V) = C) :
-    Measure.map e (Measure.addHaarMeasure C) = Measure.addHaarMeasure C := by
-  have hpre : e ⁻¹' (C : Set V) = C := by
-    calc
-      e ⁻¹' (C : Set V) = e ⁻¹' (e '' (C : Set V)) :=
-        congrArg (fun s : Set V ↦ e ⁻¹' s) hC.symm
-      _ = C := e.toEquiv.preimage_image _
-  letI : Measure.IsAddHaarMeasure
-      (Measure.map e (Measure.addHaarMeasure C)) :=
-    e.isAddHaarMeasure_map _
-  letI : SigmaFinite (Measure.addHaarMeasure C) := inferInstance
-  letI : SigmaFinite (Measure.map e (Measure.addHaarMeasure C)) :=
-    e.toHomeomorph.toMeasurableEquiv.sigmaFinite_map
-  symm
-  apply (Measure.addHaarMeasure_eq_iff C
-    (Measure.map e (Measure.addHaarMeasure C))).2
-  calc
-    (Measure.map e (Measure.addHaarMeasure C)) C =
-        Measure.addHaarMeasure C (e ⁻¹' (C : Set V)) :=
-      Measure.map_apply e.continuous.measurable C.isCompact.measurableSet
-    _ = Measure.addHaarMeasure C C :=
-      congrArg (Measure.addHaarMeasure C) hpre
-    _ = 1 := Measure.addHaarMeasure_self
 
 variable {d : ℕ}
 
@@ -73,25 +44,16 @@ theorem padicIntegralCoordinateAutomorphism_image_unitLattice
     padicIntegralCoordinateAutomorphism p U ''
         Set.range (fun z : Fin d → ℤ_[p] ↦ fun i ↦ (z i : ℚ_[p])) =
       Set.range (fun z : Fin d → ℤ_[p] ↦ fun i ↦ (z i : ℚ_[p])) := by
-  apply Set.Subset.antisymm
-  · rintro _ ⟨_, ⟨z, rfl⟩, rfl⟩
-    exact ⟨(GeneralLinearGroup.toLin U).toLinearEquiv z,
-      (padicIntegralCoordinateAutomorphism_coe p U z).symm⟩
-  · rintro _ ⟨z, rfl⟩
-    let z' := (GeneralLinearGroup.toLin U⁻¹).toLinearEquiv z
-    refine ⟨fun i ↦ (z' i : ℚ_[p]), ⟨z', rfl⟩, ?_⟩
-    rw [padicIntegralCoordinateAutomorphism_coe]
-    have hz' : (GeneralLinearGroup.toLin U).toLinearEquiv z' = z := by
-      have hinv :
-          (GeneralLinearGroup.toLin U⁻¹).toLinearEquiv =
-            (GeneralLinearGroup.toLin U).toLinearEquiv.symm := by
-        rw [map_inv]
-        exact LinearMap.GeneralLinearGroup.toLinearEquiv_inv _
-      change (GeneralLinearGroup.toLin U).toLinearEquiv z' = z
-      rw [show z' = (GeneralLinearGroup.toLin U).toLinearEquiv.symm z by
-        simp only [z', hinv]]
-      exact (GeneralLinearGroup.toLin U).toLinearEquiv.apply_symm_apply z
-    exact congrArg (fun w : Fin d → ℤ_[p] ↦ fun i ↦ (w i : ℚ_[p])) hz'
+  let c : (Fin d → ℤ_[p]) → (Fin d → ℚ_[p]) := fun z i ↦ z i
+  let e := (GeneralLinearGroup.toLin U).toLinearEquiv
+  let u := padicIntegralCoordinateAutomorphism p U
+  have hcomp : (fun x ↦ u (c x)) = (fun x ↦ c (e x)) :=
+    funext (padicIntegralCoordinateAutomorphism_coe p U)
+  change u '' Set.range c = Set.range c
+  calc
+    u '' Set.range c = c '' (e '' Set.univ) := by
+      rw [← Set.image_univ, Set.image_image, Set.image_image, hcomp]
+    _ = Set.range c := by simp only [Set.image_univ, Set.range_eq_univ.mpr e.surjective]
 
 theorem padicIntegralCoordinateAutomorphism_det_norm
     (p : ℕ) [Fact (Nat.Prime p)] (U : GL (Fin d) ℤ_[p]) :
@@ -203,17 +165,14 @@ theorem skewAdjointPadicIntegralCoordinateAutomorphism_image_lattice
   change (((c.trans u).trans c.symm) '' (c.symm '' S)) = c.symm '' S
   have hu : u '' S = S :=
     padicIntegralCoordinateAutomorphism_image_unitLattice p U
-  apply Set.Subset.antisymm
-  · rintro x ⟨_, ⟨q, hq, rfl⟩, rfl⟩
-    refine ⟨u q, ?_, ?_⟩
-    · rw [← hu]
-      exact ⟨q, hq, rfl⟩
-    · simp [c, u]
-  · rintro x ⟨q, hq, rfl⟩
-    have hq' : q ∈ u '' S := by rwa [hu]
-    obtain ⟨q', hq'S, hq'eq⟩ := hq'
-    refine ⟨c.symm q', ⟨q', hq'S, rfl⟩, ?_⟩
-    simp [c, u, hq'eq]
+  calc
+    ((c.trans u).trans c.symm) '' (c.symm '' S) = c.symm '' (u '' S) := by
+      rw [Set.image_image, Set.image_image]
+      congr 1
+      funext x
+      change c.symm (u (c (c.symm x))) = c.symm (u x)
+      rw [c.apply_symm_apply]
+    _ = c.symm '' S := by rw [hu]
 
 set_option backward.isDefEq.respectTransparency false in
 theorem map_skewAdjointPadicCoordinateMeasure_integralCoordinateAutomorphism
@@ -227,23 +186,9 @@ theorem map_skewAdjointPadicCoordinateMeasure_integralCoordinateAutomorphism
   letI := skewAdjointPadicTransportMeasurableSpace F p
   letI := skewAdjointPadicTransportBorelSpace F p
   unfold skewAdjointPadicCoordinateMeasure
-  exact map_addHaarMeasure_eq_self_of_image_eq
-    (skewAdjointPadicCoordinateLattice F p)
+  exact Measure.map_addHaarMeasure_of_image_eq
+    (skewAdjointPadicCoordinateLattice F p) (skewAdjointPadicCoordinateLattice F p)
     (skewAdjointPadicIntegralCoordinateAutomorphism F p U)
     (skewAdjointPadicIntegralCoordinateAutomorphism_image_lattice F p U)
-
-/-- Integral changes of the transported p-adic skew-adjoint coordinates
-preserve the normalized coordinate Haar measure. -/
-theorem measurePreserving_skewAdjointPadicIntegralCoordinateAutomorphism
-    (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)]
-    (U : GL
-      (Fin (Module.finrank ℚ (skewAdjointMatricesLieSubalgebra F))) ℤ_[p]) :
-    MeasurePreserving (skewAdjointPadicIntegralCoordinateAutomorphism F p U)
-      (skewAdjointPadicCoordinateMeasure F p)
-      (skewAdjointPadicCoordinateMeasure F p) := by
-  letI := skewAdjointPadicTransportMeasurableSpace F p
-  exact
-    ⟨(skewAdjointPadicIntegralCoordinateAutomorphism F p U).continuous.measurable,
-      map_skewAdjointPadicCoordinateMeasure_integralCoordinateAutomorphism F p U⟩
 
 end Matrix

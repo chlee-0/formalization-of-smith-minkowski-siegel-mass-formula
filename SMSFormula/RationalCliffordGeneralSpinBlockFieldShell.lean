@@ -299,20 +299,10 @@ theorem CliffordGeneralSpinIntrinsicPoint.nonisotropicLastShellOrbitMap_eq_last_
         ⟨lastCoordinateVector,
           W.lastCoordinateVector_mem_nonisotropicLastQuadraticShell a ha K⟩ ↔
       z ∈ W.nonisotropicLastComplementGeneralSpinStabilizerSubgroup a ha K := by
-  rw [W.mem_nonisotropicLastComplementGeneralSpinStabilizerSubgroup_iff]
-  constructor
-  · intro hz
-    apply Subtype.ext_iff.mp at hz
-    unfold IsNonisotropicLastBlockGeneralSpinFixedPoint
-    unfold FixesLastCoordinate
-    simpa only [CliffordGeneralSpinIntrinsicPoint.nonisotropicLastShellOrbitMap,
-      CliffordGeneralSpinIntrinsicPoint.matrixGroup_coe] using hz
-  · intro hz
-    apply Subtype.ext
-    unfold IsNonisotropicLastBlockGeneralSpinFixedPoint at hz
-    unfold FixesLastCoordinate at hz
-    simpa only [CliffordGeneralSpinIntrinsicPoint.nonisotropicLastShellOrbitMap,
-      CliffordGeneralSpinIntrinsicPoint.matrixGroup_coe] using hz
+  simp only [W.mem_nonisotropicLastComplementGeneralSpinStabilizerSubgroup_iff,
+    Subtype.ext_iff, IsNonisotropicLastBlockGeneralSpinFixedPoint, FixesLastCoordinate,
+    CliffordGeneralSpinIntrinsicPoint.nonisotropicLastShellOrbitMap,
+    CliffordGeneralSpinIntrinsicPoint.matrixGroup_coe]
 
 /-- Rational specialization of fieldwise intrinsic GSpin shell
 transitivity. -/

@@ -142,14 +142,6 @@ def lastFiberEmbedHom :
         ((W.nonisotropicLastExtension a ha).pairingMatrix.map (algebraMap ℚ ℚ_[p])) :=
   W.nonisotropicLastCoordinateFiberEmbedHom a ha ℚ_[p]
 
-theorem specialFormPreservingMatrixHom_lastFiberEmbedHom
-    (h : specialFormPreservingMatrixSubgroup (W.pairingMatrix.map (algebraMap ℚ ℚ_[p]))) :
-    specialFormPreservingMatrixHom
-        ((W.nonisotropicLastExtension a ha).pairingMatrix.map (algebraMap ℚ ℚ_[p]))
-        (W.lastFiberEmbedHom p a ha h) =
-      fixLastBlockMatrix (specialFormPreservingMatrixHom (W.pairingMatrix.map (algebraMap ℚ ℚ_[p])) h) :=
-  rfl
-
 /-- `K ∩ H` read through the block matrix is the preimage of `K` under the
 fixed-last-coordinate group embedding. -/
 theorem fixLast_preimage_eq_comap_fiberEmbedHom

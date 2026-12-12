@@ -30,14 +30,6 @@ theorem rationalAdeleCoordinateFourierChar_eq_sum (d : ℕ) (u : Fin d → Ratio
       rw [Finset.prod_insert ha, Finset.sum_insert ha, ih,
         ← AddChar.map_add_eq_mul]
 
-/-- Hence the character of the coordinatewise product is the character of the dot product. -/
-theorem rationalAdeleCoordinateFourierChar_mul_eq_dotProduct (d : ℕ)
-    (v w : Fin d → RationalAdele) :
-    rationalAdeleCoordinateFourierChar d (v * w) =
-      rationalAdeleFourierChar (dotProduct v w) := by
-  rw [rationalAdeleCoordinateFourierChar_eq_sum]
-  rfl
-
 /-- The character transpose identity: the fixed coordinate character carries a full-adelic matrix
 to its transpose, by the already formalized pairing identity. -/
 theorem rationalAdeleCoordinateFourierChar_mulVec_transpose

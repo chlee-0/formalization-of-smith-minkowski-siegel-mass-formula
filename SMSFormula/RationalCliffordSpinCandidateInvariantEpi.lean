@@ -76,6 +76,12 @@ abbrev BAB := TensorProduct V.A V.B V.B
 noncomputable instance cacCAlg : Algebra V.C V.CAC :=
   (Algebra.TensorProduct.includeLeft : V.C →ₐ[V.A] V.CAC).toRingHom.toAlgebra
 
+-- The instance searches in the next four declarations never return these subalgebra
+-- instances, but they try them first through slow failing `SMul B ↥C` searches.
+-- Each erasure is scoped to one declaration; the found terms are unchanged.  The
+-- base-change definitions use these instances, so the erasure stays local.
+attribute [-instance] Subalgebra.smulCommClass_right Subalgebra.isScalarTower_left
+  IsScalarTower.subalgebra' in
 /-- Multiplication on `C tensor_A C`, regarded as a `C`-algebra map through
 the left factor. -/
 def invariantMultiplication : V.CAC →ₐ[V.C] V.C where
@@ -98,11 +104,8 @@ def leftBaseChange (D : Type*) [CommRing D] [Algebra V.A D] :
   Algebra.TensorProduct.map (IsScalarTower.toAlgHom V.A V.C V.B)
     (AlgHom.id V.A D)
 
-theorem leftBaseChange_tmul (D : Type*) [CommRing D] [Algebra V.A D]
-    (c : V.C) (d : D) :
-    V.leftBaseChange D (c ⊗ₜ[V.A] d) = (c : V.B) ⊗ₜ[V.A] d := by
-  simp [leftBaseChange]
-
+attribute [-instance] Subalgebra.smulCommClass_right Subalgebra.isScalarTower_left
+  IsScalarTower.subalgebra' in
 /-- Faithful flatness of `C -> B` makes left base change injective for every
 `A`-algebra. -/
 theorem leftBaseChange_injective (D : Type*) [CommRing D] [Algebra V.A D] :
@@ -110,27 +113,34 @@ theorem leftBaseChange_injective (D : Type*) [CommRing D] [Algebra V.A D] :
   letI : Module.FaithfullyFlat V.C V.B :=
     RingHom.faithfullyFlat_algebraMap_iff.mp
       V.negOneInvariantToCliffordSpinCandidateCoordinateRingHom_faithfullyFlat
-  let e := Algebra.TensorProduct.cancelBaseChange V.A V.C V.B V.B D
-  let j : (TensorProduct V.A V.C D) →ₗ[V.C]
-      TensorProduct V.C V.B (TensorProduct V.A V.C D) :=
-    TensorProduct.mk V.C V.B (TensorProduct V.A V.C D) 1
-  have hj : Function.Injective j :=
+  haveI : SMulCommClass V.A V.C V.C := Algebra.to_smulCommClass
+  letI : Module V.C (TensorProduct V.A V.C D) :=
+    TensorProduct.leftModule (R := V.A) (M := V.C) (N := D)
+  have hj : Function.Injective (TensorProduct.mk V.C V.B (TensorProduct V.A V.C D) 1) :=
     Module.FaithfullyFlat.tensorProduct_mk_injective (A := V.C) (B := V.B)
       (TensorProduct V.A V.C D)
-  have he : Function.Injective e := e.injective
   have hej (z : TensorProduct V.A V.C D) :
-      e (j z) = V.leftBaseChange D z := by
+      Algebra.TensorProduct.cancelBaseChange V.A V.C V.B V.B D
+          (TensorProduct.mk V.C V.B (TensorProduct V.A V.C D) 1 z) =
+        V.leftBaseChange D z := by
     induction z using TensorProduct.induction_on with
-    | zero => simp
-    | add x y hx hy => simp only [map_add, hx, hy]
+    | zero =>
+        rw [LinearMap.map_zero]
+        exact Eq.trans
+          (Algebra.TensorProduct.cancelBaseChange V.A V.C V.B V.B D).toLinearEquiv.map_zero
+          (V.leftBaseChange D).toLinearMap.map_zero.symm
+    | add x y hx hy =>
+        rw [LinearMap.map_add]
+        exact ((Algebra.TensorProduct.cancelBaseChange V.A V.C V.B V.B D).toLinearEquiv.map_add
+            _ _).trans
+          ((congrArg₂ (· + ·) hx hy).trans ((V.leftBaseChange D).toLinearMap.map_add x y).symm)
     | tmul c d =>
-        simp [e, j, leftBaseChange]
-        apply congrArg (fun b : V.B => b ⊗ₜ[V.A] d)
-        change algebraMap V.C V.B c * 1 = algebraMap V.C V.B c
-        rw [mul_one]
+        rw [TensorProduct.mk_apply, Algebra.TensorProduct.cancelBaseChange_tmul]
+        change (c • (1 : V.B)) ⊗ₜ[V.A] d = (algebraMap V.C V.B c) ⊗ₜ[V.A] d
+        rw [Algebra.algebraMap_eq_smul_one]
   intro x y h
   apply hj
-  apply he
+  apply (Algebra.TensorProduct.cancelBaseChange V.A V.C V.B V.B D).injective
   rw [hej, hej, h]
 
 /-- Base change of the right invariant factor in `B tensor_A C`. -/
@@ -138,13 +148,24 @@ def rightBaseChange : V.BAC →ₐ[V.A] V.BAB :=
   Algebra.TensorProduct.map (AlgHom.id V.A V.B)
     (IsScalarTower.toAlgHom V.A V.C V.B)
 
+attribute [-instance] Subalgebra.smulCommClass_right Subalgebra.isScalarTower_left
+  IsScalarTower.subalgebra' in
 theorem leftBaseChange_comm_eq_rightBaseChange (z : V.BAC) :
     (TensorProduct.comm V.A V.B V.B)
         (V.leftBaseChange V.B ((TensorProduct.comm V.A V.B V.C) z)) =
       V.rightBaseChange z := by
   induction z using TensorProduct.induction_on with
-  | zero => simp
-  | add x y hx hy => simp only [map_add, hx, hy]
+  | zero =>
+      rw [LinearEquiv.map_zero]
+      exact (congrArg (TensorProduct.comm V.A V.B V.B)
+          (V.leftBaseChange V.B).toLinearMap.map_zero).trans
+        ((LinearEquiv.map_zero _).trans V.rightBaseChange.toLinearMap.map_zero.symm)
+  | add x y hx hy =>
+      rw [LinearEquiv.map_add]
+      exact (congrArg (TensorProduct.comm V.A V.B V.B)
+          ((V.leftBaseChange V.B).toLinearMap.map_add _ _)).trans
+        ((LinearEquiv.map_add _ _ _).trans
+          ((congrArg₂ (· + ·) hx hy).trans (V.rightBaseChange.toLinearMap.map_add x y).symm))
   | tmul b c => simp [leftBaseChange, rightBaseChange]
 
 /-- Right base change is injective by tensor symmetry and left faithful-flat
@@ -162,11 +183,18 @@ def doubleBaseChange : V.CAC →ₐ[V.A] V.BAB :=
   Algebra.TensorProduct.map (IsScalarTower.toAlgHom V.A V.C V.B)
     (IsScalarTower.toAlgHom V.A V.C V.B)
 
+attribute [-instance] Subalgebra.smulCommClass_right Subalgebra.isScalarTower_left
+  IsScalarTower.subalgebra' in
 theorem rightBaseChange_leftBaseChange (z : V.CAC) :
     V.rightBaseChange (V.leftBaseChange V.C z) = V.doubleBaseChange z := by
   induction z using TensorProduct.induction_on with
-  | zero => simp
-  | add x y hx hy => simp only [map_add, hx, hy]
+  | zero =>
+      exact (congrArg V.rightBaseChange (V.leftBaseChange V.C).toLinearMap.map_zero).trans
+        (V.rightBaseChange.toLinearMap.map_zero.trans V.doubleBaseChange.toLinearMap.map_zero.symm)
+  | add x y hx hy =>
+      exact (congrArg V.rightBaseChange ((V.leftBaseChange V.C).toLinearMap.map_add x y)).trans
+        ((V.rightBaseChange.toLinearMap.map_add _ _).trans
+          ((congrArg₂ (· + ·) hx hy).trans (V.doubleBaseChange.toLinearMap.map_add x y).symm))
   | tmul c d => simp [leftBaseChange, rightBaseChange, doubleBaseChange]
 
 /-- Double base change is injective by two applications of faithful-flat base
@@ -185,8 +213,23 @@ theorem csToInvariant_doubleBaseChange (z : V.CAC) :
       (Algebra.TensorProduct.includeLeft : V.B →ₐ[V.C] V.CSI)
         (algebraMap V.C V.B (V.invariantMultiplication z)) := by
   induction z using TensorProduct.induction_on with
-  | zero => simp
-  | add x y hx hy => simp only [map_add, hx, hy]
+  | zero =>
+      exact (congrArg V.csToInvariant V.doubleBaseChange.toRingHom.map_zero).trans
+        (V.csToInvariant.toRingHom.map_zero.trans
+          ((congrArg (Algebra.TensorProduct.includeLeft : V.B →ₐ[V.C] V.CSI)
+            ((congrArg (algebraMap V.C V.B) V.invariantMultiplication.toRingHom.map_zero).trans
+              (RingHom.map_zero _))).trans
+            (Algebra.TensorProduct.includeLeft : V.B →ₐ[V.C] V.CSI).toRingHom.map_zero).symm)
+  | add x y hx hy =>
+      exact (congrArg V.csToInvariant (V.doubleBaseChange.toRingHom.map_add x y)).trans
+        ((V.csToInvariant.toRingHom.map_add _ _).trans
+          ((congrArg₂ (· + ·) hx hy).trans
+            ((congrArg (Algebra.TensorProduct.includeLeft : V.B →ₐ[V.C] V.CSI)
+              ((congrArg (algebraMap V.C V.B)
+                (V.invariantMultiplication.toRingHom.map_add x y)).trans
+                (RingHom.map_add _ _ _))).trans
+              ((Algebra.TensorProduct.includeLeft : V.B →ₐ[V.C] V.CSI).toRingHom.map_add
+                _ _)).symm))
   | tmul c d =>
       simp only [doubleBaseChange, Algebra.TensorProduct.map_tmul,
         V.csToInvariant_tmul]

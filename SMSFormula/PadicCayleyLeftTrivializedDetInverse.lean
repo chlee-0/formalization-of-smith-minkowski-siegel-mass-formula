@@ -40,41 +40,4 @@ theorem det_skewAdjointPadicCayleyLeftTrivializedInverse_eq_inv
         F p hF X hX).toLinearEquiv.toLinearMap)⁻¹
   exact LinearEquiv.det_coe_symm _
 
-/-- The determinant of the intrinsic left-trivialized derivative is the
-inverse determinant of its explicit inverse. -/
-theorem det_skewAdjointPadicCayleyLeftTrivializedEndomorphism_eq_inv
-    (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)]
-    (hF : F.det ≠ 0)
-    (X : (skewAdjointMatricesLieSubalgebra
-      (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule)
-    (hX : X ∈ skewAdjointPadicCayleySource F p) :
-    LinearMap.det
-        (skewAdjointPadicCayleyLeftTrivializedEndomorphism
-          F p X hX).toLinearMap =
-      (LinearMap.det
-        (skewAdjointPadicCayleyLeftTrivializedInverse F p X).toLinearMap)⁻¹ := by
-  rw [det_skewAdjointPadicCayleyLeftTrivializedInverse_eq_inv
-    F p hF X hX]
-  rw [inv_inv]
-
-/-- The determinants of the intrinsic left-trivialized derivative and its
-explicit inverse multiply to one. -/
-theorem det_skewAdjointPadicCayleyLeftTrivializedEndomorphism_mul_inverse
-    (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)]
-    (hF : F.det ≠ 0)
-    (X : (skewAdjointMatricesLieSubalgebra
-      (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule)
-    (hX : X ∈ skewAdjointPadicCayleySource F p) :
-    LinearMap.det
-          (skewAdjointPadicCayleyLeftTrivializedEndomorphism
-            F p X hX).toLinearMap *
-        LinearMap.det
-          (skewAdjointPadicCayleyLeftTrivializedInverse F p X).toLinearMap =
-      1 := by
-  rw [det_skewAdjointPadicCayleyLeftTrivializedInverse_eq_inv
-    F p hF X hX]
-  exact mul_inv_cancel₀
-    (det_skewAdjointPadicCayleyLeftTrivializedEndomorphism_ne_zero
-      F p hF X hX)
-
 end Matrix

@@ -93,39 +93,6 @@ theorem identitySpecialOrthogonalLastColumnFiberDifferentialMeasure_eq_univ_smul
     _ = identitySpecialOrthogonalDifferentialMeasure n Set.univ •
         identitySpecialOrthogonalLastColumnFiberProbabilityMeasure n g := rfl
 
-theorem identitySpecialOrthogonalLastColumnFiberDifferentialMeasure_univ
-    (n : ℕ) (g : identitySpecialOrthogonalGroup (n + 1)) :
-    identitySpecialOrthogonalLastColumnFiberDifferentialMeasure n g Set.univ =
-      identitySpecialOrthogonalDifferentialMeasure n Set.univ := by
-  rw [
-    identitySpecialOrthogonalLastColumnFiberDifferentialMeasure_eq_univ_smul_probability,
-    Measure.smul_apply,
-    identitySpecialOrthogonalLastColumnFiberProbabilityMeasure_univ]
-  simp
-
-theorem identitySpecialOrthogonalLastColumnFiberDifferentialMeasure_compl_fiber_eq_zero
-    (n : ℕ) (g : identitySpecialOrthogonalGroup (n + 1)) :
-    identitySpecialOrthogonalLastColumnFiberDifferentialMeasure n g
-        (identitySpecialOrthogonalLastColumnFiberAt (n + 1)
-          (identitySpecialOrthogonalLastColumn (n + 1) g))ᶜ = 0 := by
-  rw [
-    identitySpecialOrthogonalLastColumnFiberDifferentialMeasure_eq_univ_smul_probability,
-    Measure.smul_apply,
-    identitySpecialOrthogonalLastColumnFiberProbabilityMeasure_compl_fiber_eq_zero]
-  simp
-
-theorem identitySpecialOrthogonalLastColumnFiberDifferentialMeasure_eq_of_lastColumn_eq
-    (n : ℕ) (g k : identitySpecialOrthogonalGroup (n + 1))
-    (hcol : identitySpecialOrthogonalLastColumn (n + 1) g =
-      identitySpecialOrthogonalLastColumn (n + 1) k) :
-    identitySpecialOrthogonalLastColumnFiberDifferentialMeasure n g =
-      identitySpecialOrthogonalLastColumnFiberDifferentialMeasure n k := by
-  rw [
-    identitySpecialOrthogonalLastColumnFiberDifferentialMeasure_eq_univ_smul_probability,
-    identitySpecialOrthogonalLastColumnFiberDifferentialMeasure_eq_univ_smul_probability,
-    identitySpecialOrthogonalLastColumnFiberProbabilityMeasure_eq_of_lastColumn_eq
-      n g k hcol]
-
 /-- The representative-independent differential fiber candidate on the
 right-coset quotient. -/
 def identitySpecialOrthogonalLastColumnQuotientFiberDifferentialMeasure
@@ -135,16 +102,6 @@ def identitySpecialOrthogonalLastColumnQuotientFiberDifferentialMeasure
   fun q =>
     identitySpecialOrthogonalDifferentialMeasure n Set.univ •
       identitySpecialOrthogonalLastColumnQuotientFiberProbabilityMeasure n q
-
-@[simp]
-theorem identitySpecialOrthogonalLastColumnQuotientFiberDifferentialMeasure_mk
-    (n : ℕ) (g : identitySpecialOrthogonalGroup (n + 1)) :
-    identitySpecialOrthogonalLastColumnQuotientFiberDifferentialMeasure n
-        (QuotientGroup.mk g) =
-      identitySpecialOrthogonalLastColumnFiberDifferentialMeasure n g := by
-  rw [identitySpecialOrthogonalLastColumnQuotientFiberDifferentialMeasure,
-    identitySpecialOrthogonalLastColumnQuotientFiberProbabilityMeasure_mk,
-    identitySpecialOrthogonalLastColumnFiberDifferentialMeasure_eq_univ_smul_probability]
 
 /-- The differential fiber candidate indexed by the unit sphere. -/
 def identitySpecialOrthogonalLastColumnSphereFiberDifferentialMeasure
@@ -175,16 +132,6 @@ def identitySpecialOrthogonalLastColumnGroupFiberDifferentialKernel
   fixedENNRealSmulKernel
     (identitySpecialOrthogonalDifferentialMeasure n Set.univ)
     (identitySpecialOrthogonalLastColumnGroupFiberProbabilityKernel n)
-
-@[simp]
-theorem identitySpecialOrthogonalLastColumnGroupFiberDifferentialKernel_apply
-    (n : ℕ) (g : identitySpecialOrthogonalGroup (n + 1)) :
-    identitySpecialOrthogonalLastColumnGroupFiberDifferentialKernel n g =
-      identitySpecialOrthogonalLastColumnFiberDifferentialMeasure n g := by
-  rw [identitySpecialOrthogonalLastColumnGroupFiberDifferentialKernel,
-    fixedENNRealSmulKernel_apply,
-    identitySpecialOrthogonalLastColumnGroupFiberProbabilityKernel_apply,
-    identitySpecialOrthogonalLastColumnFiberDifferentialMeasure_eq_univ_smul_probability]
 
 instance identitySpecialOrthogonalLastColumnGroupFiberDifferentialKernel_instFinite
     (n : ℕ) :

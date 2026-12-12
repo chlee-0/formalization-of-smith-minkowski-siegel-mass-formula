@@ -257,7 +257,8 @@ private abbrev RationalFiniteAdelePrincipalBlock
       Filter.principal
         {v : IsDedekindDomain.HeightOneSpectrum ℤ | v ∉ S}]
 
-private theorem cofinite_le_principal_compl
+/-- The cofinite filter lies below the principal filter of a cofinite complement. -/
+theorem cofinite_le_principal_compl
     (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
     Filter.cofinite ≤ Filter.principal
       {v : IsDedekindDomain.HeightOneSpectrum ℤ | v ∉ S} := by

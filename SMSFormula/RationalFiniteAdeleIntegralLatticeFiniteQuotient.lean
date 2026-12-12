@@ -115,73 +115,14 @@ end Generic
 
 /-! ## The actual coordinate quotient -/
 
-private theorem measurableSet_integralFiniteAdeleNatDilation_range'
-    {m : ℕ} (hm : m ≠ 0) :
-    MeasurableSet
-      ((integralFiniteAdeleNatDilation m).range : Set IntegralFiniteAdele) := by
-  let divide : IntegralFiniteAdele → RationalFiniteAdele := fun x ↦
-    algebraMap ℚ RationalFiniteAdele ((m : ℚ)⁻¹) *
-      (x : RationalFiniteAdele)
-  have hrange :
-      ((integralFiniteAdeleNatDilation m).range : Set IntegralFiniteAdele) =
-        divide ⁻¹' (integralFiniteAdeleSubring : Set RationalFiniteAdele) := by
-    ext x
-    constructor
-    · rintro ⟨y, hy⟩
-      have hyA : m • (y : RationalFiniteAdele) =
-          (x : RationalFiniteAdele) := congrArg Subtype.val hy
-      change divide x ∈ integralFiniteAdeleSubring
-      have hdivide : divide x = (y : RationalFiniteAdele) := by
-        dsimp [divide]
-        rw [← hyA, nsmul_eq_mul]
-        rw [show (m : RationalFiniteAdele) =
-          algebraMap ℚ RationalFiniteAdele (m : ℚ) by norm_num]
-        rw [← mul_assoc, ← map_mul]
-        simp [hm]
-      rw [hdivide]
-      exact y.property
-    · intro hx
-      let y : IntegralFiniteAdele := ⟨divide x, hx⟩
-      refine ⟨y, ?_⟩
-      apply Subtype.ext
-      change m • divide x = (x : RationalFiniteAdele)
-      dsimp [divide]
-      rw [nsmul_eq_mul]
-      rw [show (m : RationalFiniteAdele) =
-        algebraMap ℚ RationalFiniteAdele (m : ℚ) by norm_num]
-      rw [← mul_assoc, ← map_mul]
-      simp [hm]
-  rw [hrange]
-  exact isOpen_integralFiniteAdeleSubring.measurableSet.preimage
-    (continuous_const.mul continuous_subtype_val).measurable
-
-private theorem integralFiniteAdeleCoordinateNatDilation_range_eq_pi'
-    (n m : ℕ) :
-    ((integralFiniteAdeleCoordinateNatDilation n m).range :
-        Set (Fin n → IntegralFiniteAdele)) =
-      Set.pi Set.univ
-        (fun _ : Fin n ↦
-          ((integralFiniteAdeleNatDilation m).range :
-            Set IntegralFiniteAdele)) := by
-  classical
-  ext x
-  constructor
-  · rintro ⟨y, rfl⟩ i _hi
-    exact ⟨y i, rfl⟩
-  · intro hx
-    choose y hy using fun i ↦ hx i (Set.mem_univ i)
-    refine ⟨y, ?_⟩
-    funext i
-    exact hy i
-
 theorem measurableSet_integralFiniteAdeleCoordinateNatDilation_range
     (n m : ℕ) (hm : m ≠ 0) :
     MeasurableSet
       ((integralFiniteAdeleCoordinateNatDilation n m).range :
         Set (Fin n → IntegralFiniteAdele)) := by
-  rw [integralFiniteAdeleCoordinateNatDilation_range_eq_pi']
+  rw [integralFiniteAdeleCoordinateNatDilation_range_eq_pi]
   exact MeasurableSet.pi Set.countable_univ fun _ _ ↦
-    measurableSet_integralFiniteAdeleNatDilation_range' hm
+    measurableSet_integralFiniteAdeleNatDilation_range hm
 
 theorem integralFiniteAdeleCoordinateNatDilation_range_index
     (n m : ℕ) (hm : m ≠ 0) :
@@ -192,7 +133,7 @@ theorem integralFiniteAdeleCoordinateNatDilation_range_index
     apply AddSubgroup.ext
     intro x
     exact Set.ext_iff.mp
-      (integralFiniteAdeleCoordinateNatDilation_range_eq_pi' n m) x]
+      (integralFiniteAdeleCoordinateNatDilation_range_eq_pi n m) x]
   rw [AddSubgroup.index_pi]
   simp [integralFiniteAdeleNatDilation_range_index m hm]
 

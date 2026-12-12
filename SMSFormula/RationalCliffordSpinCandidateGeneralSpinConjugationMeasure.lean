@@ -151,21 +151,6 @@ theorem cliffordSpinCandidateGeneralSpinConjugation_sq_of_sq_eq_scalar_mul
                     simp only [mul_assoc]
             _ = _ := by rw [hzconj]
 
-/-- Squaring rational general-Spin conjugation gives the inner automorphism by
-the distinguished rational Spin point. -/
-theorem cliffordSpinCandidateGeneralSpinConjugation_sq
-    (gamma : V.RationalCliffordGeneralSpinGroup)
-    (x : V.RationalCliffordSpinCandidateGroup) :
-    V.cliffordSpinCandidateGeneralSpinConjugation ℚ gamma
-        (V.cliffordSpinCandidateGeneralSpinConjugation ℚ gamma x) =
-      (V.rationalCliffordGeneralSpinConjugationSquareSpin gamma)⁻¹ * x *
-        V.rationalCliffordGeneralSpinConjugationSquareSpin gamma := by
-  apply V.cliffordSpinCandidateGeneralSpinConjugation_sq_of_sq_eq_scalar_mul ℚ
-    gamma
-    (CliffordGeneralSpinIntrinsicPoint.similitudeGroupHom V ℚ gamma)
-    (V.rationalCliffordGeneralSpinConjugationSquareSpin gamma)
-  exact V.rationalCliffordGeneralSpin_sq_eq_scalar_mul_conjugationSquareSpin gamma
-
 /-- The same square-to-inner identity on the full adelic Spin carrier. -/
 theorem fullAdelic_cliffordSpinCandidateGeneralSpinConjugation_sq
     (gamma : V.RationalCliffordGeneralSpinGroup)

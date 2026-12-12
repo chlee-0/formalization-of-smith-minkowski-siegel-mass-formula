@@ -365,10 +365,6 @@ def gaussInv : Submodule ℂ (L.PolarDiscriminantGroup → ℂ) where
     rintro z w ⟨h1, h2⟩
     exact ⟨by rw [gaussU_smul, h1], by rw [gaussT_smul, h2]⟩
 
-theorem mem_gaussInv {w : L.PolarDiscriminantGroup → ℂ} :
-    w ∈ L.gaussInv ↔ L.gaussU w = w ∧ L.gaussT w = w :=
-  Iff.rfl
-
 /-- The Hermitian orthogonal complement `Inv^⊥`. -/
 def gaussInvPerp : Submodule ℂ (L.PolarDiscriminantGroup → ℂ) where
   carrier := {v | ∀ w ∈ L.gaussInv, L.gaussHerm w v = 0}

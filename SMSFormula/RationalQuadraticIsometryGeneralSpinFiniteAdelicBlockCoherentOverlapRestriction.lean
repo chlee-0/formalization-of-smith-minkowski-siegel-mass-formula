@@ -94,16 +94,6 @@ def blockFiniteAdelicPresentationOverlapCylinderCarrier
   (P.blockSpace hx).cliffordGeneralSpinHorizontalIdentityChartSourceToAmbient S ''
     P.blockFiniteAdelicPresentationOverlapCylinderSourceCarrier hx S
 
-theorem measurableSet_blockFiniteAdelicPresentationOverlapCylinderCarrier
-    (hx : V.nativeRationalQuadraticForm x ≠ 0)
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    MeasurableSet
-      (P.blockFiniteAdelicPresentationOverlapCylinderCarrier hx S) :=
-  ((P.blockSpace hx)
-    |>.measurableEmbedding_cliffordGeneralSpinHorizontalIdentityChartSourceToAmbient S)
-    |>.measurableSet_image.mpr
-      (P.measurableSet_blockFiniteAdelicPresentationOverlapCylinderSourceCarrier hx S)
-
 /-- Restricting the coherent block finite-adelic horizontal Haar cylinder to
 the pulled-back common presentation overlap leaves the repository's native
 block weight explicit and multiplies the assembled transported overlap

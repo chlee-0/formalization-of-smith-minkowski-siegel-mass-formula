@@ -22,34 +22,6 @@ open Matrix Metric Set
 
 namespace PositiveDefiniteIntegralLattice
 
-private theorem basis_det_inv
-    {ι E : Type*} [Fintype ι] [DecidableEq ι]
-    [AddCommGroup E] [Module ℝ E]
-    (A D : Module.Basis ι ℝ E) :
-    D.det A = (A.det D)⁻¹ := by
-  rw [← Module.Basis.det_basis A D,
-    ← Module.Basis.det_basis D A]
-  have heq :
-      (A.equiv D (Equiv.refl ι)).symm =
-        D.equiv A (Equiv.refl ι) := by
-    apply LinearEquiv.ext
-    intro x
-    apply (A.equiv D (Equiv.refl ι)).injective
-    simp
-  rw [← heq, ← LinearEquiv.coe_det, LinearEquiv.det_symm]
-  simp
-
-private theorem basis_det_map_both
-    {ι E E' : Type*} [Fintype ι] [DecidableEq ι]
-    [AddCommGroup E] [Module ℝ E]
-    [AddCommGroup E'] [Module ℝ E']
-    (A D : Module.Basis ι ℝ E) (e : E ≃ₗ[ℝ] E') :
-    (A.map e).det (D.map e) = A.det D := by
-  rw [Module.Basis.det_map]
-  congr 1
-  ext i
-  simp
-
 noncomputable def
     identitySpecialOrthogonalMappedIdentityTangentContinuousLinearEquiv
     (n : ℕ) :
@@ -185,7 +157,7 @@ theorem identitySpecialOrthogonalNorthPoleProductTransitionDetScalar_eq (n : ℕ
   let e := identitySpecialOrthogonalTangentContinuousLinearEquiv n
   have hmap :
       identitySpecialOrthogonalNorthPoleProductTransitionDetScalar n = H.det (A.map e.symm.toLinearEquiv) := by
-    rw [identitySpecialOrthogonalNorthPoleProductTransitionDetScalar, ← basis_det_map_both
+    rw [identitySpecialOrthogonalNorthPoleProductTransitionDetScalar, ← Module.Basis.det_map_map
       (identitySpecialOrthogonalNorthPoleProductTransitionTargetBasis n)
       ((identitySpecialOrthogonalNorthPoleProductTransitionSourceBasis n).map
         (identitySpecialOrthogonalNorthPoleProductTransitionLinearEquiv n
@@ -194,8 +166,8 @@ theorem identitySpecialOrthogonalNorthPoleProductTransitionDetScalar_eq (n : ℕ
         (n + 1)).toLinearEquiv,
       identitySpecialOrthogonalNorthPoleProductTransitionTargetBasis_map,
       identitySpecialOrthogonalNorthPoleProductTransitionSourceBasis_map]
-  rw [hmap, basis_det_inv (A.map e.symm.toLinearEquiv) H]
-  rw [← basis_det_map_both
+  rw [hmap, Module.Basis.det_eq_inv_det (A.map e.symm.toLinearEquiv) H]
+  rw [← Module.Basis.det_map_map
     (A.map e.symm.toLinearEquiv) H e.toLinearEquiv]
   rw [identitySpecialOrthogonalTangentSplitDetScalar,
     identitySpecialOrthogonalTangentSplitTransportedBasis]

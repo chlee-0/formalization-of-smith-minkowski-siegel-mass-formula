@@ -72,19 +72,6 @@ def skewAdjointPadicIntegralDiagonalIntegralCoordinateAutomorphism
     (skewAdjointPadicSignedDiagonalDilation F p z)).trans
       (skewAdjointPadicIntegralCoordinateAutomorphism F p V)
 
-private theorem skewAdjointPadicIntegralDiagonalIntegralCoordinateAutomorphism_eq
-    (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)]
-    (U : GL
-      (Fin (Module.finrank ℚ (skewAdjointMatricesLieSubalgebra F))) ℤ_[p])
-    (z : Fin (Module.finrank ℚ (skewAdjointMatricesLieSubalgebra F)) → ℤ)
-    (V : GL
-      (Fin (Module.finrank ℚ (skewAdjointMatricesLieSubalgebra F))) ℤ_[p]) :
-    skewAdjointPadicIntegralDiagonalIntegralCoordinateAutomorphism F p U z V =
-      ((skewAdjointPadicIntegralCoordinateAutomorphism F p U).trans
-        (skewAdjointPadicSignedDiagonalDilation F p z)).trans
-          (skewAdjointPadicIntegralCoordinateAutomorphism F p V) :=
-  rfl
-
 set_option maxRecDepth 2048 in
 set_option backward.isDefEq.respectTransparency false in
 theorem map_skewAdjointPadicCoordinateMeasure_integralDiagonalIntegralCoordinateAutomorphism
@@ -98,38 +85,12 @@ theorem map_skewAdjointPadicCoordinateMeasure_integralDiagonalIntegralCoordinate
         (skewAdjointPadicCoordinateMeasure F p) =
       (p : ℝ≥0) ^ (∑ i, z i) •
         skewAdjointPadicCoordinateMeasure F p := by
-  let A := skewAdjointPadicIntegralCoordinateAutomorphism F p U
-  let D := skewAdjointPadicSignedDiagonalDilation F p z
-  let B := skewAdjointPadicIntegralCoordinateAutomorphism F p V
-  let μ := skewAdjointPadicCoordinateMeasure F p
-  calc
-    Measure.map
-        (skewAdjointPadicIntegralDiagonalIntegralCoordinateAutomorphism
-          F p U z V) μ =
-        Measure.map B (Measure.map (A.trans D) μ) := by
-      rw [skewAdjointPadicIntegralDiagonalIntegralCoordinateAutomorphism_eq]
-      exact map_continuousLinearEquiv_trans (A.trans D) B μ
-    _ = Measure.map B (Measure.map D (Measure.map A μ)) :=
-      congrArg (Measure.map B) (map_continuousLinearEquiv_trans A D μ)
-    _ = Measure.map B (Measure.map D μ) := by
-      rw [show Measure.map A μ = μ by
-        exact
-          map_skewAdjointPadicCoordinateMeasure_integralCoordinateAutomorphism
-            F p U]
-    _ = Measure.map B
-        ((p : ℝ≥0) ^ (∑ i, z i) • μ) := by
-      rw [show Measure.map D μ = (p : ℝ≥0) ^ (∑ i, z i) • μ by
-        exact map_skewAdjointPadicCoordinateMeasure_signedDiagonalDilation
-          F p z]
-    _ = (p : ℝ≥0) ^ (∑ i, z i) • Measure.map B μ :=
-      Measure.map_smul _ _ _
-    _ = (p : ℝ≥0) ^ (∑ i, z i) • μ := by
-      rw [show Measure.map B μ = μ by
-        exact
-          map_skewAdjointPadicCoordinateMeasure_integralCoordinateAutomorphism
-            F p V]
-    _ = (p : ℝ≥0) ^ (∑ i, z i) •
-        skewAdjointPadicCoordinateMeasure F p := rfl
+  rw [skewAdjointPadicIntegralDiagonalIntegralCoordinateAutomorphism,
+    map_continuousLinearEquiv_trans, map_continuousLinearEquiv_trans,
+    map_skewAdjointPadicCoordinateMeasure_integralCoordinateAutomorphism,
+    map_skewAdjointPadicCoordinateMeasure_signedDiagonalDilation,
+    Measure.map_smul,
+    map_skewAdjointPadicCoordinateMeasure_integralCoordinateAutomorphism]
 
 theorem skewAdjointPadicIntegralDiagonalIntegralCoordinateAutomorphism_det_norm
     (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)]
@@ -144,27 +105,15 @@ theorem skewAdjointPadicIntegralDiagonalIntegralCoordinateAutomorphism_det_norm
   let D := skewAdjointPadicSignedDiagonalDilation F p z
   let B := skewAdjointPadicIntegralCoordinateAutomorphism F p V
   calc
-    ‖LinearMap.det
-      (skewAdjointPadicIntegralDiagonalIntegralCoordinateAutomorphism
-        F p U z V).toLinearMap‖ =
-        ‖LinearMap.det (A.trans D).toLinearMap‖ *
-          ‖LinearMap.det B.toLinearMap‖ := by
-      rw [skewAdjointPadicIntegralDiagonalIntegralCoordinateAutomorphism_eq]
-      exact norm_det_continuousLinearEquiv_trans (A.trans D) B
-    _ = (‖LinearMap.det A.toLinearMap‖ *
-        ‖LinearMap.det D.toLinearMap‖) *
-          ‖LinearMap.det B.toLinearMap‖ :=
-      congrArg (fun r : ℝ => r * ‖LinearMap.det B.toLinearMap‖)
-        (norm_det_continuousLinearEquiv_trans A D)
-    _ = (p : ℝ) ^ (-(∑ i, z i)) := by
-      rw [show ‖LinearMap.det A.toLinearMap‖ = 1 by
-        exact skewAdjointPadicIntegralCoordinateAutomorphism_det_norm F p U]
-      rw [show ‖LinearMap.det D.toLinearMap‖ =
-          (p : ℝ) ^ (-(∑ i, z i)) by
-        exact skewAdjointPadicSignedDiagonalDilation_det_norm F p z]
-      rw [show ‖LinearMap.det B.toLinearMap‖ = 1 by
-        exact skewAdjointPadicIntegralCoordinateAutomorphism_det_norm F p V]
-      simp
+    _ = ‖LinearMap.det (A.trans D).toLinearMap‖ * ‖LinearMap.det B.toLinearMap‖ :=
+      norm_det_continuousLinearEquiv_trans (A.trans D) B
+    _ = (‖LinearMap.det A.toLinearMap‖ * ‖LinearMap.det D.toLinearMap‖) *
+        ‖LinearMap.det B.toLinearMap‖ :=
+      congrArg (· * ‖LinearMap.det B.toLinearMap‖) (norm_det_continuousLinearEquiv_trans A D)
+    _ = _ := by
+      rw [skewAdjointPadicIntegralCoordinateAutomorphism_det_norm F p U,
+        skewAdjointPadicIntegralCoordinateAutomorphism_det_norm F p V,
+        skewAdjointPadicSignedDiagonalDilation_det_norm F p z, one_mul, mul_one]
 
 theorem skewAdjointPadicIntegralDiagonalIntegralCoordinateAutomorphism_inv_nnnorm_det
     (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)]

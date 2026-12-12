@@ -1,5 +1,6 @@
 import SMSFormula.RationalQuadraticIsometrySpinCandidateGeneralPadicCayleyTransport
-import SMSFormula.RationalQuadraticIsometryGeneralSpinPadicGroupHaarFactor
+import SMSFormula.RationalQuadraticIsometryGeneralSpinPadicCayleyTargetRecovery
+import SMSFormula.RationalCliffordGeneralSpinLocalDifferentialChartMeasure
 
 /-!
 # P-adic SO Haar transport under an arbitrary rational isometry

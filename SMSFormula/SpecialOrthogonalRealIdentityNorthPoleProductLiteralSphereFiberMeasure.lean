@@ -113,44 +113,14 @@ theorem
             n)
           (identitySpecialOrthogonalNorthPoleProductRestrictedLiteralLowerDifferentialNormalizedSphereHemisphereMeasure
             n) := by
-  calc
-    Measure.map
-        (identitySpecialOrthogonalNorthPoleProductMappedFiberParametrizationOnLiteral
-          n)
-        (identitySpecialOrthogonalNorthPoleProductRestrictedLiteralLowerDifferentialNormalizedHemisphereMeasure
-          n) =
-      Measure.map
-        (identitySpecialOrthogonalNorthPoleProductMeasurableMappedSphereFiberParametrization
-          n)
-        (Measure.map
-          (identitySpecialOrthogonalNorthPoleProductLiteralLowerNormalizedProductToSphere
-            n)
-          (identitySpecialOrthogonalNorthPoleProductRestrictedLiteralLowerDifferentialNormalizedHemisphereMeasure
-            n)) := by
-      rw [
-        Measure.map_map
-          (measurable_identitySpecialOrthogonalNorthPoleProductMeasurableMappedSphereFiberParametrization
-            n)
-          (measurableEmbedding_identitySpecialOrthogonalNorthPoleProductLiteralLowerNormalizedProductToSphere
-            n).measurable,
-        identitySpecialOrthogonalNorthPoleProductMeasurableMappedSphereFiber_comp_productToSphere]
-    _ =
-      Measure.map
-        (identitySpecialOrthogonalNorthPoleProductMeasurableMappedSphereFiberParametrization
-          n)
-        ((2 : ℝ≥0∞) •
-          identitySpecialOrthogonalNorthPoleProductRestrictedLiteralLowerDifferentialNormalizedSphereHemisphereMeasure
-            n) := by
-      rw [
-        map_identitySpecialOrthogonalNorthPoleProductRestrictedLiteralLowerDifferentialNormalizedHemisphereMeasure_to_restrictedSphere]
-    _ =
-      (2 : ℝ≥0∞) •
-        Measure.map
-          (identitySpecialOrthogonalNorthPoleProductMeasurableMappedSphereFiberParametrization
-            n)
-          (identitySpecialOrthogonalNorthPoleProductRestrictedLiteralLowerDifferentialNormalizedSphereHemisphereMeasure
-            n) := by
-      rw [Measure.map_smul]
+  -- `2 • map G ν = map G (2 • ν) = map G (map P μ) = map (G ∘ P) μ = map F μ`.
+  rw [← Measure.map_smul,
+    ← map_identitySpecialOrthogonalNorthPoleProductRestrictedLiteralLowerDifferentialNormalizedHemisphereMeasure_to_restrictedSphere,
+    Measure.map_map
+      (measurable_identitySpecialOrthogonalNorthPoleProductMeasurableMappedSphereFiberParametrization n)
+      (measurableEmbedding_identitySpecialOrthogonalNorthPoleProductLiteralLowerNormalizedProductToSphere
+        n).measurable,
+    identitySpecialOrthogonalNorthPoleProductMeasurableMappedSphereFiber_comp_productToSphere]
 
 /-- The verified normalized local differential comparison restated entirely
 on the ambient sphere-side coupled source. All three normalization scalars

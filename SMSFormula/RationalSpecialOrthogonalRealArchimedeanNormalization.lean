@@ -73,79 +73,15 @@ theorem specialOrthogonalRealGammaFactor_mul_archimedeanMassFactor
               Real.pi.rpow
                 (-(((m + 1 : ℕ) : ℝ) * (((m + 1 : ℕ) : ℝ) + 1) / 4)) *
               Real.sqrt Real.pi = 1 := by
-        rw [Real.sqrt_eq_rpow]
-        change
-          Real.pi.rpow ((m : ℝ) * ((m : ℝ) + 3) / 4) *
-                Real.pi.rpow
-                  (-(((m + 1 : ℕ) : ℝ) *
-                    (((m + 1 : ℕ) : ℝ) + 1) / 4)) *
-              Real.pi.rpow (1 / 2) = 1
         have hexp :
             (m : ℝ) * ((m : ℝ) + 3) / 4 +
                 (-(((m + 1 : ℕ) : ℝ) *
                     (((m + 1 : ℕ) : ℝ) + 1) / 4) + (1 / 2 : ℝ)) = 0 := by
           push_cast
           ring
-        have hbc :
-            Real.pi.rpow
-                  (-(((m + 1 : ℕ) : ℝ) *
-                    (((m + 1 : ℕ) : ℝ) + 1) / 4)) *
-                Real.pi.rpow (1 / 2) =
-              Real.pi.rpow
-                (-(((m + 1 : ℕ) : ℝ) *
-                  (((m + 1 : ℕ) : ℝ) + 1) / 4) + (1 / 2 : ℝ)) := by
-          change
-            Real.pi ^
-                  (-(((m + 1 : ℕ) : ℝ) *
-                    (((m + 1 : ℕ) : ℝ) + 1) / 4)) *
-                Real.pi ^ (1 / 2 : ℝ) =
-              Real.pi ^
-                (-(((m + 1 : ℕ) : ℝ) *
-                  (((m + 1 : ℕ) : ℝ) + 1) / 4) + (1 / 2 : ℝ))
-          exact (Real.rpow_add Real.pi_pos _ _).symm
-        have habc :
-            Real.pi.rpow ((m : ℝ) * ((m : ℝ) + 3) / 4) *
-                Real.pi.rpow
-                  (-(((m + 1 : ℕ) : ℝ) *
-                    (((m + 1 : ℕ) : ℝ) + 1) / 4) + (1 / 2 : ℝ)) =
-              Real.pi.rpow
-                ((m : ℝ) * ((m : ℝ) + 3) / 4 +
-                  (-(((m + 1 : ℕ) : ℝ) *
-                    (((m + 1 : ℕ) : ℝ) + 1) / 4) + (1 / 2 : ℝ))) := by
-          change
-            Real.pi ^ ((m : ℝ) * ((m : ℝ) + 3) / 4) *
-                Real.pi ^
-                  (-(((m + 1 : ℕ) : ℝ) *
-                    (((m + 1 : ℕ) : ℝ) + 1) / 4) + (1 / 2 : ℝ)) =
-              Real.pi ^
-                ((m : ℝ) * ((m : ℝ) + 3) / 4 +
-                  (-(((m + 1 : ℕ) : ℝ) *
-                    (((m + 1 : ℕ) : ℝ) + 1) / 4) + (1 / 2 : ℝ)))
-          exact (Real.rpow_add Real.pi_pos _ _).symm
-        calc
-          Real.pi.rpow ((m : ℝ) * ((m : ℝ) + 3) / 4) *
-                Real.pi.rpow
-                  (-(((m + 1 : ℕ) : ℝ) *
-                    (((m + 1 : ℕ) : ℝ) + 1) / 4)) *
-              Real.pi.rpow (1 / 2) =
-              Real.pi.rpow ((m : ℝ) * ((m : ℝ) + 3) / 4) *
-              Real.pi.rpow
-                  (-(((m + 1 : ℕ) : ℝ) *
-                    (((m + 1 : ℕ) : ℝ) + 1) / 4) + (1 / 2 : ℝ)) := by
-                    rw [mul_assoc]
-                    exact congrArg
-                      (fun x : ℝ =>
-                        Real.pi.rpow ((m : ℝ) * ((m : ℝ) + 3) / 4) * x) hbc
-          _ =
-              Real.pi.rpow
-                ((m : ℝ) * ((m : ℝ) + 3) / 4 +
-                  (-(((m + 1 : ℕ) : ℝ) *
-                    (((m + 1 : ℕ) : ℝ) + 1) / 4) + (1 / 2 : ℝ))) := by
-                    exact habc
-          _ = 1 := by
-            rw [hexp]
-            change Real.pi ^ (0 : ℝ) = 1
-            exact Real.rpow_zero Real.pi
+        change Real.pi ^ (_ : ℝ) * Real.pi ^ (_ : ℝ) * Real.sqrt Real.pi = 1
+        rw [Real.sqrt_eq_rpow, mul_assoc, ← Real.rpow_add Real.pi_pos,
+          ← Real.rpow_add Real.pi_pos, hexp, Real.rpow_zero]
       change
         ((2 : ℝ) ^ m *
               Real.pi ^ ((m : ℝ) * ((m : ℝ) + 3) / 4) / G) *
@@ -197,12 +133,6 @@ theorem skewAdjointRealDeterminantGammaArchimedeanFactor_closed
     exact abs_ne_zero.mpr (Matrix.skewAdjointRealCongruenceDetScalar_ne_zero F W)
   have hB : B ≠ 0 := by
     exact abs_ne_zero.mpr (positiveDiagonalSkewAdjointDetScalar_ne_zero d hd)
-  have hC : C ≠ 0 := by
-    exact abs_ne_zero.mpr (by
-      exact_mod_cast Matrix.skewAdjointFixedFormElementaryDetScalar_ne_zero F hF hdet)
-  have hI : I ≠ 0 := by
-    exact abs_ne_zero.mpr (by
-      exact_mod_cast identitySpecialOrthogonalFixedElementaryDetScalar_ne_zero n)
   have hs : s ≠ 0 := by
     apply ne_of_gt
     apply Real.sqrt_pos.2
@@ -248,24 +178,10 @@ theorem concreteRealSpecialOrthogonalDifferentialMeasure_univ_mul_archimedeanFac
   obtain ⟨d, W, hd, hdiag, hmass⟩ :=
     L.exists_concreteRealSpecialOrthogonalDifferentialMeasure_univ_eq_det_mul_gamma
   rw [hmass]
-  have hcong :
-      (↑((Real.toNNReal
-          |Matrix.skewAdjointRealCongruenceDetScalar
-            L.rationalFormMatrix W|)⁻¹) : ℝ≥0∞) =
-        ENNReal.ofReal
-          |Matrix.skewAdjointRealCongruenceDetScalar
-            L.rationalFormMatrix W|⁻¹ := by
-    simp only [ENNReal.ofReal]
-    congr
-    rw [Real.toNNReal_inv]
-  have hdiagScale :
-      (↑((Real.toNNReal |positiveDiagonalSkewAdjointDetScalar d hd|)⁻¹) :
-          ℝ≥0∞) =
-        ENNReal.ofReal |positiveDiagonalSkewAdjointDetScalar d hd|⁻¹ := by
-    simp only [ENNReal.ofReal]
-    congr
-    rw [Real.toNNReal_inv]
-  rw [hcong, hdiagScale]
+  have ofRealInv (x : ℝ) :
+      (↑((Real.toNNReal x)⁻¹) : ℝ≥0∞) = ENNReal.ofReal x⁻¹ := by
+    rw [ENNReal.ofReal, Real.toNNReal_inv]
+  rw [ofRealInv, ofRealInv]
   change
     (ENNReal.ofReal
         |Matrix.skewAdjointRealCongruenceDetScalar L.rationalFormMatrix W|⁻¹ *
@@ -317,34 +233,7 @@ theorem
     ((Matrix.skewAdjointFixedFormElementaryDetScalar
       L.rationalFormMatrix (L.form_symm.map _)
         L.rationalFormMatrix_det_ne_zero : ℚ) : ℝ))]
-  calc
-    _ = ENNReal.ofReal
-          ((2 : ℝ) ^ n *
-            (Real.sqrt |((L.rationalFormMatrix.det : ℚ) : ℝ)|) ^ (n - 1)) *
-        (ENNReal.ofReal
-            |((Matrix.skewAdjointFixedFormElementaryDetScalar
-              L.rationalFormMatrix (L.form_symm.map _)
-                L.rationalFormMatrix_det_ne_zero : ℚ) : ℝ)| *
-          L.localPadicSpecialOrthogonalDifferentialLocalCorrectionFiniteProduct) := by
-            ac_rfl
-    _ = _ := by
-      rw [L.ofReal_abs_skewAdjointFixedFormElementaryDetScalar_mul_localCorrectionFiniteProduct_eq_badPrimeCorrection_mul_inv_badComparisonNorm]
-
-/-- The desired global differential normalization is exactly equivalent to
-the remaining explicit bad-prime identity. -/
-theorem globalDifferentialNormalization_iff_badPrimeIdentity
-    (L : PositiveDefiniteIntegralLattice n) [NeZero n] (P : ℝ) :
-    L.concreteRealSpecialOrthogonalDifferentialMeasure Set.univ *
-          (ENNReal.ofReal (archimedeanMassFactor n) *
-            L.localPadicSpecialOrthogonalDifferentialLocalCorrectionFiniteProduct) =
-        L.localPadicSpecialOrthogonalDifferentialFiniteStabilizerVolume P ↔
-      ENNReal.ofReal
-            ((2 : ℝ) ^ n *
-              (Real.sqrt
-                |((L.rationalFormMatrix.det : ℚ) : ℝ)|) ^ (n - 1)) *
-          (L.localPadicSpecialOrthogonalDifferentialBadPrimeCorrectionProduct *
-            L.localPadicSpecialOrthogonalDifferentialBadComparisonNormProduct⁻¹) =
-        L.localPadicSpecialOrthogonalDifferentialFiniteStabilizerVolume P := by
-  rw [L.realDifferentialMass_mul_archimedean_mul_localCorrection_eq_formFactor_mul_badPrimeRatio]
+  rw [← L.ofReal_abs_skewAdjointFixedFormElementaryDetScalar_mul_localCorrectionFiniteProduct_eq_badPrimeCorrection_mul_inv_badComparisonNorm]
+  ac_rfl
 
 end PositiveDefiniteIntegralLattice

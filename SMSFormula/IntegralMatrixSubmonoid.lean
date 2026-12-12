@@ -47,9 +47,6 @@ def matrixSubmonoid (S : Subring R) : Submonoid (Matrix ι ι R) where
     rw [Matrix.mul_apply]
     exact Subring.sum_mem _ fun k _ ↦ S.mul_mem (hA i k) (hB k j)
 
-theorem mem_matrixSubmonoid (S : Subring R) (A : Matrix ι ι R) :
-    A ∈ matrixSubmonoid (ι := ι) S ↔ ∀ i j, A i j ∈ S := Iff.rfl
-
 /-- The carrier is the square pi-set of the subring's carrier, which is what makes both topological
 statements a product computation. -/
 theorem coe_matrixSubmonoid (S : Subring R) :

@@ -83,13 +83,6 @@ theorem measurable_identitySpecialOrthogonalLastColumnFiberJointParametrization
       (identitySpecialOrthogonalLastColumnFiberJointParametrization n) :=
   (continuous_identitySpecialOrthogonalLastColumnFiberJointParametrization n).measurable
 
-theorem identitySpecialOrthogonalLastColumnFiberJointParametrization_prodMk
-    (n : ℕ) (g : identitySpecialOrthogonalGroup (n + 1)) :
-    (fun h => identitySpecialOrthogonalLastColumnFiberJointParametrization n
-      (g, h)) =
-      identitySpecialOrthogonalLastColumnFiberParametrization n g :=
-  rfl
-
 /-- The measurable probability kernel indexed by ambient group
 representatives. -/
 def identitySpecialOrthogonalLastColumnGroupFiberProbabilityKernel

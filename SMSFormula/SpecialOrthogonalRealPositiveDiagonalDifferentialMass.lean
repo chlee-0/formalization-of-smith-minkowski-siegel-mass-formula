@@ -92,24 +92,4 @@ theorem positiveDiagonalSmoothRealDifferentialMeasure_univ_eq_det_mul_gamma
     identitySpecialOrthogonalDifferentialMeasure_univ_eq_det_mul_gamma
   ]
 
-/-- Reciprocal positive-diagonal differential mass, written as the inverse
-of the complete two-determinant Gamma product. -/
-theorem positiveDiagonalSmoothRealDifferentialMeasure_univ_inv_eq
-    (n : ℕ) (d : Fin (n + 1) → ℚ) (hd : ∀ i, 0 < d i) :
-    (specialFormPreservingSmoothRealDifferentialMeasure
-        (Matrix.diagonal d)
-        (positiveDiagonalForm_isSymm d)
-        (positiveDiagonalForm_det_ne_zero d hd) Set.univ)⁻¹ =
-      ((↑((Real.toNNReal
-          |positiveDiagonalSkewAdjointDetScalar d hd|)⁻¹) : ℝ≥0∞) *
-        ((Real.toNNReal
-          |(identitySpecialOrthogonalFixedElementaryDetScalar
-            (n + 1) : ℝ)| : ℝ≥0∞) *
-          ENNReal.ofReal
-            ((2 : ℝ) ^ n *
-                Real.pi ^ ((n : ℝ) * ((n : ℝ) + 3) / 4) /
-              (∏ k ∈ Finset.range n,
-                Real.Gamma (((k + 2 : ℕ) : ℝ) / 2)))))⁻¹ := by
-  rw [positiveDiagonalSmoothRealDifferentialMeasure_univ_eq_det_mul_gamma]
-
 end PositiveDefiniteIntegralLattice

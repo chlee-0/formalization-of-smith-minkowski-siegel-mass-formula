@@ -39,42 +39,6 @@ noncomputable instance cliffordSpinCandidateCoordinateHopfAlgebra :
     HopfAlgebra ℚ V.cliffordSpinCandidateCoordinateRing :=
   V.cliffordSpinCandidateAffinePointGroupData.hopfAlgebra
 
-/-- The bundled special-orthogonal comultiplication is the explicit
-coordinate comultiplication. -/
-theorem specialOrthogonalCoordinate_comulAlgHom :
-    Bialgebra.comulAlgHom ℚ V.specialOrthogonalCoordinateRing =
-      V.specialOrthogonalCoordinateComul := rfl
-
-/-- The bundled special-orthogonal counit is the explicit coordinate
-counit. -/
-theorem specialOrthogonalCoordinate_counitAlgHom :
-    Bialgebra.counitAlgHom ℚ V.specialOrthogonalCoordinateRing =
-      V.specialOrthogonalCoordinateCounit := rfl
-
-/-- The bundled special-orthogonal antipode is the explicit inverse
-of the universal algebra point. -/
-theorem specialOrthogonalCoordinate_antipode :
-    HopfAlgebra.antipode ℚ (A := V.specialOrthogonalCoordinateRing) =
-      V.specialOrthogonalCoordinateAntipode.toLinearMap := rfl
-
-/-- The bundled Spin-candidate comultiplication is the explicit
-coordinate comultiplication. -/
-theorem cliffordSpinCandidateCoordinate_comulAlgHom :
-    Bialgebra.comulAlgHom ℚ V.cliffordSpinCandidateCoordinateRing =
-      V.cliffordSpinCandidateCoordinateComul := rfl
-
-/-- The bundled Spin-candidate counit is the explicit coordinate
-counit. -/
-theorem cliffordSpinCandidateCoordinate_counitAlgHom :
-    Bialgebra.counitAlgHom ℚ V.cliffordSpinCandidateCoordinateRing =
-      V.cliffordSpinCandidateCoordinateCounit := rfl
-
-/-- The bundled Spin-candidate antipode is the explicit inverse of
-the universal algebra point. -/
-theorem cliffordSpinCandidateCoordinate_antipode :
-    HopfAlgebra.antipode ℚ (A := V.cliffordSpinCandidateCoordinateRing) =
-      V.cliffordSpinCandidateCoordinateAntipode.toLinearMap := rfl
-
 /-- The injective coordinate map of the Spin-candidate cover, bundled as a
 homomorphism of bialgebras. -/
 def specialOrthogonalToCliffordSpinCandidateCoordinateBialgHom :

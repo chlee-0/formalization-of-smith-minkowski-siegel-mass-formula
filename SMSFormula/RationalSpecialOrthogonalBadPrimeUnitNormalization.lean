@@ -84,20 +84,6 @@ theorem globalDifferentialUnitNormalization_iff_badPrimeUnitIdentity
         1 := by
   rw [L.realDifferentialMass_mul_archimedean_mul_localCorrection_eq_formFactor_mul_badPrimeRatio]
 
-/-- The bad-prime correction product splits literally into its intrinsic
-coordinate and selected-fiber correction products. -/
-theorem localPadicSpecialOrthogonalDifferentialBadPrimeCorrectionProduct_eq_coordinate_mul_fiber
-    (L : PositiveDefiniteIntegralLattice n) :
-    L.localPadicSpecialOrthogonalDifferentialBadPrimeCorrectionProduct =
-      L.localPadicSpecialOrthogonalDifferentialBadCoordinateCorrectionProduct *
-        L.localPadicSpecialOrthogonalDifferentialBadFiberCorrectionProduct := by
-  unfold localPadicSpecialOrthogonalDifferentialBadPrimeCorrectionProduct
-  unfold localPadicSpecialOrthogonalDifferentialBadCoordinateCorrectionProduct
-  unfold localPadicSpecialOrthogonalDifferentialBadFiberCorrectionProduct
-  simp only [localPadicSpecialOrthogonalDifferentialLocalCorrectionAtPrime,
-    localPadicSpecialOrthogonalDifferentialLocalCorrection,
-    Finset.prod_mul_distrib]
-
 /-- Extending the comparison-norm product from the support intersection to all
 bad primes adds only factors equal to one. -/
 theorem localPadicSpecialOrthogonalDifferentialAllBadComparisonNormProduct_eq_badComparisonNormProduct
@@ -181,19 +167,6 @@ theorem localPadicSpecialOrthogonalDifferentialBadGaugeDefectProduct_eq_badCorre
       _
   rw [L.localPadicSpecialOrthogonalDifferentialAllBadComparisonNormProduct_eq_badComparisonNormProduct]
 
-/-- Expanding every bad gauge defect exposes the two exact unevaluated local
-factors and no others. -/
-theorem localPadicSpecialOrthogonalDifferentialBadGaugeDefectProduct_eq_coordinate_mul_fiber_mul_inv_comparison
-    (L : PositiveDefiniteIntegralLattice n) :
-    L.localPadicSpecialOrthogonalDifferentialBadGaugeDefectProduct =
-      L.localPadicSpecialOrthogonalDifferentialBadCoordinateCorrectionProduct *
-        (L.localPadicSpecialOrthogonalDifferentialBadFiberCorrectionProduct *
-          L.localPadicSpecialOrthogonalDifferentialAllBadComparisonNormProduct⁻¹) := by
-  rw [L.localPadicSpecialOrthogonalDifferentialBadGaugeDefectProduct_eq_badCorrection_mul_inv_badComparisonNorm]
-  rw [L.localPadicSpecialOrthogonalDifferentialBadPrimeCorrectionProduct_eq_coordinate_mul_fiber]
-  rw [L.localPadicSpecialOrthogonalDifferentialAllBadComparisonNormProduct_eq_badComparisonNormProduct]
-  ac_rfl
-
 /-- The remaining unit normalization, stated entirely as the closed real form
 factor times the product of pointwise bad-prime gauge defects. -/
 theorem badPrimeUnitIdentity_iff_formFactor_mul_badGaugeDefectProduct_eq_one
@@ -212,29 +185,5 @@ theorem badPrimeUnitIdentity_iff_formFactor_mul_badGaugeDefectProduct_eq_one
         L.localPadicSpecialOrthogonalDifferentialBadGaugeDefectProduct =
       1 := by
   rw [L.localPadicSpecialOrthogonalDifferentialBadGaugeDefectProduct_eq_badCorrection_mul_inv_badComparisonNorm]
-
-/-- The bad-prime unit identity as a finite-product condition: it holds if and
-only if the closed real form factor cancels the products of the intrinsic
-coordinate correction, selected-fiber correction, and inverse comparison
-norm. -/
-theorem badPrimeUnitIdentity_iff_formFactor_mul_coordinate_mul_fiber_mul_inv_comparison_eq_one
-    (L : PositiveDefiniteIntegralLattice n) :
-    ENNReal.ofReal
-          ((2 : ℝ) ^ n *
-            (Real.sqrt
-              |((L.rationalFormMatrix.det : ℚ) : ℝ)|) ^ (n - 1)) *
-        (L.localPadicSpecialOrthogonalDifferentialBadPrimeCorrectionProduct *
-          L.localPadicSpecialOrthogonalDifferentialBadComparisonNormProduct⁻¹) =
-      1 ↔
-    ENNReal.ofReal
-          ((2 : ℝ) ^ n *
-            (Real.sqrt
-              |((L.rationalFormMatrix.det : ℚ) : ℝ)|) ^ (n - 1)) *
-        (L.localPadicSpecialOrthogonalDifferentialBadCoordinateCorrectionProduct *
-          (L.localPadicSpecialOrthogonalDifferentialBadFiberCorrectionProduct *
-            L.localPadicSpecialOrthogonalDifferentialAllBadComparisonNormProduct⁻¹)) =
-      1 := by
-  rw [← L.localPadicSpecialOrthogonalDifferentialBadGaugeDefectProduct_eq_badCorrection_mul_inv_badComparisonNorm]
-  rw [L.localPadicSpecialOrthogonalDifferentialBadGaugeDefectProduct_eq_coordinate_mul_fiber_mul_inv_comparison]
 
 end PositiveDefiniteIntegralLattice

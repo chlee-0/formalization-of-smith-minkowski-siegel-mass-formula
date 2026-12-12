@@ -1,5 +1,5 @@
 import SMSFormula.RationalAdeleSingularSeriesLocalDensity
-import SMSFormula.AdelicGaussianSpinTamagawaEisensteinComparison
+import SMSFormula.NativeRationalQuadraticFormComparison
 
 /-!
 # A nonvanishing singular series forces a rational representation

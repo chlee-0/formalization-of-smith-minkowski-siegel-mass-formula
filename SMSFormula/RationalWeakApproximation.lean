@@ -1014,38 +1014,27 @@ theorem rankFourGramIsotropic_rat_of_real_and_padic
         (PositiveDefiniteIntegralLattice.binaryPairDifferenceGramBlock A B) from ⟨P, hP⟩).symm)
     hblock
 
-/-- Rank-four Hasse--Minkowski for arbitrary nonsingular symmetric rational
-Gram matrices. -/
-theorem rankFourGramIsotropic_iff_real_and_padic
-    (M : Matrix (Fin 4) (Fin 4) ℚ)
-    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0) :
-    PositiveDefiniteIntegralLattice.GramIsotropic M ↔
-      PositiveDefiniteIntegralLattice.GramIsotropic (M.map (algebraMap ℚ ℝ)) ∧
-        ∀ (p : ℕ) [Fact p.Prime],
-          PositiveDefiniteIntegralLattice.GramIsotropic
-            (M.map (algebraMap ℚ ℚ_[p])) := by
-  constructor
-  · intro hM
-    exact ⟨gramIsotropic_scalarExtension_of_rat (K := ℝ) hM,
-      fun p _ => gramIsotropic_scalarExtension_of_rat (K := ℚ_[p]) hM⟩
-  · rintro ⟨hreal, hpadic⟩
-    exact rankFourGramIsotropic_rat_of_real_and_padic
-      M hM_symm hM_det hreal hpadic
-
-/-- A nonzero scalar locally represented by a nonsingular symmetric rational
-ternary form is represented over the rationals. -/
-theorem exists_ternary_gramQuadraticValue_eq_rat_of_real_and_padic
-    (A : Matrix (Fin 3) (Fin 3) ℚ)
+/-- Conditional one-line induction bridge: isotropy local-global in dimension
+`n+1` implies nonzero representation local-global in dimension `n`. -/
+theorem exists_gramQuadraticValue_eq_rat_of_real_and_padic_of_succ_gramIsotropic
+    {n : ℕ}
+    (hsucc_local_global :
+      ∀ (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℚ),
+        M.IsSymm → M.det ≠ 0 →
+        PositiveDefiniteIntegralLattice.GramIsotropic (M.map (algebraMap ℚ ℝ)) →
+        (∀ (p : ℕ) [Fact p.Prime], PositiveDefiniteIntegralLattice.GramIsotropic
+          (M.map (algebraMap ℚ ℚ_[p]))) →
+        PositiveDefiniteIntegralLattice.GramIsotropic M)
+    (A : Matrix (Fin n) (Fin n) ℚ)
     (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
     (c : ℚ) (hc : c ≠ 0)
-    (hreal : ∃ v : Fin 3 → ℝ,
-      PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ))
-    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 3 → ℚ_[p],
+    (hreal : ∃ v : Fin n → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
+      (A.map (algebraMap ℚ ℝ)) v = (c : ℝ))
+    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin n → ℚ_[p],
       PositiveDefiniteIntegralLattice.gramQuadraticValue
         (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p])) :
-    ∃ v : Fin 3 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c := by
-  let B : Matrix (Fin 4) (Fin 4) ℚ :=
+    ∃ v : Fin n → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c := by
+  let B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℚ :=
     PositiveDefiniteIntegralLattice.finSuccGramBlock (-c) A
   have hB_symm : B.IsSymm :=
     PositiveDefiniteIntegralLattice.finSuccGramBlock_isSymm (-c) A hA_symm
@@ -1064,35 +1053,28 @@ theorem exists_ternary_gramQuadraticValue_eq_rat_of_real_and_padic
       (c : ℚ_[p]) (A.map (algebraMap ℚ ℚ_[p])) (hpadic p)
     simpa [B] using h
   have hB : PositiveDefiniteIntegralLattice.GramIsotropic B :=
-    rankFourGramIsotropic_rat_of_real_and_padic
-      B hB_symm hB_det hB_real hB_padic
+    hsucc_local_global B hB_symm hB_det hB_real hB_padic
   rcases PositiveDefiniteIntegralLattice.gramIsotropic_or_exists_value_of_finSuccGramBlock
       c A hB with hA | hrep
-  · exact PositiveDefiniteIntegralLattice.exists_ternary_gramQuadraticValue_eq_of_gramIsotropic
+  · exact PositiveDefiniteIntegralLattice.exists_gramQuadraticValue_eq_of_gramIsotropic
       A hA_symm hA_det (by norm_num) hA c
   · exact hrep
 
-/-- Nonzero scalar representation by a nonsingular symmetric rational ternary
-form is equivalent to representation over the real and every p-adic field. -/
-theorem exists_ternary_gramQuadraticValue_eq_iff_real_and_padic
+/-- A nonzero scalar locally represented by a nonsingular symmetric rational
+ternary form is represented over the rationals. -/
+theorem exists_ternary_gramQuadraticValue_eq_rat_of_real_and_padic
     (A : Matrix (Fin 3) (Fin 3) ℚ)
     (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (c : ℚ) (hc : c ≠ 0) :
-    (∃ v : Fin 3 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c) ↔
-      (∃ v : Fin 3 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ)) ∧
-      ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 3 → ℚ_[p],
-        PositiveDefiniteIntegralLattice.gramQuadraticValue
-          (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p]) := by
-  constructor
-  · intro hrep
-    exact ⟨exists_gramQuadraticValue_eq_scalarExtension_of_rat
-        (K := ℝ) hrep,
-      fun p _ => exists_gramQuadraticValue_eq_scalarExtension_of_rat
-        (K := ℚ_[p]) hrep⟩
-  · rintro ⟨hreal, hpadic⟩
-    exact exists_ternary_gramQuadraticValue_eq_rat_of_real_and_padic
-      A hA_symm hA_det c hc hreal hpadic
+    (c : ℚ) (hc : c ≠ 0)
+    (hreal : ∃ v : Fin 3 → ℝ,
+      PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ))
+    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 3 → ℚ_[p],
+      PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p])) :
+    ∃ v : Fin 3 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c :=
+  exists_gramQuadraticValue_eq_rat_of_real_and_padic_of_succ_gramIsotropic
+    rankFourGramIsotropic_rat_of_real_and_padic A hA_symm hA_det c hc hreal hpadic
 
 /-- Fixed nonsingular symmetric rational binary and ternary forms with a
 common nonzero represented value at every completion have a common nonzero
@@ -1255,24 +1237,6 @@ theorem rankFiveGramIsotropic_rat_of_real_and_padic
           ⟨P, hP⟩).symm)
     hblock
 
-/-- Rank-five Hasse--Minkowski for arbitrary nonsingular symmetric rational
-Gram matrices. -/
-theorem rankFiveGramIsotropic_iff_real_and_padic
-    (M : Matrix (Fin 5) (Fin 5) ℚ)
-    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0) :
-    PositiveDefiniteIntegralLattice.GramIsotropic M ↔
-      PositiveDefiniteIntegralLattice.GramIsotropic (M.map (algebraMap ℚ ℝ)) ∧
-        ∀ (p : ℕ) [Fact p.Prime],
-          PositiveDefiniteIntegralLattice.GramIsotropic
-            (M.map (algebraMap ℚ ℚ_[p])) := by
-  constructor
-  · intro hM
-    exact ⟨gramIsotropic_scalarExtension_of_rat (K := ℝ) hM,
-      fun p _ => gramIsotropic_scalarExtension_of_rat (K := ℚ_[p]) hM⟩
-  · rintro ⟨hreal, hpadic⟩
-    exact rankFiveGramIsotropic_rat_of_real_and_padic
-      M hM_symm hM_det hreal hpadic
-
 /-- A nonzero scalar locally represented by a nonsingular symmetric rational
 quaternary form is represented over the rationals. -/
 theorem exists_quaternary_gramQuadraticValue_eq_rat_of_real_and_padic
@@ -1285,1354 +1249,9 @@ theorem exists_quaternary_gramQuadraticValue_eq_rat_of_real_and_padic
     (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 4 → ℚ_[p],
       PositiveDefiniteIntegralLattice.gramQuadraticValue
         (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p])) :
-    ∃ v : Fin 4 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c := by
-  let B : Matrix (Fin 5) (Fin 5) ℚ :=
-    PositiveDefiniteIntegralLattice.finSuccGramBlock (-c) A
-  have hB_symm : B.IsSymm :=
-    PositiveDefiniteIntegralLattice.finSuccGramBlock_isSymm (-c) A hA_symm
-  have hB_det : B.det ≠ 0 := by
-    simp only [B, PositiveDefiniteIntegralLattice.finSuccGramBlock_det]
-    exact mul_ne_zero (neg_ne_zero.mpr hc) hA_det
-  have hB_real : PositiveDefiniteIntegralLattice.GramIsotropic
-      (B.map (algebraMap ℚ ℝ)) := by
-    have h := PositiveDefiniteIntegralLattice.gramIsotropic_finSuccGramBlock_of_exists_value
-      (c : ℝ) (A.map (algebraMap ℚ ℝ)) hreal
-    simpa [B] using h
-  have hB_padic : ∀ (p : ℕ) [Fact p.Prime],
-      PositiveDefiniteIntegralLattice.GramIsotropic (B.map (algebraMap ℚ ℚ_[p])) := by
-    intro p hp
-    have h := PositiveDefiniteIntegralLattice.gramIsotropic_finSuccGramBlock_of_exists_value
-      (c : ℚ_[p]) (A.map (algebraMap ℚ ℚ_[p])) (hpadic p)
-    simpa [B] using h
-  have hB : PositiveDefiniteIntegralLattice.GramIsotropic B :=
-    rankFiveGramIsotropic_rat_of_real_and_padic
-      B hB_symm hB_det hB_real hB_padic
-  rcases PositiveDefiniteIntegralLattice.gramIsotropic_or_exists_value_of_finSuccGramBlock
-      c A hB with hA | hrep
-  · exact PositiveDefiniteIntegralLattice.exists_quaternary_gramQuadraticValue_eq_of_gramIsotropic
-      A hA_symm hA_det (by norm_num) hA c
-  · exact hrep
-
-/-- Nonzero scalar representation by a nonsingular symmetric rational
-quaternary form is equivalent to representation over the real and every
-p-adic field. -/
-theorem exists_quaternary_gramQuadraticValue_eq_iff_real_and_padic
-    (A : Matrix (Fin 4) (Fin 4) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (c : ℚ) (hc : c ≠ 0) :
-    (∃ v : Fin 4 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c) ↔
-      (∃ v : Fin 4 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ)) ∧
-      ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 4 → ℚ_[p],
-        PositiveDefiniteIntegralLattice.gramQuadraticValue
-          (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p]) := by
-  constructor
-  · intro hrep
-    exact ⟨exists_gramQuadraticValue_eq_scalarExtension_of_rat
-        (K := ℝ) hrep,
-      fun p _ => exists_gramQuadraticValue_eq_scalarExtension_of_rat
-        (K := ℚ_[p]) hrep⟩
-  · rintro ⟨hreal, hpadic⟩
-    exact exists_quaternary_gramQuadraticValue_eq_rat_of_real_and_padic
-      A hA_symm hA_det c hc hreal hpadic
-
-private def ternaryPairBadPrimes
-    (A B : Matrix (Fin 3) (Fin 3) ℚ) : Finset {p : ℕ // p.Prime} :=
-  ((matrixPairBadPrimeSet A B).attach).map
-    ⟨fun p => ⟨p.1, by
-        exact (Nat.mem_primeFactors.mp
-          (show p.1 ∈ (matrixPairBadPrimeSupportNat A B).primeFactors from
-            p.2)).1⟩,
-      by
-        intro p q hpq
-        apply Subtype.ext
-        exact congrArg (fun z : {p : ℕ // p.Prime} => z.1) hpq⟩
-
-private lemma mem_ternaryPairBadPrimes_iff
-    (A B : Matrix (Fin 3) (Fin 3) ℚ)
-    (p : {p : ℕ // p.Prime}) :
-    p ∈ ternaryPairBadPrimes A B ↔ p.1 ∈ matrixPairBadPrimeSet A B := by
-  rw [ternaryPairBadPrimes, Finset.mem_map]
-  constructor
-  · rintro ⟨q, _hq, rfl⟩
-    exact q.property
-  · intro hp
-    refine ⟨⟨p.1, hp⟩, Finset.mem_attach _ _, ?_⟩
-    rfl
-
-private lemma ternaryPairCommonRepresents_sq_mul
-    {K : Type*} [Field K]
-    {A B : Matrix (Fin 3) (Fin 3) K} {c : K}
-    (hcommon :
-      (∃ u : Fin 3 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue A u = c) ∧
-      ∃ v : Fin 3 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue B v = c)
-    (s : K) :
-    (∃ u : Fin 3 → K,
-      PositiveDefiniteIntegralLattice.gramQuadraticValue A u = s ^ 2 * c) ∧
-    ∃ v : Fin 3 → K,
-      PositiveDefiniteIntegralLattice.gramQuadraticValue B v = s ^ 2 * c := by
-  rcases hcommon with ⟨⟨u, hu⟩, ⟨v, hv⟩⟩
-  refine ⟨⟨s • u, ?_⟩, ⟨s • v, ?_⟩⟩
-  · rw [PositiveDefiniteIntegralLattice.gramQuadraticValue_smul_vector, hu]
-  · rw [PositiveDefiniteIntegralLattice.gramQuadraticValue_smul_vector, hv]
-
-private theorem ternaryPairCommonRepresents_rat_of_good_place
-    (A B : Matrix (Fin 3) (Fin 3) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (hB_symm : B.IsSymm) (hB_det : B.det ≠ 0)
-    (q : ℚ) {p : ℕ} [Fact p.Prime]
-    (hpnot : p ∉ matrixPairBadPrimeSet A B) :
-    (∃ u : Fin 3 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
-      (A.map (algebraMap ℚ ℚ_[p])) u = (q : ℚ_[p])) ∧
-    ∃ v : Fin 3 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
-      (B.map (algebraMap ℚ ℚ_[p])) v = (q : ℚ_[p]) := by
-  obtain ⟨hpodd, hAden, hBden, hAnum, hAdenDet, hBnum, hBdenDet⟩ :=
-    matrixPairGoodPrimeData A B hA_det hB_det
-      (Fact.out : p.Prime) hpnot
-  let Ap := rationalMatrixPadicInt A hAden
-  let Bp := rationalMatrixPadicInt B hBden
-  have hApMap : Ap.map PadicInt.Coe.ringHom =
-      A.map (algebraMap ℚ ℚ_[p]) :=
-    rationalMatrixPadicInt_map A hAden
-  have hBpMap : Bp.map PadicInt.Coe.ringHom =
-      B.map (algebraMap ℚ ℚ_[p]) :=
-    rationalMatrixPadicInt_map B hBden
-  constructor
-  · simpa [hApMap] using
-      PositiveDefiniteIntegralLattice.exists_ternary_gramQuadraticValue_eq_padic_of_integral
-        hpodd Ap
-          (rationalMatrixPadicInt_isSymm A hA_symm hAden)
-          (rationalMatrixPadicInt_det_isUnit
-            A hA_det hAden hAnum hAdenDet) (q : ℚ_[p])
-  · simpa [hBpMap] using
-      PositiveDefiniteIntegralLattice.exists_ternary_gramQuadraticValue_eq_padic_of_integral
-        hpodd Bp
-          (rationalMatrixPadicInt_isSymm B hB_symm hBden)
-          (rationalMatrixPadicInt_det_isUnit
-            B hB_det hBden hBnum hBdenDet) (q : ℚ_[p])
-
-/-- Fixed nonsingular symmetric rational ternary forms with a common nonzero
-represented value at every completion have a common nonzero rational
-represented value. -/
-theorem exists_ternaryPairCommonRepresents_rat_of_real_and_padic
-    (A B : Matrix (Fin 3) (Fin 3) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (hB_symm : B.IsSymm) (hB_det : B.det ≠ 0)
-    (hreal : ∃ c : ℝ, c ≠ 0 ∧
-      (∃ u : Fin 3 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℝ)) u = c) ∧
-      ∃ v : Fin 3 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℝ)) v = c)
-    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ c : ℚ_[p], c ≠ 0 ∧
-      (∃ u : Fin 3 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p])) u = c) ∧
-      ∃ v : Fin 3 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℚ_[p])) v = c) :
-    ∃ q : ℚ, q ≠ 0 ∧
-      (∃ u : Fin 3 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A u = q) ∧
-      ∃ v : Fin 3 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue B v = q := by
-  classical
-  let S := ternaryPairBadPrimes A B
-  obtain ⟨cReal, hcReal, hcommonReal⟩ := hreal
-  obtain ⟨UReal, hURealOpen, hcRealU, hURealSq⟩ :=
-    exists_isOpen_mem_subset_real_nonzeroSqOrbit hcReal
-  have hpadic' (p : {p : ℕ // p.Prime}) : ∃ c : ℚ_[p.1], c ≠ 0 ∧
-      (∃ u : Fin 3 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p.1])) u = c) ∧
-      ∃ v : Fin 3 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℚ_[p.1])) v = c :=
-    hpadic p.1
-  choose cPadic hcPadic hcommonPadic using hpadic'
-  have hopenPadic (p : {p : ℕ // p.Prime}) : ∃ U : Set ℚ_[p.1],
-      IsOpen U ∧ cPadic p ∈ U ∧
-        U ⊆ {y | ∃ s : ℚ_[p.1], s ≠ 0 ∧ y = s ^ 2 * cPadic p} :=
-    exists_isOpen_mem_subset_padic_nonzeroSqOrbit (hcPadic p)
-  choose UPadic hUPadicOpen hcPadicU hUPadicSq using hopenPadic
-  obtain ⟨q, hqReal, hqPadic⟩ :=
-    exists_rat_mem_real_and_finitely_many_padic_opens S
-      (UReal \ {0}) (fun p => UPadic p \ {0})
-      (hURealOpen.sdiff isClosed_singleton)
-      ⟨cReal, hcRealU, by simpa using hcReal⟩
-      (fun p _ => (hUPadicOpen p).sdiff isClosed_singleton)
-      (fun p _ => ⟨cPadic p, hcPadicU p, by simpa using hcPadic p⟩)
-  have hq : q ≠ 0 := by
-    intro hqzero
-    apply hqReal.2
-    simp [hqzero]
-  have hcommonRealQ :
-      (∃ u : Fin 3 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℝ)) u = (q : ℝ)) ∧
-      ∃ v : Fin 3 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℝ)) v = (q : ℝ) := by
-    obtain ⟨s, _hs, hqs⟩ := hURealSq hqReal.1
-    rw [hqs]
-    exact ternaryPairCommonRepresents_sq_mul hcommonReal s
-  have hcommonPadicQ (p : {p : ℕ // p.Prime}) (hp : p ∈ S) :
-      (∃ u : Fin 3 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p.1])) u = (q : ℚ_[p.1])) ∧
-      ∃ v : Fin 3 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℚ_[p.1])) v = (q : ℚ_[p.1]) := by
-    obtain ⟨s, _hs, hqs⟩ := hUPadicSq p (hqPadic p hp).1
-    rw [hqs]
-    exact ternaryPairCommonRepresents_sq_mul (hcommonPadic p) s
-  have hcommonAll (p : {p : ℕ // p.Prime}) :
-      (∃ u : Fin 3 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p.1])) u = (q : ℚ_[p.1])) ∧
-      ∃ v : Fin 3 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℚ_[p.1])) v = (q : ℚ_[p.1]) := by
-    by_cases hp : p ∈ S
-    · exact hcommonPadicQ p hp
-    · apply ternaryPairCommonRepresents_rat_of_good_place
-        A B hA_symm hA_det hB_symm hB_det q
-      exact fun hpbad => hp ((mem_ternaryPairBadPrimes_iff A B p).2 hpbad)
-  refine ⟨q, hq, ?_, ?_⟩
-  · exact exists_ternary_gramQuadraticValue_eq_rat_of_real_and_padic
-      A hA_symm hA_det q hq hcommonRealQ.1
-      (fun p _ => (hcommonAll ⟨p, Fact.out⟩).1)
-  · exact exists_ternary_gramQuadraticValue_eq_rat_of_real_and_padic
-      B hB_symm hB_det q hq hcommonRealQ.2
-      (fun p _ => (hcommonAll ⟨p, Fact.out⟩).2)
-
-/-- A nonsingular symmetric rational rank-six Gram matrix that is isotropic
-over the reals and every p-adic field is isotropic over the rationals. -/
-theorem rankSixGramIsotropic_rat_of_real_and_padic
-    (M : Matrix (Fin 6) (Fin 6) ℚ)
-    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0)
-    (hreal : PositiveDefiniteIntegralLattice.GramIsotropic
-      (M.map (algebraMap ℚ ℝ)))
-    (hpadic : ∀ (p : ℕ) [Fact p.Prime],
-      PositiveDefiniteIntegralLattice.GramIsotropic
-        (M.map (algebraMap ℚ ℚ_[p]))) :
-    PositiveDefiniteIntegralLattice.GramIsotropic M := by
-  obtain ⟨A, B, P, hA_symm, hA_det, hB_symm, hB_det, hP,
-      hcommonReal, hcommonPadic⟩ :=
-    exists_ternaryPairDifferenceGramBlock_common_values_of_rankSix_real_and_padic
-      M hM_symm hM_det hreal hpadic
-  obtain ⟨q, hq, hcommon⟩ :=
-    exists_ternaryPairCommonRepresents_rat_of_real_and_padic
-      A B hA_symm hA_det hB_symm hB_det hcommonReal hcommonPadic
-  have hblock : PositiveDefiniteIntegralLattice.GramIsotropic
-      (PositiveDefiniteIntegralLattice.ternaryPairDifferenceGramBlock A B) :=
-    (PositiveDefiniteIntegralLattice.gramIsotropic_ternaryPairDifferenceGramBlock_iff_exists_common_value
-      A B hA_symm hA_det hB_symm hB_det (by norm_num)).2
-      ⟨q, hq, hcommon⟩
-  exact PositiveDefiniteIntegralLattice.gramIsotropic_of_isCongruent
-    (show (PositiveDefiniteIntegralLattice.ternaryPairDifferenceGramBlock A B).IsCongruent M from
-      (show M.IsCongruent
-        (PositiveDefiniteIntegralLattice.ternaryPairDifferenceGramBlock A B) from
-          ⟨P, hP⟩).symm)
-    hblock
-
-/-- Rank-six Hasse--Minkowski for arbitrary nonsingular symmetric rational
-Gram matrices. -/
-theorem rankSixGramIsotropic_iff_real_and_padic
-    (M : Matrix (Fin 6) (Fin 6) ℚ)
-    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0) :
-    PositiveDefiniteIntegralLattice.GramIsotropic M ↔
-      PositiveDefiniteIntegralLattice.GramIsotropic (M.map (algebraMap ℚ ℝ)) ∧
-        ∀ (p : ℕ) [Fact p.Prime],
-          PositiveDefiniteIntegralLattice.GramIsotropic
-            (M.map (algebraMap ℚ ℚ_[p])) := by
-  constructor
-  · intro hM
-    exact ⟨gramIsotropic_scalarExtension_of_rat (K := ℝ) hM,
-      fun p _ => gramIsotropic_scalarExtension_of_rat (K := ℚ_[p]) hM⟩
-  · rintro ⟨hreal, hpadic⟩
-    exact rankSixGramIsotropic_rat_of_real_and_padic
-      M hM_symm hM_det hreal hpadic
-
-/-- A nonzero scalar locally represented by a nonsingular symmetric rational
-quinary form is represented over the rationals. -/
-theorem exists_quinary_gramQuadraticValue_eq_rat_of_real_and_padic
-    (A : Matrix (Fin 5) (Fin 5) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (c : ℚ) (hc : c ≠ 0)
-    (hreal : ∃ v : Fin 5 → ℝ,
-      PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ))
-    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 5 → ℚ_[p],
-      PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p])) :
-    ∃ v : Fin 5 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c := by
-  let B : Matrix (Fin 6) (Fin 6) ℚ :=
-    PositiveDefiniteIntegralLattice.finSuccGramBlock (-c) A
-  have hB_symm : B.IsSymm :=
-    PositiveDefiniteIntegralLattice.finSuccGramBlock_isSymm (-c) A hA_symm
-  have hB_det : B.det ≠ 0 := by
-    simp only [B, PositiveDefiniteIntegralLattice.finSuccGramBlock_det]
-    exact mul_ne_zero (neg_ne_zero.mpr hc) hA_det
-  have hB_real : PositiveDefiniteIntegralLattice.GramIsotropic
-      (B.map (algebraMap ℚ ℝ)) := by
-    have h := PositiveDefiniteIntegralLattice.gramIsotropic_finSuccGramBlock_of_exists_value
-      (c : ℝ) (A.map (algebraMap ℚ ℝ)) hreal
-    simpa [B] using h
-  have hB_padic : ∀ (p : ℕ) [Fact p.Prime],
-      PositiveDefiniteIntegralLattice.GramIsotropic (B.map (algebraMap ℚ ℚ_[p])) := by
-    intro p hp
-    have h := PositiveDefiniteIntegralLattice.gramIsotropic_finSuccGramBlock_of_exists_value
-      (c : ℚ_[p]) (A.map (algebraMap ℚ ℚ_[p])) (hpadic p)
-    simpa [B] using h
-  have hB : PositiveDefiniteIntegralLattice.GramIsotropic B :=
-    rankSixGramIsotropic_rat_of_real_and_padic
-      B hB_symm hB_det hB_real hB_padic
-  rcases PositiveDefiniteIntegralLattice.gramIsotropic_or_exists_value_of_finSuccGramBlock
-      c A hB with hA | hrep
-  · exact PositiveDefiniteIntegralLattice.exists_quinary_gramQuadraticValue_eq_of_gramIsotropic
-      A hA_symm hA_det (by norm_num) hA c
-  · exact hrep
-
-/-- Nonzero scalar representation by a nonsingular symmetric rational
-quinary form is equivalent to representation over the real and every p-adic
-field. -/
-theorem exists_quinary_gramQuadraticValue_eq_iff_real_and_padic
-    (A : Matrix (Fin 5) (Fin 5) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (c : ℚ) (hc : c ≠ 0) :
-    (∃ v : Fin 5 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c) ↔
-      (∃ v : Fin 5 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ)) ∧
-      ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 5 → ℚ_[p],
-        PositiveDefiniteIntegralLattice.gramQuadraticValue
-          (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p]) := by
-  constructor
-  · intro hrep
-    exact ⟨exists_gramQuadraticValue_eq_scalarExtension_of_rat
-        (K := ℝ) hrep,
-      fun p _ => exists_gramQuadraticValue_eq_scalarExtension_of_rat
-        (K := ℚ_[p]) hrep⟩
-  · rintro ⟨hreal, hpadic⟩
-    exact exists_quinary_gramQuadraticValue_eq_rat_of_real_and_padic
-      A hA_symm hA_det c hc hreal hpadic
-
-private def ternaryQuaternaryBadPrimes
-    (A : Matrix (Fin 3) (Fin 3) ℚ)
-    (B : Matrix (Fin 4) (Fin 4) ℚ) : Finset {p : ℕ // p.Prime} :=
-  ((ternaryQuaternaryBadPrimeSet A B).attach).map
-    ⟨fun p => ⟨p.1, by
-        exact (Nat.mem_primeFactors.mp
-          (show p.1 ∈
-            (ternaryQuaternaryBadPrimeSupportNat A B).primeFactors from
-              p.2)).1⟩,
-      by
-        intro p q hpq
-        apply Subtype.ext
-        exact congrArg (fun z : {p : ℕ // p.Prime} => z.1) hpq⟩
-
-private lemma mem_ternaryQuaternaryBadPrimes_iff
-    (A : Matrix (Fin 3) (Fin 3) ℚ)
-    (B : Matrix (Fin 4) (Fin 4) ℚ)
-    (p : {p : ℕ // p.Prime}) :
-    p ∈ ternaryQuaternaryBadPrimes A B ↔
-      p.1 ∈ ternaryQuaternaryBadPrimeSet A B := by
-  rw [ternaryQuaternaryBadPrimes, Finset.mem_map]
-  constructor
-  · rintro ⟨q, _hq, rfl⟩
-    exact q.property
-  · intro hp
-    refine ⟨⟨p.1, hp⟩, Finset.mem_attach _ _, ?_⟩
-    rfl
-
-private lemma ternaryQuaternaryCommonRepresents_sq_mul
-    {K : Type*} [Field K]
-    {A : Matrix (Fin 3) (Fin 3) K}
-    {B : Matrix (Fin 4) (Fin 4) K} {c : K}
-    (hcommon :
-      (∃ u : Fin 3 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue A u = c) ∧
-      ∃ v : Fin 4 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue B v = c)
-    (s : K) :
-    (∃ u : Fin 3 → K,
-      PositiveDefiniteIntegralLattice.gramQuadraticValue A u = s ^ 2 * c) ∧
-    ∃ v : Fin 4 → K,
-      PositiveDefiniteIntegralLattice.gramQuadraticValue B v = s ^ 2 * c := by
-  rcases hcommon with ⟨⟨u, hu⟩, ⟨v, hv⟩⟩
-  refine ⟨⟨s • u, ?_⟩, ⟨s • v, ?_⟩⟩
-  · rw [PositiveDefiniteIntegralLattice.gramQuadraticValue_smul_vector, hu]
-  · rw [PositiveDefiniteIntegralLattice.gramQuadraticValue_smul_vector, hv]
-
-/-- Fixed nonsingular symmetric rational ternary and quaternary forms with a
-common nonzero represented value at every completion have a common nonzero
-rational represented value. -/
-theorem exists_ternaryQuaternaryCommonRepresents_rat_of_real_and_padic
-    (A : Matrix (Fin 3) (Fin 3) ℚ)
-    (B : Matrix (Fin 4) (Fin 4) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (hB_symm : B.IsSymm) (hB_det : B.det ≠ 0)
-    (hreal : ∃ c : ℝ, c ≠ 0 ∧
-      (∃ u : Fin 3 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℝ)) u = c) ∧
-      ∃ v : Fin 4 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℝ)) v = c)
-    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ c : ℚ_[p], c ≠ 0 ∧
-      (∃ u : Fin 3 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p])) u = c) ∧
-      ∃ v : Fin 4 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℚ_[p])) v = c) :
-    ∃ q : ℚ, q ≠ 0 ∧
-      (∃ u : Fin 3 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A u = q) ∧
-      ∃ v : Fin 4 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue B v = q := by
-  classical
-  let S := ternaryQuaternaryBadPrimes A B
-  obtain ⟨cReal, hcReal, hcommonReal⟩ := hreal
-  obtain ⟨UReal, hURealOpen, hcRealU, hURealSq⟩ :=
-    exists_isOpen_mem_subset_real_nonzeroSqOrbit hcReal
-  have hpadic' (p : {p : ℕ // p.Prime}) : ∃ c : ℚ_[p.1], c ≠ 0 ∧
-      (∃ u : Fin 3 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p.1])) u = c) ∧
-      ∃ v : Fin 4 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℚ_[p.1])) v = c :=
-    hpadic p.1
-  choose cPadic hcPadic hcommonPadic using hpadic'
-  have hopenPadic (p : {p : ℕ // p.Prime}) : ∃ U : Set ℚ_[p.1],
-      IsOpen U ∧ cPadic p ∈ U ∧
-        U ⊆ {y | ∃ s : ℚ_[p.1], s ≠ 0 ∧ y = s ^ 2 * cPadic p} :=
-    exists_isOpen_mem_subset_padic_nonzeroSqOrbit (hcPadic p)
-  choose UPadic hUPadicOpen hcPadicU hUPadicSq using hopenPadic
-  obtain ⟨q, hqReal, hqPadic⟩ :=
-    exists_rat_mem_real_and_finitely_many_padic_opens S
-      (UReal \ {0}) (fun p => UPadic p \ {0})
-      (hURealOpen.sdiff isClosed_singleton)
-      ⟨cReal, hcRealU, by simpa using hcReal⟩
-      (fun p _ => (hUPadicOpen p).sdiff isClosed_singleton)
-      (fun p _ => ⟨cPadic p, hcPadicU p, by simpa using hcPadic p⟩)
-  have hq : q ≠ 0 := by
-    intro hqzero
-    apply hqReal.2
-    simp [hqzero]
-  have hcommonRealQ :
-      (∃ u : Fin 3 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℝ)) u = (q : ℝ)) ∧
-      ∃ v : Fin 4 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℝ)) v = (q : ℝ) := by
-    obtain ⟨s, _hs, hqs⟩ := hURealSq hqReal.1
-    rw [hqs]
-    exact ternaryQuaternaryCommonRepresents_sq_mul hcommonReal s
-  have hcommonPadicQ (p : {p : ℕ // p.Prime}) (hp : p ∈ S) :
-      (∃ u : Fin 3 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p.1])) u = (q : ℚ_[p.1])) ∧
-      ∃ v : Fin 4 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℚ_[p.1])) v = (q : ℚ_[p.1]) := by
-    obtain ⟨s, _hs, hqs⟩ := hUPadicSq p (hqPadic p hp).1
-    rw [hqs]
-    exact ternaryQuaternaryCommonRepresents_sq_mul (hcommonPadic p) s
-  have hcommonAll (p : {p : ℕ // p.Prime}) :
-      (∃ u : Fin 3 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p.1])) u = (q : ℚ_[p.1])) ∧
-      ∃ v : Fin 4 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℚ_[p.1])) v = (q : ℚ_[p.1]) := by
-    by_cases hp : p ∈ S
-    · exact hcommonPadicQ p hp
-    · apply ternaryQuaternaryCommonRepresents_padic_of_not_mem_badPrimeSet
-        A B hA_symm hA_det hB_symm hB_det
-      · exact fun hpbad =>
-          hp ((mem_ternaryQuaternaryBadPrimes_iff A B p).2 hpbad)
-  refine ⟨q, hq, ?_, ?_⟩
-  · exact exists_ternary_gramQuadraticValue_eq_rat_of_real_and_padic
-      A hA_symm hA_det q hq hcommonRealQ.1
-      (fun p _ => (hcommonAll ⟨p, Fact.out⟩).1)
-  · exact exists_quaternary_gramQuadraticValue_eq_rat_of_real_and_padic
-      B hB_symm hB_det q hq hcommonRealQ.2
-      (fun p _ => (hcommonAll ⟨p, Fact.out⟩).2)
-
-/-- A nonsingular symmetric rational rank-seven Gram matrix that is isotropic
-over the reals and every p-adic field is isotropic over the rationals. -/
-theorem rankSevenGramIsotropic_rat_of_real_and_padic
-    (M : Matrix (Fin 7) (Fin 7) ℚ)
-    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0)
-    (hreal : PositiveDefiniteIntegralLattice.GramIsotropic
-      (M.map (algebraMap ℚ ℝ)))
-    (hpadic : ∀ (p : ℕ) [Fact p.Prime],
-      PositiveDefiniteIntegralLattice.GramIsotropic
-        (M.map (algebraMap ℚ ℚ_[p]))) :
-    PositiveDefiniteIntegralLattice.GramIsotropic M := by
-  obtain ⟨A, B, P, hA_symm, hA_det, hB_symm, hB_det, hP,
-      hcommonReal, hcommonPadic⟩ :=
-    exists_ternaryQuaternaryDifferenceGramBlock_common_values_of_rankSeven_real_and_padic
-      M hM_symm hM_det hreal hpadic
-  obtain ⟨q, hq, hcommon⟩ :=
-    exists_ternaryQuaternaryCommonRepresents_rat_of_real_and_padic
-      A B hA_symm hA_det hB_symm hB_det hcommonReal hcommonPadic
-  have hblock : PositiveDefiniteIntegralLattice.GramIsotropic
-      (PositiveDefiniteIntegralLattice.ternaryQuaternaryDifferenceGramBlock A B) :=
-    (PositiveDefiniteIntegralLattice.gramIsotropic_ternaryQuaternaryDifferenceGramBlock_iff_exists_common_value
-      A B hA_symm hA_det hB_symm hB_det (by norm_num)).2
-      ⟨q, hq, hcommon⟩
-  exact PositiveDefiniteIntegralLattice.gramIsotropic_of_isCongruent
-    (show
-      (PositiveDefiniteIntegralLattice.ternaryQuaternaryDifferenceGramBlock A B).IsCongruent M
-      from
-        (show M.IsCongruent
-          (PositiveDefiniteIntegralLattice.ternaryQuaternaryDifferenceGramBlock A B) from
-            ⟨P, hP⟩).symm)
-    hblock
-
-/-- Rank-seven Hasse--Minkowski for nonsingular symmetric rational Gram
-matrices. -/
-theorem rankSevenGramIsotropic_iff_real_and_padic
-    (M : Matrix (Fin 7) (Fin 7) ℚ)
-    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0) :
-    PositiveDefiniteIntegralLattice.GramIsotropic M ↔
-      PositiveDefiniteIntegralLattice.GramIsotropic (M.map (algebraMap ℚ ℝ)) ∧
-        ∀ (p : ℕ) [Fact p.Prime],
-          PositiveDefiniteIntegralLattice.GramIsotropic
-            (M.map (algebraMap ℚ ℚ_[p])) := by
-  constructor
-  · intro hM
-    exact
-      ⟨gramIsotropic_scalarExtension_of_rat (K := ℝ) hM,
-        fun p _ => gramIsotropic_scalarExtension_of_rat (K := ℚ_[p]) hM⟩
-  · rintro ⟨hreal, hpadic⟩
-    exact rankSevenGramIsotropic_rat_of_real_and_padic
-      M hM_symm hM_det hreal hpadic
-
-/-- A nonzero scalar locally represented by a nonsingular symmetric rational
-sextenary form is represented over the rationals. -/
-theorem exists_sextenary_gramQuadraticValue_eq_rat_of_real_and_padic
-    (A : Matrix (Fin 6) (Fin 6) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (c : ℚ) (hc : c ≠ 0)
-    (hreal : ∃ v : Fin 6 → ℝ,
-      PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ))
-    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 6 → ℚ_[p],
-      PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p])) :
-    ∃ v : Fin 6 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c := by
-  let B : Matrix (Fin 7) (Fin 7) ℚ :=
-    PositiveDefiniteIntegralLattice.finSuccGramBlock (-c) A
-  have hB_symm : B.IsSymm :=
-    PositiveDefiniteIntegralLattice.finSuccGramBlock_isSymm (-c) A hA_symm
-  have hB_det : B.det ≠ 0 := by
-    simp only [B, PositiveDefiniteIntegralLattice.finSuccGramBlock_det]
-    exact mul_ne_zero (neg_ne_zero.mpr hc) hA_det
-  have hB_real : PositiveDefiniteIntegralLattice.GramIsotropic
-      (B.map (algebraMap ℚ ℝ)) := by
-    have h := PositiveDefiniteIntegralLattice.gramIsotropic_finSuccGramBlock_of_exists_value
-      (c : ℝ) (A.map (algebraMap ℚ ℝ)) hreal
-    simpa [B] using h
-  have hB_padic : ∀ (p : ℕ) [Fact p.Prime],
-      PositiveDefiniteIntegralLattice.GramIsotropic (B.map (algebraMap ℚ ℚ_[p])) := by
-    intro p hp
-    have h := PositiveDefiniteIntegralLattice.gramIsotropic_finSuccGramBlock_of_exists_value
-      (c : ℚ_[p]) (A.map (algebraMap ℚ ℚ_[p])) (hpadic p)
-    simpa [B] using h
-  have hB : PositiveDefiniteIntegralLattice.GramIsotropic B :=
-    rankSevenGramIsotropic_rat_of_real_and_padic
-      B hB_symm hB_det hB_real hB_padic
-  rcases PositiveDefiniteIntegralLattice.gramIsotropic_or_exists_value_of_finSuccGramBlock
-      c A hB with hA | hrep
-  · exact PositiveDefiniteIntegralLattice.exists_sextenary_gramQuadraticValue_eq_of_gramIsotropic
-      A hA_symm hA_det (by norm_num) hA c
-  · exact hrep
-
-/-- Nonzero scalar representation by a nonsingular symmetric rational
-sextenary form is equivalent to representation over the real and every
-p-adic field. -/
-theorem exists_sextenary_gramQuadraticValue_eq_iff_real_and_padic
-    (A : Matrix (Fin 6) (Fin 6) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (c : ℚ) (hc : c ≠ 0) :
-    (∃ v : Fin 6 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c) ↔
-      (∃ v : Fin 6 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ)) ∧
-      ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 6 → ℚ_[p],
-        PositiveDefiniteIntegralLattice.gramQuadraticValue
-          (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p]) := by
-  constructor
-  · intro hrep
-    exact ⟨exists_gramQuadraticValue_eq_scalarExtension_of_rat
-        (K := ℝ) hrep,
-      fun p _ => exists_gramQuadraticValue_eq_scalarExtension_of_rat
-        (K := ℚ_[p]) hrep⟩
-  · rintro ⟨hreal, hpadic⟩
-    exact exists_sextenary_gramQuadraticValue_eq_rat_of_real_and_padic
-      A hA_symm hA_det c hc hreal hpadic
-
-private def quaternaryPairBadPrimes
-    (A B : Matrix (Fin 4) (Fin 4) ℚ) : Finset {p : ℕ // p.Prime} :=
-  ((matrixPairBadPrimeSet A B).attach).map
-    ⟨fun p => ⟨p.1, by
-        exact (Nat.mem_primeFactors.mp
-          (show p.1 ∈ (matrixPairBadPrimeSupportNat A B).primeFactors from
-            p.2)).1⟩,
-      by
-        intro p q hpq
-        apply Subtype.ext
-        exact congrArg (fun z : {p : ℕ // p.Prime} => z.1) hpq⟩
-
-private lemma mem_quaternaryPairBadPrimes_iff
-    (A B : Matrix (Fin 4) (Fin 4) ℚ)
-    (p : {p : ℕ // p.Prime}) :
-    p ∈ quaternaryPairBadPrimes A B ↔
-      p.1 ∈ matrixPairBadPrimeSet A B := by
-  rw [quaternaryPairBadPrimes, Finset.mem_map]
-  constructor
-  · rintro ⟨q, _hq, rfl⟩
-    exact q.property
-  · intro hp
-    refine ⟨⟨p.1, hp⟩, Finset.mem_attach _ _, ?_⟩
-    rfl
-
-private lemma quaternaryPairCommonRepresents_sq_mul
-    {K : Type*} [Field K]
-    {A B : Matrix (Fin 4) (Fin 4) K} {c : K}
-    (hcommon :
-      (∃ u : Fin 4 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue A u = c) ∧
-      ∃ v : Fin 4 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue B v = c)
-    (s : K) :
-    (∃ u : Fin 4 → K,
-      PositiveDefiniteIntegralLattice.gramQuadraticValue A u = s ^ 2 * c) ∧
-    ∃ v : Fin 4 → K,
-      PositiveDefiniteIntegralLattice.gramQuadraticValue B v = s ^ 2 * c := by
-  rcases hcommon with ⟨⟨u, hu⟩, ⟨v, hv⟩⟩
-  refine ⟨⟨s • u, ?_⟩, ⟨s • v, ?_⟩⟩
-  · rw [PositiveDefiniteIntegralLattice.gramQuadraticValue_smul_vector, hu]
-  · rw [PositiveDefiniteIntegralLattice.gramQuadraticValue_smul_vector, hv]
-
-private theorem quaternaryPairCommonRepresents_rat_of_good_place
-    (A B : Matrix (Fin 4) (Fin 4) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (hB_symm : B.IsSymm) (hB_det : B.det ≠ 0)
-    (q : ℚ) {p : ℕ} [Fact p.Prime]
-    (hpnot : p ∉ matrixPairBadPrimeSet A B) :
-    (∃ u : Fin 4 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
-      (A.map (algebraMap ℚ ℚ_[p])) u = (q : ℚ_[p])) ∧
-    ∃ v : Fin 4 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
-      (B.map (algebraMap ℚ ℚ_[p])) v = (q : ℚ_[p]) := by
-  obtain ⟨hpodd, hAden, hBden, hAnum, hAdenDet, hBnum, hBdenDet⟩ :=
-    matrixPairGoodPrimeData A B hA_det hB_det
-      (Fact.out : p.Prime) hpnot
-  let Ap := rationalMatrixPadicInt A hAden
-  let Bp := rationalMatrixPadicInt B hBden
-  have hApMap : Ap.map PadicInt.Coe.ringHom =
-      A.map (algebraMap ℚ ℚ_[p]) :=
-    rationalMatrixPadicInt_map A hAden
-  have hBpMap : Bp.map PadicInt.Coe.ringHom =
-      B.map (algebraMap ℚ ℚ_[p]) :=
-    rationalMatrixPadicInt_map B hBden
-  constructor
-  · simpa [hApMap] using
-      PositiveDefiniteIntegralLattice.exists_quaternary_gramQuadraticValue_eq_padic_of_integral
-        hpodd Ap
-          (rationalMatrixPadicInt_isSymm A hA_symm hAden)
-          (rationalMatrixPadicInt_det_isUnit
-            A hA_det hAden hAnum hAdenDet) (q : ℚ_[p])
-  · simpa [hBpMap] using
-      PositiveDefiniteIntegralLattice.exists_quaternary_gramQuadraticValue_eq_padic_of_integral
-        hpodd Bp
-          (rationalMatrixPadicInt_isSymm B hB_symm hBden)
-          (rationalMatrixPadicInt_det_isUnit
-            B hB_det hBden hBnum hBdenDet) (q : ℚ_[p])
-
-/-- Fixed nonsingular symmetric rational quaternary forms with a common
-nonzero represented value at every completion have a common nonzero rational
-represented value. -/
-theorem exists_quaternaryPairCommonRepresents_rat_of_real_and_padic
-    (A B : Matrix (Fin 4) (Fin 4) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (hB_symm : B.IsSymm) (hB_det : B.det ≠ 0)
-    (hreal : ∃ c : ℝ, c ≠ 0 ∧
-      (∃ u : Fin 4 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℝ)) u = c) ∧
-      ∃ v : Fin 4 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℝ)) v = c)
-    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ c : ℚ_[p], c ≠ 0 ∧
-      (∃ u : Fin 4 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p])) u = c) ∧
-      ∃ v : Fin 4 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℚ_[p])) v = c) :
-    ∃ q : ℚ, q ≠ 0 ∧
-      (∃ u : Fin 4 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A u = q) ∧
-      ∃ v : Fin 4 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue B v = q := by
-  classical
-  let S := quaternaryPairBadPrimes A B
-  obtain ⟨cReal, hcReal, hcommonReal⟩ := hreal
-  obtain ⟨UReal, hURealOpen, hcRealU, hURealSq⟩ :=
-    exists_isOpen_mem_subset_real_nonzeroSqOrbit hcReal
-  have hpadic' (p : {p : ℕ // p.Prime}) : ∃ c : ℚ_[p.1], c ≠ 0 ∧
-      (∃ u : Fin 4 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p.1])) u = c) ∧
-      ∃ v : Fin 4 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℚ_[p.1])) v = c :=
-    hpadic p.1
-  choose cPadic hcPadic hcommonPadic using hpadic'
-  have hopenPadic (p : {p : ℕ // p.Prime}) : ∃ U : Set ℚ_[p.1],
-      IsOpen U ∧ cPadic p ∈ U ∧
-        U ⊆ {y | ∃ s : ℚ_[p.1], s ≠ 0 ∧ y = s ^ 2 * cPadic p} :=
-    exists_isOpen_mem_subset_padic_nonzeroSqOrbit (hcPadic p)
-  choose UPadic hUPadicOpen hcPadicU hUPadicSq using hopenPadic
-  obtain ⟨q, hqReal, hqPadic⟩ :=
-    exists_rat_mem_real_and_finitely_many_padic_opens S
-      (UReal \ {0}) (fun p => UPadic p \ {0})
-      (hURealOpen.sdiff isClosed_singleton)
-      ⟨cReal, hcRealU, by simpa using hcReal⟩
-      (fun p _ => (hUPadicOpen p).sdiff isClosed_singleton)
-      (fun p _ => ⟨cPadic p, hcPadicU p, by simpa using hcPadic p⟩)
-  have hq : q ≠ 0 := by
-    intro hqzero
-    apply hqReal.2
-    simp [hqzero]
-  have hcommonRealQ :
-      (∃ u : Fin 4 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℝ)) u = (q : ℝ)) ∧
-      ∃ v : Fin 4 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℝ)) v = (q : ℝ) := by
-    obtain ⟨s, _hs, hqs⟩ := hURealSq hqReal.1
-    rw [hqs]
-    exact quaternaryPairCommonRepresents_sq_mul hcommonReal s
-  have hcommonPadicQ (p : {p : ℕ // p.Prime}) (hp : p ∈ S) :
-      (∃ u : Fin 4 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p.1])) u = (q : ℚ_[p.1])) ∧
-      ∃ v : Fin 4 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℚ_[p.1])) v = (q : ℚ_[p.1]) := by
-    obtain ⟨s, _hs, hqs⟩ := hUPadicSq p (hqPadic p hp).1
-    rw [hqs]
-    exact quaternaryPairCommonRepresents_sq_mul (hcommonPadic p) s
-  have hcommonAll (p : {p : ℕ // p.Prime}) :
-      (∃ u : Fin 4 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p.1])) u = (q : ℚ_[p.1])) ∧
-      ∃ v : Fin 4 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℚ_[p.1])) v = (q : ℚ_[p.1]) := by
-    by_cases hp : p ∈ S
-    · exact hcommonPadicQ p hp
-    · apply quaternaryPairCommonRepresents_rat_of_good_place
-        A B hA_symm hA_det hB_symm hB_det q
-      exact fun hpbad => hp ((mem_quaternaryPairBadPrimes_iff A B p).2 hpbad)
-  refine ⟨q, hq, ?_, ?_⟩
-  · exact exists_quaternary_gramQuadraticValue_eq_rat_of_real_and_padic
-      A hA_symm hA_det q hq hcommonRealQ.1
-      (fun p _ => (hcommonAll ⟨p, Fact.out⟩).1)
-  · exact exists_quaternary_gramQuadraticValue_eq_rat_of_real_and_padic
-      B hB_symm hB_det q hq hcommonRealQ.2
-      (fun p _ => (hcommonAll ⟨p, Fact.out⟩).2)
-
-/-- A nonsingular symmetric rational rank-eight Gram matrix that is isotropic
-over the reals and every p-adic field is isotropic over the rationals. -/
-theorem rankEightGramIsotropic_rat_of_real_and_padic
-    (M : Matrix (Fin 8) (Fin 8) ℚ)
-    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0)
-    (hreal : PositiveDefiniteIntegralLattice.GramIsotropic
-      (M.map (algebraMap ℚ ℝ)))
-    (hpadic : ∀ (p : ℕ) [Fact p.Prime],
-      PositiveDefiniteIntegralLattice.GramIsotropic
-        (M.map (algebraMap ℚ ℚ_[p]))) :
-    PositiveDefiniteIntegralLattice.GramIsotropic M := by
-  obtain ⟨A, B, P, hA_symm, hA_det, hB_symm, hB_det, hP,
-      hcommonReal, hcommonPadic⟩ :=
-    exists_quaternaryPairDifferenceGramBlock_common_values_of_rankEight_real_and_padic
-      M hM_symm hM_det hreal hpadic
-  obtain ⟨q, hq, hcommon⟩ :=
-    exists_quaternaryPairCommonRepresents_rat_of_real_and_padic
-      A B hA_symm hA_det hB_symm hB_det hcommonReal hcommonPadic
-  have hblock : PositiveDefiniteIntegralLattice.GramIsotropic
-      (PositiveDefiniteIntegralLattice.quaternaryPairDifferenceGramBlock A B) :=
-    (PositiveDefiniteIntegralLattice.gramIsotropic_quaternaryPairDifferenceGramBlock_iff_exists_common_value
-      A B hA_symm hA_det hB_symm hB_det (by norm_num)).2
-      ⟨q, hq, hcommon⟩
-  exact PositiveDefiniteIntegralLattice.gramIsotropic_of_isCongruent
-    (show
-      (PositiveDefiniteIntegralLattice.quaternaryPairDifferenceGramBlock A B).IsCongruent M
-      from
-        (show M.IsCongruent
-          (PositiveDefiniteIntegralLattice.quaternaryPairDifferenceGramBlock A B) from
-            ⟨P, hP⟩).symm)
-    hblock
-
-/-- Rank-eight Hasse--Minkowski for nonsingular symmetric rational Gram
-matrices. -/
-theorem rankEightGramIsotropic_iff_real_and_padic
-    (M : Matrix (Fin 8) (Fin 8) ℚ)
-    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0) :
-    PositiveDefiniteIntegralLattice.GramIsotropic M ↔
-      PositiveDefiniteIntegralLattice.GramIsotropic (M.map (algebraMap ℚ ℝ)) ∧
-        ∀ (p : ℕ) [Fact p.Prime],
-          PositiveDefiniteIntegralLattice.GramIsotropic
-            (M.map (algebraMap ℚ ℚ_[p])) := by
-  constructor
-  · intro hM
-    exact
-      ⟨gramIsotropic_scalarExtension_of_rat (K := ℝ) hM,
-        fun p _ => gramIsotropic_scalarExtension_of_rat (K := ℚ_[p]) hM⟩
-  · rintro ⟨hreal, hpadic⟩
-    exact rankEightGramIsotropic_rat_of_real_and_padic
-      M hM_symm hM_det hreal hpadic
-
-/-- A nonzero scalar locally represented by a nonsingular symmetric rational
-septenary form is represented over the rationals. -/
-theorem exists_septenary_gramQuadraticValue_eq_rat_of_real_and_padic
-    (A : Matrix (Fin 7) (Fin 7) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (c : ℚ) (hc : c ≠ 0)
-    (hreal : ∃ v : Fin 7 → ℝ,
-      PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ))
-    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 7 → ℚ_[p],
-      PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p])) :
-    ∃ v : Fin 7 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c := by
-  let B : Matrix (Fin 8) (Fin 8) ℚ :=
-    PositiveDefiniteIntegralLattice.finSuccGramBlock (-c) A
-  have hB_symm : B.IsSymm :=
-    PositiveDefiniteIntegralLattice.finSuccGramBlock_isSymm (-c) A hA_symm
-  have hB_det : B.det ≠ 0 := by
-    simp only [B, PositiveDefiniteIntegralLattice.finSuccGramBlock_det]
-    exact mul_ne_zero (neg_ne_zero.mpr hc) hA_det
-  have hB_real : PositiveDefiniteIntegralLattice.GramIsotropic
-      (B.map (algebraMap ℚ ℝ)) := by
-    have h := PositiveDefiniteIntegralLattice.gramIsotropic_finSuccGramBlock_of_exists_value
-      (c : ℝ) (A.map (algebraMap ℚ ℝ)) hreal
-    simpa [B] using h
-  have hB_padic : ∀ (p : ℕ) [Fact p.Prime],
-      PositiveDefiniteIntegralLattice.GramIsotropic (B.map (algebraMap ℚ ℚ_[p])) := by
-    intro p hp
-    have h := PositiveDefiniteIntegralLattice.gramIsotropic_finSuccGramBlock_of_exists_value
-      (c : ℚ_[p]) (A.map (algebraMap ℚ ℚ_[p])) (hpadic p)
-    simpa [B] using h
-  have hB : PositiveDefiniteIntegralLattice.GramIsotropic B :=
-    rankEightGramIsotropic_rat_of_real_and_padic
-      B hB_symm hB_det hB_real hB_padic
-  rcases PositiveDefiniteIntegralLattice.gramIsotropic_or_exists_value_of_finSuccGramBlock
-      c A hB with hA | hrep
-  · exact PositiveDefiniteIntegralLattice.exists_septenary_gramQuadraticValue_eq_of_gramIsotropic
-      A hA_symm hA_det (by norm_num) hA c
-  · exact hrep
-
-/-- Nonzero scalar representation by a nonsingular symmetric rational
-septenary form is equivalent to representation over the real and every
-p-adic field. -/
-theorem exists_septenary_gramQuadraticValue_eq_iff_real_and_padic
-    (A : Matrix (Fin 7) (Fin 7) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (c : ℚ) (hc : c ≠ 0) :
-    (∃ v : Fin 7 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c) ↔
-      (∃ v : Fin 7 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ)) ∧
-      ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 7 → ℚ_[p],
-        PositiveDefiniteIntegralLattice.gramQuadraticValue
-          (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p]) := by
-  constructor
-  · intro hrep
-    exact ⟨exists_gramQuadraticValue_eq_scalarExtension_of_rat
-        (K := ℝ) hrep,
-      fun p _ => exists_gramQuadraticValue_eq_scalarExtension_of_rat
-        (K := ℚ_[p]) hrep⟩
-  · rintro ⟨hreal, hpadic⟩
-    exact exists_septenary_gramQuadraticValue_eq_rat_of_real_and_padic
-      A hA_symm hA_det c hc hreal hpadic
-
-private def quaternaryQuinaryBadPrimes
-    (A : Matrix (Fin 4) (Fin 4) ℚ)
-    (B : Matrix (Fin 5) (Fin 5) ℚ) : Finset {p : ℕ // p.Prime} :=
-  ((quaternaryQuinaryBadPrimeSet A B).attach).map
-    ⟨fun p => ⟨p.1, by
-        exact (Nat.mem_primeFactors.mp
-          (show p.1 ∈
-            (quaternaryQuinaryBadPrimeSupportNat A B).primeFactors from
-              p.2)).1⟩,
-      by
-        intro p q hpq
-        apply Subtype.ext
-        exact congrArg (fun z : {p : ℕ // p.Prime} => z.1) hpq⟩
-
-private lemma mem_quaternaryQuinaryBadPrimes_iff
-    (A : Matrix (Fin 4) (Fin 4) ℚ)
-    (B : Matrix (Fin 5) (Fin 5) ℚ)
-    (p : {p : ℕ // p.Prime}) :
-    p ∈ quaternaryQuinaryBadPrimes A B ↔
-      p.1 ∈ quaternaryQuinaryBadPrimeSet A B := by
-  rw [quaternaryQuinaryBadPrimes, Finset.mem_map]
-  constructor
-  · rintro ⟨q, _hq, rfl⟩
-    exact q.property
-  · intro hp
-    refine ⟨⟨p.1, hp⟩, Finset.mem_attach _ _, ?_⟩
-    rfl
-
-private lemma quaternaryQuinaryCommonRepresents_sq_mul
-    {K : Type*} [Field K]
-    {A : Matrix (Fin 4) (Fin 4) K}
-    {B : Matrix (Fin 5) (Fin 5) K} {c : K}
-    (hcommon :
-      (∃ u : Fin 4 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue A u = c) ∧
-      ∃ v : Fin 5 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue B v = c)
-    (s : K) :
-    (∃ u : Fin 4 → K,
-      PositiveDefiniteIntegralLattice.gramQuadraticValue A u = s ^ 2 * c) ∧
-    ∃ v : Fin 5 → K,
-      PositiveDefiniteIntegralLattice.gramQuadraticValue B v = s ^ 2 * c := by
-  rcases hcommon with ⟨⟨u, hu⟩, ⟨v, hv⟩⟩
-  refine ⟨⟨s • u, ?_⟩, ⟨s • v, ?_⟩⟩
-  · rw [PositiveDefiniteIntegralLattice.gramQuadraticValue_smul_vector, hu]
-  · rw [PositiveDefiniteIntegralLattice.gramQuadraticValue_smul_vector, hv]
-
-/-- Fixed nonsingular symmetric rational quaternary and quinary forms with a
-common nonzero represented value at every completion have a common nonzero
-rational represented value. -/
-theorem exists_quaternaryQuinaryCommonRepresents_rat_of_real_and_padic
-    (A : Matrix (Fin 4) (Fin 4) ℚ)
-    (B : Matrix (Fin 5) (Fin 5) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (hB_symm : B.IsSymm) (hB_det : B.det ≠ 0)
-    (hreal : ∃ c : ℝ, c ≠ 0 ∧
-      (∃ u : Fin 4 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℝ)) u = c) ∧
-      ∃ v : Fin 5 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℝ)) v = c)
-    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ c : ℚ_[p], c ≠ 0 ∧
-      (∃ u : Fin 4 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p])) u = c) ∧
-      ∃ v : Fin 5 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℚ_[p])) v = c) :
-    ∃ q : ℚ, q ≠ 0 ∧
-      (∃ u : Fin 4 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A u = q) ∧
-      ∃ v : Fin 5 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue B v = q := by
-  classical
-  let S := quaternaryQuinaryBadPrimes A B
-  obtain ⟨cReal, hcReal, hcommonReal⟩ := hreal
-  obtain ⟨UReal, hURealOpen, hcRealU, hURealSq⟩ :=
-    exists_isOpen_mem_subset_real_nonzeroSqOrbit hcReal
-  have hpadic' (p : {p : ℕ // p.Prime}) : ∃ c : ℚ_[p.1], c ≠ 0 ∧
-      (∃ u : Fin 4 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p.1])) u = c) ∧
-      ∃ v : Fin 5 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℚ_[p.1])) v = c :=
-    hpadic p.1
-  choose cPadic hcPadic hcommonPadic using hpadic'
-  have hopenPadic (p : {p : ℕ // p.Prime}) : ∃ U : Set ℚ_[p.1],
-      IsOpen U ∧ cPadic p ∈ U ∧
-        U ⊆ {y | ∃ s : ℚ_[p.1], s ≠ 0 ∧ y = s ^ 2 * cPadic p} :=
-    exists_isOpen_mem_subset_padic_nonzeroSqOrbit (hcPadic p)
-  choose UPadic hUPadicOpen hcPadicU hUPadicSq using hopenPadic
-  obtain ⟨q, hqReal, hqPadic⟩ :=
-    exists_rat_mem_real_and_finitely_many_padic_opens S
-      (UReal \ {0}) (fun p => UPadic p \ {0})
-      (hURealOpen.sdiff isClosed_singleton)
-      ⟨cReal, hcRealU, by simpa using hcReal⟩
-      (fun p _ => (hUPadicOpen p).sdiff isClosed_singleton)
-      (fun p _ => ⟨cPadic p, hcPadicU p, by simpa using hcPadic p⟩)
-  have hq : q ≠ 0 := by
-    intro hqzero
-    apply hqReal.2
-    simp [hqzero]
-  have hcommonRealQ :
-      (∃ u : Fin 4 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℝ)) u = (q : ℝ)) ∧
-      ∃ v : Fin 5 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℝ)) v = (q : ℝ) := by
-    obtain ⟨s, _hs, hqs⟩ := hURealSq hqReal.1
-    rw [hqs]
-    exact quaternaryQuinaryCommonRepresents_sq_mul hcommonReal s
-  have hcommonPadicQ (p : {p : ℕ // p.Prime}) (hp : p ∈ S) :
-      (∃ u : Fin 4 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p.1])) u = (q : ℚ_[p.1])) ∧
-      ∃ v : Fin 5 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℚ_[p.1])) v = (q : ℚ_[p.1]) := by
-    obtain ⟨s, _hs, hqs⟩ := hUPadicSq p (hqPadic p hp).1
-    rw [hqs]
-    exact quaternaryQuinaryCommonRepresents_sq_mul (hcommonPadic p) s
-  have hcommonAll (p : {p : ℕ // p.Prime}) :
-      (∃ u : Fin 4 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p.1])) u = (q : ℚ_[p.1])) ∧
-      ∃ v : Fin 5 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℚ_[p.1])) v = (q : ℚ_[p.1]) := by
-    by_cases hp : p ∈ S
-    · exact hcommonPadicQ p hp
-    · apply quaternaryQuinaryCommonRepresents_padic_of_not_mem_badPrimeSet
-        A B hA_symm hA_det hB_symm hB_det
-      exact fun hpbad =>
-        hp ((mem_quaternaryQuinaryBadPrimes_iff A B p).2 hpbad)
-  refine ⟨q, hq, ?_, ?_⟩
-  · exact exists_quaternary_gramQuadraticValue_eq_rat_of_real_and_padic
-      A hA_symm hA_det q hq hcommonRealQ.1
-      (fun p _ => (hcommonAll ⟨p, Fact.out⟩).1)
-  · exact exists_quinary_gramQuadraticValue_eq_rat_of_real_and_padic
-      B hB_symm hB_det q hq hcommonRealQ.2
-      (fun p _ => (hcommonAll ⟨p, Fact.out⟩).2)
-
-/-- A nonsingular symmetric rational rank-nine Gram matrix that is isotropic
-over the reals and every p-adic field is isotropic over the rationals. -/
-theorem rankNineGramIsotropic_rat_of_real_and_padic
-    (M : Matrix (Fin 9) (Fin 9) ℚ)
-    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0)
-    (hreal : PositiveDefiniteIntegralLattice.GramIsotropic
-      (M.map (algebraMap ℚ ℝ)))
-    (hpadic : ∀ (p : ℕ) [Fact p.Prime],
-      PositiveDefiniteIntegralLattice.GramIsotropic
-        (M.map (algebraMap ℚ ℚ_[p]))) :
-    PositiveDefiniteIntegralLattice.GramIsotropic M := by
-  obtain ⟨A, B, P, hA_symm, hA_det, hB_symm, hB_det, hP,
-      hcommonReal, hcommonPadic⟩ :=
-    exists_quaternaryQuinaryDifferenceGramBlock_common_values_of_rankNine_real_and_padic
-      M hM_symm hM_det hreal hpadic
-  obtain ⟨q, hq, hcommon⟩ :=
-    exists_quaternaryQuinaryCommonRepresents_rat_of_real_and_padic
-      A B hA_symm hA_det hB_symm hB_det hcommonReal hcommonPadic
-  have hblock : PositiveDefiniteIntegralLattice.GramIsotropic
-      (PositiveDefiniteIntegralLattice.quaternaryQuinaryDifferenceGramBlock A B) :=
-    (PositiveDefiniteIntegralLattice.gramIsotropic_quaternaryQuinaryDifferenceGramBlock_iff_exists_common_value
-      A B hA_symm hA_det hB_symm hB_det (by norm_num)).2
-      ⟨q, hq, hcommon⟩
-  exact PositiveDefiniteIntegralLattice.gramIsotropic_of_isCongruent
-    (show
-      (PositiveDefiniteIntegralLattice.quaternaryQuinaryDifferenceGramBlock A B).IsCongruent M
-      from
-        (show M.IsCongruent
-          (PositiveDefiniteIntegralLattice.quaternaryQuinaryDifferenceGramBlock A B) from
-            ⟨P, hP⟩).symm)
-    hblock
-
-/-- Rank-nine Hasse--Minkowski for nonsingular symmetric rational Gram
-matrices. -/
-theorem rankNineGramIsotropic_iff_real_and_padic
-    (M : Matrix (Fin 9) (Fin 9) ℚ)
-    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0) :
-    PositiveDefiniteIntegralLattice.GramIsotropic M ↔
-      PositiveDefiniteIntegralLattice.GramIsotropic (M.map (algebraMap ℚ ℝ)) ∧
-        ∀ (p : ℕ) [Fact p.Prime],
-          PositiveDefiniteIntegralLattice.GramIsotropic
-            (M.map (algebraMap ℚ ℚ_[p])) := by
-  constructor
-  · intro hM
-    exact
-      ⟨gramIsotropic_scalarExtension_of_rat (K := ℝ) hM,
-        fun p _ => gramIsotropic_scalarExtension_of_rat (K := ℚ_[p]) hM⟩
-  · rintro ⟨hreal, hpadic⟩
-    exact rankNineGramIsotropic_rat_of_real_and_padic
-      M hM_symm hM_det hreal hpadic
-
-/-- A nonzero scalar locally represented by a nonsingular symmetric rational
-octonary form is represented over the rationals. -/
-theorem exists_octonary_gramQuadraticValue_eq_rat_of_real_and_padic
-    (A : Matrix (Fin 8) (Fin 8) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (c : ℚ) (hc : c ≠ 0)
-    (hreal : ∃ v : Fin 8 → ℝ,
-      PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ))
-    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 8 → ℚ_[p],
-      PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p])) :
-    ∃ v : Fin 8 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c := by
-  let B : Matrix (Fin 9) (Fin 9) ℚ :=
-    PositiveDefiniteIntegralLattice.finSuccGramBlock (-c) A
-  have hB_symm : B.IsSymm :=
-    PositiveDefiniteIntegralLattice.finSuccGramBlock_isSymm (-c) A hA_symm
-  have hB_det : B.det ≠ 0 := by
-    simp only [B, PositiveDefiniteIntegralLattice.finSuccGramBlock_det]
-    exact mul_ne_zero (neg_ne_zero.mpr hc) hA_det
-  have hB_real : PositiveDefiniteIntegralLattice.GramIsotropic
-      (B.map (algebraMap ℚ ℝ)) := by
-    have h := PositiveDefiniteIntegralLattice.gramIsotropic_finSuccGramBlock_of_exists_value
-      (c : ℝ) (A.map (algebraMap ℚ ℝ)) hreal
-    simpa [B] using h
-  have hB_padic : ∀ (p : ℕ) [Fact p.Prime],
-      PositiveDefiniteIntegralLattice.GramIsotropic (B.map (algebraMap ℚ ℚ_[p])) := by
-    intro p hp
-    have h := PositiveDefiniteIntegralLattice.gramIsotropic_finSuccGramBlock_of_exists_value
-      (c : ℚ_[p]) (A.map (algebraMap ℚ ℚ_[p])) (hpadic p)
-    simpa [B] using h
-  have hB : PositiveDefiniteIntegralLattice.GramIsotropic B :=
-    rankNineGramIsotropic_rat_of_real_and_padic
-      B hB_symm hB_det hB_real hB_padic
-  rcases PositiveDefiniteIntegralLattice.gramIsotropic_or_exists_value_of_finSuccGramBlock
-      c A hB with hA | hrep
-  · exact PositiveDefiniteIntegralLattice.exists_octonary_gramQuadraticValue_eq_of_gramIsotropic
-      A hA_symm hA_det (by norm_num) hA c
-  · exact hrep
-
-/-- Nonzero scalar representation by a nonsingular symmetric rational
-octonary form is equivalent to representation over the real and every p-adic
-field. -/
-theorem exists_octonary_gramQuadraticValue_eq_iff_real_and_padic
-    (A : Matrix (Fin 8) (Fin 8) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (c : ℚ) (hc : c ≠ 0) :
-    (∃ v : Fin 8 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c) ↔
-      (∃ v : Fin 8 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ)) ∧
-      ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 8 → ℚ_[p],
-        PositiveDefiniteIntegralLattice.gramQuadraticValue
-          (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p]) := by
-  constructor
-  · intro hrep
-    exact ⟨exists_gramQuadraticValue_eq_scalarExtension_of_rat
-        (K := ℝ) hrep,
-      fun p _ => exists_gramQuadraticValue_eq_scalarExtension_of_rat
-        (K := ℚ_[p]) hrep⟩
-  · rintro ⟨hreal, hpadic⟩
-    exact exists_octonary_gramQuadraticValue_eq_rat_of_real_and_padic
-      A hA_symm hA_det c hc hreal hpadic
-
-private def quinaryPairBadPrimes
-    (A B : Matrix (Fin 5) (Fin 5) ℚ) : Finset {p : ℕ // p.Prime} :=
-  ((matrixPairBadPrimeSet A B).attach).map
-    ⟨fun p => ⟨p.1, by
-        exact (Nat.mem_primeFactors.mp
-          (show p.1 ∈ (matrixPairBadPrimeSupportNat A B).primeFactors from
-            p.2)).1⟩,
-      by
-        intro p q hpq
-        apply Subtype.ext
-        exact congrArg (fun z : {p : ℕ // p.Prime} => z.1) hpq⟩
-
-private lemma mem_quinaryPairBadPrimes_iff
-    (A B : Matrix (Fin 5) (Fin 5) ℚ)
-    (p : {p : ℕ // p.Prime}) :
-    p ∈ quinaryPairBadPrimes A B ↔
-      p.1 ∈ matrixPairBadPrimeSet A B := by
-  rw [quinaryPairBadPrimes, Finset.mem_map]
-  constructor
-  · rintro ⟨q, _hq, rfl⟩
-    exact q.property
-  · intro hp
-    refine ⟨⟨p.1, hp⟩, Finset.mem_attach _ _, ?_⟩
-    rfl
-
-private lemma quinaryPairCommonRepresents_sq_mul
-    {K : Type*} [Field K]
-    {A B : Matrix (Fin 5) (Fin 5) K} {c : K}
-    (hcommon :
-      (∃ u : Fin 5 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue A u = c) ∧
-      ∃ v : Fin 5 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue B v = c)
-    (s : K) :
-    (∃ u : Fin 5 → K,
-      PositiveDefiniteIntegralLattice.gramQuadraticValue A u = s ^ 2 * c) ∧
-    ∃ v : Fin 5 → K,
-      PositiveDefiniteIntegralLattice.gramQuadraticValue B v = s ^ 2 * c := by
-  rcases hcommon with ⟨⟨u, hu⟩, ⟨v, hv⟩⟩
-  refine ⟨⟨s • u, ?_⟩, ⟨s • v, ?_⟩⟩
-  · rw [PositiveDefiniteIntegralLattice.gramQuadraticValue_smul_vector, hu]
-  · rw [PositiveDefiniteIntegralLattice.gramQuadraticValue_smul_vector, hv]
-
-private theorem quinaryPairCommonRepresents_rat_of_good_place
-    (A B : Matrix (Fin 5) (Fin 5) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (hB_symm : B.IsSymm) (hB_det : B.det ≠ 0)
-    (q : ℚ) {p : ℕ} [Fact p.Prime]
-    (hpnot : p ∉ matrixPairBadPrimeSet A B) :
-    (∃ u : Fin 5 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
-      (A.map (algebraMap ℚ ℚ_[p])) u = (q : ℚ_[p])) ∧
-    ∃ v : Fin 5 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
-      (B.map (algebraMap ℚ ℚ_[p])) v = (q : ℚ_[p]) := by
-  obtain ⟨hpodd, hAden, hBden, hAnum, hAdenDet, hBnum, hBdenDet⟩ :=
-    matrixPairGoodPrimeData A B hA_det hB_det
-      (Fact.out : p.Prime) hpnot
-  let Ap := rationalMatrixPadicInt A hAden
-  let Bp := rationalMatrixPadicInt B hBden
-  have hApMap : Ap.map PadicInt.Coe.ringHom =
-      A.map (algebraMap ℚ ℚ_[p]) :=
-    rationalMatrixPadicInt_map A hAden
-  have hBpMap : Bp.map PadicInt.Coe.ringHom =
-      B.map (algebraMap ℚ ℚ_[p]) :=
-    rationalMatrixPadicInt_map B hBden
-  constructor
-  · simpa [hApMap] using
-      PositiveDefiniteIntegralLattice.exists_quinary_gramQuadraticValue_eq_padic_of_integral
-        hpodd Ap
-          (rationalMatrixPadicInt_isSymm A hA_symm hAden)
-          (rationalMatrixPadicInt_det_isUnit
-            A hA_det hAden hAnum hAdenDet) (q : ℚ_[p])
-  · simpa [hBpMap] using
-      PositiveDefiniteIntegralLattice.exists_quinary_gramQuadraticValue_eq_padic_of_integral
-        hpodd Bp
-          (rationalMatrixPadicInt_isSymm B hB_symm hBden)
-          (rationalMatrixPadicInt_det_isUnit
-            B hB_det hBden hBnum hBdenDet) (q : ℚ_[p])
-
-/-- Fixed nonsingular symmetric rational quinary forms with a common nonzero
-represented value at every completion have a common nonzero rational
-represented value. -/
-theorem exists_quinaryPairCommonRepresents_rat_of_real_and_padic
-    (A B : Matrix (Fin 5) (Fin 5) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (hB_symm : B.IsSymm) (hB_det : B.det ≠ 0)
-    (hreal : ∃ c : ℝ, c ≠ 0 ∧
-      (∃ u : Fin 5 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℝ)) u = c) ∧
-      ∃ v : Fin 5 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℝ)) v = c)
-    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ c : ℚ_[p], c ≠ 0 ∧
-      (∃ u : Fin 5 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p])) u = c) ∧
-      ∃ v : Fin 5 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℚ_[p])) v = c) :
-    ∃ q : ℚ, q ≠ 0 ∧
-      (∃ u : Fin 5 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A u = q) ∧
-      ∃ v : Fin 5 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue B v = q := by
-  classical
-  let S := quinaryPairBadPrimes A B
-  obtain ⟨cReal, hcReal, hcommonReal⟩ := hreal
-  obtain ⟨UReal, hURealOpen, hcRealU, hURealSq⟩ :=
-    exists_isOpen_mem_subset_real_nonzeroSqOrbit hcReal
-  have hpadic' (p : {p : ℕ // p.Prime}) : ∃ c : ℚ_[p.1], c ≠ 0 ∧
-      (∃ u : Fin 5 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p.1])) u = c) ∧
-      ∃ v : Fin 5 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℚ_[p.1])) v = c :=
-    hpadic p.1
-  choose cPadic hcPadic hcommonPadic using hpadic'
-  have hopenPadic (p : {p : ℕ // p.Prime}) : ∃ U : Set ℚ_[p.1],
-      IsOpen U ∧ cPadic p ∈ U ∧
-        U ⊆ {y | ∃ s : ℚ_[p.1], s ≠ 0 ∧ y = s ^ 2 * cPadic p} :=
-    exists_isOpen_mem_subset_padic_nonzeroSqOrbit (hcPadic p)
-  choose UPadic hUPadicOpen hcPadicU hUPadicSq using hopenPadic
-  obtain ⟨q, hqReal, hqPadic⟩ :=
-    exists_rat_mem_real_and_finitely_many_padic_opens S
-      (UReal \ {0}) (fun p => UPadic p \ {0})
-      (hURealOpen.sdiff isClosed_singleton)
-      ⟨cReal, hcRealU, by simpa using hcReal⟩
-      (fun p _ => (hUPadicOpen p).sdiff isClosed_singleton)
-      (fun p _ => ⟨cPadic p, hcPadicU p, by simpa using hcPadic p⟩)
-  have hq : q ≠ 0 := by
-    intro hqzero
-    apply hqReal.2
-    simp [hqzero]
-  have hcommonRealQ :
-      (∃ u : Fin 5 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℝ)) u = (q : ℝ)) ∧
-      ∃ v : Fin 5 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℝ)) v = (q : ℝ) := by
-    obtain ⟨s, _hs, hqs⟩ := hURealSq hqReal.1
-    rw [hqs]
-    exact quinaryPairCommonRepresents_sq_mul hcommonReal s
-  have hcommonPadicQ (p : {p : ℕ // p.Prime}) (hp : p ∈ S) :
-      (∃ u : Fin 5 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p.1])) u = (q : ℚ_[p.1])) ∧
-      ∃ v : Fin 5 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℚ_[p.1])) v = (q : ℚ_[p.1]) := by
-    obtain ⟨s, _hs, hqs⟩ := hUPadicSq p (hqPadic p hp).1
-    rw [hqs]
-    exact quinaryPairCommonRepresents_sq_mul (hcommonPadic p) s
-  have hcommonAll (p : {p : ℕ // p.Prime}) :
-      (∃ u : Fin 5 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p.1])) u = (q : ℚ_[p.1])) ∧
-      ∃ v : Fin 5 → ℚ_[p.1], PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℚ_[p.1])) v = (q : ℚ_[p.1]) := by
-    by_cases hp : p ∈ S
-    · exact hcommonPadicQ p hp
-    · apply quinaryPairCommonRepresents_rat_of_good_place
-        A B hA_symm hA_det hB_symm hB_det q
-      exact fun hpbad => hp ((mem_quinaryPairBadPrimes_iff A B p).2 hpbad)
-  refine ⟨q, hq, ?_, ?_⟩
-  · exact exists_quinary_gramQuadraticValue_eq_rat_of_real_and_padic
-      A hA_symm hA_det q hq hcommonRealQ.1
-      (fun p _ => (hcommonAll ⟨p, Fact.out⟩).1)
-  · exact exists_quinary_gramQuadraticValue_eq_rat_of_real_and_padic
-      B hB_symm hB_det q hq hcommonRealQ.2
-      (fun p _ => (hcommonAll ⟨p, Fact.out⟩).2)
-
-/-- A nonsingular symmetric rational rank-ten Gram matrix that is isotropic
-over the reals and every p-adic field is isotropic over the rationals. -/
-theorem rankTenGramIsotropic_rat_of_real_and_padic
-    (M : Matrix (Fin 10) (Fin 10) ℚ)
-    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0)
-    (hreal : PositiveDefiniteIntegralLattice.GramIsotropic
-      (M.map (algebraMap ℚ ℝ)))
-    (hpadic : ∀ (p : ℕ) [Fact p.Prime],
-      PositiveDefiniteIntegralLattice.GramIsotropic
-        (M.map (algebraMap ℚ ℚ_[p]))) :
-    PositiveDefiniteIntegralLattice.GramIsotropic M := by
-  obtain ⟨A, B, P, hA_symm, hA_det, hB_symm, hB_det, hP,
-      hcommonReal, hcommonPadic⟩ :=
-    exists_quinaryPairDifferenceGramBlock_common_values_of_rankTen_real_and_padic
-      M hM_symm hM_det hreal hpadic
-  obtain ⟨q, hq, hcommon⟩ :=
-    exists_quinaryPairCommonRepresents_rat_of_real_and_padic
-      A B hA_symm hA_det hB_symm hB_det hcommonReal hcommonPadic
-  have hblock : PositiveDefiniteIntegralLattice.GramIsotropic
-      (PositiveDefiniteIntegralLattice.quinaryPairDifferenceGramBlock A B) :=
-    (PositiveDefiniteIntegralLattice.gramIsotropic_quinaryPairDifferenceGramBlock_iff_exists_common_value
-      A B hA_symm hA_det hB_symm hB_det (by norm_num)).2
-      ⟨q, hq, hcommon⟩
-  exact PositiveDefiniteIntegralLattice.gramIsotropic_of_isCongruent
-    (show
-      (PositiveDefiniteIntegralLattice.quinaryPairDifferenceGramBlock A B).IsCongruent M
-      from
-        (show M.IsCongruent
-          (PositiveDefiniteIntegralLattice.quinaryPairDifferenceGramBlock A B) from
-            ⟨P, hP⟩).symm)
-    hblock
-
-/-- Rank-ten Hasse--Minkowski for nonsingular symmetric rational Gram
-matrices. -/
-theorem rankTenGramIsotropic_iff_real_and_padic
-    (M : Matrix (Fin 10) (Fin 10) ℚ)
-    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0) :
-    PositiveDefiniteIntegralLattice.GramIsotropic M ↔
-      PositiveDefiniteIntegralLattice.GramIsotropic (M.map (algebraMap ℚ ℝ)) ∧
-        ∀ (p : ℕ) [Fact p.Prime],
-          PositiveDefiniteIntegralLattice.GramIsotropic
-            (M.map (algebraMap ℚ ℚ_[p])) := by
-  constructor
-  · intro hM
-    exact
-      ⟨gramIsotropic_scalarExtension_of_rat (K := ℝ) hM,
-        fun p _ => gramIsotropic_scalarExtension_of_rat (K := ℚ_[p]) hM⟩
-  · rintro ⟨hreal, hpadic⟩
-    exact rankTenGramIsotropic_rat_of_real_and_padic
-      M hM_symm hM_det hreal hpadic
-
-/-- A nonzero scalar locally represented by a nonsingular symmetric rational
-nonary form is represented over the rationals. -/
-theorem exists_nonary_gramQuadraticValue_eq_rat_of_real_and_padic
-    (A : Matrix (Fin 9) (Fin 9) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (c : ℚ) (hc : c ≠ 0)
-    (hreal : ∃ v : Fin 9 → ℝ,
-      PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ))
-    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 9 → ℚ_[p],
-      PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p])) :
-    ∃ v : Fin 9 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c := by
-  let B : Matrix (Fin 10) (Fin 10) ℚ :=
-    PositiveDefiniteIntegralLattice.finSuccGramBlock (-c) A
-  have hB_symm : B.IsSymm :=
-    PositiveDefiniteIntegralLattice.finSuccGramBlock_isSymm (-c) A hA_symm
-  have hB_det : B.det ≠ 0 := by
-    simp only [B, PositiveDefiniteIntegralLattice.finSuccGramBlock_det]
-    exact mul_ne_zero (neg_ne_zero.mpr hc) hA_det
-  have hB_real : PositiveDefiniteIntegralLattice.GramIsotropic
-      (B.map (algebraMap ℚ ℝ)) := by
-    have h := PositiveDefiniteIntegralLattice.gramIsotropic_finSuccGramBlock_of_exists_value
-      (c : ℝ) (A.map (algebraMap ℚ ℝ)) hreal
-    simpa [B] using h
-  have hB_padic : ∀ (p : ℕ) [Fact p.Prime],
-      PositiveDefiniteIntegralLattice.GramIsotropic (B.map (algebraMap ℚ ℚ_[p])) := by
-    intro p hp
-    have h := PositiveDefiniteIntegralLattice.gramIsotropic_finSuccGramBlock_of_exists_value
-      (c : ℚ_[p]) (A.map (algebraMap ℚ ℚ_[p])) (hpadic p)
-    simpa [B] using h
-  have hB : PositiveDefiniteIntegralLattice.GramIsotropic B :=
-    rankTenGramIsotropic_rat_of_real_and_padic
-      B hB_symm hB_det hB_real hB_padic
-  rcases PositiveDefiniteIntegralLattice.gramIsotropic_or_exists_value_of_finSuccGramBlock
-      c A hB with hA | hrep
-  · exact PositiveDefiniteIntegralLattice.exists_nonary_gramQuadraticValue_eq_of_gramIsotropic
-      A hA_symm hA_det (by norm_num) hA c
-  · exact hrep
-
-/-- Nonzero scalar representation by a nonsingular symmetric rational
-nonary form is equivalent to representation over the real and every p-adic
-field. -/
-theorem exists_nonary_gramQuadraticValue_eq_iff_real_and_padic
-    (A : Matrix (Fin 9) (Fin 9) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (c : ℚ) (hc : c ≠ 0) :
-    (∃ v : Fin 9 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c) ↔
-      (∃ v : Fin 9 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ)) ∧
-      ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 9 → ℚ_[p],
-        PositiveDefiniteIntegralLattice.gramQuadraticValue
-          (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p]) := by
-  constructor
-  · intro hrep
-    exact ⟨exists_gramQuadraticValue_eq_scalarExtension_of_rat
-        (K := ℝ) hrep,
-      fun p _ => exists_gramQuadraticValue_eq_scalarExtension_of_rat
-        (K := ℚ_[p]) hrep⟩
-  · rintro ⟨hreal, hpadic⟩
-    exact exists_nonary_gramQuadraticValue_eq_rat_of_real_and_padic
-      A hA_symm hA_det c hc hreal hpadic
+    ∃ v : Fin 4 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c :=
+  exists_gramQuadraticValue_eq_rat_of_real_and_padic_of_succ_gramIsotropic
+    rankFiveGramIsotropic_rat_of_real_and_padic A hA_symm hA_det c hc hreal hpadic
 
 private def matrixPairBadPrimes {m n : ℕ}
     (A : Matrix (Fin m) (Fin m) ℚ)
@@ -2826,51 +1445,297 @@ theorem gramIsotropic_rat_of_real_and_padic_of_add_representation_local_global
         ⟨P, hP⟩).symm)
     hblock
 
-/-- Conditional one-line induction bridge: isotropy local-global in dimension
-`n+1` implies nonzero representation local-global in dimension `n`. -/
-theorem exists_gramQuadraticValue_eq_rat_of_real_and_padic_of_succ_gramIsotropic
-    {n : ℕ}
-    (hsucc_local_global :
-      ∀ (M : Matrix (Fin (n + 1)) (Fin (n + 1)) ℚ),
-        M.IsSymm → M.det ≠ 0 →
-        PositiveDefiniteIntegralLattice.GramIsotropic (M.map (algebraMap ℚ ℝ)) →
-        (∀ (p : ℕ) [Fact p.Prime], PositiveDefiniteIntegralLattice.GramIsotropic
-          (M.map (algebraMap ℚ ℚ_[p]))) →
-        PositiveDefiniteIntegralLattice.GramIsotropic M)
-    (A : Matrix (Fin n) (Fin n) ℚ)
+/-- Fixed nonsingular symmetric rational ternary forms with a common nonzero
+represented value at every completion have a common nonzero rational
+represented value. -/
+theorem exists_ternaryPairCommonRepresents_rat_of_real_and_padic
+    (A B : Matrix (Fin 3) (Fin 3) ℚ)
+    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
+    (hB_symm : B.IsSymm) (hB_det : B.det ≠ 0)
+    (hreal : ∃ c : ℝ, c ≠ 0 ∧
+      (∃ u : Fin 3 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℝ)) u = c) ∧
+      ∃ v : Fin 3 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (B.map (algebraMap ℚ ℝ)) v = c)
+    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ c : ℚ_[p], c ≠ 0 ∧
+      (∃ u : Fin 3 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℚ_[p])) u = c) ∧
+      ∃ v : Fin 3 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (B.map (algebraMap ℚ ℚ_[p])) v = c) :
+    ∃ q : ℚ, q ≠ 0 ∧
+      (∃ u : Fin 3 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A u = q) ∧
+      ∃ v : Fin 3 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue B v = q := by
+  exact exists_matrixPairCommonRepresents_rat_of_real_and_padic
+    (by norm_num) (by norm_num) A B hA_symm hA_det hB_symm hB_det hreal hpadic
+    (exists_ternary_gramQuadraticValue_eq_rat_of_real_and_padic A hA_symm hA_det)
+    (exists_ternary_gramQuadraticValue_eq_rat_of_real_and_padic B hB_symm hB_det)
+
+/-- A nonsingular symmetric rational rank-six Gram matrix that is isotropic
+over the reals and every p-adic field is isotropic over the rationals. -/
+theorem rankSixGramIsotropic_rat_of_real_and_padic
+    (M : Matrix (Fin 6) (Fin 6) ℚ)
+    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0)
+    (hreal : PositiveDefiniteIntegralLattice.GramIsotropic
+      (M.map (algebraMap ℚ ℝ)))
+    (hpadic : ∀ (p : ℕ) [Fact p.Prime],
+      PositiveDefiniteIntegralLattice.GramIsotropic
+        (M.map (algebraMap ℚ ℚ_[p]))) :
+    PositiveDefiniteIntegralLattice.GramIsotropic M :=
+  gramIsotropic_rat_of_real_and_padic_of_add_representation_local_global
+    (m := 3) (n := 3) (by norm_num) (by norm_num)
+    exists_ternary_gramQuadraticValue_eq_rat_of_real_and_padic
+    exists_ternary_gramQuadraticValue_eq_rat_of_real_and_padic
+    M hM_symm hM_det hreal hpadic
+
+/-- A nonzero scalar locally represented by a nonsingular symmetric rational
+quinary form is represented over the rationals. -/
+theorem exists_quinary_gramQuadraticValue_eq_rat_of_real_and_padic
+    (A : Matrix (Fin 5) (Fin 5) ℚ)
     (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
     (c : ℚ) (hc : c ≠ 0)
-    (hreal : ∃ v : Fin n → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
-      (A.map (algebraMap ℚ ℝ)) v = (c : ℝ))
-    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin n → ℚ_[p],
+    (hreal : ∃ v : Fin 5 → ℝ,
+      PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ))
+    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 5 → ℚ_[p],
       PositiveDefiniteIntegralLattice.gramQuadraticValue
         (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p])) :
-    ∃ v : Fin n → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c := by
-  let B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℚ :=
-    PositiveDefiniteIntegralLattice.finSuccGramBlock (-c) A
-  have hB_symm : B.IsSymm :=
-    PositiveDefiniteIntegralLattice.finSuccGramBlock_isSymm (-c) A hA_symm
-  have hB_det : B.det ≠ 0 := by
-    simp only [B, PositiveDefiniteIntegralLattice.finSuccGramBlock_det]
-    exact mul_ne_zero (neg_ne_zero.mpr hc) hA_det
-  have hB_real : PositiveDefiniteIntegralLattice.GramIsotropic
-      (B.map (algebraMap ℚ ℝ)) := by
-    have h := PositiveDefiniteIntegralLattice.gramIsotropic_finSuccGramBlock_of_exists_value
-      (c : ℝ) (A.map (algebraMap ℚ ℝ)) hreal
-    simpa [B] using h
-  have hB_padic : ∀ (p : ℕ) [Fact p.Prime],
-      PositiveDefiniteIntegralLattice.GramIsotropic (B.map (algebraMap ℚ ℚ_[p])) := by
-    intro p hp
-    have h := PositiveDefiniteIntegralLattice.gramIsotropic_finSuccGramBlock_of_exists_value
-      (c : ℚ_[p]) (A.map (algebraMap ℚ ℚ_[p])) (hpadic p)
-    simpa [B] using h
-  have hB : PositiveDefiniteIntegralLattice.GramIsotropic B :=
-    hsucc_local_global B hB_symm hB_det hB_real hB_padic
-  rcases PositiveDefiniteIntegralLattice.gramIsotropic_or_exists_value_of_finSuccGramBlock
-      c A hB with hA | hrep
-  · exact PositiveDefiniteIntegralLattice.exists_gramQuadraticValue_eq_of_gramIsotropic
-      A hA_symm hA_det (by norm_num) hA c
-  · exact hrep
+    ∃ v : Fin 5 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c :=
+  exists_gramQuadraticValue_eq_rat_of_real_and_padic_of_succ_gramIsotropic
+    rankSixGramIsotropic_rat_of_real_and_padic A hA_symm hA_det c hc hreal hpadic
+
+/-- Fixed nonsingular symmetric rational ternary and quaternary forms with a
+common nonzero represented value at every completion have a common nonzero
+rational represented value. -/
+theorem exists_ternaryQuaternaryCommonRepresents_rat_of_real_and_padic
+    (A : Matrix (Fin 3) (Fin 3) ℚ)
+    (B : Matrix (Fin 4) (Fin 4) ℚ)
+    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
+    (hB_symm : B.IsSymm) (hB_det : B.det ≠ 0)
+    (hreal : ∃ c : ℝ, c ≠ 0 ∧
+      (∃ u : Fin 3 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℝ)) u = c) ∧
+      ∃ v : Fin 4 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (B.map (algebraMap ℚ ℝ)) v = c)
+    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ c : ℚ_[p], c ≠ 0 ∧
+      (∃ u : Fin 3 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℚ_[p])) u = c) ∧
+      ∃ v : Fin 4 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (B.map (algebraMap ℚ ℚ_[p])) v = c) :
+    ∃ q : ℚ, q ≠ 0 ∧
+      (∃ u : Fin 3 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A u = q) ∧
+      ∃ v : Fin 4 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue B v = q := by
+  exact exists_matrixPairCommonRepresents_rat_of_real_and_padic
+    (by norm_num) (by norm_num) A B hA_symm hA_det hB_symm hB_det hreal hpadic
+    (exists_ternary_gramQuadraticValue_eq_rat_of_real_and_padic A hA_symm hA_det)
+    (exists_quaternary_gramQuadraticValue_eq_rat_of_real_and_padic B hB_symm hB_det)
+
+/-- A nonsingular symmetric rational rank-seven Gram matrix that is isotropic
+over the reals and every p-adic field is isotropic over the rationals. -/
+theorem rankSevenGramIsotropic_rat_of_real_and_padic
+    (M : Matrix (Fin 7) (Fin 7) ℚ)
+    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0)
+    (hreal : PositiveDefiniteIntegralLattice.GramIsotropic
+      (M.map (algebraMap ℚ ℝ)))
+    (hpadic : ∀ (p : ℕ) [Fact p.Prime],
+      PositiveDefiniteIntegralLattice.GramIsotropic
+        (M.map (algebraMap ℚ ℚ_[p]))) :
+    PositiveDefiniteIntegralLattice.GramIsotropic M :=
+  gramIsotropic_rat_of_real_and_padic_of_add_representation_local_global
+    (m := 3) (n := 4) (by norm_num) (by norm_num)
+    exists_ternary_gramQuadraticValue_eq_rat_of_real_and_padic
+    exists_quaternary_gramQuadraticValue_eq_rat_of_real_and_padic
+    M hM_symm hM_det hreal hpadic
+
+/-- A nonzero scalar locally represented by a nonsingular symmetric rational
+sextenary form is represented over the rationals. -/
+theorem exists_sextenary_gramQuadraticValue_eq_rat_of_real_and_padic
+    (A : Matrix (Fin 6) (Fin 6) ℚ)
+    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
+    (c : ℚ) (hc : c ≠ 0)
+    (hreal : ∃ v : Fin 6 → ℝ,
+      PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ))
+    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 6 → ℚ_[p],
+      PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p])) :
+    ∃ v : Fin 6 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c :=
+  exists_gramQuadraticValue_eq_rat_of_real_and_padic_of_succ_gramIsotropic
+    rankSevenGramIsotropic_rat_of_real_and_padic A hA_symm hA_det c hc hreal hpadic
+
+/-- Fixed nonsingular symmetric rational quaternary forms with a common
+nonzero represented value at every completion have a common nonzero rational
+represented value. -/
+theorem exists_quaternaryPairCommonRepresents_rat_of_real_and_padic
+    (A B : Matrix (Fin 4) (Fin 4) ℚ)
+    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
+    (hB_symm : B.IsSymm) (hB_det : B.det ≠ 0)
+    (hreal : ∃ c : ℝ, c ≠ 0 ∧
+      (∃ u : Fin 4 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℝ)) u = c) ∧
+      ∃ v : Fin 4 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (B.map (algebraMap ℚ ℝ)) v = c)
+    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ c : ℚ_[p], c ≠ 0 ∧
+      (∃ u : Fin 4 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℚ_[p])) u = c) ∧
+      ∃ v : Fin 4 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (B.map (algebraMap ℚ ℚ_[p])) v = c) :
+    ∃ q : ℚ, q ≠ 0 ∧
+      (∃ u : Fin 4 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A u = q) ∧
+      ∃ v : Fin 4 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue B v = q := by
+  exact exists_matrixPairCommonRepresents_rat_of_real_and_padic
+    (by norm_num) (by norm_num) A B hA_symm hA_det hB_symm hB_det hreal hpadic
+    (exists_quaternary_gramQuadraticValue_eq_rat_of_real_and_padic A hA_symm hA_det)
+    (exists_quaternary_gramQuadraticValue_eq_rat_of_real_and_padic B hB_symm hB_det)
+
+/-- A nonsingular symmetric rational rank-eight Gram matrix that is isotropic
+over the reals and every p-adic field is isotropic over the rationals. -/
+theorem rankEightGramIsotropic_rat_of_real_and_padic
+    (M : Matrix (Fin 8) (Fin 8) ℚ)
+    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0)
+    (hreal : PositiveDefiniteIntegralLattice.GramIsotropic
+      (M.map (algebraMap ℚ ℝ)))
+    (hpadic : ∀ (p : ℕ) [Fact p.Prime],
+      PositiveDefiniteIntegralLattice.GramIsotropic
+        (M.map (algebraMap ℚ ℚ_[p]))) :
+    PositiveDefiniteIntegralLattice.GramIsotropic M :=
+  gramIsotropic_rat_of_real_and_padic_of_add_representation_local_global
+    (m := 4) (n := 4) (by norm_num) (by norm_num)
+    exists_quaternary_gramQuadraticValue_eq_rat_of_real_and_padic
+    exists_quaternary_gramQuadraticValue_eq_rat_of_real_and_padic
+    M hM_symm hM_det hreal hpadic
+
+/-- A nonzero scalar locally represented by a nonsingular symmetric rational
+septenary form is represented over the rationals. -/
+theorem exists_septenary_gramQuadraticValue_eq_rat_of_real_and_padic
+    (A : Matrix (Fin 7) (Fin 7) ℚ)
+    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
+    (c : ℚ) (hc : c ≠ 0)
+    (hreal : ∃ v : Fin 7 → ℝ,
+      PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ))
+    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 7 → ℚ_[p],
+      PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p])) :
+    ∃ v : Fin 7 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c :=
+  exists_gramQuadraticValue_eq_rat_of_real_and_padic_of_succ_gramIsotropic
+    rankEightGramIsotropic_rat_of_real_and_padic A hA_symm hA_det c hc hreal hpadic
+
+/-- Fixed nonsingular symmetric rational quaternary and quinary forms with a
+common nonzero represented value at every completion have a common nonzero
+rational represented value. -/
+theorem exists_quaternaryQuinaryCommonRepresents_rat_of_real_and_padic
+    (A : Matrix (Fin 4) (Fin 4) ℚ)
+    (B : Matrix (Fin 5) (Fin 5) ℚ)
+    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
+    (hB_symm : B.IsSymm) (hB_det : B.det ≠ 0)
+    (hreal : ∃ c : ℝ, c ≠ 0 ∧
+      (∃ u : Fin 4 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℝ)) u = c) ∧
+      ∃ v : Fin 5 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (B.map (algebraMap ℚ ℝ)) v = c)
+    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ c : ℚ_[p], c ≠ 0 ∧
+      (∃ u : Fin 4 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℚ_[p])) u = c) ∧
+      ∃ v : Fin 5 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (B.map (algebraMap ℚ ℚ_[p])) v = c) :
+    ∃ q : ℚ, q ≠ 0 ∧
+      (∃ u : Fin 4 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A u = q) ∧
+      ∃ v : Fin 5 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue B v = q := by
+  exact exists_matrixPairCommonRepresents_rat_of_real_and_padic
+    (by norm_num) (by norm_num) A B hA_symm hA_det hB_symm hB_det hreal hpadic
+    (exists_quaternary_gramQuadraticValue_eq_rat_of_real_and_padic A hA_symm hA_det)
+    (exists_quinary_gramQuadraticValue_eq_rat_of_real_and_padic B hB_symm hB_det)
+
+/-- A nonsingular symmetric rational rank-nine Gram matrix that is isotropic
+over the reals and every p-adic field is isotropic over the rationals. -/
+theorem rankNineGramIsotropic_rat_of_real_and_padic
+    (M : Matrix (Fin 9) (Fin 9) ℚ)
+    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0)
+    (hreal : PositiveDefiniteIntegralLattice.GramIsotropic
+      (M.map (algebraMap ℚ ℝ)))
+    (hpadic : ∀ (p : ℕ) [Fact p.Prime],
+      PositiveDefiniteIntegralLattice.GramIsotropic
+        (M.map (algebraMap ℚ ℚ_[p]))) :
+    PositiveDefiniteIntegralLattice.GramIsotropic M :=
+  gramIsotropic_rat_of_real_and_padic_of_add_representation_local_global
+    (m := 4) (n := 5) (by norm_num) (by norm_num)
+    exists_quaternary_gramQuadraticValue_eq_rat_of_real_and_padic
+    exists_quinary_gramQuadraticValue_eq_rat_of_real_and_padic
+    M hM_symm hM_det hreal hpadic
+
+/-- A nonzero scalar locally represented by a nonsingular symmetric rational
+octonary form is represented over the rationals. -/
+theorem exists_octonary_gramQuadraticValue_eq_rat_of_real_and_padic
+    (A : Matrix (Fin 8) (Fin 8) ℚ)
+    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
+    (c : ℚ) (hc : c ≠ 0)
+    (hreal : ∃ v : Fin 8 → ℝ,
+      PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ))
+    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 8 → ℚ_[p],
+      PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p])) :
+    ∃ v : Fin 8 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c :=
+  exists_gramQuadraticValue_eq_rat_of_real_and_padic_of_succ_gramIsotropic
+    rankNineGramIsotropic_rat_of_real_and_padic A hA_symm hA_det c hc hreal hpadic
+
+/-- Fixed nonsingular symmetric rational quinary forms with a common nonzero
+represented value at every completion have a common nonzero rational
+represented value. -/
+theorem exists_quinaryPairCommonRepresents_rat_of_real_and_padic
+    (A B : Matrix (Fin 5) (Fin 5) ℚ)
+    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
+    (hB_symm : B.IsSymm) (hB_det : B.det ≠ 0)
+    (hreal : ∃ c : ℝ, c ≠ 0 ∧
+      (∃ u : Fin 5 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℝ)) u = c) ∧
+      ∃ v : Fin 5 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (B.map (algebraMap ℚ ℝ)) v = c)
+    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ c : ℚ_[p], c ≠ 0 ∧
+      (∃ u : Fin 5 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℚ_[p])) u = c) ∧
+      ∃ v : Fin 5 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (B.map (algebraMap ℚ ℚ_[p])) v = c) :
+    ∃ q : ℚ, q ≠ 0 ∧
+      (∃ u : Fin 5 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A u = q) ∧
+      ∃ v : Fin 5 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue B v = q := by
+  exact exists_matrixPairCommonRepresents_rat_of_real_and_padic
+    (by norm_num) (by norm_num) A B hA_symm hA_det hB_symm hB_det hreal hpadic
+    (exists_quinary_gramQuadraticValue_eq_rat_of_real_and_padic A hA_symm hA_det)
+    (exists_quinary_gramQuadraticValue_eq_rat_of_real_and_padic B hB_symm hB_det)
+
+/-- A nonsingular symmetric rational rank-ten Gram matrix that is isotropic
+over the reals and every p-adic field is isotropic over the rationals. -/
+theorem rankTenGramIsotropic_rat_of_real_and_padic
+    (M : Matrix (Fin 10) (Fin 10) ℚ)
+    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0)
+    (hreal : PositiveDefiniteIntegralLattice.GramIsotropic
+      (M.map (algebraMap ℚ ℝ)))
+    (hpadic : ∀ (p : ℕ) [Fact p.Prime],
+      PositiveDefiniteIntegralLattice.GramIsotropic
+        (M.map (algebraMap ℚ ℚ_[p]))) :
+    PositiveDefiniteIntegralLattice.GramIsotropic M :=
+  gramIsotropic_rat_of_real_and_padic_of_add_representation_local_global
+    (m := 5) (n := 5) (by norm_num) (by norm_num)
+    exists_quinary_gramQuadraticValue_eq_rat_of_real_and_padic
+    exists_quinary_gramQuadraticValue_eq_rat_of_real_and_padic
+    M hM_symm hM_det hreal hpadic
+
+/-- A nonzero scalar locally represented by a nonsingular symmetric rational
+nonary form is represented over the rationals. -/
+theorem exists_nonary_gramQuadraticValue_eq_rat_of_real_and_padic
+    (A : Matrix (Fin 9) (Fin 9) ℚ)
+    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
+    (c : ℚ) (hc : c ≠ 0)
+    (hreal : ∃ v : Fin 9 → ℝ,
+      PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ))
+    (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 9 → ℚ_[p],
+      PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p])) :
+    ∃ v : Fin 9 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c :=
+  exists_gramQuadraticValue_eq_rat_of_real_and_padic_of_succ_gramIsotropic
+    rankTenGramIsotropic_rat_of_real_and_padic A hA_symm hA_det c hc hreal hpadic
 
 /-- Hasse--Minkowski for nonsingular symmetric rational Gram matrices in every
 dimension at least three. -/
@@ -2990,5 +1855,193 @@ theorem exists_gramQuadraticValue_eq_iff_real_and_padic
   · rintro ⟨hreal, hpadic⟩
     exact exists_gramQuadraticValue_eq_rat_of_real_and_padic
       hn A hA_symm hA_det c hc hreal hpadic
+
+/-- Rank-four Hasse--Minkowski for arbitrary nonsingular symmetric rational
+Gram matrices. -/
+theorem rankFourGramIsotropic_iff_real_and_padic
+    (M : Matrix (Fin 4) (Fin 4) ℚ)
+    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0) :
+    PositiveDefiniteIntegralLattice.GramIsotropic M ↔
+      PositiveDefiniteIntegralLattice.GramIsotropic (M.map (algebraMap ℚ ℝ)) ∧
+        ∀ (p : ℕ) [Fact p.Prime],
+          PositiveDefiniteIntegralLattice.GramIsotropic
+            (M.map (algebraMap ℚ ℚ_[p])) :=
+  gramIsotropic_iff_real_and_padic (by norm_num) M hM_symm hM_det
+
+/-- Nonzero scalar representation by a nonsingular symmetric rational ternary
+form is equivalent to representation over the real and every p-adic field. -/
+theorem exists_ternary_gramQuadraticValue_eq_iff_real_and_padic
+    (A : Matrix (Fin 3) (Fin 3) ℚ)
+    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
+    (c : ℚ) (hc : c ≠ 0) :
+    (∃ v : Fin 3 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c) ↔
+      (∃ v : Fin 3 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ)) ∧
+      ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 3 → ℚ_[p],
+        PositiveDefiniteIntegralLattice.gramQuadraticValue
+          (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p]) :=
+  exists_gramQuadraticValue_eq_iff_real_and_padic (by norm_num) A hA_symm hA_det c hc
+
+/-- Rank-five Hasse--Minkowski for arbitrary nonsingular symmetric rational
+Gram matrices. -/
+theorem rankFiveGramIsotropic_iff_real_and_padic
+    (M : Matrix (Fin 5) (Fin 5) ℚ)
+    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0) :
+    PositiveDefiniteIntegralLattice.GramIsotropic M ↔
+      PositiveDefiniteIntegralLattice.GramIsotropic (M.map (algebraMap ℚ ℝ)) ∧
+        ∀ (p : ℕ) [Fact p.Prime],
+          PositiveDefiniteIntegralLattice.GramIsotropic
+            (M.map (algebraMap ℚ ℚ_[p])) :=
+  gramIsotropic_iff_real_and_padic (by norm_num) M hM_symm hM_det
+
+/-- Nonzero scalar representation by a nonsingular symmetric rational
+quaternary form is equivalent to representation over the real and every
+p-adic field. -/
+theorem exists_quaternary_gramQuadraticValue_eq_iff_real_and_padic
+    (A : Matrix (Fin 4) (Fin 4) ℚ)
+    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
+    (c : ℚ) (hc : c ≠ 0) :
+    (∃ v : Fin 4 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c) ↔
+      (∃ v : Fin 4 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ)) ∧
+      ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 4 → ℚ_[p],
+        PositiveDefiniteIntegralLattice.gramQuadraticValue
+          (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p]) :=
+  exists_gramQuadraticValue_eq_iff_real_and_padic (by norm_num) A hA_symm hA_det c hc
+
+/-- Rank-six Hasse--Minkowski for arbitrary nonsingular symmetric rational
+Gram matrices. -/
+theorem rankSixGramIsotropic_iff_real_and_padic
+    (M : Matrix (Fin 6) (Fin 6) ℚ)
+    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0) :
+    PositiveDefiniteIntegralLattice.GramIsotropic M ↔
+      PositiveDefiniteIntegralLattice.GramIsotropic (M.map (algebraMap ℚ ℝ)) ∧
+        ∀ (p : ℕ) [Fact p.Prime],
+          PositiveDefiniteIntegralLattice.GramIsotropic
+            (M.map (algebraMap ℚ ℚ_[p])) :=
+  gramIsotropic_iff_real_and_padic (by norm_num) M hM_symm hM_det
+
+/-- Nonzero scalar representation by a nonsingular symmetric rational
+quinary form is equivalent to representation over the real and every p-adic
+field. -/
+theorem exists_quinary_gramQuadraticValue_eq_iff_real_and_padic
+    (A : Matrix (Fin 5) (Fin 5) ℚ)
+    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
+    (c : ℚ) (hc : c ≠ 0) :
+    (∃ v : Fin 5 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c) ↔
+      (∃ v : Fin 5 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ)) ∧
+      ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 5 → ℚ_[p],
+        PositiveDefiniteIntegralLattice.gramQuadraticValue
+          (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p]) :=
+  exists_gramQuadraticValue_eq_iff_real_and_padic (by norm_num) A hA_symm hA_det c hc
+
+/-- Rank-seven Hasse--Minkowski for nonsingular symmetric rational Gram
+matrices. -/
+theorem rankSevenGramIsotropic_iff_real_and_padic
+    (M : Matrix (Fin 7) (Fin 7) ℚ)
+    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0) :
+    PositiveDefiniteIntegralLattice.GramIsotropic M ↔
+      PositiveDefiniteIntegralLattice.GramIsotropic (M.map (algebraMap ℚ ℝ)) ∧
+        ∀ (p : ℕ) [Fact p.Prime],
+          PositiveDefiniteIntegralLattice.GramIsotropic
+            (M.map (algebraMap ℚ ℚ_[p])) :=
+  gramIsotropic_iff_real_and_padic (by norm_num) M hM_symm hM_det
+
+/-- Nonzero scalar representation by a nonsingular symmetric rational
+sextenary form is equivalent to representation over the real and every
+p-adic field. -/
+theorem exists_sextenary_gramQuadraticValue_eq_iff_real_and_padic
+    (A : Matrix (Fin 6) (Fin 6) ℚ)
+    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
+    (c : ℚ) (hc : c ≠ 0) :
+    (∃ v : Fin 6 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c) ↔
+      (∃ v : Fin 6 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ)) ∧
+      ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 6 → ℚ_[p],
+        PositiveDefiniteIntegralLattice.gramQuadraticValue
+          (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p]) :=
+  exists_gramQuadraticValue_eq_iff_real_and_padic (by norm_num) A hA_symm hA_det c hc
+
+/-- Rank-eight Hasse--Minkowski for nonsingular symmetric rational Gram
+matrices. -/
+theorem rankEightGramIsotropic_iff_real_and_padic
+    (M : Matrix (Fin 8) (Fin 8) ℚ)
+    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0) :
+    PositiveDefiniteIntegralLattice.GramIsotropic M ↔
+      PositiveDefiniteIntegralLattice.GramIsotropic (M.map (algebraMap ℚ ℝ)) ∧
+        ∀ (p : ℕ) [Fact p.Prime],
+          PositiveDefiniteIntegralLattice.GramIsotropic
+            (M.map (algebraMap ℚ ℚ_[p])) :=
+  gramIsotropic_iff_real_and_padic (by norm_num) M hM_symm hM_det
+
+/-- Nonzero scalar representation by a nonsingular symmetric rational
+septenary form is equivalent to representation over the real and every
+p-adic field. -/
+theorem exists_septenary_gramQuadraticValue_eq_iff_real_and_padic
+    (A : Matrix (Fin 7) (Fin 7) ℚ)
+    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
+    (c : ℚ) (hc : c ≠ 0) :
+    (∃ v : Fin 7 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c) ↔
+      (∃ v : Fin 7 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ)) ∧
+      ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 7 → ℚ_[p],
+        PositiveDefiniteIntegralLattice.gramQuadraticValue
+          (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p]) :=
+  exists_gramQuadraticValue_eq_iff_real_and_padic (by norm_num) A hA_symm hA_det c hc
+
+/-- Rank-nine Hasse--Minkowski for nonsingular symmetric rational Gram
+matrices. -/
+theorem rankNineGramIsotropic_iff_real_and_padic
+    (M : Matrix (Fin 9) (Fin 9) ℚ)
+    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0) :
+    PositiveDefiniteIntegralLattice.GramIsotropic M ↔
+      PositiveDefiniteIntegralLattice.GramIsotropic (M.map (algebraMap ℚ ℝ)) ∧
+        ∀ (p : ℕ) [Fact p.Prime],
+          PositiveDefiniteIntegralLattice.GramIsotropic
+            (M.map (algebraMap ℚ ℚ_[p])) :=
+  gramIsotropic_iff_real_and_padic (by norm_num) M hM_symm hM_det
+
+/-- Nonzero scalar representation by a nonsingular symmetric rational
+octonary form is equivalent to representation over the real and every p-adic
+field. -/
+theorem exists_octonary_gramQuadraticValue_eq_iff_real_and_padic
+    (A : Matrix (Fin 8) (Fin 8) ℚ)
+    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
+    (c : ℚ) (hc : c ≠ 0) :
+    (∃ v : Fin 8 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c) ↔
+      (∃ v : Fin 8 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ)) ∧
+      ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 8 → ℚ_[p],
+        PositiveDefiniteIntegralLattice.gramQuadraticValue
+          (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p]) :=
+  exists_gramQuadraticValue_eq_iff_real_and_padic (by norm_num) A hA_symm hA_det c hc
+
+/-- Rank-ten Hasse--Minkowski for nonsingular symmetric rational Gram
+matrices. -/
+theorem rankTenGramIsotropic_iff_real_and_padic
+    (M : Matrix (Fin 10) (Fin 10) ℚ)
+    (hM_symm : M.IsSymm) (hM_det : M.det ≠ 0) :
+    PositiveDefiniteIntegralLattice.GramIsotropic M ↔
+      PositiveDefiniteIntegralLattice.GramIsotropic (M.map (algebraMap ℚ ℝ)) ∧
+        ∀ (p : ℕ) [Fact p.Prime],
+          PositiveDefiniteIntegralLattice.GramIsotropic
+            (M.map (algebraMap ℚ ℚ_[p])) :=
+  gramIsotropic_iff_real_and_padic (by norm_num) M hM_symm hM_det
+
+/-- Nonzero scalar representation by a nonsingular symmetric rational
+nonary form is equivalent to representation over the real and every p-adic
+field. -/
+theorem exists_nonary_gramQuadraticValue_eq_iff_real_and_padic
+    (A : Matrix (Fin 9) (Fin 9) ℚ)
+    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
+    (c : ℚ) (hc : c ≠ 0) :
+    (∃ v : Fin 9 → ℚ, PositiveDefiniteIntegralLattice.gramQuadraticValue A v = c) ↔
+      (∃ v : Fin 9 → ℝ, PositiveDefiniteIntegralLattice.gramQuadraticValue
+        (A.map (algebraMap ℚ ℝ)) v = (c : ℝ)) ∧
+      ∀ (p : ℕ) [Fact p.Prime], ∃ v : Fin 9 → ℚ_[p],
+        PositiveDefiniteIntegralLattice.gramQuadraticValue
+          (A.map (algebraMap ℚ ℚ_[p])) v = (c : ℚ_[p]) :=
+  exists_gramQuadraticValue_eq_iff_real_and_padic (by norm_num) A hA_symm hA_det c hc
 
 end Rat

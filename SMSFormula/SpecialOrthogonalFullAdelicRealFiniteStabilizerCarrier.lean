@@ -162,23 +162,4 @@ theorem fullAdelicRealFiniteLatticeStabilizerContinuousMulEquiv_finite
     (L.fullAdelicSpecialOrthogonalGroupRealFiniteContinuousEquiv.apply_symm_apply
       (x.1, x.2.1))
 
-/-- Assembly followed by projection back to the real/finite carrier is the
-identity. -/
-theorem fullAdelicRealFiniteLatticeStabilizerContinuousMulEquiv_symm_apply_apply
-    (L : PositiveDefiniteIntegralLattice n)
-    (x : L.ConcreteRealSpecialOrthogonalGroup ×
-      L.finiteSpecialOrthogonalLatticeStabilizerSubgroup) :
-    L.fullAdelicRealFiniteLatticeStabilizerContinuousMulEquiv.symm
-        (L.fullAdelicRealFiniteLatticeStabilizerContinuousMulEquiv x) = x :=
-  L.fullAdelicRealFiniteLatticeStabilizerContinuousMulEquiv.symm_apply_apply x
-
-/-- Projection followed by assembly is the identity on the full-adelic
-stabilizer subgroup. -/
-theorem fullAdelicRealFiniteLatticeStabilizerContinuousMulEquiv_apply_symm_apply
-    (L : PositiveDefiniteIntegralLattice n)
-    (g : L.fullAdelicRealFiniteLatticeStabilizerSubgroup) :
-    L.fullAdelicRealFiniteLatticeStabilizerContinuousMulEquiv
-        (L.fullAdelicRealFiniteLatticeStabilizerContinuousMulEquiv.symm g) = g :=
-  L.fullAdelicRealFiniteLatticeStabilizerContinuousMulEquiv.apply_symm_apply g
-
 end PositiveDefiniteIntegralLattice

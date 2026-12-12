@@ -1,9 +1,9 @@
+import SMSFormula.NativeRationalQuadraticFormComparison
 import SMSFormula.RationalAdeleRankOneEisensteinDualPoisson
 import SMSFormula.RationalAdeleCutoffNormalizedDualFunctionalEquation
 import SMSFormula.AdelicGaussianPolarShellDensity
 import SMSFormula.AdelicGaussianTracePositivity
-import SMSFormula.RationalCliffordGeneralSpinCutoffNormalizedThetaReal
-import SMSFormula.RationalCliffordGeneralSpinPolarGaussianLatticeCutoffFinite
+import SMSFormula.AdelicGaussianSpinTamagawaShellComparison
 import SMSFormula.RationalWeakApproximation
 import SMSFormula.RationalPadicHighRankIsotropy
 import SMSFormula.RationalDyadicHighRankIsotropy
@@ -41,16 +41,6 @@ namespace PositiveDefiniteIntegralLattice
 variable {n : ℕ}
 
 /-! ## Every positive rational is a represented norm (Hasse--Minkowski) -/
-
-theorem nativeRationalQuadraticForm_eq_gramQuadraticValue (L : PositiveDefiniteIntegralLattice n)
-    (x : Fin n → ℚ) :
-    L.rationalQuadraticSpaceMatrix.nativeRationalQuadraticForm x =
-      gramQuadraticValue L.rationalQuadraticSpaceMatrix.pairingMatrix x := by
-  simp [RationalQuadraticSpaceMatrix.nativeRationalQuadraticForm,
-    RationalQuadraticSpaceMatrix.quadraticForm, Matrix.toQuadraticMap', Matrix.toQuadraticForm',
-    LinearMap.BilinMap.toQuadraticMap_apply,
-    Matrix.toLinearMap₂'_apply', gramQuadraticValue, Matrix.mulVec, dotProduct, Finset.mul_sum,
-    mul_comm]
 
 /-- Hasse--MINKOWSKI for positive norms: a positive definite integral lattice of rank at least
 five represents every positive rational over `ℚ`. -/
@@ -137,54 +127,6 @@ theorem complexValueFourierDensity_polarGaussianDual_eq_zero_of_nonpos (L : Posi
     L.fourier_polarArchimedeanBruhatFactor_of_nonpos hc hn (by exact_mod_cast hb), zero_mul]
 
 /-! ## The comparison -/
-
-theorem ENNReal.div_mul_mul_cancel_right_of_ne {x m τ : ℝ≥0∞} (hm0 : m ≠ 0) (hmtop : m ≠ ⊤)
-    (hτ0 : τ ≠ 0) (hτtop : τ ≠ ⊤) : x / (m * τ) * τ = x / m := by
-  rw [div_eq_mul_inv, div_eq_mul_inv, ENNReal.mul_inv (Or.inl hm0) (Or.inl hmtop), mul_assoc,
-    mul_assoc, ENNReal.inv_mul_cancel hτ0 hτtop, mul_one]
-
-/-- The two normalizations of one represented-norm shell differ exactly by `τ_V`. -/
-theorem probabilityNormalizedRepresentedNormTheta_mul_spinTamagawa_eq_cutoffNormalized
-    {r : ℕ} (L : PositiveDefiniteIntegralLattice (r + 2)) [Nonempty (Fin (r + 2))] (hr : 1 ≤ r)
-    (inst : Fintype L.ConcreteProperRationalDoubleCosetSet)
-    {P : ℝ} (hP : 0 < P) (hconv : massLocalInverseProductTendsTo L P)
-    (hτtop : (cliffordSpinCandidateRawOnoTamagawaDataOfLattice
-      L (by omega) inst hP hconv).spinTamagawaNumberENNReal ≠ ⊤)
-    (b : L.rationalQuadraticSpaceMatrix.RepresentedNonzeroRationalNorm)
-    (Phi : (Fin (r + 2) → RationalAdele) → ℝ≥0∞) (f : ℝ → ℝ≥0∞)
-    (hf0 : rationalIdeleClassLogCutoffLIntegral f ≠ 0)
-    (hftop : rationalIdeleClassLogCutoffLIntegral f ≠ ⊤) :
-    L.probabilityNormalizedFullAdelicCliffordGeneralSpinRepresentedNormTheta hr inst hP hconv b
-        Phi f *
-      (cliffordSpinCandidateRawOnoTamagawaDataOfLattice
-        L (by omega) inst hP hconv).spinTamagawaNumberENNReal =
-    L.cutoffNormalizedFullAdelicCliffordGeneralSpinRepresentedNormTheta hr inst hP hconv b Phi f := by
-  unfold probabilityNormalizedFullAdelicCliffordGeneralSpinRepresentedNormTheta
-    cutoffNormalizedFullAdelicCliffordGeneralSpinRepresentedNormTheta
-  dsimp only
-  exact ENNReal.div_mul_mul_cancel_right_of_ne hf0 hftop
-    (RationalQuadraticSpaceMatrix.CliffordSpinCandidateRawOnoTamagawaData.spinTamagawaNumberENNReal_ne_zero
-      _) hτtop
-
-/-- The finiteness of the intrinsic Spin quantity, without `τ(SO) = 2`: the
-cutoff-normalized standard theta is finite and contains `τ_V · Φ(0) = τ_V`. -/
-theorem spinTamagawaNumberENNReal_ne_top_of_standardTheta
-    {r : ℕ} (L : PositiveDefiniteIntegralLattice (r + 2)) [Nonempty (Fin (r + 2))] (hr : 1 ≤ r)
-    (inst : Fintype L.ConcreteProperRationalDoubleCosetSet)
-    {P : ℝ} (hP : 0 < P) (hconv : massLocalInverseProductTendsTo L P) :
-    (cliffordSpinCandidateRawOnoTamagawaDataOfLattice
-      L (by omega) inst hP hconv).spinTamagawaNumberENNReal ≠ ⊤ := by
-  obtain ⟨h1, -⟩ := L.cutoffNormalizedFullAdelicCliffordGeneralSpinTheta_terms_ne_top hr inst hP
-    hconv (rationalAdeleVectorPolarGaussianLatticeTestENNReal L 1)
-    (L.measurable_rationalAdeleVectorPolarGaussianLatticeTestENNReal 1)
-    rationalIdeleClassUnitLogCutoff measurable_rationalIdeleClassUnitLogCutoff
-    rationalIdeleClassLogCutoffLIntegral_unit_ne_zero rationalIdeleClassLogCutoffLIntegral_unit_ne_top
-    (L.fullAdelicCliffordGeneralSpinPolarGaussianLatticeThetaLogCutoffIntegral_ne_top hr inst hP
-      hconv one_pos)
-  have h0 : rationalAdeleVectorPolarGaussianLatticeTestENNReal L 1 0 = 1 := by
-    simp [rationalAdeleVectorPolarGaussianLatticeTestENNReal,
-      rationalAdeleVectorPolarGaussianLatticeTest_zero]
-  rwa [h0, mul_one] at h1
 
 /-- The theta–Eisenstein comparison: `τ(Spin_V) = 1` from the shell identities.  For an integral
 lattice of rank at least five, a width `a > 0` with `C = detScale⁻¹ (1/√a)^n ≠ 1`, and the

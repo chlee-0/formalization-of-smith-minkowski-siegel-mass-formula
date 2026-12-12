@@ -175,11 +175,6 @@ private theorem exists_modEight_quinary_zero_of_three_units
         simp [S]
       _ = 0 := by rw [hS, hjFour]; decide
 
-private lemma dyadicUnitResidue_eq_true_of_isUnit
-    (c : ZMod 8) (hc : IsUnit c) : DyadicUnitResidue c = true := by
-  revert c
-  decide
-
 private lemma dyadicNormalizedResidue_eq_true_of_isUnit
     (c : ZMod 8) (hc : IsUnit c) : DyadicNormalizedResidue c = true := by
   revert c
@@ -196,21 +191,6 @@ private lemma dyadicUnitResidue_eq_false_of_two_mul_isUnit
     DyadicUnitResidue (2 * u) = false := by
   revert u
   decide
-
-private lemma valuationParity_two_mul_eq_one
-    {q : ℚ} (hq : q ≠ 0) (hqpar : Rat.valuationParity 2 q = 0) :
-    Rat.valuationParity 2 (2 * q) = 1 := by
-  unfold Rat.valuationParity at hqpar ⊢
-  rw [padicValRat.mul (by norm_num) hq]
-  have htwo : padicValRat 2 (2 : ℚ) = 1 := by
-    have h : padicValInt 2 (2 : ℤ) = 1 := padicValInt.self (by norm_num)
-    norm_num [padicValRat, h]
-  rw [htwo]
-  have hmod : padicValRat 2 q % 2 = 0 := by
-    have hnonneg : 0 ≤ padicValRat 2 q % 2 := Int.emod_nonneg _ (by norm_num)
-    rcases Int.natAbs_eq_iff.mp hqpar with h | h <;> omega
-  rw [Int.add_emod, hmod]
-  norm_num
 
 private lemma valuationParity_two_mul_eq_zero
     {q : ℚ} (hq : q ≠ 0) (hqpar : Rat.valuationParity 2 q = 1) :

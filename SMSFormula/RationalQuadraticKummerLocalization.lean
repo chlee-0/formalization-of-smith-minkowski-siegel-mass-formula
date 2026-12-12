@@ -1,5 +1,6 @@
 import SMSFormula.RationalQuadraticKummerSurjectivity
 import Mathlib.FieldTheory.AlgebraicClosure
+import Mathlib.Algebra.CharP.IntermediateField
 
 /-!
 # Global/local compatibility for continuous quadratic Kummer theory

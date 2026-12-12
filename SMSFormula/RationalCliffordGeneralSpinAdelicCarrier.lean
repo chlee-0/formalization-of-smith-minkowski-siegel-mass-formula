@@ -143,15 +143,4 @@ theorem rational_fullAdelic_diagonal_generalSpinToSpecialOrthogonal
     (CliffordGeneralSpinIntrinsicPoint.toSpecialOrthogonal_naturality V
       (Algebra.ofId ℚ RationalAdele)) x).symm
 
-theorem rational_finiteAdelic_diagonal_generalSpinToSpecialOrthogonal
-    (x : V.RationalCliffordGeneralSpinGroup) :
-    V.finiteAdelicCliffordGeneralSpinToSpecialOrthogonalHom
-        (V.rationalCliffordGeneralSpinFiniteAdelicDiagonalHom x) =
-      V.specialOrthogonalMatrixGroupMap
-        (Algebra.ofId ℚ RationalFiniteAdele)
-        (CliffordGeneralSpinIntrinsicPoint.toSpecialOrthogonalGroupHom V ℚ x) := by
-  exact (DFunLike.congr_fun
-    (CliffordGeneralSpinIntrinsicPoint.toSpecialOrthogonal_naturality V
-      (Algebra.ofId ℚ RationalFiniteAdele)) x).symm
-
 end RationalQuadraticSpaceMatrix

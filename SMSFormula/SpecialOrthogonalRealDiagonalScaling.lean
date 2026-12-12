@@ -594,19 +594,4 @@ theorem positiveDiagonalSkewAdjointDetScalar_ne_zero
     (Matrix.diagonal d) 1
     (positiveDiagonalSkewAdjointContinuousLinearEquiv d hd)
 
-/-- Real diagonal scaling transports the rationally normalized tangent
-coordinate measure by the reciprocal absolute basis determinant. -/
-theorem map_positiveDiagonalSkewAdjointRealCoordinateDetMeasure
-    (d : Fin n → ℚ) (hd : ∀ i, 0 < d i) :
-    Measure.map (positiveDiagonalSkewAdjointContinuousLinearEquiv d hd)
-        (Matrix.skewAdjointRealCoordinateDetMeasure
-          (Matrix.diagonal d) 0) =
-      (Real.toNNReal
-        |positiveDiagonalSkewAdjointDetScalar d hd|)⁻¹ •
-        Matrix.skewAdjointRealCoordinateDetMeasure
-          (1 : Matrix (Fin n) (Fin n) ℚ) 0 :=
-  Matrix.map_skewAdjointRealCoordinateDetMeasure_linearEquiv
-    (Matrix.diagonal d) 1
-    (positiveDiagonalSkewAdjointContinuousLinearEquiv d hd)
-
 end PositiveDefiniteIntegralLattice

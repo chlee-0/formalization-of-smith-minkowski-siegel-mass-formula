@@ -33,25 +33,24 @@ namespace Matrix
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 set_option backward.isDefEq.respectTransparency false in
+private theorem analyticAt_padicMatrixInv
+    (p : ℕ) [Fact (Nat.Prime p)] (A : Matrix ι ι ℚ_[p]) (hA : IsUnit A) :
+    AnalyticAt ℚ_[p] (fun B : Matrix ι ι ℚ_[p] ↦ B⁻¹) A := by
+  letI : CompleteSpace (Matrix ι ι ℚ_[p]) := FiniteDimensional.complete ℚ_[p] _
+  simpa only [nonsing_inv_eq_ringInverse, hA.unit_spec] using
+    (analyticAt_inverse (𝕜 := ℚ_[p]) hA.unit)
+
+set_option backward.isDefEq.respectTransparency false in
 /-- The forward Cayley formula is analytic throughout its source. -/
 theorem analyticAt_padicCayleyForwardMatrix
     (p : ℕ) [Fact (Nat.Prime p)] (X : Matrix ι ι ℚ_[p])
     (hX : X ∈ padicCayleySource p) :
     AnalyticAt ℚ_[p] (padicCayleyForwardMatrix (ι := ι) p) X := by
-  letI : CompleteSpace (Matrix ι ι ℚ_[p]) := FiniteDimensional.complete ℚ_[p] _
-  change IsUnit (1 - X) at hX
-  have hfun : padicCayleyForwardMatrix (ι := ι) p =
-      fun Y ↦ (1 + Y) * Ring.inverse (1 - Y) := by
-    funext Y
-    simp only [padicCayleyForwardMatrix, nonsing_inv_eq_ringInverse]
-  rw [hfun]
-  have h1 : AnalyticAt ℚ_[p] (Ring.inverse : Matrix ι ι ℚ_[p] → Matrix ι ι ℚ_[p]) (1 - X) := by
-    simpa only [hX.unit_spec] using analyticAt_inverse (𝕜 := ℚ_[p]) hX.unit
+  change AnalyticAt ℚ_[p] (fun Y : Matrix ι ι ℚ_[p] ↦ (1 + Y) * (1 - Y)⁻¹) X
   have hden : AnalyticAt ℚ_[p] (fun Y : Matrix ι ι ℚ_[p] ↦ 1 - Y) X :=
     analyticAt_const.sub analyticAt_id
-  have hinv : AnalyticAt ℚ_[p] (fun Y : Matrix ι ι ℚ_[p] ↦ Ring.inverse (1 - Y)) X :=
-    h1.comp hden
-  exact (analyticAt_const.add analyticAt_id).mul hinv
+  exact (analyticAt_const.add analyticAt_id).mul
+    ((analyticAt_padicMatrixInv p (1 - X) hX).comp hden)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The inverse Cayley formula is analytic throughout its domain. -/
@@ -59,19 +58,11 @@ theorem analyticAt_padicCayleyInverseMatrix
     (p : ℕ) [Fact (Nat.Prime p)] (g : Matrix ι ι ℚ_[p])
     (hg : g ∈ padicCayleyInverseDomain p) :
     AnalyticAt ℚ_[p] (padicCayleyInverseMatrix (ι := ι) p) g := by
-  letI : CompleteSpace (Matrix ι ι ℚ_[p]) := FiniteDimensional.complete ℚ_[p] _
-  change IsUnit (g + 1) at hg
-  have hfun : padicCayleyInverseMatrix (ι := ι) p =
-      fun h ↦ Ring.inverse (h + 1) * (h - 1) := by
-    funext h
-    simp only [padicCayleyInverseMatrix, nonsing_inv_eq_ringInverse]
-  rw [hfun]
-  have h1 : AnalyticAt ℚ_[p] (Ring.inverse : Matrix ι ι ℚ_[p] → Matrix ι ι ℚ_[p]) (g + 1) := by
-    simpa only [hg.unit_spec] using analyticAt_inverse (𝕜 := ℚ_[p]) hg.unit
+  change AnalyticAt ℚ_[p] (fun h : Matrix ι ι ℚ_[p] ↦ (h + 1)⁻¹ * (h - 1)) g
   have hden : AnalyticAt ℚ_[p] (fun h : Matrix ι ι ℚ_[p] ↦ h + 1) g :=
     analyticAt_id.add analyticAt_const
-  have hinv : AnalyticAt ℚ_[p] (fun h : Matrix ι ι ℚ_[p] ↦ Ring.inverse (h + 1)) g :=
-    AnalyticAt.comp (g := Ring.inverse) (f := fun h : Matrix ι ι ℚ_[p] ↦ h + 1) h1 hden
+  have hinv := AnalyticAt.comp (f := fun h : Matrix ι ι ℚ_[p] ↦ h + 1)
+    (analyticAt_padicMatrixInv p (g + 1) hg) hden
   exact hinv.mul (analyticAt_id.sub analyticAt_const)
 
 /-- The forward Cayley derivative is a strict derivative on the source. -/

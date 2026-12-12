@@ -308,14 +308,4 @@ def identitySpecialOrthogonalNorthPoleProductTransitionOnLowerSource
   identitySpecialOrthogonalNorthPoleProductMeasurableTransition n ∘
     identitySpecialOrthogonalNorthPoleProductLowerSourceAmbientCoordinate n
 
-/-- The higher measurable coordinate after the actual group product. -/
-def identitySpecialOrthogonalNorthPoleProductHigherCoordinateOnLowerSource
-    (n : ℕ) :
-    (specialFormPreservingMatrixSubgroup
-          ((1 : Matrix (Fin n) (Fin n) ℚ).map (algebraMap ℚ ℝ)) ×
-        Metric.ball (0 : EuclideanSpace ℝ (Fin n)) 1) →
-      identitySpecialOrthogonalMappedTangent (n + 1) :=
-  identitySpecialOrthogonalNorthPoleProductMeasurableHigherChartCoordinate n ∘
-    identitySpecialOrthogonalNorthPoleProductMeasurableLowerGroup n
-
 end PositiveDefiniteIntegralLattice

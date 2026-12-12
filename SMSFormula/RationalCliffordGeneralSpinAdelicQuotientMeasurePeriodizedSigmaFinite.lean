@@ -128,20 +128,6 @@ def fullAdelicCliffordGeneralSpinPeriodizedSpanningSet
     (V.fullAdelicCliffordGeneralSpinFundamentalDomainSection ''
       spanningSets μ m)
 
-theorem measurableSet_fullAdelicCliffordGeneralSpinPeriodizedSpanningSet
-    (μ : Measure V.FullAdelicCliffordGeneralSpinLeftQuotient)
-    [SigmaFinite μ]
-    (delta : V.rationalCliffordGeneralSpinFullAdelicDiagonalSubgroup)
-    (m : ℕ) :
-    MeasurableSet
-      (V.fullAdelicCliffordGeneralSpinPeriodizedSpanningSet μ delta m) := by
-  apply (measurableEmbedding_mulLeft
-    (delta : V.FullAdelicCliffordGeneralSpinGroup)).measurableSet_image.mpr
-  apply
-    V.measurableEmbedding_fullAdelicCliffordGeneralSpinFundamentalDomainSection
-      |>.measurableSet_image.mpr
-  exact measurableSet_spanningSets μ m
-
 /-- The un-translated ambient spanning set has exactly the mass of its
 quotient spanning set. -/
 theorem fullAdelicCliffordGeneralSpinPeriodizedSpanningSet_one_measure

@@ -1,5 +1,5 @@
 import SMSFormula.RationalCliffordGeneralSpinHorizontalIntegralLocalFactor
-import Mathlib.Probability.ProductMeasure
+import SMSFormula.InfinitePiSubtypeProdPartition
 
 /-!
 # Exceptional and normalized-tail horizontal GSpin measures
@@ -153,27 +153,11 @@ instance
       S v
   refine ⟨fun g ↦ ?_⟩
   unfold cliffordGeneralSpinHorizontalNormalizedIntegralTailMeasure
-  change
-    Measure.map (fun x v ↦ g v * x v)
-        (Measure.infinitePi fun
-          v : V.CliffordGeneralSpinHorizontalIntegralPlace S ↦
-          V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure
-            S v) =
-      Measure.infinitePi fun
-        v : V.CliffordGeneralSpinHorizontalIntegralPlace S ↦
-        V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure
-          S v
-  rw [Measure.infinitePi_map_pi
-    (μ := fun v : V.CliffordGeneralSpinHorizontalIntegralPlace S ↦
-      V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure
-        S v)
-    (f := fun v x ↦ g v * x)
-    (fun v ↦ measurable_const_mul (g v))]
-  congr 1
-  funext v
-  exact map_mul_left_eq_self
-    (V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S v)
-    (g v)
+  exact Measure.infinitePi_map_pi_eq
+    (fun v : V.CliffordGeneralSpinHorizontalIntegralPlace S ↦
+      V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S v) _
+    (f := fun v x ↦ g v * x) (fun v ↦ measurable_const_mul (g v))
+    (fun v ↦ map_mul_left_eq_self _ (g v))
 
 /-! ## Inclusion into the unrestricted good-place product -/
 
@@ -202,12 +186,6 @@ theorem cliffordGeneralSpinHorizontalIntegralTailInclusion_apply
     V.cliffordGeneralSpinHorizontalIntegralTailInclusion S g v = (g v).1 :=
   rfl
 
-theorem continuous_cliffordGeneralSpinHorizontalIntegralTailInclusion
-    (V : RationalQuadraticSpaceMatrix n)
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    Continuous (V.cliffordGeneralSpinHorizontalIntegralTailInclusion S) :=
-  continuous_pi fun v ↦ continuous_subtype_val.comp (continuous_apply v)
-
 /-- Inclusion pushes the normalized tail to the product of the explicit
 reciprocal-volume ambient horizontal Haar restrictions. -/
 theorem map_cliffordGeneralSpinHorizontalNormalizedIntegralTailMeasure
@@ -231,30 +209,12 @@ theorem map_cliffordGeneralSpinHorizontalNormalizedIntegralTailMeasure
       S v
   unfold cliffordGeneralSpinHorizontalIntegralTailInclusion
     cliffordGeneralSpinHorizontalNormalizedIntegralTailMeasure
-  change
-    Measure.map (fun x v ↦ (x v).1)
-        (Measure.infinitePi fun
-          v : V.CliffordGeneralSpinHorizontalIntegralPlace S ↦
-          V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure
-            S v) =
-      Measure.infinitePi fun
-          v : V.CliffordGeneralSpinHorizontalIntegralPlace S ↦
-        (V.padicCliffordGeneralSpinHorizontalIntegralVolume v.1)⁻¹ •
-          (V.padicCliffordGeneralSpinHorizontalDifferentialHaarMeasure
-            (Rat.HeightOneSpectrum.primesEquiv v.1).1).restrict
-              {g | V.PadicCliffordGeneralSpinIsIntegral
-                (Rat.HeightOneSpectrum.primesEquiv v.1).1 g}
-  rw [Measure.infinitePi_map_pi
-    (μ := fun v : V.CliffordGeneralSpinHorizontalIntegralPlace S ↦
-      V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure
-        S v)
+  exact Measure.infinitePi_map_pi_eq
+    (fun v : V.CliffordGeneralSpinHorizontalIntegralPlace S ↦
+      V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S v) _
     (f := fun _ x ↦ (x.1 : V.HeightOnePadicCliffordGeneralSpinGroup _))
-    (fun _ ↦ continuous_subtype_val.measurable)]
-  congr 1
-  funext v
-  exact
-    V.map_padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure
-      S v
+    (fun _ ↦ continuous_subtype_val.measurable)
+    (fun v ↦ V.map_padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S v)
 
 /-! ## Finite exceptional product -/
 

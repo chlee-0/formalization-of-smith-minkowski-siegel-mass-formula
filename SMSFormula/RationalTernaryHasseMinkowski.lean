@@ -253,51 +253,6 @@ theorem exists_differenceGramBlock_common_values_of_real_and_padic
     exact exists_common_differenceGramBlock_value_of_scalarExtension
       M A B P hA_symm hA_det hB_symm hB_det hP (hpadic p)
 
-private theorem exists_common_binary_value_of_scalarExtension
-    {K : Type*} [Field K] [CharZero K]
-    (M : Matrix (Fin 4) (Fin 4) ℚ)
-    (A B : Matrix (Fin 2) (Fin 2) ℚ) (P : GL (Fin 4) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (hB_symm : B.IsSymm) (hB_det : B.det ≠ 0)
-    (hP : P.1ᵀ * M * P.1 =
-      PositiveDefiniteIntegralLattice.binaryPairDifferenceGramBlock A B)
-    (hiso : PositiveDefiniteIntegralLattice.GramIsotropic
-      (M.map (algebraMap ℚ K))) :
-    ∃ c : K, c ≠ 0 ∧
-      (∃ u : Fin 2 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ K)) u = c) ∧
-      ∃ v : Fin 2 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ K)) v = c := by
-  let f := algebraMap ℚ K
-  have hcongr : M.IsCongruent
-      (PositiveDefiniteIntegralLattice.binaryPairDifferenceGramBlock A B) := ⟨P, hP⟩
-  have hblock : PositiveDefiniteIntegralLattice.GramIsotropic
-      (PositiveDefiniteIntegralLattice.binaryPairDifferenceGramBlock (A.map f) (B.map f)) := by
-    have h := PositiveDefiniteIntegralLattice.gramIsotropic_of_isCongruent
-      (hcongr.map f) hiso
-    simpa [f] using h
-  have hA_symm_map : (A.map f).IsSymm := hA_symm.map f
-  have hB_symm_map : (B.map f).IsSymm := hB_symm.map f
-  have hA_det_map : (A.map f).det ≠ 0 := by
-    have hdet : (A.map f).det = f A.det := by
-      simpa using (RingHom.map_det f A).symm
-    rw [hdet]
-    intro hf
-    apply hA_det
-    apply f.injective
-    simpa using hf
-  have hB_det_map : (B.map f).det ≠ 0 := by
-    have hdet : (B.map f).det = f B.det := by
-      simpa using (RingHom.map_det f B).symm
-    rw [hdet]
-    intro hf
-    apply hB_det
-    apply f.injective
-    simpa using hf
-  exact (PositiveDefiniteIntegralLattice.gramIsotropic_binaryPairDifferenceGramBlock_iff_exists_common_value
-      (A.map f) (B.map f) hA_symm_map hA_det_map hB_symm_map hB_det_map
-      (by norm_num)).mp hblock
-
 /-- Real and p-adic isotropy of a nonsingular symmetric rational rank-four
 form supplies fixed rational binary blocks with a common nonzero represented
 value at every completion. -/
@@ -322,62 +277,9 @@ theorem exists_binaryPairDifferenceGramBlock_common_values_of_rankFour_real_and_
         (∃ u : Fin 2 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
           (A.map (algebraMap ℚ ℚ_[p])) u = c) ∧
         ∃ v : Fin 2 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
-          (B.map (algebraMap ℚ ℚ_[p])) v = c := by
-  obtain ⟨A, B, P, hA_symm, hA_det, hB_symm, hB_det, hP, _hiso⟩ :=
-    PositiveDefiniteIntegralLattice.exists_gramMatrix_congr_binaryPairDifferenceGramBlock_gramIsotropic_iff
-        M hM_symm hM_det (by norm_num)
-  refine ⟨A, B, P, hA_symm, hA_det, hB_symm, hB_det, hP, ?_, ?_⟩
-  · exact exists_common_binary_value_of_scalarExtension
-      M A B P hA_symm hA_det hB_symm hB_det hP hreal
-  · intro p hp
-    exact exists_common_binary_value_of_scalarExtension
-      M A B P hA_symm hA_det hB_symm hB_det hP (hpadic p)
-
-private theorem exists_common_binary_ternary_value_of_scalarExtension
-    {K : Type*} [Field K] [CharZero K]
-    (M : Matrix (Fin 5) (Fin 5) ℚ)
-    (A : Matrix (Fin 2) (Fin 2) ℚ)
-    (B : Matrix (Fin 3) (Fin 3) ℚ) (P : GL (Fin 5) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (hB_symm : B.IsSymm) (hB_det : B.det ≠ 0)
-    (hP : P.1ᵀ * M * P.1 =
-      PositiveDefiniteIntegralLattice.binaryTernaryDifferenceGramBlock A B)
-    (hiso : PositiveDefiniteIntegralLattice.GramIsotropic
-      (M.map (algebraMap ℚ K))) :
-    ∃ c : K, c ≠ 0 ∧
-      (∃ u : Fin 2 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ K)) u = c) ∧
-      ∃ v : Fin 3 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ K)) v = c := by
-  let f := algebraMap ℚ K
-  have hcongr : M.IsCongruent
-      (PositiveDefiniteIntegralLattice.binaryTernaryDifferenceGramBlock A B) := ⟨P, hP⟩
-  have hblock : PositiveDefiniteIntegralLattice.GramIsotropic
-      (PositiveDefiniteIntegralLattice.binaryTernaryDifferenceGramBlock (A.map f) (B.map f)) := by
-    have h := PositiveDefiniteIntegralLattice.gramIsotropic_of_isCongruent
-      (hcongr.map f) hiso
-    simpa [f] using h
-  have hA_symm_map : (A.map f).IsSymm := hA_symm.map f
-  have hB_symm_map : (B.map f).IsSymm := hB_symm.map f
-  have hA_det_map : (A.map f).det ≠ 0 := by
-    have hdet : (A.map f).det = f A.det := by
-      simpa using (RingHom.map_det f A).symm
-    rw [hdet]
-    intro hf
-    apply hA_det
-    apply f.injective
-    simpa using hf
-  have hB_det_map : (B.map f).det ≠ 0 := by
-    have hdet : (B.map f).det = f B.det := by
-      simpa using (RingHom.map_det f B).symm
-    rw [hdet]
-    intro hf
-    apply hB_det
-    apply f.injective
-    simpa using hf
-  exact (PositiveDefiniteIntegralLattice.gramIsotropic_binaryTernaryDifferenceGramBlock_iff_exists_common_value
-      (A.map f) (B.map f) hA_symm_map hA_det_map hB_symm_map hB_det_map
-      (by norm_num)).mp hblock
+          (B.map (algebraMap ℚ ℚ_[p])) v = c :=
+  exists_differenceGramBlock_common_values_of_real_and_padic (m := 2) (n := 2)
+    M hM_symm hM_det hreal hpadic
 
 /-- Real and p-adic isotropy of a nonsingular symmetric rational rank-five
 form supplies fixed rational binary and ternary blocks with a common nonzero
@@ -404,61 +306,9 @@ theorem exists_binaryTernaryDifferenceGramBlock_common_values_of_rankFive_real_a
         (∃ u : Fin 2 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
           (A.map (algebraMap ℚ ℚ_[p])) u = c) ∧
         ∃ v : Fin 3 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
-          (B.map (algebraMap ℚ ℚ_[p])) v = c := by
-  obtain ⟨A, B, P, hA_symm, hA_det, hB_symm, hB_det, hP, _hiso⟩ :=
-    PositiveDefiniteIntegralLattice.exists_gramMatrix_congr_binaryTernaryDifferenceGramBlock_gramIsotropic_iff
-      M hM_symm hM_det (by norm_num)
-  refine ⟨A, B, P, hA_symm, hA_det, hB_symm, hB_det, hP, ?_, ?_⟩
-  · exact exists_common_binary_ternary_value_of_scalarExtension
-      M A B P hA_symm hA_det hB_symm hB_det hP hreal
-  · intro p hp
-    exact exists_common_binary_ternary_value_of_scalarExtension
-      M A B P hA_symm hA_det hB_symm hB_det hP (hpadic p)
-
-private theorem exists_common_ternary_pair_value_of_scalarExtension
-    {K : Type*} [Field K] [CharZero K]
-    (M : Matrix (Fin 6) (Fin 6) ℚ)
-    (A B : Matrix (Fin 3) (Fin 3) ℚ) (P : GL (Fin 6) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (hB_symm : B.IsSymm) (hB_det : B.det ≠ 0)
-    (hP : P.1ᵀ * M * P.1 =
-      PositiveDefiniteIntegralLattice.ternaryPairDifferenceGramBlock A B)
-    (hiso : PositiveDefiniteIntegralLattice.GramIsotropic
-      (M.map (algebraMap ℚ K))) :
-    ∃ c : K, c ≠ 0 ∧
-      (∃ u : Fin 3 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ K)) u = c) ∧
-      ∃ v : Fin 3 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ K)) v = c := by
-  let f := algebraMap ℚ K
-  have hcongr : M.IsCongruent
-      (PositiveDefiniteIntegralLattice.ternaryPairDifferenceGramBlock A B) := ⟨P, hP⟩
-  have hblock : PositiveDefiniteIntegralLattice.GramIsotropic
-      (PositiveDefiniteIntegralLattice.ternaryPairDifferenceGramBlock (A.map f) (B.map f)) := by
-    have h := PositiveDefiniteIntegralLattice.gramIsotropic_of_isCongruent
-      (hcongr.map f) hiso
-    simpa [f] using h
-  have hA_symm_map : (A.map f).IsSymm := hA_symm.map f
-  have hB_symm_map : (B.map f).IsSymm := hB_symm.map f
-  have hA_det_map : (A.map f).det ≠ 0 := by
-    have hdet : (A.map f).det = f A.det := by
-      simpa using (RingHom.map_det f A).symm
-    rw [hdet]
-    intro hf
-    apply hA_det
-    apply f.injective
-    simpa using hf
-  have hB_det_map : (B.map f).det ≠ 0 := by
-    have hdet : (B.map f).det = f B.det := by
-      simpa using (RingHom.map_det f B).symm
-    rw [hdet]
-    intro hf
-    apply hB_det
-    apply f.injective
-    simpa using hf
-  exact (PositiveDefiniteIntegralLattice.gramIsotropic_ternaryPairDifferenceGramBlock_iff_exists_common_value
-      (A.map f) (B.map f) hA_symm_map hA_det_map hB_symm_map hB_det_map
-      (by norm_num)).mp hblock
+          (B.map (algebraMap ℚ ℚ_[p])) v = c :=
+  exists_differenceGramBlock_common_values_of_real_and_padic (m := 2) (n := 3)
+    M hM_symm hM_det hreal hpadic
 
 /-- Real and p-adic isotropy of a nonsingular symmetric rational rank-six
 form supplies fixed rational ternary blocks with a common nonzero represented
@@ -484,64 +334,9 @@ theorem exists_ternaryPairDifferenceGramBlock_common_values_of_rankSix_real_and_
         (∃ u : Fin 3 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
           (A.map (algebraMap ℚ ℚ_[p])) u = c) ∧
         ∃ v : Fin 3 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
-          (B.map (algebraMap ℚ ℚ_[p])) v = c := by
-  obtain ⟨A, B, P, hA_symm, hA_det, hB_symm, hB_det, hP, _hiso⟩ :=
-    PositiveDefiniteIntegralLattice.exists_gramMatrix_congr_ternaryPairDifferenceGramBlock_gramIsotropic_iff
-      M hM_symm hM_det (by norm_num)
-  refine ⟨A, B, P, hA_symm, hA_det, hB_symm, hB_det, hP, ?_, ?_⟩
-  · exact exists_common_ternary_pair_value_of_scalarExtension
-      M A B P hA_symm hA_det hB_symm hB_det hP hreal
-  · intro p hp
-    exact exists_common_ternary_pair_value_of_scalarExtension
-      M A B P hA_symm hA_det hB_symm hB_det hP (hpadic p)
-
-private theorem exists_common_ternary_quaternary_value_of_scalarExtension
-    {K : Type*} [Field K] [CharZero K]
-    (M : Matrix (Fin 7) (Fin 7) ℚ)
-    (A : Matrix (Fin 3) (Fin 3) ℚ)
-    (B : Matrix (Fin 4) (Fin 4) ℚ) (P : GL (Fin 7) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (hB_symm : B.IsSymm) (hB_det : B.det ≠ 0)
-    (hP : P.1ᵀ * M * P.1 =
-      PositiveDefiniteIntegralLattice.ternaryQuaternaryDifferenceGramBlock A B)
-    (hiso : PositiveDefiniteIntegralLattice.GramIsotropic
-      (M.map (algebraMap ℚ K))) :
-    ∃ c : K, c ≠ 0 ∧
-      (∃ u : Fin 3 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ K)) u = c) ∧
-      ∃ v : Fin 4 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ K)) v = c := by
-  let f := algebraMap ℚ K
-  have hcongr : M.IsCongruent
-      (PositiveDefiniteIntegralLattice.ternaryQuaternaryDifferenceGramBlock A B) := ⟨P, hP⟩
-  have hblock : PositiveDefiniteIntegralLattice.GramIsotropic
-      (PositiveDefiniteIntegralLattice.ternaryQuaternaryDifferenceGramBlock
-        (A.map f) (B.map f)) := by
-    have h := PositiveDefiniteIntegralLattice.gramIsotropic_of_isCongruent
-      (hcongr.map f) hiso
-    simpa [f] using h
-  have hA_symm_map : (A.map f).IsSymm := hA_symm.map f
-  have hB_symm_map : (B.map f).IsSymm := hB_symm.map f
-  have hA_det_map : (A.map f).det ≠ 0 := by
-    have hdet : (A.map f).det = f A.det := by
-      simpa using (RingHom.map_det f A).symm
-    rw [hdet]
-    intro hf
-    apply hA_det
-    apply f.injective
-    simpa using hf
-  have hB_det_map : (B.map f).det ≠ 0 := by
-    have hdet : (B.map f).det = f B.det := by
-      simpa using (RingHom.map_det f B).symm
-    rw [hdet]
-    intro hf
-    apply hB_det
-    apply f.injective
-    simpa using hf
-  exact
-    (PositiveDefiniteIntegralLattice.gramIsotropic_ternaryQuaternaryDifferenceGramBlock_iff_exists_common_value
-      (A.map f) (B.map f) hA_symm_map hA_det_map hB_symm_map hB_det_map
-      (by norm_num)).mp hblock
+          (B.map (algebraMap ℚ ℚ_[p])) v = c :=
+  exists_differenceGramBlock_common_values_of_real_and_padic (m := 3) (n := 3)
+    M hM_symm hM_det hreal hpadic
 
 /-- Real and p-adic isotropy of a nonsingular symmetric rational rank-seven
 form supplies fixed rational ternary and quaternary blocks with a common
@@ -568,63 +363,9 @@ theorem exists_ternaryQuaternaryDifferenceGramBlock_common_values_of_rankSeven_r
         (∃ u : Fin 3 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
           (A.map (algebraMap ℚ ℚ_[p])) u = c) ∧
         ∃ v : Fin 4 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
-          (B.map (algebraMap ℚ ℚ_[p])) v = c := by
-  obtain ⟨A, B, P, hA_symm, hA_det, hB_symm, hB_det, hP, _hiso⟩ :=
-    PositiveDefiniteIntegralLattice.exists_gramMatrix_congr_ternaryQuaternaryDifferenceGramBlock_gramIsotropic_iff
-      M hM_symm hM_det (by norm_num)
-  refine ⟨A, B, P, hA_symm, hA_det, hB_symm, hB_det, hP, ?_, ?_⟩
-  · exact exists_common_ternary_quaternary_value_of_scalarExtension
-      M A B P hA_symm hA_det hB_symm hB_det hP hreal
-  · intro p hp
-    exact exists_common_ternary_quaternary_value_of_scalarExtension
-      M A B P hA_symm hA_det hB_symm hB_det hP (hpadic p)
-
-private theorem exists_common_quaternary_pair_value_of_scalarExtension
-    {K : Type*} [Field K] [CharZero K]
-    (M : Matrix (Fin 8) (Fin 8) ℚ)
-    (A B : Matrix (Fin 4) (Fin 4) ℚ) (P : GL (Fin 8) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (hB_symm : B.IsSymm) (hB_det : B.det ≠ 0)
-    (hP : P.1ᵀ * M * P.1 =
-      PositiveDefiniteIntegralLattice.quaternaryPairDifferenceGramBlock A B)
-    (hiso : PositiveDefiniteIntegralLattice.GramIsotropic
-      (M.map (algebraMap ℚ K))) :
-    ∃ c : K, c ≠ 0 ∧
-      (∃ u : Fin 4 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ K)) u = c) ∧
-      ∃ v : Fin 4 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ K)) v = c := by
-  let f := algebraMap ℚ K
-  have hcongr : M.IsCongruent
-      (PositiveDefiniteIntegralLattice.quaternaryPairDifferenceGramBlock A B) := ⟨P, hP⟩
-  have hblock : PositiveDefiniteIntegralLattice.GramIsotropic
-      (PositiveDefiniteIntegralLattice.quaternaryPairDifferenceGramBlock
-        (A.map f) (B.map f)) := by
-    have h := PositiveDefiniteIntegralLattice.gramIsotropic_of_isCongruent
-      (hcongr.map f) hiso
-    simpa [f] using h
-  have hA_symm_map : (A.map f).IsSymm := hA_symm.map f
-  have hB_symm_map : (B.map f).IsSymm := hB_symm.map f
-  have hA_det_map : (A.map f).det ≠ 0 := by
-    have hdet : (A.map f).det = f A.det := by
-      simpa using (RingHom.map_det f A).symm
-    rw [hdet]
-    intro hf
-    apply hA_det
-    apply f.injective
-    simpa using hf
-  have hB_det_map : (B.map f).det ≠ 0 := by
-    have hdet : (B.map f).det = f B.det := by
-      simpa using (RingHom.map_det f B).symm
-    rw [hdet]
-    intro hf
-    apply hB_det
-    apply f.injective
-    simpa using hf
-  exact
-    (PositiveDefiniteIntegralLattice.gramIsotropic_quaternaryPairDifferenceGramBlock_iff_exists_common_value
-      (A.map f) (B.map f) hA_symm_map hA_det_map hB_symm_map hB_det_map
-      (by norm_num)).mp hblock
+          (B.map (algebraMap ℚ ℚ_[p])) v = c :=
+  exists_differenceGramBlock_common_values_of_real_and_padic (m := 3) (n := 4)
+    M hM_symm hM_det hreal hpadic
 
 /-- Real and p-adic isotropy of a nonsingular symmetric rational rank-eight
 form supplies fixed rational quaternary blocks with a common nonzero
@@ -650,64 +391,9 @@ theorem exists_quaternaryPairDifferenceGramBlock_common_values_of_rankEight_real
         (∃ u : Fin 4 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
           (A.map (algebraMap ℚ ℚ_[p])) u = c) ∧
         ∃ v : Fin 4 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
-          (B.map (algebraMap ℚ ℚ_[p])) v = c := by
-  obtain ⟨A, B, P, hA_symm, hA_det, hB_symm, hB_det, hP, _hiso⟩ :=
-    PositiveDefiniteIntegralLattice.exists_gramMatrix_congr_quaternaryPairDifferenceGramBlock_gramIsotropic_iff
-      M hM_symm hM_det (by norm_num)
-  refine ⟨A, B, P, hA_symm, hA_det, hB_symm, hB_det, hP, ?_, ?_⟩
-  · exact exists_common_quaternary_pair_value_of_scalarExtension
-      M A B P hA_symm hA_det hB_symm hB_det hP hreal
-  · intro p hp
-    exact exists_common_quaternary_pair_value_of_scalarExtension
-      M A B P hA_symm hA_det hB_symm hB_det hP (hpadic p)
-
-private theorem exists_common_quaternary_quinary_value_of_scalarExtension
-    {K : Type*} [Field K] [CharZero K]
-    (M : Matrix (Fin 9) (Fin 9) ℚ)
-    (A : Matrix (Fin 4) (Fin 4) ℚ)
-    (B : Matrix (Fin 5) (Fin 5) ℚ) (P : GL (Fin 9) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (hB_symm : B.IsSymm) (hB_det : B.det ≠ 0)
-    (hP : P.1ᵀ * M * P.1 =
-      PositiveDefiniteIntegralLattice.quaternaryQuinaryDifferenceGramBlock A B)
-    (hiso : PositiveDefiniteIntegralLattice.GramIsotropic
-      (M.map (algebraMap ℚ K))) :
-    ∃ c : K, c ≠ 0 ∧
-      (∃ u : Fin 4 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ K)) u = c) ∧
-      ∃ v : Fin 5 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ K)) v = c := by
-  let f := algebraMap ℚ K
-  have hcongr : M.IsCongruent
-      (PositiveDefiniteIntegralLattice.quaternaryQuinaryDifferenceGramBlock A B) := ⟨P, hP⟩
-  have hblock : PositiveDefiniteIntegralLattice.GramIsotropic
-      (PositiveDefiniteIntegralLattice.quaternaryQuinaryDifferenceGramBlock
-        (A.map f) (B.map f)) := by
-    have h := PositiveDefiniteIntegralLattice.gramIsotropic_of_isCongruent
-      (hcongr.map f) hiso
-    simpa [f] using h
-  have hA_symm_map : (A.map f).IsSymm := hA_symm.map f
-  have hB_symm_map : (B.map f).IsSymm := hB_symm.map f
-  have hA_det_map : (A.map f).det ≠ 0 := by
-    have hdet : (A.map f).det = f A.det := by
-      simpa using (RingHom.map_det f A).symm
-    rw [hdet]
-    intro hf
-    apply hA_det
-    apply f.injective
-    simpa using hf
-  have hB_det_map : (B.map f).det ≠ 0 := by
-    have hdet : (B.map f).det = f B.det := by
-      simpa using (RingHom.map_det f B).symm
-    rw [hdet]
-    intro hf
-    apply hB_det
-    apply f.injective
-    simpa using hf
-  exact
-    (PositiveDefiniteIntegralLattice.gramIsotropic_quaternaryQuinaryDifferenceGramBlock_iff_exists_common_value
-      (A.map f) (B.map f) hA_symm_map hA_det_map hB_symm_map hB_det_map
-      (by norm_num)).mp hblock
+          (B.map (algebraMap ℚ ℚ_[p])) v = c :=
+  exists_differenceGramBlock_common_values_of_real_and_padic (m := 4) (n := 4)
+    M hM_symm hM_det hreal hpadic
 
 /-- Real and p-adic isotropy of a nonsingular symmetric rational rank-nine
 form supplies fixed rational quaternary and quinary blocks with a common
@@ -734,63 +420,9 @@ theorem exists_quaternaryQuinaryDifferenceGramBlock_common_values_of_rankNine_re
         (∃ u : Fin 4 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
           (A.map (algebraMap ℚ ℚ_[p])) u = c) ∧
         ∃ v : Fin 5 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
-          (B.map (algebraMap ℚ ℚ_[p])) v = c := by
-  obtain ⟨A, B, P, hA_symm, hA_det, hB_symm, hB_det, hP, _hiso⟩ :=
-    PositiveDefiniteIntegralLattice.exists_gramMatrix_congr_quaternaryQuinaryDifferenceGramBlock_gramIsotropic_iff
-      M hM_symm hM_det (by norm_num)
-  refine ⟨A, B, P, hA_symm, hA_det, hB_symm, hB_det, hP, ?_, ?_⟩
-  · exact exists_common_quaternary_quinary_value_of_scalarExtension
-      M A B P hA_symm hA_det hB_symm hB_det hP hreal
-  · intro p hp
-    exact exists_common_quaternary_quinary_value_of_scalarExtension
-      M A B P hA_symm hA_det hB_symm hB_det hP (hpadic p)
-
-private theorem exists_common_quinary_pair_value_of_scalarExtension
-    {K : Type*} [Field K] [CharZero K]
-    (M : Matrix (Fin 10) (Fin 10) ℚ)
-    (A B : Matrix (Fin 5) (Fin 5) ℚ) (P : GL (Fin 10) ℚ)
-    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0)
-    (hB_symm : B.IsSymm) (hB_det : B.det ≠ 0)
-    (hP : P.1ᵀ * M * P.1 =
-      PositiveDefiniteIntegralLattice.quinaryPairDifferenceGramBlock A B)
-    (hiso : PositiveDefiniteIntegralLattice.GramIsotropic
-      (M.map (algebraMap ℚ K))) :
-    ∃ c : K, c ≠ 0 ∧
-      (∃ u : Fin 5 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (A.map (algebraMap ℚ K)) u = c) ∧
-      ∃ v : Fin 5 → K, PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ K)) v = c := by
-  let f := algebraMap ℚ K
-  have hcongr : M.IsCongruent
-      (PositiveDefiniteIntegralLattice.quinaryPairDifferenceGramBlock A B) := ⟨P, hP⟩
-  have hblock : PositiveDefiniteIntegralLattice.GramIsotropic
-      (PositiveDefiniteIntegralLattice.quinaryPairDifferenceGramBlock
-        (A.map f) (B.map f)) := by
-    have h := PositiveDefiniteIntegralLattice.gramIsotropic_of_isCongruent
-      (hcongr.map f) hiso
-    simpa [f] using h
-  have hA_symm_map : (A.map f).IsSymm := hA_symm.map f
-  have hB_symm_map : (B.map f).IsSymm := hB_symm.map f
-  have hA_det_map : (A.map f).det ≠ 0 := by
-    have hdet : (A.map f).det = f A.det := by
-      simpa using (RingHom.map_det f A).symm
-    rw [hdet]
-    intro hf
-    apply hA_det
-    apply f.injective
-    simpa using hf
-  have hB_det_map : (B.map f).det ≠ 0 := by
-    have hdet : (B.map f).det = f B.det := by
-      simpa using (RingHom.map_det f B).symm
-    rw [hdet]
-    intro hf
-    apply hB_det
-    apply f.injective
-    simpa using hf
-  exact
-    (PositiveDefiniteIntegralLattice.gramIsotropic_quinaryPairDifferenceGramBlock_iff_exists_common_value
-      (A.map f) (B.map f) hA_symm_map hA_det_map hB_symm_map hB_det_map
-      (by norm_num)).mp hblock
+          (B.map (algebraMap ℚ ℚ_[p])) v = c :=
+  exists_differenceGramBlock_common_values_of_real_and_padic (m := 4) (n := 5)
+    M hM_symm hM_det hreal hpadic
 
 /-- Real and p-adic isotropy of a nonsingular symmetric rational rank-ten
 form supplies fixed rational quinary blocks with a common nonzero represented
@@ -816,16 +448,9 @@ theorem exists_quinaryPairDifferenceGramBlock_common_values_of_rankTen_real_and_
         (∃ u : Fin 5 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
           (A.map (algebraMap ℚ ℚ_[p])) u = c) ∧
         ∃ v : Fin 5 → ℚ_[p], PositiveDefiniteIntegralLattice.gramQuadraticValue
-          (B.map (algebraMap ℚ ℚ_[p])) v = c := by
-  obtain ⟨A, B, P, hA_symm, hA_det, hB_symm, hB_det, hP, _hiso⟩ :=
-    PositiveDefiniteIntegralLattice.exists_gramMatrix_congr_quinaryPairDifferenceGramBlock_gramIsotropic_iff
-      M hM_symm hM_det (by norm_num)
-  refine ⟨A, B, P, hA_symm, hA_det, hB_symm, hB_det, hP, ?_, ?_⟩
-  · exact exists_common_quinary_pair_value_of_scalarExtension
-      M A B P hA_symm hA_det hB_symm hB_det hP hreal
-  · intro p hp
-    exact exists_common_quinary_pair_value_of_scalarExtension
-      M A B P hA_symm hA_det hB_symm hB_det hP (hpadic p)
+          (B.map (algebraMap ℚ ℚ_[p])) v = c :=
+  exists_differenceGramBlock_common_values_of_real_and_padic (m := 5) (n := 5)
+    M hM_symm hM_det hreal hpadic
 
 /-- A p-adic number sufficiently close to one is a square. The radius works
 uniformly at odd and dyadic primes. -/
@@ -1101,17 +726,6 @@ def binaryPairBadPrimeSet
     (A B : Matrix (Fin 2) (Fin 2) ℚ) : Finset ℕ :=
   matrixPairBadPrimeSet A B
 
-lemma binaryMatrix_entry_den_dvd_denominatorProduct
-    (A : Matrix (Fin 2) (Fin 2) ℚ) (i j : Fin 2) :
-    (A i j).den ∣ binaryMatrixDenominatorProduct A := by
-  exact matrix_entry_den_dvd_denominatorProduct A i j
-
-lemma binaryPairBadPrimeSupportNat_ne_zero
-    (A B : Matrix (Fin 2) (Fin 2) ℚ)
-    (hA_det : A.det ≠ 0) (hB_det : B.det ≠ 0) :
-    binaryPairBadPrimeSupportNat A B ≠ 0 := by
-  exact matrixPairBadPrimeSupportNat_ne_zero A B hA_det hB_det
-
 lemma prime_mem_binaryPairBadPrimeSet_iff
     (A B : Matrix (Fin 2) (Fin 2) ℚ)
     (hA_det : A.det ≠ 0) (hB_det : B.det ≠ 0)
@@ -1318,13 +932,6 @@ def binaryTernaryBadPrimeSet
     (B : Matrix (Fin 3) (Fin 3) ℚ) : Finset ℕ :=
   matrixPairBadPrimeSet A B
 
-lemma binaryTernaryBadPrimeSupportNat_ne_zero
-    (A : Matrix (Fin 2) (Fin 2) ℚ)
-    (B : Matrix (Fin 3) (Fin 3) ℚ)
-    (hA_det : A.det ≠ 0) (hB_det : B.det ≠ 0) :
-    binaryTernaryBadPrimeSupportNat A B ≠ 0 := by
-  exact matrixPairBadPrimeSupportNat_ne_zero A B hA_det hB_det
-
 /-- Membership in the mixed bad-prime set is exactly divisibility of its
 explicit natural support. -/
 lemma prime_mem_binaryTernaryBadPrimeSet_iff
@@ -1390,13 +997,6 @@ def ternaryQuaternaryBadPrimeSet
     (B : Matrix (Fin 4) (Fin 4) ℚ) : Finset ℕ :=
   matrixPairBadPrimeSet A B
 
-lemma ternaryQuaternaryBadPrimeSupportNat_ne_zero
-    (A : Matrix (Fin 3) (Fin 3) ℚ)
-    (B : Matrix (Fin 4) (Fin 4) ℚ)
-    (hA_det : A.det ≠ 0) (hB_det : B.det ≠ 0) :
-    ternaryQuaternaryBadPrimeSupportNat A B ≠ 0 := by
-  exact matrixPairBadPrimeSupportNat_ne_zero A B hA_det hB_det
-
 /-- Membership in the ternary--quaternary bad-prime set is exactly
 divisibility of its explicit natural support. -/
 lemma prime_mem_ternaryQuaternaryBadPrimeSet_iff
@@ -1422,31 +1022,9 @@ theorem ternaryQuaternaryCommonRepresents_padic_of_not_mem_badPrimeSet
         (A.map (algebraMap ℚ ℚ_[p])) u = c) ∧
     ∃ v : Fin 4 → ℚ_[p],
       PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℚ_[p])) v = c := by
-  obtain ⟨hpodd, hAden, hBden, hAnum, hAdenDet, hBnum, hBdenDet⟩ :=
-    matrixPairGoodPrimeData A B hA_det hB_det
-      (Fact.out : p.Prime) hpnot
-  let Ap := rationalMatrixPadicInt A hAden
-  let Bp := rationalMatrixPadicInt B hBden
-  have hAp_map : Ap.map PadicInt.Coe.ringHom =
-      A.map (algebraMap ℚ ℚ_[p]) :=
-    rationalMatrixPadicInt_map A hAden
-  have hBp_map : Bp.map PadicInt.Coe.ringHom =
-      B.map (algebraMap ℚ ℚ_[p]) :=
-    rationalMatrixPadicInt_map B hBden
-  constructor
-  · simpa [hAp_map] using
-      PositiveDefiniteIntegralLattice.exists_ternary_gramQuadraticValue_eq_padic_of_integral
-        hpodd Ap
-          (rationalMatrixPadicInt_isSymm A hA_symm hAden)
-          (rationalMatrixPadicInt_det_isUnit
-            A hA_det hAden hAnum hAdenDet) c
-  · simpa [hBp_map] using
-      PositiveDefiniteIntegralLattice.exists_quaternary_gramQuadraticValue_eq_padic_of_integral
-        hpodd Bp
-          (rationalMatrixPadicInt_isSymm B hB_symm hBden)
-          (rationalMatrixPadicInt_det_isUnit
-            B hB_det hBden hBnum hBdenDet) c
+        (B.map (algebraMap ℚ ℚ_[p])) v = c :=
+  matrixPairCommonRepresents_padic_of_not_mem_badPrimeSet (by norm_num) (by norm_num)
+    A B hA_symm hA_det hB_symm hB_det hpnot c
 
 /-- Explicit bad-prime support for a rational quaternary and quinary matrix. -/
 def quaternaryQuinaryBadPrimeSupportNat
@@ -1460,13 +1038,6 @@ def quaternaryQuinaryBadPrimeSet
     (A : Matrix (Fin 4) (Fin 4) ℚ)
     (B : Matrix (Fin 5) (Fin 5) ℚ) : Finset ℕ :=
   matrixPairBadPrimeSet A B
-
-lemma quaternaryQuinaryBadPrimeSupportNat_ne_zero
-    (A : Matrix (Fin 4) (Fin 4) ℚ)
-    (B : Matrix (Fin 5) (Fin 5) ℚ)
-    (hA_det : A.det ≠ 0) (hB_det : B.det ≠ 0) :
-    quaternaryQuinaryBadPrimeSupportNat A B ≠ 0 := by
-  exact matrixPairBadPrimeSupportNat_ne_zero A B hA_det hB_det
 
 /-- Membership in the quaternary--quinary bad-prime set is exactly
 divisibility of its explicit natural support. -/
@@ -1493,31 +1064,9 @@ theorem quaternaryQuinaryCommonRepresents_padic_of_not_mem_badPrimeSet
         (A.map (algebraMap ℚ ℚ_[p])) u = c) ∧
     ∃ v : Fin 5 → ℚ_[p],
       PositiveDefiniteIntegralLattice.gramQuadraticValue
-        (B.map (algebraMap ℚ ℚ_[p])) v = c := by
-  obtain ⟨hpodd, hAden, hBden, hAnum, hAdenDet, hBnum, hBdenDet⟩ :=
-    matrixPairGoodPrimeData A B hA_det hB_det
-      (Fact.out : p.Prime) hpnot
-  let Ap := rationalMatrixPadicInt A hAden
-  let Bp := rationalMatrixPadicInt B hBden
-  have hAp_map : Ap.map PadicInt.Coe.ringHom =
-      A.map (algebraMap ℚ ℚ_[p]) :=
-    rationalMatrixPadicInt_map A hAden
-  have hBp_map : Bp.map PadicInt.Coe.ringHom =
-      B.map (algebraMap ℚ ℚ_[p]) :=
-    rationalMatrixPadicInt_map B hBden
-  constructor
-  · simpa [hAp_map] using
-      PositiveDefiniteIntegralLattice.exists_quaternary_gramQuadraticValue_eq_padic_of_integral
-        hpodd Ap
-          (rationalMatrixPadicInt_isSymm A hA_symm hAden)
-          (rationalMatrixPadicInt_det_isUnit
-            A hA_det hAden hAnum hAdenDet) c
-  · simpa [hBp_map] using
-      PositiveDefiniteIntegralLattice.exists_quinary_gramQuadraticValue_eq_padic_of_integral
-        hpodd Bp
-          (rationalMatrixPadicInt_isSymm B hB_symm hBden)
-          (rationalMatrixPadicInt_det_isUnit
-            B hB_det hBden hBnum hBdenDet) c
+        (B.map (algebraMap ℚ ℚ_[p])) v = c :=
+  matrixPairCommonRepresents_padic_of_not_mem_badPrimeSet (by norm_num) (by norm_num)
+    A B hA_symm hA_det hB_symm hB_det hpnot c
 
 end Rat
 

@@ -302,18 +302,6 @@ def
         p hp2 h g).1 hreverse
     simpa only [hh, hg, zero_sub] using hm
 
-/-- The subgroup membership predicate is definitionally the original attained
-residue-image predicate. -/
-theorem mem_attainedResidueAddSubgroup_iff
-    (L : PositiveDefiniteIntegralLattice n) (p : ℕ) [Fact (Nat.Prime p)] (hp2 : p ≠ 2)
-    (t : L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDeterminantLossResidue p) :
-    t ∈
-        L.localPadicSpecialOrthogonalDifferentialDensityCongruenceAttainedResidueAddSubgroup
-          p hp2 ↔
-      t.1 ∈
-        L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueImage p :=
-  Iff.rfl
-
 /-- The newly packaged subgroup has exactly the existing attained-residue
 subtype as its carrier. -/
 def

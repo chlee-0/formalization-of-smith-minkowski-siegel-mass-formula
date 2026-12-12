@@ -161,19 +161,4 @@ theorem
       identitySpecialOrthogonalElementaryTangentProductBasis] using
         identitySpecialOrthogonalTangentContinuousLinearEquiv_elementary_inr n i
 
-/-- The elementary-basis comparison determinant for the tangent split. -/
-def identitySpecialOrthogonalElementaryTangentSplitDetScalar (n : ℕ) : ℝ :=
-  (identitySpecialOrthogonalElementaryTangentProductBasis n).det
-    (identitySpecialOrthogonalElementaryTangentSplitTransportedBasis n)
-
-/-- With the explicit strict-pair orientation, the elementary tangent split
-has determinant exactly one. -/
-theorem identitySpecialOrthogonalElementaryTangentSplitDetScalar_eq_one
-    (n : ℕ) :
-    identitySpecialOrthogonalElementaryTangentSplitDetScalar n = 1 := by
-  rw [identitySpecialOrthogonalElementaryTangentSplitDetScalar,
-    identitySpecialOrthogonalElementaryTangentSplitTransportedBasis_eq_product]
-  exact
-    (identitySpecialOrthogonalElementaryTangentProductBasis n).det_self
-
 end PositiveDefiniteIntegralLattice

@@ -74,28 +74,6 @@ theorem gen_mul_volume (i : Fin 3) : 𝔢 i * 𝔫 = 𝔫 * 𝔢 i := by
       neg_mul, mul_neg, neg_neg, gen_sq_assoc, gen_sq, mul_smul_comm, smul_neg, smul_smul, Fin.zero_eta,
       Fin.mk_one, Fin.reduceFinMk]
 
-omit hv in
-theorem involute_volume : involute 𝔫 = -𝔫 := by
-  unfold volume
-  simp only [map_mul, involute_ι, neg_mul, mul_neg, neg_neg]
-
-theorem reverse_volume : reverse 𝔫 = -𝔫 := by
-  unfold volume
-  simp only [reverse.map_mul, reverse_ι]
-  simp only [mul_assoc, e10a Q v hv, e20a Q v hv, e21a Q v hv, e10 Q v hv, e20 Q v hv, e21 Q v hv,
-    neg_mul, mul_neg, neg_neg]
-
-/-- Every vector of the span of the `vᵢ` commutes with the volume element. -/
-theorem ι_mul_volume_of_mem_span {m : M} (hm : m ∈ Submodule.span R (Set.range v)) :
-    ι Q m * 𝔫 = 𝔫 * ι Q m := by
-  induction hm using Submodule.span_induction with
-  | mem x hx =>
-    obtain ⟨i, rfl⟩ := hx
-    exact gen_mul_volume Q v hv i
-  | zero => simp
-  | add x y _ _ hx hy => simp only [map_add, add_mul, mul_add, hx, hy]
-  | smul r x _ hx => simp only [map_smul, smul_mul_assoc, mul_smul_comm, hx]
-
 /-! ## The even span -/
 
 omit hv in

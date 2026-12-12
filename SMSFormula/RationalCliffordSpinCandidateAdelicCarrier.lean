@@ -169,17 +169,6 @@ theorem rational_finiteAdelic_diagonal_candidateToSpecialOrthogonal
   exact V.cliffordSpinCandidateGroupToSpecialOrthogonal_map
     (Algebra.ofId ℚ RationalFiniteAdele) x
 
-/-- Rational-to-real scalar extension commutes with the completed
-candidate-to-special-orthogonal homomorphism. -/
-theorem rational_real_diagonal_candidateToSpecialOrthogonal
-    (x : V.RationalCliffordSpinCandidateGroup) :
-    V.realCliffordSpinCandidateToSpecialOrthogonalHom
-        (V.rationalCliffordSpinCandidateRealDiagonalHom x) =
-      V.specialOrthogonalMatrixGroupMap (Algebra.ofId ℚ ℝ)
-        (V.cliffordSpinCandidateGroupToSpecialOrthogonal ℚ x) := by
-  exact V.cliffordSpinCandidateGroupToSpecialOrthogonal_map
-    (Algebra.ofId ℚ ℝ) x
-
 /-- Rational-to-p-adic scalar extension commutes with the completed
 candidate-to-special-orthogonal homomorphism. -/
 theorem rational_padic_diagonal_candidateToSpecialOrthogonal

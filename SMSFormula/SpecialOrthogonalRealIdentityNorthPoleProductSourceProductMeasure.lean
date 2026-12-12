@@ -1,6 +1,6 @@
 import SMSFormula.SpecialOrthogonalRealIdentityNorthPoleProductHigherTargetDifferential
 import SMSFormula.SpecialOrthogonalRealIdentityNorthPoleConeRadialSector
-import SMSFormula.SpecialOrthogonalRealCongruenceOverlapChartRestriction
+import SMSFormula.SpecialOrthogonalRealCongruenceAmbientSourceDensity
 
 /-!
 # Source product measure for the identity north-pole transition

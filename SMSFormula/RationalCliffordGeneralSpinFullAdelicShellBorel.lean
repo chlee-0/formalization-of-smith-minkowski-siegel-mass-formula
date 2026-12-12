@@ -1,5 +1,5 @@
 import SMSFormula.RationalCliffordGeneralSpinFullAdelicShellHomogeneousSpace
-import SMSFormula.RationalCliffordGeneralSpinHorizontalMeasurableDescent
+import SMSFormula.RationalCliffordGeneralSpinFullAdelicBorelStructure
 import Mathlib.MeasureTheory.Constructions.Polish.Basic
 import Mathlib.Topology.Algebra.ProperAction.Basic
 

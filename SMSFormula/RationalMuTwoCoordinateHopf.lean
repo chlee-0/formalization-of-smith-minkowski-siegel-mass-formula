@@ -144,19 +144,6 @@ theorem muTwoRootOfPoint_map {K L : Type*} [CommRing K] [CommRing L]
   apply rootsOfUnity.coe_injective
   rfl
 
-@[simp]
-theorem muTwoPointOfRoot_map {K L : Type*} [CommRing K] [CommRing L]
-    [Algebra ℚ K] [Algebra ℚ L] (σ : K →ₐ[ℚ] L)
-    (z : rootsOfUnity 2 K) :
-    muTwoPointMap σ (muTwoPointOfRoot z) =
-      muTwoPointOfRoot (restrictRootsOfUnity σ 2 z) := by
-  calc
-    muTwoPointMap σ (muTwoPointOfRoot z) =
-        muTwoPointOfRoot (muTwoRootOfPoint (muTwoPointMap σ (muTwoPointOfRoot z))) :=
-      (muTwoPointOfRoot_muTwoRootOfPoint _).symm
-    _ = muTwoPointOfRoot (restrictRootsOfUnity σ 2 z) := by
-      rw [muTwoRootOfPoint_map, muTwoRootOfPoint_muTwoPointOfRoot]
-
 abbrev RationalMuTwoCharacterGroup :=
   GroupLike ℚ RationalMuTwoCoordinateRing
 

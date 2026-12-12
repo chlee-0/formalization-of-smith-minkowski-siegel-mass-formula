@@ -358,11 +358,6 @@ lemma isProperGlobalIsometry_of_isGlobalIsometry_of_hasOrientationReversing_targ
           rw [hR_iso.2]
         _ = L.pairingMatrix := hU_form
 
-/-- The representative belongs to its own proper global isometry class. -/
-lemma mem_properGlobalIsometryClass_self (L : PositiveDefiniteIntegralLattice n) :
-    L ∈ L.properGlobalIsometryClass :=
-  L.isProperGlobalIsometry_refl
-
 /-- The proof-note proper genus: determinant-one global isometry classes
 represented by lattices in the same ordinary genus as `L`. -/
 def properGenus (L : PositiveDefiniteIntegralLattice n) : Set (Set (PositiveDefiniteIntegralLattice n)) :=
@@ -641,6 +636,20 @@ def properGenusFiberMass (L : PositiveDefiniteIntegralLattice n) (C : L.genus) :
     ((Fintype.card
       (properGenusClassRepresentative L Cp.1).ProperIsometryGroup : ℚ)⁻¹)
 
+private theorem properGenusFiberMass_eq_card_mul
+    (L : PositiveDefiniteIntegralLattice n) (C : L.genus) :
+    L.properGenusFiberMass C =
+      (Fintype.card (L.properGenusFiber C) : ℚ) *
+        ((Fintype.card (genusClassRepresentative L C).ProperIsometryGroup : ℚ)⁻¹) := by
+  unfold properGenusFiberMass
+  calc
+    _ = ∑ _Cp : L.properGenusFiber C,
+        ((Fintype.card (genusClassRepresentative L C).ProperIsometryGroup : ℚ)⁻¹) :=
+      Finset.sum_congr rfl fun Cp _ ↦
+        ordinaryClassSOStabilizerMass_summand_eq_of_isGlobalIsometry
+          (properGenusFiberRepresentative_isGlobalIsometry L C Cp)
+    _ = _ := by simp
+
 /-- Each proper-class mass summand is positive. -/
 lemma properClassGenusMass_summand_pos
     (L : PositiveDefiniteIntegralLattice n) (C : L.properGenus) :
@@ -743,54 +752,19 @@ theorem properGenusFiberMass_eq_two_ordinaryGenusMass_summand_of_hasOrientationR
           (genusClassRepresentative L C).IsometryGroup : ℚ)⁻¹) := by
   classical
   intro hrev
-  let M := genusClassRepresentative L C
   have hfiber_card :
       Fintype.card (L.properGenusFiber C) = 1 :=
     properGenusFiber_card_eq_one_of_hasOrientationReversing
       L C hrev
-  have hsummand :
-      ∀ Cp : L.properGenusFiber C,
-        ((Fintype.card
-          (properGenusClassRepresentative L Cp.1).ProperIsometryGroup : ℚ)⁻¹) =
-          ((Fintype.card M.ProperIsometryGroup : ℚ)⁻¹) := by
-    intro Cp
-    apply ordinaryClassSOStabilizerMass_summand_eq_of_isGlobalIsometry
-    have hclass :
-        (properGenusClassRepresentative L Cp.1).globalIsometryClass =
-          M.globalIsometryClass := by
-      have hordinary := congrArg Subtype.val Cp.2
-      change
-        (properGenusClassRepresentative L Cp.1).globalIsometryClass =
-          C.1 at hordinary
-      rw [hordinary, genusClassRepresentative_globalIsometryClass L C]
-    exact isGlobalIsometry_of_globalIsometryClass_eq hclass
   have hproper_ne :
-      (Fintype.card M.ProperIsometryGroup : ℚ) ≠ 0 := by
-    exact_mod_cast (Nat.ne_of_gt M.properIsometryGroup_card_pos)
-  have hfiber :
-      L.properGenusFiberMass C =
-        ((Fintype.card M.ProperIsometryGroup : ℚ)⁻¹) := by
-    unfold properGenusFiberMass
-    calc
-      (∑ Cp : L.properGenusFiber C,
-          ((Fintype.card
-            (properGenusClassRepresentative L Cp.1).ProperIsometryGroup : ℚ)⁻¹)) =
-          ∑ _Cp : L.properGenusFiber C,
-            ((Fintype.card M.ProperIsometryGroup : ℚ)⁻¹) := by
-        exact Finset.sum_congr rfl (fun Cp _ => hsummand Cp)
-      _ =
-          (Fintype.card (L.properGenusFiber C) : ℚ) *
-            ((Fintype.card M.ProperIsometryGroup : ℚ)⁻¹) := by
-        simp
-      _ = ((Fintype.card M.ProperIsometryGroup : ℚ)⁻¹) := by
-        rw [hfiber_card]
-        norm_num
-  rw [hfiber]
+      (Fintype.card (genusClassRepresentative L C).ProperIsometryGroup : ℚ) ≠ 0 := by
+    exact_mod_cast (Nat.ne_of_gt (genusClassRepresentative L C).properIsometryGroup_card_pos)
   have hcard :
-      (Fintype.card M.IsometryGroup : ℚ) =
-        2 * (Fintype.card M.ProperIsometryGroup : ℚ) := by
-    norm_num [M.isometryGroup_card_eq_two_mul_properIsometryGroup_card_of_hasOrientationReversing hrev]
-  rw [hcard]
+      (Fintype.card (genusClassRepresentative L C).IsometryGroup : ℚ) =
+        2 * (Fintype.card (genusClassRepresentative L C).ProperIsometryGroup : ℚ) := by
+    norm_num [(genusClassRepresentative L C).isometryGroup_card_eq_two_mul_properIsometryGroup_card_of_hasOrientationReversing hrev]
+  rw [properGenusFiberMass_eq_card_mul, hfiber_card, hcard]
+  simp only [Nat.cast_one, one_mul]
   field_simp [hproper_ne]
 
 /-- A fixed determinant-`-1` integral basis change in positive rank. -/
@@ -1042,51 +1016,16 @@ theorem properGenusFiberMass_eq_two_ordinaryGenusMass_summand_of_noOrientationRe
           (genusClassRepresentative L C).IsometryGroup : ℚ)⁻¹) := by
   classical
   intro hno
-  let M := genusClassRepresentative L C
   have hfiber_card :
       Fintype.card (L.properGenusFiber C) = 2 :=
     properGenusFiber_card_eq_two_of_noOrientationReversing
       L C hno
-  have hsummand :
-      ∀ Cp : L.properGenusFiber C,
-        ((Fintype.card
-          (properGenusClassRepresentative L Cp.1).ProperIsometryGroup : ℚ)⁻¹) =
-          ((Fintype.card M.ProperIsometryGroup : ℚ)⁻¹) := by
-    intro Cp
-    apply ordinaryClassSOStabilizerMass_summand_eq_of_isGlobalIsometry
-    have hclass :
-        (properGenusClassRepresentative L Cp.1).globalIsometryClass =
-          M.globalIsometryClass := by
-      have hordinary := congrArg Subtype.val Cp.2
-      change
-        (properGenusClassRepresentative L Cp.1).globalIsometryClass =
-          C.1 at hordinary
-      rw [hordinary, genusClassRepresentative_globalIsometryClass L C]
-    exact isGlobalIsometry_of_globalIsometryClass_eq hclass
-  have hfiber :
-      L.properGenusFiberMass C =
-        2 * ((Fintype.card M.ProperIsometryGroup : ℚ)⁻¹) := by
-    unfold properGenusFiberMass
-    calc
-      (∑ Cp : L.properGenusFiber C,
-          ((Fintype.card
-            (properGenusClassRepresentative L Cp.1).ProperIsometryGroup : ℚ)⁻¹)) =
-          ∑ _Cp : L.properGenusFiber C,
-            ((Fintype.card M.ProperIsometryGroup : ℚ)⁻¹) := by
-        exact Finset.sum_congr rfl (fun Cp _ => hsummand Cp)
-      _ =
-          (Fintype.card (L.properGenusFiber C) : ℚ) *
-            ((Fintype.card M.ProperIsometryGroup : ℚ)⁻¹) := by
-        simp
-      _ = 2 * ((Fintype.card M.ProperIsometryGroup : ℚ)⁻¹) := by
-        rw [hfiber_card]
-        norm_num
-  rw [hfiber]
   have hcard :
-      (Fintype.card M.IsometryGroup : ℚ) =
-        (Fintype.card M.ProperIsometryGroup : ℚ) := by
-    norm_num [M.isometryGroup_card_eq_properIsometryGroup_card_of_noOrientationReversing hno]
-  rw [hcard]
+      (Fintype.card (genusClassRepresentative L C).IsometryGroup : ℚ) =
+        (Fintype.card (genusClassRepresentative L C).ProperIsometryGroup : ℚ) := by
+    norm_num [(genusClassRepresentative L C).isometryGroup_card_eq_properIsometryGroup_card_of_noOrientationReversing hno]
+  rw [properGenusFiberMass_eq_card_mul, hfiber_card, hcard]
+  norm_num
 
 /-- The fibre contribution follows by splitting on the determinant signs of
 the ordinary automorphism group of the representative. -/

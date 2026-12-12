@@ -40,12 +40,8 @@ theorem norm_archimedeanBruhatFactor (L : PositiveDefiniteIntegralLattice n) (c 
     ‖(L.polarRealDeterminantScale : ℂ)⁻¹ *
         (1 / ((c : ℂ) - (w : ℂ) * Complex.I) ^ (1 / 2 : ℂ)) ^ n‖ =
       (L.polarRealDeterminantScale : ℝ)⁻¹ *
-        (Real.sqrt ‖(c : ℂ) - (w : ℂ) * Complex.I‖)⁻¹ ^ n := by
-  rw [norm_mul, norm_inv, Complex.norm_real, Real.norm_of_nonneg
-    (by exact_mod_cast L.polarRealDeterminantScale_pos.le)]
-  rw [norm_pow, norm_div, norm_one,
-    show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by norm_num, Complex.norm_cpow_real]
-  simp only [one_div, Real.sqrt_eq_rpow]
+        (Real.sqrt ‖(c : ℂ) - (w : ℂ) * Complex.I‖)⁻¹ ^ n :=
+  norm_polarRealGaussian_explicit_real_bruhat_factor L c w
 
 /-- The archimedean modulus is bounded below by the existing Japanese-bracket weight. -/
 theorem archimedean_norm_lower_bound {c : ℝ} (hc : 0 < c) (w : ℝ) :

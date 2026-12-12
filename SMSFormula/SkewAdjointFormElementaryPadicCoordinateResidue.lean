@@ -190,17 +190,6 @@ theorem natCard_skewAdjointFormElementaryPadicCoordinateResidue
   simp [skewAdjointFormElementaryPadicCoordinateResidue,
     Nat.card_eq_fintype_card]
 
-/-- The level-zero form-adapted ball is literally the form-adapted integral
-coordinate lattice. -/
-theorem skewAdjointFormElementaryPadicUniformCoordinateBall_zero
-    (p : ℕ) [Fact (Nat.Prime p)]
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm)
-    (hdet : F.det ≠ 0) :
-    skewAdjointFormElementaryPadicUniformCoordinateBall p 0 F hF hdet =
-      (skewAdjointFormElementaryPadicCoordinateLattice p F hF hdet : Set _) := by
-  simp [skewAdjointFormElementaryPadicUniformCoordinateBall,
-    skewAdjointPadicUniformCoordinateDilation_apply]
-
 /-- The translated form-adapted uniform coordinate ball centered at `x`. -/
 def skewAdjointFormElementaryPadicTranslatedUniformCoordinateBall
     (p k : ℕ) [Fact (Nat.Prime p)]
@@ -377,76 +366,5 @@ theorem skewAdjointFormElementaryPadicUniformCoordinateBall_subset_lattice
     exact pow_le_one₀ (norm_nonneg _) (le_of_lt Padic.norm_p_lt_one)
   exact (mul_le_mul hp (hz' i) (norm_nonneg _) zero_le_one).trans_eq
     (one_mul 1)
-
-/-- The zero residue fiber maps to the whole form-adapted level-`k` ball. -/
-theorem image_formElementaryCoordinateReduction_preimage_zero
-    (p k : ℕ) [Fact (Nat.Prime p)]
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm)
-    (hdet : F.det ≠ 0) :
-    Subtype.val ''
-        ((skewAdjointFormElementaryPadicCoordinateReduction
-          p k F hF hdet) ⁻¹' {0}) =
-      skewAdjointFormElementaryPadicUniformCoordinateBall
-        p k F hF hdet := by
-  ext y
-  constructor
-  · rintro ⟨yL, hyL, rfl⟩
-    exact
-      (mem_skewAdjointFormElementaryPadicUniformCoordinateBall_iff_coordinateReduction_eq_zero
-        p k F hF hdet yL).2 hyL
-  · intro hy
-    have hyL :=
-      skewAdjointFormElementaryPadicUniformCoordinateBall_subset_lattice
-        p k F hF hdet hy
-    let yL : skewAdjointFormElementaryPadicCoordinateLatticeAddSubgroup
-        p F hF hdet := ⟨y, hyL⟩
-    refine ⟨yL, ?_, rfl⟩
-    exact
-      (mem_skewAdjointFormElementaryPadicUniformCoordinateBall_iff_coordinateReduction_eq_zero
-        p k F hF hdet yL).1 hy
-
-/-- Every form-coordinate residue fiber over an integral center maps exactly
-to its translated form-adapted level-`k` ball. -/
-theorem image_formElementaryCoordinateReduction_preimage_singleton
-    (p k : ℕ) [Fact (Nat.Prime p)]
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm)
-    (hdet : F.det ≠ 0)
-    (x : skewAdjointFormElementaryPadicCoordinateLatticeAddSubgroup
-      p F hF hdet) :
-    Subtype.val ''
-        ((skewAdjointFormElementaryPadicCoordinateReduction
-          p k F hF hdet) ⁻¹'
-          {skewAdjointFormElementaryPadicCoordinateReduction
-            p k F hF hdet x}) =
-      skewAdjointFormElementaryPadicTranslatedUniformCoordinateBall
-        p k F hF hdet x.1 := by
-  ext y
-  constructor
-  · rintro ⟨yL, hyL, rfl⟩
-    exact
-      (skewAdjointFormElementaryPadicCoordinateReduction_eq_iff_mem_translatedUniformCoordinateBall
-        p k F hF hdet x yL).1 hyL
-  · intro hy
-    have hdiff :
-        y - x.1 ∈ skewAdjointFormElementaryPadicUniformCoordinateBall
-          p k F hF hdet :=
-      (mem_skewAdjointFormElementaryPadicTranslatedUniformCoordinateBall_iff
-        p k F hF hdet x.1 y).1 hy
-    have hdiffL :=
-      skewAdjointFormElementaryPadicUniformCoordinateBall_subset_lattice
-        p k F hF hdet hdiff
-    have hyL :
-        y ∈ skewAdjointFormElementaryPadicCoordinateLatticeAddSubgroup
-          p F hF hdet := by
-      have hadd :=
-        (skewAdjointFormElementaryPadicCoordinateLatticeAddSubgroup
-          p F hF hdet).add_mem hdiffL x.2
-      simpa only [sub_add_cancel] using hadd
-    let yL : skewAdjointFormElementaryPadicCoordinateLatticeAddSubgroup
-        p F hF hdet := ⟨y, hyL⟩
-    refine ⟨yL, ?_, rfl⟩
-    exact
-      (skewAdjointFormElementaryPadicCoordinateReduction_eq_iff_mem_translatedUniformCoordinateBall
-        p k F hF hdet x yL).2 hy
 
 end Matrix

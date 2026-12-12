@@ -503,8 +503,10 @@ def cons (p : V.ReflectionPair K) {ps : List (V.ReflectionPair K)}
       _ = V.specialOrthogonalMatrixGroupMap g
           (V.specialOrthogonalMatrixGroupMap f
             (V.reflectionPairsMatrixGroup K ps *
-              V.reflectionPairMatrixGroup K p)) := by
-        rw [map_mul, map_mul]
+              V.reflectionPairMatrixGroup K p)) :=
+        ((congrArg (V.specialOrthogonalMatrixGroupMap g)
+            (map_mul (V.specialOrthogonalMatrixGroupMap f) _ _)).trans
+          (map_mul (V.specialOrthogonalMatrixGroupMap g) _ _)).symm
       _ = V.specialOrthogonalMatrixGroupMap (g.comp f)
           (V.reflectionPairsMatrixGroup K ps *
             V.reflectionPairMatrixGroup K p) :=
@@ -515,13 +517,6 @@ list. -/
 def ofList : (ps : List (V.ReflectionPair K)) → V.ReflectionPairFppfLift K ps
   | [] => nil
   | p :: ps => cons p (ofList ps)
-
-/-- Ring-theoretic fppf certificate for the composite terminal extension. -/
-theorem base_faithfullyFlat_and_finitePresentation
-    (lift : V.ReflectionPairFppfLift K ps) :
-    lift.base.toRingHom.FaithfullyFlat ∧
-      lift.base.toRingHom.FinitePresentation :=
-  ⟨lift.faithfullyFlat, lift.finitePresentation⟩
 
 /-- The terminal candidate point maps to the scalar extension of the original
 paired reflection-word matrix. -/

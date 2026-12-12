@@ -1,6 +1,6 @@
-import SMSFormula.AdelicDoubleCosets
 import SMSFormula.MeasureDirectedSup
-import Mathlib.Probability.ProductMeasure
+import Mathlib.MeasureTheory.Group.Measure
+import Mathlib.MeasureTheory.Measure.Prod
 
 /-!
 # Transporting inversion-invariant measures
@@ -98,12 +98,9 @@ theorem subgroup_comap_measure_isInvInvariant_of_subtype_mspace
     (hH : @MeasurableSet G mG (H : Set G)) :
     IsInvInvariant
       (@Measure.comap H G mH mG (fun h : H ↦ (h : G)) muG) := by
-  let val : H → G := fun h ↦ (h : G)
-  have hcomap : MeasurableSpace.comap val mG = mH :=
-    PositiveDefiniteIntegralLattice.subgroup_comap_mspace_of_subtype_mspace
-      H hsub_mspace_default
-  have hval : @MeasurableEmbedding H G mH mG val :=
-    PositiveDefiniteIntegralLattice.subgroup_val_measurableEmbedding_of_comap H hcomap hH
+  subst mH
+  let val : H → G := Subtype.val
+  have hval : MeasurableEmbedding val := MeasurableEmbedding.subtype_coe hH
   constructor
   apply Measure.ext
   intro s hs

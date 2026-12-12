@@ -70,7 +70,8 @@ noncomputable local instance placewiseChartPadicSpecialOrthogonalBorelSpace
 
 /-! ## Generic transport lemmas -/
 
-private theorem isLocallyFiniteMeasure_comap_openEmbedding
+/-- Comap along an open embedding preserves local finiteness. -/
+theorem isLocallyFiniteMeasure_comap_openEmbedding
     {X Y : Type*}
     [TopologicalSpace X] [MeasurableSpace X] [BorelSpace X]
     [TopologicalSpace Y] [MeasurableSpace Y] [BorelSpace Y]
@@ -83,25 +84,6 @@ private theorem isLocallyFiniteMeasure_comap_openEmbedding
   refine ⟨f ⁻¹' U, (hU.preimage hf.continuous).mem_nhds hfxU, ?_⟩
   rw [hf.measurableEmbedding.comap_apply]
   exact lt_of_le_of_lt (measure_mono (Set.image_preimage_subset f U)) hμU
-
-private theorem isLocallyFiniteMeasure_map_homeomorph
-    {X Y : Type*}
-    [TopologicalSpace X] [MeasurableSpace X] [BorelSpace X]
-    [TopologicalSpace Y] [MeasurableSpace Y] [BorelSpace Y]
-    (e : X ≃ₜ Y) (μ : Measure X) [IsLocallyFiniteMeasure μ] :
-    IsLocallyFiniteMeasure (Measure.map e μ) := by
-  refine ⟨fun y ↦ ?_⟩
-  rcases μ.exists_isOpen_measure_lt_top (e.symm y) with
-    ⟨U, hyU, hU, hμU⟩
-  refine ⟨e.symm ⁻¹' U,
-    (hU.preimage e.symm.continuous).mem_nhds hyU, ?_⟩
-  rw [Measure.map_apply e.measurable
-    (hU.preimage e.symm.continuous).measurableSet]
-  have hpreimage : e ⁻¹' (e.symm ⁻¹' U) = U := by
-    ext x
-    simp
-  rw [hpreimage]
-  exact hμU
 
 /-! ## Identity-centered local charts -/
 
@@ -187,15 +169,6 @@ theorem map_realCliffordSpinCandidateIdentityChartSourceMeasure :
   exact MeasurableEquiv.map_map_symm
     V.realCliffordSpinCandidateIdentityChart.toHomeomorphSourceTarget.toMeasurableEquiv
 
-/-- Inverse transport from the real chart target is literally the chosen
-source measure. -/
-theorem map_realCliffordSpinCandidateIdentityChartTargetMeasure_symm :
-    Measure.map
-        V.realCliffordSpinCandidateIdentityChart.toHomeomorphSourceTarget.symm
-        V.realCliffordSpinCandidateIdentityChartTargetMeasure =
-      V.realCliffordSpinCandidateIdentityChartSourceMeasure :=
-  rfl
-
 /-- Inclusion of the chosen real target chart recovers the literal
 restriction of the full invariant-differential `SO(ℝ)` measure. -/
 theorem map_realCliffordSpinCandidateIdentityChartTargetMeasure_subtype :
@@ -266,7 +239,7 @@ theorem realCliffordSpinCandidateIdentityChartSourceMeasure_isLocallyFinite :
       V.realCliffordSpinCandidateIdentityChartTargetMeasure :=
     V.realCliffordSpinCandidateIdentityChartTargetMeasure_isLocallyFinite
   rw [realCliffordSpinCandidateIdentityChartSourceMeasure]
-  exact isLocallyFiniteMeasure_map_homeomorph
+  exact PositiveDefiniteIntegralLattice.isLocallyFiniteMeasure_map_homeomorph
     V.realCliffordSpinCandidateIdentityChart.toHomeomorphSourceTarget.symm
     V.realCliffordSpinCandidateIdentityChartTargetMeasure
 
@@ -323,16 +296,6 @@ theorem map_padicCliffordSpinCandidateIdentityChartSourceMeasure
   rw [padicCliffordSpinCandidateIdentityChartSourceMeasure]
   exact MeasurableEquiv.map_map_symm
     (V.padicCliffordSpinCandidateIdentityChart p).toHomeomorphSourceTarget.toMeasurableEquiv
-
-/-- Inverse transport from the p-adic chart target is literally the chosen
-source measure. -/
-theorem map_padicCliffordSpinCandidateIdentityChartTargetMeasure_symm
-    (p : ℕ) [Fact (Nat.Prime p)] :
-    Measure.map
-        (V.padicCliffordSpinCandidateIdentityChart p).toHomeomorphSourceTarget.symm
-        (V.padicCliffordSpinCandidateIdentityChartTargetMeasure p) =
-      V.padicCliffordSpinCandidateIdentityChartSourceMeasure p :=
-  rfl
 
 /-- Inclusion of the chosen p-adic target chart recovers the literal
 restriction of the full invariant-differential `SO(ℚ_p)` measure. -/
@@ -408,7 +371,7 @@ theorem padicCliffordSpinCandidateIdentityChartSourceMeasure_isLocallyFinite
       (V.padicCliffordSpinCandidateIdentityChartTargetMeasure p) :=
     V.padicCliffordSpinCandidateIdentityChartTargetMeasure_isLocallyFinite p
   rw [padicCliffordSpinCandidateIdentityChartSourceMeasure]
-  exact isLocallyFiniteMeasure_map_homeomorph
+  exact PositiveDefiniteIntegralLattice.isLocallyFiniteMeasure_map_homeomorph
     (V.padicCliffordSpinCandidateIdentityChart p).toHomeomorphSourceTarget.symm
     (V.padicCliffordSpinCandidateIdentityChartTargetMeasure p)
 

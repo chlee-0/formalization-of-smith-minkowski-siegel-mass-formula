@@ -1,6 +1,8 @@
 import Mathlib.Data.Complex.Basic
 import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic
+import Mathlib.Tactic.Convert
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 import SMSFormula.StandardAxiomsGuard
 
 /-!
@@ -101,7 +103,8 @@ theorem phase_four_of_gauss (u v : ℕ)
     simpa only [hfactor, mul_pow, pow_add, mul_assoc, mul_one] using h
   have hphase : (-Complex.I) ^ v = (1 : ℂ) :=
     mul_left_cancel₀ (pow_ne_zero (u + v) hnz) hh
-  have hperiod : (-Complex.I : ℂ) ^ 4 = 1 := by norm_num
+  have hperiod : (-Complex.I : ℂ) ^ 4 = 1 := by
+    rw [Even.neg_pow (by decide : Even 4), Complex.I_pow_four]
   rw [periodic_pow (-Complex.I) 4 v hperiod] at hphase
   have hlt := Nat.mod_lt v (by decide : 0 < 4)
   have cases : v % 4 = 0 ∨ v % 4 = 1 ∨ v % 4 = 2 ∨ v % 4 = 3 := by omega

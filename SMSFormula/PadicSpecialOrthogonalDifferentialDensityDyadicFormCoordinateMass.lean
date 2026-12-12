@@ -259,83 +259,8 @@ theorem
               (skewAdjointMatricesLieSubalgebra
                 L.rationalFormMatrix)))⁻¹ := by
   letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  letI : Fintype
-      (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueIndex
-        2) :=
-    (L.finite_localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueImage
-      2).fintype
-  rw [←
-    L.iUnion_localPadicSpecialOrthogonalDifferentialDensityCongruenceDyadicFormCoordinateResidueBall_eq_ambientSet]
-  calc
-    skewAdjointFormElementaryPadicCoordinateMeasure
-        2 L.rationalFormMatrix (L.form_symm.map _)
-          L.rationalFormMatrix_det_ne_zero
-        (⋃ a :
-          L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueIndex
-            2,
-          L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueBall
-            2 a) =
-        ∑' a :
-          L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueIndex
-            2,
-          skewAdjointFormElementaryPadicCoordinateMeasure
-            2 L.rationalFormMatrix (L.form_symm.map _)
-              L.rationalFormMatrix_det_ne_zero
-            (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueBall
-              2 a) := by
-      exact measure_iUnion
-        (fun a b hab ↦
-          L.pairwise_disjoint_localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueBall
-            2 hab)
-        (fun a ↦
-          measurableSet_skewAdjointFormElementaryPadicTranslatedUniformCoordinateBall
-            2
-            (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueLevel
-              2)
-            L.rationalFormMatrix (L.form_symm.map _)
-              L.rationalFormMatrix_det_ne_zero
-            (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueCenter
-              2 a).1)
-    _ = ∑ a :
-          L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueIndex
-            2,
-        ((2 : ℝ≥0∞) ^
-          (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueLevel
-              2 *
-            Module.finrank ℚ
-              (skewAdjointMatricesLieSubalgebra
-                L.rationalFormMatrix)))⁻¹ := by
-      rw [tsum_fintype]
-      apply Finset.sum_congr rfl
-      intro a _
-      exact
-        skewAdjointFormElementaryPadicCoordinateMeasure_translatedUniformCoordinateBall_explicit
-          2
-          (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueLevel
-            2)
-          L.rationalFormMatrix (L.form_symm.map _)
-            L.rationalFormMatrix_det_ne_zero
-          (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueCenter
-            2 a).1
-    _ =
-      (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueImage
-          2).ncard *
-        ((2 : ℝ≥0∞) ^
-          (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueLevel
-              2 *
-            Module.finrank ℚ
-              (skewAdjointMatricesLieSubalgebra
-                L.rationalFormMatrix)))⁻¹ := by
-      have hcard :
-          Fintype.card
-              (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueIndex
-                2) =
-            (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueImage
-              2).ncard := by
-        rw [Set.ncard_eq_toFinset_card']
-        simp
-      simp only [Finset.sum_const, nsmul_eq_mul]
-      rw [Finset.card_univ, hcard]
+  exact L.skewAdjointFormElementaryPadicCoordinateMeasure_densityCongruenceSourceAmbientSet_eq_residueImage_ncard_mul_of_iUnion_eq 2
+    L.iUnion_localPadicSpecialOrthogonalDifferentialDensityCongruenceDyadicFormCoordinateResidueBall_eq_ambientSet
 
 /-- The dyadic source mass formula with the prescribed residue level unfolded
 literally as `densityDepth + v₂(pairingDeterminant)`. -/

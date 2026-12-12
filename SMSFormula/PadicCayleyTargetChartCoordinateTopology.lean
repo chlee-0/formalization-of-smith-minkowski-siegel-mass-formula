@@ -1,4 +1,5 @@
 import SMSFormula.PadicCayleyTargetChartJacobianFormula
+import SMSFormula.MeasureMapTransport
 
 /-!
 # Topology of the unweighted p-adic Cayley coordinate measures
@@ -60,16 +61,13 @@ theorem
       (skewAdjointMatricesLieSubalgebra
         (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule :=
     FiniteDimensional.proper ℚ_[p] _
+  let hsource := isOpen_skewAdjointPadicCayleySource F p
+  letI : LocallyCompactSpace (skewAdjointPadicCayleySource F p) :=
+    hsource.locallyCompactSpace
   rw [skewAdjointPadicCayleySourceCoordinateSubtypeMeasure]
-  refine ⟨fun X ↦ ?_⟩
-  rcases μ.exists_isOpen_measure_lt_top X.1 with ⟨U, hXU, hU, hμU⟩
-  refine ⟨Subtype.val ⁻¹' U,
-    (hU.preimage continuous_subtype_val).mem_nhds hXU, ?_⟩
-  rw [comap_subtype_coe_apply
-    (isOpen_skewAdjointPadicCayleySource F p).measurableSet]
-  apply (measure_mono ?_).trans_lt hμU
-  rintro _ ⟨Y, hYU, rfl⟩
-  exact hYU
+  letI := IsFiniteMeasureOnCompacts.comap' μ continuous_subtype_val
+    (MeasurableEmbedding.subtype_coe hsource.measurableSet)
+  infer_instance
 
 /-- The unweighted coordinate measure on the exact Cayley source subtype is
 finite on compact sets. -/
@@ -103,44 +101,6 @@ theorem skewAdjointPadicCayleySourceCoordinateSubtypeMeasure_regular
       p n F
   infer_instance
 
-/-- The unweighted coordinate measure on the exact Cayley source subtype has
-full support. -/
-theorem skewAdjointPadicCayleySourceCoordinateSubtypeMeasure_support
-    (F : Matrix (Fin n) (Fin n) ℚ) :
-    (skewAdjointPadicCayleySourceCoordinateSubtypeMeasure p n F).support =
-      Set.univ := by
-  letI : Measure.IsOpenPosMeasure
-      (skewAdjointPadicCayleySourceCoordinateSubtypeMeasure p n F) :=
-    skewAdjointPadicCayleySourceCoordinateSubtypeMeasure_isOpenPosMeasure
-      p n F
-  exact Measure.support_eq_univ
-
-/-- The unweighted coordinate measure on the exact Cayley source subtype has
-strictly positive total mass. -/
-theorem skewAdjointPadicCayleySourceCoordinateSubtypeMeasure_univ_pos
-    (F : Matrix (Fin n) (Fin n) ℚ) :
-    0 <
-      skewAdjointPadicCayleySourceCoordinateSubtypeMeasure
-        p n F Set.univ := by
-  letI : Measure.IsOpenPosMeasure
-      (skewAdjointPadicCayleySourceCoordinateSubtypeMeasure p n F) :=
-    skewAdjointPadicCayleySourceCoordinateSubtypeMeasure_isOpenPosMeasure
-      p n F
-  letI : Nonempty (skewAdjointPadicCayleySource F p) :=
-    ⟨⟨0, zero_mem_skewAdjointPadicCayleySource F p⟩⟩
-  exact isOpen_univ.measure_pos _ Set.univ_nonempty
-
-/-- The unweighted coordinate measure on the exact Cayley source subtype is
-nonzero. -/
-theorem skewAdjointPadicCayleySourceCoordinateSubtypeMeasure_ne_zero
-    (F : Matrix (Fin n) (Fin n) ℚ) :
-    skewAdjointPadicCayleySourceCoordinateSubtypeMeasure p n F ≠ 0 := by
-  intro hzero
-  have hpos :=
-    skewAdjointPadicCayleySourceCoordinateSubtypeMeasure_univ_pos p n F
-  rw [hzero] at hpos
-  simp at hpos
-
 /-- The unweighted coordinate measure on the exact Cayley target subtype is
 locally finite. -/
 theorem
@@ -149,24 +109,12 @@ theorem
     IsLocallyFiniteMeasure
       (padicCayleySpecialOrthogonalInverseDomainCoordinateMeasure
         p n F hF) := by
-  let e := skewAdjointPadicCayleyHomeomorphSpecialOrthogonal F p hF
   let μ := skewAdjointPadicCayleySourceCoordinateSubtypeMeasure p n F
   letI : IsLocallyFiniteMeasure μ :=
-    skewAdjointPadicCayleySourceCoordinateSubtypeMeasure_isLocallyFinite
-      p n F
+    skewAdjointPadicCayleySourceCoordinateSubtypeMeasure_isLocallyFinite p n F
   rw [padicCayleySpecialOrthogonalInverseDomainCoordinateMeasure]
-  refine ⟨fun g ↦ ?_⟩
-  rcases μ.exists_isOpen_measure_lt_top (e.symm g) with
-    ⟨U, hgU, hU, hμU⟩
-  refine ⟨e.symm ⁻¹' U,
-    (hU.preimage e.symm.continuous).mem_nhds hgU, ?_⟩
-  rw [Measure.map_apply e.measurable
-    (hU.preimage e.symm.continuous).measurableSet]
-  have hpreimage : e ⁻¹' (e.symm ⁻¹' U) = U := by
-    ext X
-    simp
-  rw [hpreimage]
-  exact hμU
+  exact PositiveDefiniteIntegralLattice.isLocallyFiniteMeasure_map_homeomorph
+    (skewAdjointPadicCayleyHomeomorphSpecialOrthogonal F p hF) μ
 
 /-- The unweighted coordinate measure on the exact Cayley target subtype is
 finite on compact sets. -/
@@ -217,19 +165,6 @@ theorem
         (skewAdjointPadicCayleyHomeomorphSpecialOrthogonal F p hF).surjective
 
 /-- The unweighted coordinate measure on the exact Cayley target subtype has
-full support. -/
-theorem padicCayleySpecialOrthogonalInverseDomainCoordinateMeasure_support
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.det ≠ 0) :
-    (padicCayleySpecialOrthogonalInverseDomainCoordinateMeasure
-      p n F hF).support = Set.univ := by
-  letI : Measure.IsOpenPosMeasure
-      (padicCayleySpecialOrthogonalInverseDomainCoordinateMeasure
-        p n F hF) :=
-    padicCayleySpecialOrthogonalInverseDomainCoordinateMeasure_isOpenPosMeasure
-      p n F hF
-  exact Measure.support_eq_univ
-
-/-- The unweighted coordinate measure on the exact Cayley target subtype has
 strictly positive total mass. -/
 theorem
     padicCayleySpecialOrthogonalInverseDomainCoordinateMeasure_univ_pos
@@ -247,18 +182,5 @@ theorem
       (F.map (algebraMap ℚ ℚ_[p])),
       specialOrthogonalMatrixIdentity_mem_padicCayleyInverseDomain F p⟩⟩
   exact isOpen_univ.measure_pos _ Set.univ_nonempty
-
-/-- The unweighted coordinate measure on the exact Cayley target subtype is
-nonzero. -/
-theorem padicCayleySpecialOrthogonalInverseDomainCoordinateMeasure_ne_zero
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.det ≠ 0) :
-    padicCayleySpecialOrthogonalInverseDomainCoordinateMeasure
-      p n F hF ≠ 0 := by
-  intro hzero
-  have hpos :=
-    padicCayleySpecialOrthogonalInverseDomainCoordinateMeasure_univ_pos
-      p n F hF
-  rw [hzero] at hpos
-  simp at hpos
 
 end Matrix

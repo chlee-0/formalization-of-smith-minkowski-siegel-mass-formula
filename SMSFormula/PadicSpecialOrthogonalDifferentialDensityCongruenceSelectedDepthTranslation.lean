@@ -102,23 +102,15 @@ theorem
   have hA : IsUnit A := by
     dsimp [A]
     exact padicIntMatrix_add_one_isUnit_of_toZMod_eq_one hp2 G.1 hGmod
-  let U : GL (Fin n) ℤ_[p] := hA.unit
-  let B : Matrix (Fin n) (Fin n) ℤ_[p] := (U⁻¹).1
-  have hU : U.1 = A := hA.unit_spec
-  have hBmap :
-      B.map PadicInt.Coe.ringHom =
-        (G.1.map PadicInt.Coe.ringHom + 1)⁻¹ := by
-    change
-      (Matrix.GeneralLinearGroup.map PadicInt.Coe.ringHom U⁻¹).1 =
-        (G.1.map PadicInt.Coe.ringHom + 1)⁻¹
-    rw [map_inv, Matrix.coe_units_inv]
-    change
-      (U.1.map PadicInt.Coe.ringHom)⁻¹ =
-        (G.1.map PadicInt.Coe.ringHom + 1)⁻¹
-    rw [hU]
+  let B : Matrix (Fin n) (Fin n) ℤ_[p] := A⁻¹
+  have hBmap : B.map PadicInt.Coe.ringHom =
+      (G.1.map PadicInt.Coe.ringHom + 1)⁻¹ := by
+    change A⁻¹.map PadicInt.Coe.ringHom = _
+    rw [Matrix.map_nonsing_inv_of_isUnit _ _ hA]
     congr 1
-    ext i j
-    by_cases hij : i = j <;> simp [A, hij]
+    change (RingHom.mapMatrix PadicInt.Coe.ringHom) (G.1 + 1) = _
+    rw [map_add, map_one]
+    rfl
   let C : Matrix (Fin n) (Fin n) ℤ_[p] := B * D
   have hCmem : ∀ i j,
       C i j ∈ (Ideal.span {(p : ℤ_[p]) ^ k} : Ideal ℤ_[p]) := by
@@ -272,34 +264,13 @@ theorem
       X ∈
         L.localPadicSpecialOrthogonalDifferentialDensityCongruenceSourceAmbientSet
           p := by
-  have hnegY : -Y ∈
-      skewAdjointFormElementaryPadicUniformCoordinateBall
-        p
-        (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p +
-          padicValInt p L.pairingDeterminant)
-        L.rationalFormMatrix (L.form_symm.map _)
-          L.rationalFormMatrix_det_ne_zero := by
-    apply
-      (mem_skewAdjointFormElementaryPadicUniformCoordinateBall_iff_upper
-        p
-        (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p +
-          padicValInt p L.pairingDeterminant)
-        L.rationalFormMatrix (L.form_symm.map _)
-          L.rationalFormMatrix_det_ne_zero (-Y)).2
-    intro q
-    have hq :=
-      (mem_skewAdjointFormElementaryPadicUniformCoordinateBall_iff_upper
-        p
-        (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p +
-          padicValInt p L.pairingDeterminant)
-        L.rationalFormMatrix (L.form_symm.map _)
-          L.rationalFormMatrix_det_ne_zero Y).1 hY q
-    simpa using hq
   constructor
   · intro hXY
     have h :=
       L.add_mem_localPadicSpecialOrthogonalDifferentialDensityCongruenceSourceAmbientSet_of_mem_formElementaryBall_add_pairingDeterminantVal
-        p hp2 (X + Y) (-Y) hXY hnegY
+        p hp2 (X + Y) (-Y) hXY (by
+          simpa only [mem_skewAdjointFormElementaryPadicUniformCoordinateBall_iff_upper,
+            Submodule.coe_neg, Matrix.mul_neg, Matrix.neg_apply, norm_neg] using hY)
     simpa [add_assoc] using h
   · intro hX
     exact

@@ -2,6 +2,7 @@ import SMSFormula.PadicSpinDiagonalBlockLocalMass
 import SMSFormula.RationalCliffordSpinCandidateLatticeRealSurjectivity
 import SMSFormula.RationalSpecialOrthogonalRealMassRatio
 import SMSFormula.RationalCliffordSpinCandidatePlacewiseFiniteSheetHaar
+import SMSFormula.ArchimedeanMassFactorValues
 
 /-!
 # The real total masses of the diagonal block
@@ -19,33 +20,6 @@ noncomputable section
 
 open MeasureTheory Matrix
 open scoped ENNReal NNReal
-
-namespace PositiveDefiniteIntegralLattice
-
-theorem archimedeanMassFactor_three : archimedeanMassFactor 3 = (Real.pi ^ 2)⁻¹ := by
-  unfold archimedeanMassFactor
-  simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul, Real.rpow_eq_pow]
-  have h32 : (((2 + 1 : ℕ) : ℝ) / 2) = 1 / 2 + 1 := by norm_num
-  have h12 : (((0 + 1 : ℕ) : ℝ) / 2) = 1 / 2 := by norm_num
-  have h1 : (((1 + 1 : ℕ) : ℝ) / 2) = 1 := by norm_num
-  have hexp : -(((3 : ℕ) : ℝ) * (((3 : ℕ) : ℝ) + 1) / 4) = ((-3 : ℤ) : ℝ) := by norm_num
-  rw [h32, h12, h1, Real.Gamma_add_one (by norm_num), Real.Gamma_one_half_eq, Real.Gamma_one, hexp,
-    Real.rpow_intCast, _root_.zpow_neg, zpow_ofNat]
-  have hπ := Real.pi_pos
-  have hs : Real.sqrt Real.pi * Real.sqrt Real.pi = Real.pi := Real.mul_self_sqrt hπ.le
-  rw [show Real.sqrt Real.pi * 1 * (1 / 2 * Real.sqrt Real.pi) = Real.pi / 2 by linear_combination (1 / 2 : ℝ) * hs]
-  field_simp
-
-theorem archimedeanMassFactor_four : archimedeanMassFactor 4 = (Real.pi ^ 4)⁻¹ := by
-  have h := archimedeanMassFactor_succ 3
-  rw [show (3 + 1 : ℕ) = 4 from rfl] at h
-  rw [h, archimedeanMassFactor_three]
-  have h2 : (((3 : ℕ) : ℝ) + 1) / 2 = 2 := by norm_num
-  rw [h2, Real.Gamma_two, show (-(2 : ℝ)) = ((-2 : ℤ) : ℝ) by norm_num, Real.rpow_intCast, _root_.zpow_neg,
-    zpow_ofNat]
-  field_simp
-
-end PositiveDefiniteIntegralLattice
 
 namespace RationalQuadraticSpaceMatrix
 

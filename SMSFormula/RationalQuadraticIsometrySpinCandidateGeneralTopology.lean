@@ -33,17 +33,8 @@ variable (e : U.quadraticForm.IsometryEquiv V.quadraticForm)
 private theorem continuous_linearMap_pi
     {A : Type*} [CommRing A] [TopologicalSpace A] [IsTopologicalRing A]
     {a b : ℕ} (f : (Fin a → A) →ₗ[A] (Fin b → A)) :
-    Continuous f := by
-  have hfun : (fun y ↦ f y) =
-      fun y ↦ ∑ i, y i • f (Pi.single i (1 : A)) := by
-    funext y
-    calc
-      f y = f (∑ i, y i • (Pi.single i (1 : A) : Fin a → A)) := by
-        rw [commutativeScalarExtension_single_sum A y]
-      _ = ∑ i, y i • f (Pi.single i (1 : A)) := by simp
-  change Continuous (fun y ↦ f y)
-  rw [hfun]
-  fun_prop
+    Continuous f :=
+  f.continuous_on_pi
 
 /-- The scalar extension of a supplied rational isometry is continuous for
 the native finite product topologies. -/
@@ -349,12 +340,6 @@ theorem measurable_rationalIsometryGeneralSpinFullAdelicLeftQuotientHomeomorph :
       (rationalIsometryGeneralSpinFullAdelicLeftQuotientHomeomorph U V e) :=
   (rationalIsometryGeneralSpinFullAdelicLeftQuotientHomeomorph
     U V e).continuous.measurable
-
-theorem measurable_rationalIsometryGeneralSpinFullAdelicLeftQuotientHomeomorph_symm :
-    Measurable
-      (rationalIsometryGeneralSpinFullAdelicLeftQuotientHomeomorph U V e).symm :=
-  (rationalIsometryGeneralSpinFullAdelicLeftQuotientHomeomorph
-    U V e).symm.continuous.measurable
 
 @[simp]
 theorem rationalIsometrySpinCandidateFullAdelicLeftQuotientEquiv_symm_mk

@@ -116,18 +116,10 @@ theorem
         (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule)) =
       skewAdjointPadicCayleyTranslatedSourceOverlapAmbientSet
         p n F hF c d := by
-  rw [
-    ←
-      (skewAdjointPadicCayleyTranslatedSourceOverlapCertifiedDisjointSourceBallSet_spec
-        p n F hF c d).2.2.2.2]
-  ext x
-  constructor
-  · intro hx
-    rcases Set.mem_iUnion.mp hx with ⟨B, hxB⟩
-    exact Set.mem_sUnion.mpr ⟨B, B.property, hxB⟩
-  · intro hx
-    rcases Set.mem_sUnion.mp hx with ⟨B, hB, hxB⟩
-    exact Set.mem_iUnion.mpr ⟨⟨B, hB⟩, hxB⟩
+  rw [← Set.sUnion_eq_iUnion]
+  exact
+    (skewAdjointPadicCayleyTranslatedSourceOverlapCertifiedDisjointSourceBallSet_spec
+      p n F hF c d).2.2.2.2
 
 /-- The tangent target coset is exactly the raw-transition image of
 its disjoint certified source ball. -/
@@ -163,15 +155,6 @@ theorem
     IsClopen
       (skewAdjointPadicCayleyTranslatedSourceOverlapCertifiedDisjointTargetBall
         p n F hF c d B) := by
-  change IsClopen
-    (skewAdjointPadicCayleyTranslatedSourceOverlapTransitionTangentTargetCoset
-      F p hF c d
-      (skewAdjointPadicCayleyTranslatedSourceOverlapCertifiedPoint
-        p n F hF c d
-        (skewAdjointPadicCayleyTranslatedSourceOverlapCertifiedDisjointRepresentative
-          p n F hF c d B))
-      (skewAdjointPadicCayleyTranslatedSourceOverlapCertifiedDisjointLevel
-        p n F hF c d B))
   exact
     isClopen_skewAdjointPadicCayleyTranslatedSourceOverlapTransitionTangentTargetCoset
       F p hF c d
@@ -194,36 +177,17 @@ theorem
         (skewAdjointPadicCayleyTranslatedSourceOverlapCertifiedDisjointTargetBall
           p n F hF c d)) := by
   intro B C hBC
-  change Disjoint
-    (skewAdjointPadicCayleyTranslatedSourceOverlapCertifiedDisjointTargetBall
-      p n F hF c d B)
-    (skewAdjointPadicCayleyTranslatedSourceOverlapCertifiedDisjointTargetBall
-      p n F hF c d C)
-  rw [
-    skewAdjointPadicCayleyTranslatedSourceOverlapCertifiedDisjointTargetBall_eq_image,
-    skewAdjointPadicCayleyTranslatedSourceOverlapCertifiedDisjointTargetBall_eq_image,
-    Set.disjoint_left]
-  intro y hyB hyC
-  obtain ⟨x, hxB, rfl⟩ := hyB
-  obtain ⟨z, hzC, hxz⟩ := hyC
-  have hxz' : x = z :=
-    injOn_skewAdjointPadicCayleyTranslatedSourceOverlapAmbientMeasurableTransition
-      p n F hF c d
+  simp only [Function.onFun,
+    skewAdjointPadicCayleyTranslatedSourceOverlapCertifiedDisjointTargetBall_eq_image]
+  rw [Set.disjoint_iff_inter_eq_empty,
+    ← (injOn_skewAdjointPadicCayleyTranslatedSourceOverlapAmbientMeasurableTransition
+      p n F hF c d).image_inter
       (skewAdjointPadicCayleyTranslatedSourceOverlapCertifiedDisjointSourceBall_subset
-        p n F hF c d B hxB)
+        p n F hF c d B)
       (skewAdjointPadicCayleyTranslatedSourceOverlapCertifiedDisjointSourceBall_subset
-        p n F hF c d C hzC)
-      hxz.symm
-  have hdisj :=
-    pairwise_skewAdjointPadicCayleyTranslatedSourceOverlapCertifiedDisjointSourceBall
-      p n F hF c d hBC
-  change Disjoint
-    (B : Set (skewAdjointMatricesLieSubalgebra
-      (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule)
-    (C : Set (skewAdjointMatricesLieSubalgebra
-      (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule) at hdisj
-  rw [Set.disjoint_left] at hdisj
-  exact hdisj hxB (hxz' ▸ hzC)
+        p n F hF c d C),
+    (pairwise_skewAdjointPadicCayleyTranslatedSourceOverlapCertifiedDisjointSourceBall
+      p n F hF c d hBC).inter_eq, Set.image_empty]
 
 /-- The target tangent cosets cover the exact ambient target
 overlap. -/

@@ -1,4 +1,6 @@
-import SMSFormula.SkewAdjointBaseChange
+import SMSFormula.SkewAdjointAlgebraicBaseChange
+import Mathlib.Analysis.Matrix.Normed
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.MeasureTheory.Measure.Haar.Basic
 import Mathlib.NumberTheory.Padics.ProperSpace
 

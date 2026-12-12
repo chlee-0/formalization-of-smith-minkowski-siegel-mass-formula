@@ -57,16 +57,6 @@ theorem fullAdelicRealFiniteCosetDifferentialMeasure_univ_eq_real_mul_finite
   rw [L.fullAdelicRealFiniteCosetDifferentialMeasure_univ P C,
     L.fullAdelicRealFiniteDifferentialStabilizerMeasure_univ hP]
 
-/-- A positive cutoff limit makes every chosen-coset measure nonzero. -/
-theorem fullAdelicRealFiniteCosetDifferentialMeasure_ne_zero
-    (L : PositiveDefiniteIntegralLattice n) {P : ℝ} (hP : 0 < P)
-    (C : L.FullAdelicRealFiniteLatticeStabilizerCosetIndex) :
-    L.fullAdelicRealFiniteCosetDifferentialMeasure P C ≠ 0 := by
-  intro hzero
-  apply L.fullAdelicRealFiniteDifferentialStabilizerMeasure_univ_ne_zero hP
-  rw [← L.fullAdelicRealFiniteCosetDifferentialMeasure_univ P C, hzero]
-  rfl
-
 /-- A positive cutoff limit makes every chosen-coset measure finite. -/
 theorem fullAdelicRealFiniteCosetDifferentialMeasure_isFinite
     (L : PositiveDefiniteIntegralLattice n) {P : ℝ} (hP : 0 < P)
@@ -201,22 +191,5 @@ theorem restrict_fullAdelicRealFiniteAmbientCosetDifferentialMeasure
   apply Measure.restrict_eq_self_of_ae_mem
   exact mem_ae_iff.mpr
     (L.fullAdelicRealFiniteAmbientCosetDifferentialMeasure_compl P C)
-
-/-- Pulling the ambient one-coset measure back through the measurable coset
-inclusion recovers exactly the subtype measure transported by the chosen
-homeomorphism. -/
-theorem comap_fullAdelicRealFiniteAmbientCosetDifferentialMeasure
-    (L : PositiveDefiniteIntegralLattice n) (P : ℝ)
-    (C : L.FullAdelicRealFiniteLatticeStabilizerCosetIndex) :
-    Measure.comap
-        ((↑) :
-          L.FullAdelicRealFiniteLatticeStabilizerCoset C →
-            L.ConcreteFullAdelicSpecialOrthogonalGroup)
-        (L.fullAdelicRealFiniteAmbientCosetDifferentialMeasure P C) =
-      L.fullAdelicRealFiniteCosetDifferentialMeasure P C := by
-  unfold fullAdelicRealFiniteAmbientCosetDifferentialMeasure
-  exact
-    (MeasurableEmbedding.subtype_coe
-      (L.measurableSet_fullAdelicRealFiniteLatticeStabilizerCoset C)).comap_map _
 
 end PositiveDefiniteIntegralLattice

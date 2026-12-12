@@ -45,13 +45,8 @@ theorem cayleyRingForwardMatrix_sub_one_column_mem_submodule
       rw [smul_eq_diagonal_mul]
       rfl]
     simpa [Matrix.smul_apply, Pi.smul_apply] using hsmul
-  intro j
   rw [cayleyRingForwardMatrix_sub_one X hsource]
-  have hsum : (∑ l : Fin n, B l j • (fun i ↦ P i l)) ∈ D :=
-    D.sum_mem fun l _ ↦ D.smul_mem (B l j) (hP l)
-  convert hsum using 1
-  funext i
-  simp [P, B, Matrix.mul_apply, Pi.smul_apply, mul_comm]
+  exact Matrix.mul_col_mem_submodule (R := R) D P B hP
 
 end Matrix
 
@@ -158,47 +153,34 @@ theorem
   rw [Matrix.mulVec, dotProduct]
   simpa using Ideal.mem_span_singleton.mp (hFXdiv i j)
 
-/-- Every selected-level form-adapted coordinate has a literal integral
-forward Cayley transform in `H_k`.  The constructed stabilizer has the stated
-integral matrix, and the completed inverse-Cayley coordinate recovers `X`. -/
+/-- An integral skew-adjoint lift `Xz` of `X` whose entries lie in `p ^ e`
+with `1 ≤ e` gives an actual lattice stabilizer whose integral matrix is
+`cayleyRingForwardMatrix Xz`.  Both `Xz` and `X` lie in the Cayley source, and
+the rational image of the stabilizer matrix is the forward Cayley matrix of
+`X`.  The odd and dyadic forward Cayley constructions share this step. -/
 theorem
-    exists_densityDenominatorCongruence_forwardCayley_of_mem_formElementaryUniformCoordinateBall
-    (L : PositiveDefiniteIntegralLattice n) (p : ℕ) [Fact (Nat.Prime p)] (hp2 : p ≠ 2)
+    exists_localPadicLatticeStabilizer_integralGL_eq_cayleyRingForwardMatrix
+    (L : PositiveDefiniteIntegralLattice n) (p : ℕ) [Fact (Nat.Prime p)] {e : ℕ}
+    (he : 1 ≤ e)
     (X :
       (skewAdjointMatricesLieSubalgebra
         (L.rationalFormMatrix.map (algebraMap ℚ ℚ_[p]))).toSubmodule)
-    (hX : X ∈
-      skewAdjointFormElementaryPadicUniformCoordinateBall
-        p
-        (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p)
-        L.rationalFormMatrix (L.form_symm.map _)
-          L.rationalFormMatrix_det_ne_zero) :
-    ∃ (Xz :
-        (skewAdjointMatricesLieSubalgebra
-          (L.pairingMatrix_padic p)).toSubmodule)
-      (g :
-        L.localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceSubgroup p),
+    (Xz :
+      (skewAdjointMatricesLieSubalgebra
+        (L.pairingMatrix_padic p)).toSubmodule)
+    (hXzmap :
       (Xz : Matrix (Fin n) (Fin n) ℤ_[p]).map PadicInt.Coe.ringHom =
-          (X : Matrix (Fin n) (Fin n) ℚ_[p]) ∧
-      (∀ j : Fin n,
-        (fun i ↦ (Xz : Matrix (Fin n) (Fin n) ℤ_[p]) i j) ∈
-          localDualPadicDenominator L p
-            (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p)) ∧
-      (L.localPadicLatticeStabilizerIntegralGL p g.1).1 =
-        cayleyRingForwardMatrix
-          (Xz : Matrix (Fin n) (Fin n) ℤ_[p]) ∧
-      L.localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceInverseCayley
-          p hp2 g = X := by
-  let k :=
-    L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p
-  let v := padicValInt p L.pairingDeterminant
-  let e := k - v
-  have hvk : v < k :=
-    L.padicValInt_pairingDeterminant_lt_localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p
-  have he : 1 ≤ e := by omega
-  obtain ⟨Xz, hXzmap, hXzcols, hXzdiv⟩ :=
-    L.exists_integral_skewAdjoint_lift_mem_denominator_of_mem_formElementaryUniformCoordinateBall
-      p k hvk X hX
+        (X : Matrix (Fin n) (Fin n) ℚ_[p]))
+    (hXzdiv : ∀ i j,
+      (Xz : Matrix (Fin n) (Fin n) ℤ_[p]) i j ∈
+        (Ideal.span {(p : ℤ_[p]) ^ e} : Ideal ℤ_[p])) :
+    ∃ s : L.localPadicLatticeStabilizerSubgroup p,
+      (L.localPadicLatticeStabilizerIntegralGL p s).1 =
+          cayleyRingForwardMatrix (Xz : Matrix (Fin n) (Fin n) ℤ_[p]) ∧
+      (Xz : Matrix (Fin n) (Fin n) ℤ_[p]) ∈ cayleyRingSource ∧
+      (X : Matrix (Fin n) (Fin n) ℚ_[p]) ∈ cayleyRingSource ∧
+      (L.localPadicLatticeStabilizerIntegralGL p s).1.map PadicInt.Coe.ringHom =
+        cayleyRingForwardMatrix (X : Matrix (Fin n) (Fin n) ℚ_[p]) := by
   have hdet :
       (1 + (Xz : Matrix (Fin n) (Fin n) ℤ_[p])).det =
         (1 - (Xz : Matrix (Fin n) (Fin n) ℤ_[p])).det := by
@@ -319,6 +301,60 @@ theorem
     change gq.1.1.1 i j = ((U.1 i j : ℤ_[p]) : ℚ_[p])
     rw [hgqunits, Matrix.GeneralLinearGroup.map_apply]
     rfl
+  have hsmap :
+      (L.localPadicLatticeStabilizerIntegralGL p s).1.map
+          PadicInt.Coe.ringHom =
+        cayleyRingForwardMatrix
+          (X : Matrix (Fin n) (Fin n) ℚ_[p]) := by
+    rw [hsU]
+    change
+      (Matrix.GeneralLinearGroup.map PadicInt.Coe.ringHom U).1 = _
+    exact hUq
+  exact ⟨s, hsU.trans hU, hsourceZ, hsourceQ, hsmap⟩
+
+/-- Every selected-level form-adapted coordinate has a literal integral
+forward Cayley transform in `H_k`.  The constructed stabilizer has the stated
+integral matrix, and the completed inverse-Cayley coordinate recovers `X`. -/
+theorem
+    exists_densityDenominatorCongruence_forwardCayley_of_mem_formElementaryUniformCoordinateBall
+    (L : PositiveDefiniteIntegralLattice n) (p : ℕ) [Fact (Nat.Prime p)] (hp2 : p ≠ 2)
+    (X :
+      (skewAdjointMatricesLieSubalgebra
+        (L.rationalFormMatrix.map (algebraMap ℚ ℚ_[p]))).toSubmodule)
+    (hX : X ∈
+      skewAdjointFormElementaryPadicUniformCoordinateBall
+        p
+        (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p)
+        L.rationalFormMatrix (L.form_symm.map _)
+          L.rationalFormMatrix_det_ne_zero) :
+    ∃ (Xz :
+        (skewAdjointMatricesLieSubalgebra
+          (L.pairingMatrix_padic p)).toSubmodule)
+      (g :
+        L.localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceSubgroup p),
+      (Xz : Matrix (Fin n) (Fin n) ℤ_[p]).map PadicInt.Coe.ringHom =
+          (X : Matrix (Fin n) (Fin n) ℚ_[p]) ∧
+      (∀ j : Fin n,
+        (fun i ↦ (Xz : Matrix (Fin n) (Fin n) ℤ_[p]) i j) ∈
+          localDualPadicDenominator L p
+            (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p)) ∧
+      (L.localPadicLatticeStabilizerIntegralGL p g.1).1 =
+        cayleyRingForwardMatrix
+          (Xz : Matrix (Fin n) (Fin n) ℤ_[p]) ∧
+      L.localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceInverseCayley
+          p hp2 g = X := by
+  let k :=
+    L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p
+  let v := padicValInt p L.pairingDeterminant
+  let e := k - v
+  have hvk : v < k :=
+    L.padicValInt_pairingDeterminant_lt_localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p
+  have he : 1 ≤ e := by omega
+  obtain ⟨Xz, hXzmap, hXzcols, hXzdiv⟩ :=
+    L.exists_integral_skewAdjoint_lift_mem_denominator_of_mem_formElementaryUniformCoordinateBall
+      p k hvk X hX
+  obtain ⟨s, hsU, hsourceZ, hsourceQ, hsmap⟩ :=
+    L.exists_localPadicLatticeStabilizer_integralGL_eq_cayleyRingForwardMatrix p he X Xz hXzmap hXzdiv
   have hforwardCols : ∀ j : Fin n,
       (fun i ↦
         (cayleyRingForwardMatrix
@@ -333,20 +369,11 @@ theorem
     rw [localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceSubgroup,
       L.mem_localPadicLatticeStabilizerLocalDualDenominatorCongruenceSubgroup_iff]
     intro j
-    rw [hsU, hU]
+    rw [hsU]
     exact hforwardCols j
   let g :
       L.localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceSubgroup p :=
     ⟨s, hsH⟩
-  have hsmap :
-      (L.localPadicLatticeStabilizerIntegralGL p s).1.map
-          PadicInt.Coe.ringHom =
-        cayleyRingForwardMatrix
-          (X : Matrix (Fin n) (Fin n) ℚ_[p]) := by
-    rw [hsU]
-    change
-      (Matrix.GeneralLinearGroup.map PadicInt.Coe.ringHom U).1 = _
-    exact hUq
   have hinverse :
       L.localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceInverseCayley
           p hp2 g = X := by
@@ -361,7 +388,7 @@ theorem
     exact cayleyRingInverseMatrix_forward
       (isUnit_iff_ne_zero.mpr (by norm_num : (2 : ℚ_[p]) ≠ 0))
       (X : Matrix (Fin n) (Fin n) ℚ_[p]) hsourceQ
-  exact ⟨Xz, g, hXzmap, hXzcols, hsU.trans hU, hinverse⟩
+  exact ⟨Xz, g, hXzmap, hXzcols, hsU, hinverse⟩
 
 /-- The selected-level form-adapted coordinate ball, as a type. -/
 abbrev

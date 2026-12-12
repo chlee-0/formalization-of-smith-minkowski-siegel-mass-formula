@@ -1,4 +1,4 @@
-import Mathlib.Tactic
+import Mathlib.Tactic.NoncommRing
 import SMSFormula.StandardAxiomsGuard
 
 /-!

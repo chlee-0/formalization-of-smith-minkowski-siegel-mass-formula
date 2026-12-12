@@ -1,5 +1,5 @@
 import SMSFormula.Applications.Unimodular.Seeds
-import SMSFormula.Finiteness
+import SMSFormula.FinitenessBoundedGramCore
 import SMSFormula.LocalDensity
 
 /-!

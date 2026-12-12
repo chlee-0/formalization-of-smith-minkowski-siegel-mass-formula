@@ -40,23 +40,6 @@ local instance densityResidueBoundaryBorelSpace
         (L.rationalFormMatrix.map (algebraMap ℚ ℚ_[p]))).toSubmodule :=
   ⟨rfl⟩
 
-private theorem ennreal_eq_iff_mul_left_finite
-    {a b c : ℝ≥0∞} (hc0 : c ≠ 0) (hctop : c ≠ ⊤) :
-    a = b ↔ c * a = c * b := by
-  constructor
-  · exact fun h ↦ congrArg (fun z : ℝ≥0∞ ↦ c * z) h
-  · intro h
-    calc
-      a = 1 * a := (one_mul a).symm
-      _ = (c⁻¹ * c) * a := by
-        rw [ENNReal.inv_mul_cancel hc0 hctop]
-      _ = c⁻¹ * (c * a) := by rw [mul_assoc]
-      _ = c⁻¹ * (c * b) := by rw [h]
-      _ = (c⁻¹ * c) * b := by rw [mul_assoc]
-      _ = 1 * b := by
-        rw [ENNReal.inv_mul_cancel hc0 hctop]
-      _ = b := one_mul b
-
 /-- On the density source, the fixed-coordinate mass is the p-adic rational
 basis-comparison norm times the form-coordinate mass. -/
 theorem
@@ -216,51 +199,9 @@ theorem
       q,
     L.localPadicSpecialOrthogonalDifferentialIntrinsicCoordinateNormalization_eq_twoNorm_mul_comparisonNorm_mul_residueImage_ncard_mul_inv_primePow
       q hq2]
-  let c :=
-    L.localPadicSpecialOrthogonalDifferentialComparisonNormAtPrime q
-  let A : ℝ≥0∞ :=
-    (‖(2 : ℚ_[q.1])‖₊ ^
-      Module.finrank ℚ
-        (skewAdjointMatricesLieSubalgebra L.rationalFormMatrix) : ℝ≥0∞)
-  let M : ℝ≥0∞ :=
-    (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueImage
-        q.1).ncard *
-      ((q.1 : ℝ≥0∞) ^
-        (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueLevel
-            q.1 *
-          Module.finrank ℚ
-            (skewAdjointMatricesLieSubalgebra L.rationalFormMatrix)))⁻¹
-  let O : ℝ≥0∞ :=
-    Nat.card
-      (L.localPadicSpecialOrthogonalDifferentialDensityOrdinaryReductionRange
-        q.1)
-  let E : ℝ≥0∞ :=
-    ((q.1 : ℝ≥0∞) ^
-      localDensityDenominatorExponent n
-        (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth
-          q.1))⁻¹
-  let Q : ℝ≥0∞ :=
-    associatedBilinearDualQuotientCount L q.1
-      (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth q.1)
-  have hc0 : c ≠ 0 :=
-    L.localPadicSpecialOrthogonalDifferentialComparisonNormAtPrime_ne_zero q
-  have hctop : c ≠ ⊤ :=
-    L.localPadicSpecialOrthogonalDifferentialComparisonNormAtPrime_ne_top q
-  change (A * (c * M)) * O = (E * c) * Q ↔
-    (A * M) * O = E * Q
-  constructor
-  · intro h
-    apply (ennreal_eq_iff_mul_left_finite hc0 hctop).mpr
-    calc
-      c * ((A * M) * O) = (A * (c * M)) * O := by ac_rfl
-      _ = (E * c) * Q := h
-      _ = c * (E * Q) := by ac_rfl
-  · intro h
-    have hc : c * ((A * M) * O) = c * (E * Q) :=
-      (ennreal_eq_iff_mul_left_finite hc0 hctop).mp h
-    calc
-      (A * (c * M)) * O = c * ((A * M) * O) := by ac_rfl
-      _ = c * (E * Q) := hc
-      _ = (E * c) * Q := by ac_rfl
+  exact ENNReal.eq_iff_of_eq_mul_of_eq_mul
+    (L.localPadicSpecialOrthogonalDifferentialComparisonNormAtPrime_ne_zero q)
+    (L.localPadicSpecialOrthogonalDifferentialComparisonNormAtPrime_ne_top q)
+    (by ac_rfl) (by ac_rfl)
 
 end PositiveDefiniteIntegralLattice

@@ -142,16 +142,9 @@ theorem
   let μ :=
     Matrix.skewAdjointPadicCayleySourceDifferentialSubtypeMeasure p n F
   change Measure.map L (Measure.map eG μ) = Measure.map eAG μ
-  calc
-    Measure.map L (Measure.map eG μ) =
-        Measure.map (L ∘ eG) μ := by
-      rw [Measure.map_map L.continuous.measurable eG.continuous.measurable]
-    _ = Measure.map eAG μ := by
-      apply Measure.map_congr
-      filter_upwards [] with X
-      exact
-        padicCayleySpecialOrthogonalTranslatedTargetLeftHomeomorph_chart
-          p n F hF a g X
+  have hcomm : L ∘ eG = eAG :=
+    funext (padicCayleySpecialOrthogonalTranslatedTargetLeftHomeomorph_chart p n F hF a g)
+  rw [Measure.map_map L.continuous.measurable eG.continuous.measurable, hcomm]
 
 /-- Left multiplication transports the ambient corrected chart measure at
 `g` to the ambient corrected chart measure at `a * g`. -/
@@ -168,37 +161,11 @@ theorem
   let L :=
     padicCayleySpecialOrthogonalTranslatedTargetLeftHomeomorph
       p n F a g
-  let μ :=
-    padicCayleySpecialOrthogonalTranslatedTargetDifferentialMeasure
-      p n F hF g
-  calc
-    Measure.map (Homeomorph.mulLeft a)
-        (padicCayleySpecialOrthogonalTranslatedAmbientDifferentialMeasure
-          p n F hF g) =
-        Measure.map ((Homeomorph.mulLeft a) ∘ Subtype.val) μ := by
-      rw [
-        padicCayleySpecialOrthogonalTranslatedAmbientDifferentialMeasure,
-        Measure.map_map
-          (Homeomorph.mulLeft a).continuous.measurable
-          continuous_subtype_val.measurable]
-    _ = Measure.map (Subtype.val ∘ L) μ := by
-      apply Measure.map_congr
-      filter_upwards [] with y
-      exact
-        coe_padicCayleySpecialOrthogonalTranslatedTargetLeftHomeomorph_apply
-          p n F a g y
-    _ = Measure.map Subtype.val (Measure.map L μ) := by
-      symm
-      rw [Measure.map_map continuous_subtype_val.measurable
-        L.continuous.measurable]
-    _ = Measure.map Subtype.val
-        (padicCayleySpecialOrthogonalTranslatedTargetDifferentialMeasure
-          p n F hF (a * g)) := by
-      rw [
-        map_padicCayleySpecialOrthogonalTranslatedTargetDifferentialMeasure_left
-          p n F hF a g]
-    _ = padicCayleySpecialOrthogonalTranslatedAmbientDifferentialMeasure
-        p n F hF (a * g) :=
-      rfl
+  have hcomm : Homeomorph.mulLeft a ∘ Subtype.val = Subtype.val ∘ L := rfl
+  unfold padicCayleySpecialOrthogonalTranslatedAmbientDifferentialMeasure
+  rw [Measure.map_map (Homeomorph.mulLeft a).continuous.measurable
+      continuous_subtype_val.measurable,
+    hcomm, ← Measure.map_map continuous_subtype_val.measurable L.continuous.measurable,
+    map_padicCayleySpecialOrthogonalTranslatedTargetDifferentialMeasure_left p n F hF a g]
 
 end PositiveDefiniteIntegralLattice

@@ -1,4 +1,4 @@
-import SMSFormula.IntegralQuadraticFormMassTransport
+import SMSFormula.IntegralQuadraticFormBridge
 import SMSFormula.Product
 
 /-!

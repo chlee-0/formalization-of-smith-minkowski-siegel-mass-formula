@@ -63,16 +63,6 @@ theorem qmul_smul_right (a : K) (h k : Fin 4 → K) : qmul f0 f1 f2 h (a • k) 
   funext i
   fin_cases i <;> simp [qmul] <;> ring
 
-theorem qmul_add_right (h k k' : Fin 4 → K) :
-    qmul f0 f1 f2 h (k + k') = qmul f0 f1 f2 h k + qmul f0 f1 f2 h k' := by
-  funext i
-  fin_cases i <;> simp [qmul] <;> ring
-
-theorem qmul_sub_right (h k k' : Fin 4 → K) :
-    qmul f0 f1 f2 h (k - k') = qmul f0 f1 f2 h k - qmul f0 f1 f2 h k' := by
-  funext i
-  fin_cases i <;> simp [qmul] <;> ring
-
 omit [Field K] in
 theorem qconj_smul' {R : Type*} [CommRing R] (a : R) (h : Fin 4 → R) : qconj (a • h) = a • qconj h := by
   funext i
@@ -89,12 +79,6 @@ theorem theta_thetaInv' (hf0 : f0 ≠ 0) (hf1 : f1 ≠ 0) (hf2 : f2 ≠ 0) (y : 
     theta f0 f1 f2 (thetaInv f0⁻¹ f1⁻¹ f2⁻¹ (f0 * f1 * f2)⁻¹ y) = y := by
   funext i
   fin_cases i <;> simp [thetaInv, theta] <;> field_simp
-
-omit [Field K] in
-theorem theta_add' {R : Type*} [CommRing R] (g0 g1 g2 : R) (c c' : Fin 4 → R) :
-    theta g0 g1 g2 (c + c') = theta g0 g1 g2 c + theta g0 g1 g2 c' := by
-  funext i
-  fin_cases i <;> simp [theta] <;> ring
 
 omit [Field K] in
 theorem theta_sub' {R : Type*} [CommRing R] (g0 g1 g2 : R) (c c' : Fin 4 → R) :
@@ -209,30 +193,5 @@ theorem blockAdRight_eq (hf0 : f0 ≠ 0) (hf1 : f1 ≠ 0) (hf2 : f2 ≠ 0) (v : 
   fin_cases i <;> fin_cases j <;>
     simp [blockAdRight, thetaInvMat, thetaMat, rmat, thetaInv, theta, qmul, pureQuat, Matrix.mul_apply,
       Fin.sum_univ_four, Pi.single_apply] <;> field_simp
-
-omit [Field K] in
-/-- The block form `D = diag(f₀, f₁, f₂, f₀f₁f₂)`. -/
-abbrev blockFormDiag {R : Type*} [CommRing R] (g0 g1 g2 : R) : Matrix (Fin 4) (Fin 4) R :=
-  diagonal ![g0, g1, g2, g0 * g1 * g2]
-
-theorem blockAdLeft_skew (hf0 : f0 ≠ 0) (hf1 : f1 ≠ 0) (hf2 : f2 ≠ 0) (u : Fin 3 → K) :
-    (blockAdLeft f0 f1 f2 u)ᵀ * blockFormDiag f0 f1 f2 = -(blockFormDiag f0 f1 f2 * blockAdLeft f0 f1 f2 u) := by
-  rw [blockAdLeft_eq f0 f1 f2 hf0 hf1 hf2]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four] <;> ring
-
-theorem blockAdRight_skew (hf0 : f0 ≠ 0) (hf1 : f1 ≠ 0) (hf2 : f2 ≠ 0) (v : Fin 3 → K) :
-    (blockAdRight f0 f1 f2 v)ᵀ * blockFormDiag f0 f1 f2 = -(blockFormDiag f0 f1 f2 * blockAdRight f0 f1 f2 v) := by
-  rw [blockAdRight_eq f0 f1 f2 hf0 hf1 hf2]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four] <;> ring
-
-theorem blockCayleyInverse_skew (hf0 : f0 ≠ 0) (hf1 : f1 ≠ 0) (hf2 : f2 ≠ 0) (u v : Fin 3 → K) :
-    (blockCayleyInverse f0 f1 f2 u v)ᵀ * blockFormDiag f0 f1 f2 =
-      -(blockFormDiag f0 f1 f2 * blockCayleyInverse f0 f1 f2 u v) := by
-  unfold blockCayleyInverse
-  simp only [Matrix.transpose_smul, Matrix.transpose_add, Matrix.smul_mul, Matrix.add_mul, Matrix.mul_smul,
-    Matrix.mul_add, blockAdLeft_skew f0 f1 f2 hf0 hf1 hf2, blockAdRight_skew f0 f1 f2 hf0 hf1 hf2, smul_neg]
-  rw [← neg_add, smul_neg]
 
 end BlockConjugationCoordinates

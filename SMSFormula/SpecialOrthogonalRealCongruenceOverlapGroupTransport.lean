@@ -1,3 +1,4 @@
+import SMSFormula.MeasureMapTransport
 import SMSFormula.SpecialOrthogonalRealCongruenceOverlapTargetTransport
 
 /-!
@@ -17,26 +18,6 @@ open scoped Matrix Matrix.Norms.Operator NNReal ENNReal
 namespace PositiveDefiniteIntegralLattice
 
 variable {n : ℕ}
-
-/-- If a coordinate change is the composite of two identifications with a
-common carrier, its measure transport immediately compares the two induced
-measures on that carrier. -/
-theorem map_left_eq_smul_map_right_of_map_trans_symm
-    {α β γ : Type*}
-    [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ]
-    (S : α ≃ᵐ β) (R : γ ≃ᵐ β)
-    (μ : Measure α) (ν : Measure γ) (c : ℝ≥0)
-    (hmap : Measure.map (S.trans R.symm) μ = c • ν) :
-    Measure.map S μ = c • Measure.map R ν := by
-  calc
-    Measure.map S μ =
-        Measure.map R (Measure.map (S.trans R.symm) μ) := by
-      rw [Measure.map_map R.measurable (S.trans R.symm).measurable]
-      apply Measure.map_congr
-      filter_upwards [] with x
-      exact (R.apply_symm_apply (S x)).symm
-    _ = Measure.map R (c • ν) := by rw [hmap]
-    _ = c • Measure.map R ν := by rw [Measure.map_smul]
 
 local instance realCongruenceOverlapGroupTransportSourceMeasurableSpace
     (F : Matrix (Fin n) (Fin n) ℚ) :
@@ -84,23 +65,6 @@ local instance realCongruenceOverlapGroupTransportGroupBorelSpace
           (algebraMap ℚ ℝ))) :=
   ⟨rfl⟩
 
-/-- The generic common group overlap is definitionally the
-transported/standard group intersection. -/
-theorem realCrossChartAmbientGroupOverlap_eq_specialFormPreservingSmoothRealCongruence
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (W : GL (Fin n) ℚ) :
-    realCrossChartAmbientGroupOverlap
-        (specialFormPreservingSmoothRealIdentityChart F hF hdet)
-        (specialFormPreservingSmoothRealIdentityChart
-          (Matrix.skewAdjointCongruenceForm F W)
-          (skewAdjointCongruenceForm_isSymm F hF W)
-          (skewAdjointCongruenceForm_det_ne_zero F hdet W))
-        (specialFormPreservingRealCongruenceContinuousMulEquiv
-          F W).toHomeomorph =
-      specialFormPreservingSmoothRealCongruenceChartGroupOverlapSet
-        F hF hdet W :=
-  rfl
-
 /-- Fixed-source ambient coordinates mapped to their represented point in the
 common target-group overlap. -/
 def specialFormPreservingSmoothRealCongruenceAmbientSourceOverlapToGroup
@@ -138,34 +102,6 @@ def specialFormPreservingSmoothRealCongruenceAmbientStandardTargetOverlapToGroup
         (skewAdjointCongruenceForm_det_ne_zero F hdet W))
       (specialFormPreservingRealCongruenceContinuousMulEquiv
         F W).toHomeomorph)
-
-/-- The source overlap homeomorphism is group congruence after the source
-identity-chart inverse. -/
-theorem coe_specialFormPreservingSmoothRealCongruenceAmbientSourceOverlapToGroup
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (W : GL (Fin n) ℚ)
-    (x : specialFormPreservingSmoothRealCongruenceAmbientSourceOverlapSet
-      F hF hdet W) :
-    (specialFormPreservingSmoothRealCongruenceAmbientSourceOverlapToGroup
-      F hF hdet W x).1 =
-      specialFormPreservingRealCongruenceContinuousMulEquiv F W
-        ((specialFormPreservingSmoothRealIdentityChart F hF hdet).symm x.1) :=
-  rfl
-
-/-- The target overlap homeomorphism is the target identity-chart inverse. -/
-theorem coe_specialFormPreservingSmoothRealCongruenceAmbientStandardTargetOverlapToGroup
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (W : GL (Fin n) ℚ)
-    (z :
-      specialFormPreservingSmoothRealCongruenceAmbientStandardTargetOverlapSet
-        F hF hdet W) :
-    (specialFormPreservingSmoothRealCongruenceAmbientStandardTargetOverlapToGroup
-      F hF hdet W z).1 =
-      (specialFormPreservingSmoothRealIdentityChart
-        (Matrix.skewAdjointCongruenceForm F W)
-        (skewAdjointCongruenceForm_isSymm F hF W)
-        (skewAdjointCongruenceForm_det_ne_zero F hdet W)).symm z.1 :=
-  rfl
 
 /-- The ambient coordinate transition, packaged between the two ordinary
 overlap subtypes through their common represented group point. -/

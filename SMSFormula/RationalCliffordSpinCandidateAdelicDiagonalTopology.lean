@@ -39,24 +39,6 @@ theorem isOpen_rationalAdeleDiagonalZeroNeighborhood :
       (rationalInfiniteAdeleHomeomorphReal.continuous.comp continuous_fst)).inter
       (isOpen_integralFiniteAdeleSubring.preimage continuous_snd)
 
-private theorem rationalAdele_algebraMap_fst (q : ℚ) :
-    (algebraMap ℚ RationalAdele q).1 =
-      algebraMap ℚ RationalInfiniteAdele q := by
-  exact DFunLike.congr_fun
-    (RingHom.ext_rat
-      ((RingHom.fst RationalInfiniteAdele RationalFiniteAdele).comp
-        (algebraMap ℚ RationalAdele))
-      (algebraMap ℚ RationalInfiniteAdele)) q
-
-private theorem rationalAdele_algebraMap_snd (q : ℚ) :
-    (algebraMap ℚ RationalAdele q).2 =
-      algebraMap ℚ RationalFiniteAdele q := by
-  exact DFunLike.congr_fun
-    (RingHom.ext_rat
-      ((RingHom.snd RationalInfiniteAdele RationalFiniteAdele).comp
-        (algebraMap ℚ RationalAdele))
-      (algebraMap ℚ RationalFiniteAdele)) q
-
 private theorem rationalInfiniteAdele_algebraMap_equivReal (q : ℚ) :
     rationalInfiniteAdeleHomeomorphReal
         (algebraMap ℚ RationalInfiniteAdele q) =

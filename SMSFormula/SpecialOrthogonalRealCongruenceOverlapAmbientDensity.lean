@@ -1,3 +1,4 @@
+import SMSFormula.SpecialOrthogonalRealCongruenceAmbientSourceDensity
 import SMSFormula.SpecialOrthogonalRealCongruenceOverlapChangeOfVariables
 
 /-!
@@ -17,34 +18,8 @@ namespace PositiveDefiniteIntegralLattice
 
 variable {n : ℕ}
 
-local instance realCongruenceOverlapAmbientDensityMeasurableSpace
-    (F : Matrix (Fin n) (Fin n) ℚ) :
-    MeasurableSpace
-      (skewAdjointMatricesLieSubalgebra
-        (F.map (algebraMap ℚ ℝ))).toSubmodule :=
-  borel _
-
-local instance realCongruenceOverlapAmbientDensityBorelSpace
-    (F : Matrix (Fin n) (Fin n) ℚ) :
-    BorelSpace
-      (skewAdjointMatricesLieSubalgebra
-        (F.map (algebraMap ℚ ℝ))).toSubmodule :=
-  ⟨rfl⟩
-
-/-- The source identity-chart density, extended by zero from its open target
-to the ambient source tangent carrier. -/
-def specialFormPreservingSmoothRealCongruenceAmbientSourceDensity
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (x : (skewAdjointMatricesLieSubalgebra
-      (F.map (algebraMap ℚ ℝ))).toSubmodule) : ENNReal :=
-  Function.extend
-    (Subtype.val :
-      (specialFormPreservingSmoothRealIdentityChart F hF hdet).target →
-        (skewAdjointMatricesLieSubalgebra
-          (F.map (algebraMap ℚ ℝ))).toSubmodule)
-    (specialFormPreservingSmoothRealChartCoordinateDensityENNReal
-      F hF hdet 1)
-    (fun _ => 0) x
+attribute [local instance] realCongruenceOverlapAmbientDensityMeasurableSpace
+  realCongruenceOverlapAmbientDensityBorelSpace
 
 /-- The independently chosen target identity-chart density, extended by
 zero and pulled back through tangent congruence to the fixed source carrier. -/
@@ -69,20 +44,6 @@ def specialFormPreservingSmoothRealCongruenceAmbientTargetDensity
     (fun _ => 0)
     (Matrix.skewAdjointRealCongruenceContinuousLinearEquiv F W z)
 
-/-- The ambient source density is measurable. -/
-theorem measurable_specialFormPreservingSmoothRealCongruenceAmbientSourceDensity
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0) :
-    Measurable
-      (specialFormPreservingSmoothRealCongruenceAmbientSourceDensity
-        F hF hdet) := by
-  exact
-    (MeasurableEmbedding.subtype_coe
-      (specialFormPreservingSmoothRealIdentityChart
-        F hF hdet).open_target.measurableSet).measurable_extend
-      (measurable_specialFormPreservingSmoothRealChartCoordinateDensityENNReal
-        F hF hdet 1)
-      measurable_const
-
 /-- The ambient target density is measurable. -/
 theorem measurable_specialFormPreservingSmoothRealCongruenceAmbientTargetDensity
     (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
@@ -103,20 +64,6 @@ theorem measurable_specialFormPreservingSmoothRealCongruenceAmbientTargetDensity
         (skewAdjointCongruenceForm_isSymm F hF W)
         (skewAdjointCongruenceForm_det_ne_zero F hdet W) 1)
       measurable_const
-
-/-- On the identity-chart target, the ambient source density is the
-subtype density. -/
-theorem specialFormPreservingSmoothRealCongruenceAmbientSourceDensity_eq
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (x : (skewAdjointMatricesLieSubalgebra
-      (F.map (algebraMap ℚ ℝ))).toSubmodule)
-    (hx : x ∈
-      (specialFormPreservingSmoothRealIdentityChart F hF hdet).target) :
-    specialFormPreservingSmoothRealCongruenceAmbientSourceDensity
-        F hF hdet x =
-      specialFormPreservingSmoothRealChartCoordinateDensityENNReal
-        F hF hdet 1 ⟨x, hx⟩ := by
-  exact Function.Injective.extend_apply Subtype.val_injective _ _ ⟨x, hx⟩
 
 /-- On the pulled-back target chart, the ambient target density is the
 target-form subtype density. -/

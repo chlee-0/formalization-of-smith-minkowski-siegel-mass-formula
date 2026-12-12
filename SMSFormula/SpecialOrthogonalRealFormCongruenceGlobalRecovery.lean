@@ -1,4 +1,4 @@
-import SMSFormula.SpecialOrthogonalRealCongruenceHaarScalar
+import SMSFormula.MeasureMapTransport
 import SMSFormula.SpecialOrthogonalRealFormCongruenceOverlapNativeGroupRestriction
 
 /-!
@@ -225,65 +225,5 @@ theorem specialFormPreservingSmoothRealFormCongruenceTransportedGroupOverlapMeas
       symm
       rw [Measure.map_apply c.groupEquiv.measurable hB]
       rfl
-
-/-- The total standard overlap mass is the target global differential mass of
-the exact common group set. -/
-theorem specialFormPreservingSmoothRealFormCongruenceStandardGroupOverlapMeasure_univ
-    (F F' : Matrix (Fin n) (Fin n) ℚ)
-    (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hF' : F'.IsSymm) (hdet' : F'.det ≠ 0)
-    (c : SpecialOrthogonalRealFormCongruenceData F F') :
-    specialFormPreservingSmoothRealFormCongruenceStandardGroupOverlapMeasure
-        F F' hF hdet hF' hdet' c Set.univ =
-      specialFormPreservingSmoothRealDifferentialMeasure
-        F' hF' hdet'
-        (specialFormPreservingSmoothRealFormCongruenceGroupOverlapSet
-          F F' hF hdet hF' hdet' c) := by
-  let Q :=
-    specialFormPreservingSmoothRealFormCongruenceGroupOverlapSet
-      F F' hF hdet hF' hdet' c
-  have hQ : MeasurableSet Q :=
-    (isOpen_specialFormPreservingSmoothRealFormCongruenceGroupOverlapSet
-      F F' hF hdet hF' hdet' c).measurableSet
-  have hpre : (Subtype.val :
-      specialFormPreservingSmoothRealFormCongruenceGroupOverlapSet
-        F F' hF hdet hF' hdet' c → _) ⁻¹' Q = Set.univ := by
-    ext x
-    exact iff_of_true x.2 (Set.mem_univ x)
-  have h :=
-    specialFormPreservingSmoothRealFormCongruenceStandardGroupOverlapMeasure_preimage
-      F F' hF hdet hF' hdet' c Q hQ (fun _ hx => hx)
-  rw [hpre] at h
-  exact h
-
-/-- The total transported overlap mass is the explicit congruence pushforward
-of the source global differential mass on the exact common group set. -/
-theorem specialFormPreservingSmoothRealFormCongruenceTransportedGroupOverlapMeasure_univ
-    (F F' : Matrix (Fin n) (Fin n) ℚ)
-    (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hF' : F'.IsSymm) (hdet' : F'.det ≠ 0)
-    (c : SpecialOrthogonalRealFormCongruenceData F F') :
-    specialFormPreservingSmoothRealFormCongruenceTransportedGroupOverlapMeasure
-        F F' hF hdet hF' hdet' c Set.univ =
-      Measure.map c.groupEquiv.toHomeomorph
-        (specialFormPreservingSmoothRealDifferentialMeasure F hF hdet)
-        (specialFormPreservingSmoothRealFormCongruenceGroupOverlapSet
-          F F' hF hdet hF' hdet' c) := by
-  let Q :=
-    specialFormPreservingSmoothRealFormCongruenceGroupOverlapSet
-      F F' hF hdet hF' hdet' c
-  have hQ : MeasurableSet Q :=
-    (isOpen_specialFormPreservingSmoothRealFormCongruenceGroupOverlapSet
-      F F' hF hdet hF' hdet' c).measurableSet
-  have hpre : (Subtype.val :
-      specialFormPreservingSmoothRealFormCongruenceGroupOverlapSet
-        F F' hF hdet hF' hdet' c → _) ⁻¹' Q = Set.univ := by
-    ext x
-    exact iff_of_true x.2 (Set.mem_univ x)
-  have h :=
-    specialFormPreservingSmoothRealFormCongruenceTransportedGroupOverlapMeasure_preimage
-      F F' hF hdet hF' hdet' c Q hQ (fun _ hx => hx)
-  rw [hpre] at h
-  exact h
 
 end PositiveDefiniteIntegralLattice

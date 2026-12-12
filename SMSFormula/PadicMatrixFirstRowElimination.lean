@@ -177,12 +177,6 @@ theorem firstRowEliminatedMatrix_zero_apply_succ
   exact
     P.firstColumnEliminatedMatrix_mul_firstRowEliminationMatrices_zero_apply j
 
-theorem firstRowEliminatedMatrix_zero_apply_of_ne
-    (P : PadicPivot p A) (j : Fin (d + 1)) (hj : j ≠ 0) :
-    P.firstRowEliminatedMatrix 0 j = 0 := by
-  obtain ⟨i, rfl⟩ := Fin.eq_succ_of_ne_zero hj
-  exact P.firstRowEliminatedMatrix_zero_apply_succ i
-
 theorem firstRowEliminatedMatrix_apply_zero
     (P : PadicPivot p A) (i : Fin (d + 1)) :
     P.firstRowEliminatedMatrix i 0 =

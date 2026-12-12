@@ -98,24 +98,6 @@ theorem complementaryZeroNonzeroShellCardinality_finSuccGramBlock_of_rootCoaffin
     exact natCard_finSuccGramBlock_ne_zero_add_of_rootCoaffine_of_neg_nonsquare
       B ε base correction h hε hneg c hc
 
-/-- A root-coaffine shell with square `-ε` produces exact complementary
-zero/nonzero equations in the next dimension. -/
-theorem complementaryZeroNonzeroShellCardinality_finSuccGramBlock_of_rootCoaffine_of_neg_square
-    {K : Type*} [Field K] [Fintype K]
-    (hchar : ringChar K ≠ 2)
-    (B : Matrix (Fin n) (Fin n) K) (ε : K) (base correction : ℕ)
-    (h : RootCoaffineShellCardinality B ε base correction)
-    (hε : ε ≠ 0) (t : K) (ht : t ^ 2 = -ε) :
-    ComplementaryZeroNonzeroShellCardinality (finSuccGramBlock 1 B)
-      (correction * (2 * Nat.card K - 1))
-      (correction * (Nat.card K - 1)) (Nat.card K * base) := by
-  constructor
-  · exact natCard_finSuccGramBlock_zero_add_of_rootCoaffine_of_neg_square
-      hchar B ε base correction h hε t ht
-  · intro c hc
-    exact natCard_finSuccGramBlock_ne_zero_add_of_rootCoaffine_of_neg_square
-      hchar B ε base correction h hε t ht c hc
-
 /-- Explicit witnesses for the complementary nonsplit values upgrade the
 root-coaffine transition to literal zero/nonzero shell cardinalities. -/
 theorem zeroNonzeroShellCardinality_finSuccGramBlock_of_rootCoaffine_of_neg_nonsquare
@@ -131,23 +113,5 @@ theorem zeroNonzeroShellCardinality_finSuccGramBlock_of_rootCoaffine_of_neg_nons
       zeroCard nonzeroCard :=
   (complementaryZeroNonzeroShellCardinality_finSuccGramBlock_of_rootCoaffine_of_neg_nonsquare
     B ε base correction h hε hneg).toZeroNonzero hzero hnonzero
-
-/-- Explicit witnesses for the complementary split values upgrade the
-root-coaffine transition to literal zero/nonzero shell cardinalities. -/
-theorem zeroNonzeroShellCardinality_finSuccGramBlock_of_rootCoaffine_of_neg_square
-    {K : Type*} [Field K] [Fintype K]
-    (hchar : ringChar K ≠ 2)
-    (B : Matrix (Fin n) (Fin n) K) (ε : K) (base correction : ℕ)
-    (h : RootCoaffineShellCardinality B ε base correction)
-    (hε : ε ≠ 0) (t : K) (ht : t ^ 2 = -ε)
-    (zeroCard nonzeroCard : ℕ)
-    (hzero : zeroCard + correction * (2 * Nat.card K - 1) =
-      Nat.card K * base)
-    (hnonzero : nonzeroCard + correction * (Nat.card K - 1) =
-      Nat.card K * base) :
-    ZeroNonzeroShellCardinality (finSuccGramBlock 1 B)
-      zeroCard nonzeroCard :=
-  (complementaryZeroNonzeroShellCardinality_finSuccGramBlock_of_rootCoaffine_of_neg_square
-    hchar B ε base correction h hε t ht).toZeroNonzero hzero hnonzero
 
 end PositiveDefiniteIntegralLattice

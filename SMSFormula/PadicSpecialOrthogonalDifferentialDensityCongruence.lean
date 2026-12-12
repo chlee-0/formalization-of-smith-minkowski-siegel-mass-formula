@@ -350,16 +350,9 @@ theorem
     (L : PositiveDefiniteIntegralLattice n) (p : ℕ) [Fact (Nat.Prime p)] :
     IsOpen
       (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceAmbientSet
-        p) := by
-  exact
-    (L.isOpen_localPadicSpecialOrthogonalDifferentialStabilizerSubgroup p)
-      |>.isOpenEmbedding_subtypeVal.isOpenMap
-        (L.localPadicSpecialOrthogonalDifferentialPrincipalCongruenceSubgroup
-          p
-          (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p))
-        (L.isOpen_localPadicSpecialOrthogonalDifferentialPrincipalCongruenceSubgroup
-          p
-          (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p))
+        p) :=
+  L.isOpen_localPadicSpecialOrthogonalDifferentialPrincipalCongruenceSubgroup_image
+    p (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p)
 
 /-- The density-adapted direct kernel is compact in the ambient group. -/
 theorem
@@ -367,20 +360,9 @@ theorem
     (L : PositiveDefiniteIntegralLattice n) (p : ℕ) [Fact (Nat.Prime p)] :
     IsCompact
       (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceAmbientSet
-        p) := by
-  let D :=
-    L.localPadicSpecialOrthogonalDifferentialStabilizerSubgroup p
-  let K :=
-    L.localPadicSpecialOrthogonalDifferentialPrincipalCongruenceSubgroup
-      p (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p)
-  letI : CompactSpace D :=
-    isCompact_iff_compactSpace.mp
-      (L.isCompact_localPadicSpecialOrthogonalDifferentialStabilizerSubgroup p)
-  have hKclosed : IsClosed (K : Set D) :=
-    K.isClosed_of_isOpen
-      (L.isOpen_localPadicSpecialOrthogonalDifferentialPrincipalCongruenceSubgroup
-        p (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p))
-  exact hKclosed.isCompact.image continuous_subtype_val
+        p) :=
+  L.isCompact_localPadicSpecialOrthogonalDifferentialPrincipalCongruenceSubgroup_image
+    p (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p)
 
 /-- The density-adapted ambient kernel lies in the identity-centered exact
 translated Cayley target. -/
@@ -628,56 +610,9 @@ theorem
       padicCayleySpecialOrthogonalDifferentialMeasure
         p n L.rationalFormMatrix L.rationalFormMatrix_det_ne_zero
         (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceAmbientSet
-          p) := by
-  let G :=
-    specialFormPreservingMatrixSubgroup
-      (L.rationalFormMatrix.map (algebraMap ℚ ℚ_[p]))
-  let D :=
-    L.localPadicSpecialOrthogonalDifferentialStabilizerSubgroup p
-  let K :=
-    L.localPadicSpecialOrthogonalDifferentialPrincipalCongruenceSubgroup
-      p
-      (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p)
-  let μ :=
-    padicCayleySpecialOrthogonalDifferentialMeasure
-      p n L.rationalFormMatrix L.rationalFormMatrix_det_ne_zero
-  let ν := L.localPadicSpecialOrthogonalDifferentialStabilizerMeasure p
-  let A :=
-    L.localPadicSpecialOrthogonalDifferentialDensityCongruenceAmbientSet p
-  have hmap : Measure.map (fun g : D ↦ (g : G)) ν =
-      μ.restrict (D : Set G) := by
-    change
-      Measure.map (fun g : D ↦ (g : G))
-          (Measure.comap (fun g : D ↦ (g : G)) μ) =
-        μ.restrict (D : Set G)
-    exact subgroup_comap_measure_map_eq_restrict_of_subtype_mspace D
-      (L.localPadicSpecialOrthogonalDifferentialStabilizerMeasurableSpace_eq p)
-      (L.isOpen_localPadicSpecialOrthogonalDifferentialStabilizerSubgroup
-        p).measurableSet
-  have hAmeas : MeasurableSet A :=
-    (L.isOpen_localPadicSpecialOrthogonalDifferentialDensityCongruenceAmbientSet
-      p).measurableSet
-  have hpre : (fun g : D ↦ (g : G)) ⁻¹' A = (K : Set D) := by
-    ext g
-    simp only [Set.mem_preimage]
-    constructor
-    · rintro ⟨h, hh, heq⟩
-      have hhg : h = g := Subtype.ext heq
-      exact hhg ▸ hh
-    · intro hg
-      exact ⟨g, hg, rfl⟩
-  have hAsub : A ⊆ (D : Set G) := by
-    rintro g ⟨h, hh, rfl⟩
-    exact h.property
-  change ν (K : Set D) = μ A
-  calc
-    ν (K : Set D) =
-        Measure.map (fun g : D ↦ (g : G)) ν A := by
-      rw [Measure.map_apply continuous_subtype_val.measurable hAmeas, hpre]
-    _ = μ.restrict (D : Set G) A :=
-      congrArg (fun ρ : Measure G ↦ ρ A) hmap
-    _ = μ A := by
-      rw [Measure.restrict_apply hAmeas, Set.inter_eq_left.mpr hAsub]
+          p) :=
+  L.localPadicSpecialOrthogonalDifferentialPrincipalCongruenceSubgroup_measure_eq_image
+    p (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p)
 
 /-- The density-adapted inverse-Cayley source mass is the literal corrected
 mass of its direct principal-congruence kernel. -/

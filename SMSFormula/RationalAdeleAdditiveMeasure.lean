@@ -17,6 +17,26 @@ open MeasureTheory Set TopologicalSpace
 
 namespace PositiveDefiniteIntegralLattice
 
+/-- The real component of a principal rational adele. -/
+theorem rationalAdele_algebraMap_fst (q : ℚ) :
+    (algebraMap ℚ RationalAdele q).1 =
+      algebraMap ℚ RationalInfiniteAdele q := by
+  exact DFunLike.congr_fun
+    (RingHom.ext_rat
+      ((RingHom.fst RationalInfiniteAdele RationalFiniteAdele).comp
+        (algebraMap ℚ RationalAdele))
+      (algebraMap ℚ RationalInfiniteAdele)) q
+
+/-- The finite component of a principal rational adele. -/
+theorem rationalAdele_algebraMap_snd (q : ℚ) :
+    (algebraMap ℚ RationalAdele q).2 =
+      algebraMap ℚ RationalFiniteAdele q := by
+  exact DFunLike.congr_fun
+    (RingHom.ext_rat
+      ((RingHom.snd RationalInfiniteAdele RationalFiniteAdele).comp
+        (algebraMap ℚ RationalAdele))
+      (algebraMap ℚ RationalFiniteAdele)) q
+
 /-! ## Borel measurable structures -/
 
 noncomputable instance rationalFiniteAdeleMeasurableSpace :
@@ -160,11 +180,6 @@ theorem measurableSet_rationalInfiniteAdeleUnitInterval :
   measurableSet_Icc.preimage
     rationalInfiniteAdeleContinuousAddEquivReal.measurable
 
-theorem isCompact_rationalInfiniteAdeleUnitInterval :
-    IsCompact rationalInfiniteAdeleUnitInterval :=
-  rationalInfiniteAdeleContinuousAddEquivReal.toHomeomorph.isCompact_preimage.mpr
-    isCompact_Icc
-
 @[simp]
 theorem rationalInfiniteAdeleAddHaarMeasure_unitInterval :
     rationalInfiniteAdeleAddHaarMeasure
@@ -301,15 +316,6 @@ theorem rationalAdeleAddHaarMeasure_eq_prod :
     rationalInfiniteAdeleAddHaarMeasure_unitInterval,
     rationalFiniteAdeleAddHaarMeasure_integral, one_mul]
 
-theorem rationalAdeleAddHaarMeasure_ne_zero :
-    rationalAdeleAddHaarMeasure ≠ 0 := by
-  intro hzero
-  have h : (1 : ENNReal) = 0 := calc
-    1 = rationalAdeleAddHaarMeasure rationalAdeleStandardBlock :=
-      rationalAdeleAddHaarMeasure_standardBlock.symm
-    _ = 0 := by rw [hzero]; rfl
-  exact one_ne_zero h
-
 /-! ## Finite adelic coordinate spaces -/
 
 /-- The product of the standard adelic block in every coordinate. -/
@@ -380,41 +386,5 @@ theorem rationalAdeleCoordinateAddHaarMeasure_standardBlock (d : ℕ) :
       (rationalAdeleCoordinatePositiveCompacts d : Set
         (Fin d → RationalAdele)) = 1
   exact Measure.addHaarMeasure_self
-
-@[simp]
-theorem rationalAdeleCoordinateAddHaarMeasure_smul_standardBlock
-    (d : ℕ) (c : ENNReal) :
-    (c • rationalAdeleCoordinateAddHaarMeasure d)
-      (rationalAdeleCoordinateStandardBlock d) = c := by
-  rw [Measure.smul_apply, smul_eq_mul,
-    rationalAdeleCoordinateAddHaarMeasure_standardBlock, mul_one]
-
-/-- The standard coordinate parallelotope excludes every nontrivial common
-rescaling of the canonical coordinate measure. -/
-theorem rationalAdeleCoordinateAddHaarMeasure_smul_normalized_iff
-    (d : ℕ) (c : ENNReal) :
-    (c • rationalAdeleCoordinateAddHaarMeasure d)
-        (rationalAdeleCoordinateStandardBlock d) = 1 ↔ c = 1 := by
-  rw [rationalAdeleCoordinateAddHaarMeasure_smul_standardBlock]
-
-/-- The full-adelic coordinate measure in the dimension of the rational
-skew-adjoint tangent model. -/
-noncomputable def rationalSkewAdjointAdeleCoordinateMeasure (n : ℕ) :
-    Measure (Fin (n.choose 2) → RationalAdele) :=
-  rationalAdeleCoordinateAddHaarMeasure (n.choose 2)
-
-@[simp]
-theorem rationalSkewAdjointAdeleCoordinateMeasure_standardBlock (n : ℕ) :
-    rationalSkewAdjointAdeleCoordinateMeasure n
-      (rationalAdeleCoordinateStandardBlock (n.choose 2)) = 1 :=
-  rationalAdeleCoordinateAddHaarMeasure_standardBlock (n.choose 2)
-
-theorem rationalSkewAdjointAdeleCoordinateMeasure_smul_normalized_iff
-    (n : ℕ) (c : ENNReal) :
-    (c • rationalSkewAdjointAdeleCoordinateMeasure n)
-        (rationalAdeleCoordinateStandardBlock (n.choose 2)) = 1 ↔
-      c = 1 :=
-  rationalAdeleCoordinateAddHaarMeasure_smul_normalized_iff
-    (n.choose 2) c
 
 end PositiveDefiniteIntegralLattice

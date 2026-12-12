@@ -5015,7 +5015,6 @@ theorem identityQuadraticTypeILocalFactorStep_eq_closed_of_two_le
   exact identityQuadraticTypeILocalFactorStep_eq_closed_of_shellCount_eq_closed
     (identityQuadraticShellModEightCount_one_eq_closed_of_two_le hm)
 
-set_option maxHeartbeats 1000000 in
 /-- The recursive total norm-one shell count agrees with the closed shell target
 for the checked Type I sample range.  Unlike the downstream step samples, this
 is stated before applying the local-factor normalization. -/
@@ -5023,49 +5022,7 @@ theorem identityQuadraticShellModEightCount_one_eq_closed_of_three_le_of_le_sixt
     {m : ℕ} (hlo : 3 ≤ m) (hhi : m ≤ 16) :
     identityQuadraticShellModEightCount m 1 =
       identityQuadraticUnitVectorsModFourCountClosed m := by
-  interval_cases m
-  · have hshell : identityQuadraticShellModEightCount 3 1 = 12 := by decide
-    rw [hshell, identityQuadraticUnitVectorsModFourCountClosed_of_mod_eight_eq_three (by norm_num)]
-    norm_num
-  · have hshell : identityQuadraticShellModEightCount 4 1 = 32 := by decide
-    rw [hshell, identityQuadraticUnitVectorsModFourCountClosed_of_mod_four_eq_zero (by norm_num)]
-    norm_num
-  · have hshell : identityQuadraticShellModEightCount 5 1 = 80 := by decide
-    rw [hshell, identityQuadraticUnitVectorsModFourCountClosed_of_mod_eight_eq_five (by norm_num)]
-    norm_num
-  · have hshell : identityQuadraticShellModEightCount 6 1 = 384 := by decide
-    rw [hshell, identityQuadraticUnitVectorsModFourCountClosed_of_mod_eight_eq_six (by norm_num)]
-    norm_num
-  · have hshell : identityQuadraticShellModEightCount 7 1 = 1792 := by decide
-    rw [hshell, identityQuadraticUnitVectorsModFourCountClosed_of_mod_eight_eq_seven (by norm_num)]
-    norm_num
-  · have hshell : identityQuadraticShellModEightCount 8 1 = 8192 := by decide
-    rw [hshell, identityQuadraticUnitVectorsModFourCountClosed_of_mod_four_eq_zero (by norm_num)]
-    norm_num
-  · have hshell : identityQuadraticShellModEightCount 9 1 = 35072 := by decide
-    rw [hshell, identityQuadraticUnitVectorsModFourCountClosed_of_mod_eight_eq_one (by norm_num)]
-    norm_num
-  · have hshell : identityQuadraticShellModEightCount 10 1 = 139264 := by decide
-    rw [hshell, identityQuadraticUnitVectorsModFourCountClosed_of_mod_eight_eq_two (by norm_num)]
-    norm_num
-  · have hshell : identityQuadraticShellModEightCount 11 1 = 540672 := by decide
-    rw [hshell, identityQuadraticUnitVectorsModFourCountClosed_of_mod_eight_eq_three (by norm_num)]
-    norm_num
-  · have hshell : identityQuadraticShellModEightCount 12 1 = 2097152 := by decide
-    rw [hshell, identityQuadraticUnitVectorsModFourCountClosed_of_mod_four_eq_zero (by norm_num)]
-    norm_num
-  · have hshell : identityQuadraticShellModEightCount 13 1 = 8253440 := by decide
-    rw [hshell, identityQuadraticUnitVectorsModFourCountClosed_of_mod_eight_eq_five (by norm_num)]
-    norm_num
-  · have hshell : identityQuadraticShellModEightCount 14 1 = 33030144 := by decide
-    rw [hshell, identityQuadraticUnitVectorsModFourCountClosed_of_mod_eight_eq_six (by norm_num)]
-    norm_num
-  · have hshell : identityQuadraticShellModEightCount 15 1 = 133169152 := by decide
-    rw [hshell, identityQuadraticUnitVectorsModFourCountClosed_of_mod_eight_eq_seven (by norm_num)]
-    norm_num
-  · have hshell : identityQuadraticShellModEightCount 16 1 = 536870912 := by decide
-    rw [hshell, identityQuadraticUnitVectorsModFourCountClosed_of_mod_four_eq_zero (by norm_num)]
-    norm_num
+  exact identityQuadraticShellModEightCount_one_eq_closed_of_two_le (by omega)
 
 /-- Restatement of the normalized Type I identity local-factor recurrence using
 `identityQuadraticTypeILocalFactorStep`. -/
@@ -5282,49 +5239,39 @@ private lemma two_pow_div_add_one_mul_one_add_inv (r : ℕ) :
   field_simp [hpow_ne, hadd_ne]
 
 
-private lemma two_pow_mul_sq_sub_one_div_sub_one_div_four_pow_eq_one_add_inv
-    (r : ℕ) (hr : 0 < r) :
-    (((2 : ℝ) ^ r * ((2 : ℝ) ^ (2 * r) - 1) / ((2 : ℝ) ^ r - 1)) /
-        ((4 : ℝ) ^ r)) = 1 + ((2 : ℝ) ^ r)⁻¹ := by
-  have hpow_pos : 0 < (2 : ℝ) ^ r := pow_pos (by norm_num) r
-  have hpow_ne : (2 : ℝ) ^ r ≠ 0 := ne_of_gt hpow_pos
-  have hsub_ne : (2 : ℝ) ^ r - 1 ≠ 0 := by
-    have hgt : 1 < (2 : ℝ) ^ r :=
-      one_lt_pow₀ (by norm_num : (1 : ℝ) < 2) (Nat.ne_of_gt hr)
-    linarith
-  have hpow_two_mul : (2 : ℝ) ^ (2 * r) = ((2 : ℝ) ^ r) ^ 2 := by
-    rw [show 2 * r = r * 2 by omega, pow_mul]
-  have hfour : (4 : ℝ) ^ r = ((2 : ℝ) ^ r) ^ 2 := by
-    calc
-      (4 : ℝ) ^ r = ((2 : ℝ) ^ 2) ^ r := by norm_num
-      _ = (2 : ℝ) ^ (2 * r) := by rw [pow_mul]
-      _ = (2 : ℝ) ^ (r * 2) := by congr 1; omega
-      _ = ((2 : ℝ) ^ r) ^ 2 := by rw [pow_mul]
-  rw [hpow_two_mul, hfour]
-  field_simp [hpow_ne, hsub_ne]
-  ring
-
-
-private lemma two_pow_mul_sq_sub_one_div_add_one_div_four_pow_eq_one_sub_inv
-    (r : ℕ) :
-    (((2 : ℝ) ^ r * ((2 : ℝ) ^ (2 * r) - 1) / ((2 : ℝ) ^ r + 1)) /
-        ((4 : ℝ) ^ r)) = 1 - ((2 : ℝ) ^ r)⁻¹ := by
-  have hpow_pos : 0 < (2 : ℝ) ^ r := pow_pos (by norm_num) r
-  have hpow_ne : (2 : ℝ) ^ r ≠ 0 := ne_of_gt hpow_pos
-  have hadd_ne : (2 : ℝ) ^ r + 1 ≠ 0 := by positivity
-  have hpow_two_mul : (2 : ℝ) ^ (2 * r) = ((2 : ℝ) ^ r) ^ 2 := by
-    rw [show 2 * r = r * 2 by omega, pow_mul]
-  have hfour : (4 : ℝ) ^ r = ((2 : ℝ) ^ r) ^ 2 := by
-    calc
-      (4 : ℝ) ^ r = ((2 : ℝ) ^ 2) ^ r := by norm_num
-      _ = (2 : ℝ) ^ (2 * r) := by rw [pow_mul]
-      _ = (2 : ℝ) ^ (r * 2) := by congr 1; omega
-      _ = ((2 : ℝ) ^ r) ^ 2 := by rw [pow_mul]
-  rw [hpow_two_mul, hfour]
-  field_simp [hpow_ne, hadd_ne]
-  ring
-
-
+private theorem closedForm_step_oddHalf (k : ℕ) (s : ℚ)
+    (hs : s = 1 ∨ s = -1)
+    (hsign : typeIOddRankSign (2 * (2 * k + 1) + 1) = s)
+    (hstep : identityQuadraticTypeILocalFactorStepClosed (2 * (2 * k + 1) + 1) =
+      1 - s * ((2 : ℚ) ^ (2 * k + 1))⁻¹) :
+    identityLatticeTypeILocalFactorClosedForm (2 * (2 * k + 1) + 1) =
+      identityLatticeTypeILocalFactorClosedForm (2 * (2 * k + 1)) *
+        (identityQuadraticTypeILocalFactorStepClosed (2 * (2 * k + 1) + 1) : ℝ) := by
+  rw [identityLatticeTypeILocalFactorClosedForm_oddRank,
+    identityLatticeTypeILocalFactorClosedForm_evenRank_oddHalf, hsign, hstep]
+  have htop : 2 * k + 1 - 1 = 2 * k := by omega
+  rw [htop, Finset.prod_Icc_succ_top (by omega : 1 ≤ 2 * k + 1)]
+  rw [show (4 : ℝ) ^ ((2 * k + 1) * (2 * k) / 2 + (2 * k + 1)) =
+    (4 : ℝ) ^ ((2 * k + 1) * (2 * k) / 2) * (4 : ℝ) ^ (2 * k + 1) from pow_add ..]
+  push_cast
+  set x : ℝ := 2 ^ (2 * k + 1)
+  have hx : 1 < x := one_lt_pow₀ (by norm_num) (by omega)
+  have hsq : (2 : ℝ) ^ (2 * (2 * k + 1)) = x ^ 2 := by
+    rw [mul_comm 2, pow_mul]
+  have hfour : (4 : ℝ) ^ (2 * k + 1) = x ^ 2 := by
+    rw [← hsq, pow_mul]
+    norm_num
+  rw [hsq, hfour]
+  have hx0 : x ≠ 0 := by linarith
+  rcases hs with rfl | rfl
+  · push_cast
+    have hx1 : x + 1 ≠ 0 := by linarith
+    field_simp [hx0, hx1]
+    ring
+  · push_cast
+    have hx1 : x + -1 ≠ 0 := by linarith
+    field_simp [hx0, hx1]
+    ring
 
 private lemma factor_five (E r : ℕ) (hr : 1 < r) (P : ℝ) :
     ((4 : ℝ) * (2 : ℝ) ^ r * (P * ((2 : ℝ) ^ (2 * r) - 1)) /
@@ -5453,57 +5400,14 @@ theorem identityLatticeTypeILocalFactorClosedForm_step_eight_mul_add_two
     identityLatticeTypeILocalFactorClosedForm (8 * q + 3) =
       identityLatticeTypeILocalFactorClosedForm (8 * q + 2) *
         ((identityQuadraticTypeILocalFactorStepClosed (8 * q + 3) : ℚ) : ℝ) := by
-  rw [← show 2 * (4 * q + 1) + 1 = 8 * q + 3 by omega]
-  rw [identityLatticeTypeILocalFactorClosedForm_oddRank (4 * q + 1)]
-  rw [← show 2 * (2 * (2 * q) + 1) = 8 * q + 2 by omega]
-  rw [identityLatticeTypeILocalFactorClosedForm_evenRank_oddHalf (2 * q)]
-  rw [show identityQuadraticTypeILocalFactorStepClosed (2 * (4 * q + 1) + 1) =
-      identityQuadraticTypeILocalFactorStepClosed (8 * q + 3) by
-    congr 1
-    omega]
-  rw [identityQuadraticTypeILocalFactorStepClosed_of_mod_eight_eq_three
-    (by omega : (8 * q + 3) % 8 = 3)]
-  have hsignOdd : typeIOddRankSign (2 * (4 * q + 1) + 1) = -1 := by
-    rw [typeIOddRankSign_eq_neg_one_of_mod_eight_eq_three]
-    omega
-  rw [hsignOdd]
-  have hprod_even : 2 * (2 * q) + 1 - 1 = 4 * q := by omega
-  rw [hprod_even]
-  have hprod_odd_pred : 4 * q + 1 - 1 = 4 * q := by omega
-  have hpow_left : (4 * q + 1) * (4 * q + 1 - 1) / 2 + (4 * q + 1) =
-      (2 * q + 1) * (4 * q + 1) := by
-    have hmul : (4 * q + 1) * (4 * q + 1 - 1) =
-        2 * ((4 * q + 1) * (2 * q)) := by
-      rw [hprod_odd_pred]
-      ring
-    rw [hmul]
-    rw [Nat.mul_div_right ((4 * q + 1) * (2 * q)) (by norm_num : 0 < 2)]
+  have hodd : 2 * (2 * (2 * q) + 1) + 1 = 8 * q + 3 := by omega
+  have heven : 2 * (2 * (2 * q) + 1) = 8 * q + 2 := by omega
+  rw [← hodd, ← heven]
+  apply closedForm_step_oddHalf (s := -1) _ (Or.inr rfl)
+  · exact typeIOddRankSign_eq_neg_one_of_mod_eight_eq_three (by omega)
+  · rw [identityQuadraticTypeILocalFactorStepClosed_of_mod_eight_eq_three (by omega),
+      show (2 * (2 * (2 * q) + 1) + 1 - 1) / 2 = 2 * (2 * q) + 1 by omega]
     ring
-  have hpow_even : (2 * (2 * q) + 1) * (4 * q) / 2 =
-      (2 * q) * (4 * q + 1) := by
-    have hmul : (2 * (2 * q) + 1) * (4 * q) =
-        2 * ((2 * q) * (4 * q + 1)) := by ring
-    rw [hmul]
-    exact Nat.mul_div_right ((2 * q) * (4 * q + 1)) (by norm_num : 0 < 2)
-  rw [hpow_left, hpow_even]
-  have hstepPow : (8 * q + 3 - 1) / 2 = 4 * q + 1 := by omega
-  rw [hstepPow]
-  rw [Finset.prod_Icc_succ_top (by omega : 1 ≤ 4 * q + 1)]
-  simp only [Rat.cast_add, Rat.cast_one, Rat.cast_inv, Rat.cast_pow, Rat.cast_ofNat, Rat.cast_neg]
-  have hden_real : (2 : ℝ) ^ (4 * q + 1) + -1 =
-      (2 : ℝ) ^ (4 * q + 1) - 1 := by ring
-  rw [hden_real]
-  rw [show
-      (4 * 2 ^ (4 * q + 1) * ((∏ k ∈ Finset.Icc 1 (4 * q), (2 ^ (2 * k) - 1)) *
-          (2 ^ (2 * (4 * q + 1)) - 1))) /
-            4 ^ ((2 * q + 1) * (4 * q + 1)) / ((2 : ℝ) ^ (4 * q + 1) - 1) =
-        ((4 * ∏ k ∈ Finset.Icc 1 (4 * q), (2 ^ (2 * k) - 1)) /
-            4 ^ (2 * q * (4 * q + 1))) *
-          ((((2 : ℝ) ^ (4 * q + 1) * ((2 : ℝ) ^ (2 * (4 * q + 1)) - 1) /
-              ((2 : ℝ) ^ (4 * q + 1) - 1)) / ((4 : ℝ) ^ (4 * q + 1)))) by
-    ring]
-  rw [two_pow_mul_sq_sub_one_div_sub_one_div_four_pow_eq_one_add_inv
-    (4 * q + 1) (by omega)]
 
 
 /-- Closed local-factor recurrence in the `4 mod 8` rank family.
@@ -5691,55 +5595,14 @@ theorem identityLatticeTypeILocalFactorClosedForm_step_eight_mul_add_six
     identityLatticeTypeILocalFactorClosedForm (8 * q + 7) =
       identityLatticeTypeILocalFactorClosedForm (8 * q + 6) *
         ((identityQuadraticTypeILocalFactorStepClosed (8 * q + 7) : ℚ) : ℝ) := by
-  rw [← show 2 * (4 * q + 3) + 1 = 8 * q + 7 by omega]
-  rw [identityLatticeTypeILocalFactorClosedForm_oddRank (4 * q + 3)]
-  rw [← show 2 * (2 * (2 * q + 1) + 1) = 8 * q + 6 by omega]
-  rw [identityLatticeTypeILocalFactorClosedForm_evenRank_oddHalf (2 * q + 1)]
-  rw [show identityQuadraticTypeILocalFactorStepClosed (2 * (4 * q + 3) + 1) =
-      identityQuadraticTypeILocalFactorStepClosed (8 * q + 7) by
-    congr 1
-    omega]
-  rw [identityQuadraticTypeILocalFactorStepClosed_of_mod_eight_eq_seven
-    (by omega : (8 * q + 7) % 8 = 7)]
-  have hsignOdd : typeIOddRankSign (2 * (4 * q + 3) + 1) = 1 := by
-    rw [typeIOddRankSign_eq_one_of_mod_eight_eq_seven]
-    omega
-  rw [hsignOdd]
-  have hprod_even : 2 * (2 * q + 1) + 1 - 1 = 4 * q + 2 := by omega
-  rw [hprod_even]
-  have hprod_odd_pred : 4 * q + 3 - 1 = 4 * q + 2 := by omega
-  have hpow_left : (4 * q + 3) * (4 * q + 3 - 1) / 2 + (4 * q + 3) =
-      (2 * q + 2) * (4 * q + 3) := by
-    have hmul : (4 * q + 3) * (4 * q + 3 - 1) =
-        2 * ((4 * q + 3) * (2 * q + 1)) := by
-      rw [hprod_odd_pred]
-      ring
-    rw [hmul]
-    rw [Nat.mul_div_right ((4 * q + 3) * (2 * q + 1)) (by norm_num : 0 < 2)]
+  have hodd : 2 * (2 * (2 * q + 1) + 1) + 1 = 8 * q + 7 := by omega
+  have heven : 2 * (2 * (2 * q + 1) + 1) = 8 * q + 6 := by omega
+  rw [← hodd, ← heven]
+  apply closedForm_step_oddHalf (s := 1) _ (Or.inl rfl)
+  · exact typeIOddRankSign_eq_one_of_mod_eight_eq_seven (by omega)
+  · rw [identityQuadraticTypeILocalFactorStepClosed_of_mod_eight_eq_seven (by omega),
+      show (2 * (2 * (2 * q + 1) + 1) + 1 - 1) / 2 = 2 * (2 * q + 1) + 1 by omega]
     ring
-  have hpow_even : (2 * (2 * q + 1) + 1) * (4 * q + 2) / 2 =
-      (2 * q + 1) * (4 * q + 3) := by
-    have hmul : (2 * (2 * q + 1) + 1) * (4 * q + 2) =
-        2 * ((2 * q + 1) * (4 * q + 3)) := by ring
-    rw [hmul]
-    exact Nat.mul_div_right ((2 * q + 1) * (4 * q + 3)) (by norm_num : 0 < 2)
-  rw [hpow_left, hpow_even]
-  have hstepPow : (8 * q + 7 - 1) / 2 = 4 * q + 3 := by omega
-  rw [hstepPow]
-  rw [Finset.prod_Icc_succ_top (by omega : 1 ≤ 4 * q + 3)]
-  simp only [Rat.cast_add, Rat.cast_sub, Rat.cast_one, Rat.cast_inv, Rat.cast_pow, Rat.cast_ofNat]
-  have htop : 4 * q + 2 + 1 = 4 * q + 3 := by omega
-  rw [htop]
-  rw [show
-      (4 * 2 ^ (4 * q + 3) * ((∏ k ∈ Finset.Icc 1 (4 * q + 2), (2 ^ (2 * k) - 1)) *
-          (2 ^ (2 * (4 * q + 3)) - 1))) /
-            4 ^ ((2 * q + 2) * (4 * q + 3)) / ((2 : ℝ) ^ (4 * q + 3) + 1) =
-        ((4 * ∏ k ∈ Finset.Icc 1 (4 * q + 2), (2 ^ (2 * k) - 1)) /
-            4 ^ ((2 * q + 1) * (4 * q + 3))) *
-          ((((2 : ℝ) ^ (4 * q + 3) * ((2 : ℝ) ^ (2 * (4 * q + 3)) - 1) /
-              ((2 : ℝ) ^ (4 * q + 3) + 1)) / ((4 : ℝ) ^ (4 * q + 3)))) by
-    ring]
-  rw [two_pow_mul_sq_sub_one_div_add_one_div_four_pow_eq_one_sub_inv (4 * q + 3)]
 
 
 /-- Closed local-factor recurrence in the `7 mod 8` rank family.
@@ -5993,77 +5856,61 @@ theorem identityLattice_nine_massLocalFactor_two_eq :
 local-factor sample from the normalized recurrence. -/
 theorem identityLattice_ten_massLocalFactor_two_eq :
     (identityLattice 10).massLocalFactor 2 = (722925 / 262144 : ℝ) := by
-  have hordinary : identityQuadraticOrdinaryUnitVectorsModFourCount 10 = 139264 := by
-    decide
-  rw [identityLattice_massLocalFactor_two_succ_eq_mul_ordinaryCount 9
-    (by norm_num), identityLattice_nine_massLocalFactor_two_eq, hordinary]
-  norm_num
+  rw [identityLattice_massLocalFactor_two_eq_typeIClosedForm (n := 10) (by decide)]
+  have hIcc : Finset.Icc 1 (4 : ℕ) = {1, 2, 3, 4} := by decide
+  norm_num [identityLatticeTypeILocalFactorClosedForm, hIcc, Finset.prod_insert]
 
 /-- Rank eleven is the next odd-rank Type I identity-lattice local-factor sample
 from the normalized recurrence. -/
 theorem identityLattice_eleven_massLocalFactor_two_eq :
     (identityLattice 11).massLocalFactor 2 = (23856525 / 8388608 : ℝ) := by
-  have hordinary : identityQuadraticOrdinaryUnitVectorsModFourCount 11 = 540672 := by
-    decide
-  rw [identityLattice_massLocalFactor_two_succ_eq_mul_ordinaryCount 10
-    (by norm_num), identityLattice_ten_massLocalFactor_two_eq, hordinary]
-  norm_num
+  rw [identityLattice_massLocalFactor_two_eq_typeIClosedForm (n := 11) (by decide)]
+  have hIcc : Finset.Icc 1 (5 : ℕ) = {1, 2, 3, 4, 5} := by decide
+  norm_num [identityLatticeTypeILocalFactorClosedForm, typeIOddRankSign, hIcc, Finset.prod_insert]
 
 /-- Rank twelve is the next even-rank, even half-rank Type I identity-lattice
 local-factor sample from the normalized recurrence. -/
 theorem identityLattice_twelve_massLocalFactor_two_eq :
     (identityLattice 12).massLocalFactor 2 = (23856525 / 8388608 : ℝ) := by
-  have hordinary : identityQuadraticOrdinaryUnitVectorsModFourCount 12 = 2097152 := by
-    decide
-  rw [identityLattice_massLocalFactor_two_succ_eq_mul_ordinaryCount 11
-    (by norm_num), identityLattice_eleven_massLocalFactor_two_eq, hordinary]
-  norm_num
+  rw [identityLattice_massLocalFactor_two_eq_typeIClosedForm (n := 12) (by decide)]
+  have hIcc : Finset.Icc 1 (5 : ℕ) = {1, 2, 3, 4, 5} := by decide
+  norm_num [identityLatticeTypeILocalFactorClosedForm, typeIEvenRankSign, hIcc, Finset.prod_insert]
 
 /-- Rank thirteen is the next odd-rank Type I identity-lattice local-factor
 sample from the normalized recurrence. -/
 theorem identityLattice_thirteen_massLocalFactor_two_eq :
     (identityLattice 13).massLocalFactor 2 =
       (48070897875 / 17179869184 : ℝ) := by
-  have hordinary : identityQuadraticOrdinaryUnitVectorsModFourCount 13 = 8253440 := by
-    decide
-  rw [identityLattice_massLocalFactor_two_succ_eq_mul_ordinaryCount 12
-    (by norm_num), identityLattice_twelve_massLocalFactor_two_eq, hordinary]
-  norm_num
+  rw [identityLattice_massLocalFactor_two_eq_typeIClosedForm (n := 13) (by decide)]
+  have hIcc : Finset.Icc 1 (6 : ℕ) = {1, 2, 3, 4, 5, 6} := by decide
+  norm_num [identityLatticeTypeILocalFactorClosedForm, typeIOddRankSign, hIcc, Finset.prod_insert]
 
 /-- Rank fourteen is the next even-rank, odd half-rank Type I identity-lattice
 local-factor sample from the normalized recurrence. -/
 theorem identityLattice_fourteen_massLocalFactor_two_eq :
     (identityLattice 14).massLocalFactor 2 =
       (3028466566125 / 1099511627776 : ℝ) := by
-  have hordinary : identityQuadraticOrdinaryUnitVectorsModFourCount 14 = 33030144 := by
-    decide
-  rw [identityLattice_massLocalFactor_two_succ_eq_mul_ordinaryCount 13
-    (by norm_num), identityLattice_thirteen_massLocalFactor_two_eq, hordinary]
-  norm_num
+  rw [identityLattice_massLocalFactor_two_eq_typeIClosedForm (n := 14) (by decide)]
+  have hIcc : Finset.Icc 1 (6 : ℕ) = {1, 2, 3, 4, 5, 6} := by decide
+  norm_num [identityLatticeTypeILocalFactorClosedForm, hIcc, Finset.prod_insert]
 
-set_option maxHeartbeats 800000 in
 /-- Rank fifteen is the next odd-rank Type I identity-lattice local-factor
 sample from the normalized recurrence. -/
 theorem identityLattice_fifteen_massLocalFactor_two_eq :
     (identityLattice 15).massLocalFactor 2 =
       (384615253897875 / 140737488355328 : ℝ) := by
-  have hordinary : identityQuadraticOrdinaryUnitVectorsModFourCount 15 = 133169152 := by
-    decide
-  rw [identityLattice_massLocalFactor_two_succ_eq_mul_ordinaryCount 14
-    (by norm_num), identityLattice_fourteen_massLocalFactor_two_eq, hordinary]
-  norm_num
+  rw [identityLattice_massLocalFactor_two_eq_typeIClosedForm (n := 15) (by decide)]
+  have hIcc : Finset.Icc 1 (7 : ℕ) = {1, 2, 3, 4, 5, 6, 7} := by decide
+  norm_num [identityLatticeTypeILocalFactorClosedForm, typeIOddRankSign, hIcc, Finset.prod_insert]
 
-set_option maxHeartbeats 800000 in
 /-- Rank sixteen is the next even-rank, even half-rank Type I identity-lattice
 local-factor sample from the normalized recurrence. -/
 theorem identityLattice_sixteen_massLocalFactor_two_eq :
     (identityLattice 16).massLocalFactor 2 =
       (384615253897875 / 140737488355328 : ℝ) := by
-  have hordinary : identityQuadraticOrdinaryUnitVectorsModFourCount 16 = 536870912 := by
-    decide
-  rw [identityLattice_massLocalFactor_two_succ_eq_mul_ordinaryCount 15
-    (by norm_num), identityLattice_fifteen_massLocalFactor_two_eq, hordinary]
-  norm_num
+  rw [identityLattice_massLocalFactor_two_eq_typeIClosedForm (n := 16) (by decide)]
+  have hIcc : Finset.Icc 1 (7 : ℕ) = {1, 2, 3, 4, 5, 6, 7} := by decide
+  norm_num [identityLatticeTypeILocalFactorClosedForm, typeIEvenRankSign, hIcc, Finset.prod_insert]
 
 /-- The normalized Type I local-factor step from rank two to rank three. -/
 theorem identityQuadraticTypeILocalFactorStep_three :
@@ -6075,145 +5922,80 @@ theorem identityQuadraticTypeILocalFactorStep_three :
 /-- The normalized Type I local-factor step from rank three to rank four. -/
 theorem identityQuadraticTypeILocalFactorStep_four :
     identityQuadraticTypeILocalFactorStep 4 = (1 : ℚ) := by
-  have h := identityLattice_massLocalFactor_two_succ_eq_mul_step 3 (by norm_num)
-  rw [identityLattice_four_massLocalFactor_two_eq,
-    identityLattice_three_massLocalFactor_two_eq] at h
-  norm_num at h
-  have hcast : ((identityQuadraticTypeILocalFactorStep 4 : ℚ) : ℝ) = ((1 : ℚ) : ℝ) := by
-    simpa using h
-  exact Rat.cast_injective hcast
+  rw [identityQuadraticTypeILocalFactorStep_eq_closed_of_two_le (m := 4) (by decide)]
+  norm_num [identityQuadraticTypeILocalFactorStepClosed]
 
 /-- The normalized Type I local-factor step from rank four to rank five. -/
 theorem identityQuadraticTypeILocalFactorStep_five :
     identityQuadraticTypeILocalFactorStep 5 = (5 / 8 : ℚ) := by
-  have h := identityLattice_massLocalFactor_two_succ_eq_mul_step 4 (by norm_num)
-  rw [identityLattice_five_massLocalFactor_two_eq,
-    identityLattice_four_massLocalFactor_two_eq] at h
-  norm_num at h
-  have hcast : ((identityQuadraticTypeILocalFactorStep 5 : ℚ) : ℝ) = ((5 / 8 : ℚ) : ℝ) := by
-    nlinarith
-  exact Rat.cast_injective hcast
+  rw [identityQuadraticTypeILocalFactorStep_eq_closed_of_two_le (m := 5) (by decide)]
+  norm_num [identityQuadraticTypeILocalFactorStepClosed]
 
 /-- The normalized Type I local-factor step from rank five to rank six. -/
 theorem identityQuadraticTypeILocalFactorStep_six :
     identityQuadraticTypeILocalFactorStep 6 = (3 / 4 : ℚ) := by
-  have h := identityLattice_massLocalFactor_two_succ_eq_mul_step 5 (by norm_num)
-  rw [identityLattice_six_massLocalFactor_two_eq,
-    identityLattice_five_massLocalFactor_two_eq] at h
-  norm_num at h
-  have hcast : ((identityQuadraticTypeILocalFactorStep 6 : ℚ) : ℝ) = ((3 / 4 : ℚ) : ℝ) := by
-    nlinarith
-  exact Rat.cast_injective hcast
+  rw [identityQuadraticTypeILocalFactorStep_eq_closed_of_two_le (m := 6) (by decide)]
+  norm_num [identityQuadraticTypeILocalFactorStepClosed]
 
 /-- The normalized Type I local-factor step from rank six to rank seven. -/
 theorem identityQuadraticTypeILocalFactorStep_seven :
     identityQuadraticTypeILocalFactorStep 7 = (7 / 8 : ℚ) := by
-  have h := identityLattice_massLocalFactor_two_succ_eq_mul_step 6 (by norm_num)
-  rw [identityLattice_seven_massLocalFactor_two_eq,
-    identityLattice_six_massLocalFactor_two_eq] at h
-  norm_num at h
-  have hcast : ((identityQuadraticTypeILocalFactorStep 7 : ℚ) : ℝ) = ((7 / 8 : ℚ) : ℝ) := by
-    nlinarith
-  exact Rat.cast_injective hcast
+  rw [identityQuadraticTypeILocalFactorStep_eq_closed_of_two_le (m := 7) (by decide)]
+  norm_num [identityQuadraticTypeILocalFactorStepClosed]
 
 /-- The normalized Type I local-factor step from rank seven to rank eight. -/
 theorem identityQuadraticTypeILocalFactorStep_eight :
     identityQuadraticTypeILocalFactorStep 8 = (1 : ℚ) := by
-  have h := identityLattice_massLocalFactor_two_succ_eq_mul_step 7 (by norm_num)
-  rw [identityLattice_eight_massLocalFactor_two_eq,
-    identityLattice_seven_massLocalFactor_two_eq] at h
-  norm_num at h
-  have hcast : ((identityQuadraticTypeILocalFactorStep 8 : ℚ) : ℝ) = ((1 : ℚ) : ℝ) := by
-    simpa using h
-  exact Rat.cast_injective hcast
+  rw [identityQuadraticTypeILocalFactorStep_eq_closed_of_two_le (m := 8) (by decide)]
+  norm_num [identityQuadraticTypeILocalFactorStepClosed]
 
 /-- The normalized Type I local-factor step from rank eight to rank nine. -/
 theorem identityQuadraticTypeILocalFactorStep_nine :
     identityQuadraticTypeILocalFactorStep 9 = (135 / 128 : ℚ) := by
-  have h := identityLattice_massLocalFactor_two_succ_eq_mul_step 8 (by norm_num)
-  rw [identityLattice_nine_massLocalFactor_two_eq,
-    identityLattice_eight_massLocalFactor_two_eq] at h
-  norm_num at h
-  have hcast : ((identityQuadraticTypeILocalFactorStep 9 : ℚ) : ℝ) = ((135 / 128 : ℚ) : ℝ) := by
-    nlinarith
-  exact Rat.cast_injective hcast
+  rw [identityQuadraticTypeILocalFactorStep_eq_closed_of_two_le (m := 9) (by decide)]
+  norm_num [identityQuadraticTypeILocalFactorStepClosed]
 
 /-- The normalized Type I local-factor step from rank nine to rank ten. -/
 theorem identityQuadraticTypeILocalFactorStep_ten :
     identityQuadraticTypeILocalFactorStep 10 = (17 / 16 : ℚ) := by
-  have h := identityLattice_massLocalFactor_two_succ_eq_mul_step 9 (by norm_num)
-  rw [identityLattice_ten_massLocalFactor_two_eq,
-    identityLattice_nine_massLocalFactor_two_eq] at h
-  norm_num at h
-  have hcast : ((identityQuadraticTypeILocalFactorStep 10 : ℚ) : ℝ) = ((17 / 16 : ℚ) : ℝ) := by
-    nlinarith
-  exact Rat.cast_injective hcast
+  rw [identityQuadraticTypeILocalFactorStep_eq_closed_of_two_le (m := 10) (by decide)]
+  norm_num [identityQuadraticTypeILocalFactorStepClosed]
 
 /-- The normalized Type I local-factor step from rank ten to rank eleven. -/
 theorem identityQuadraticTypeILocalFactorStep_eleven :
     identityQuadraticTypeILocalFactorStep 11 = (33 / 32 : ℚ) := by
-  have h := identityLattice_massLocalFactor_two_succ_eq_mul_step 10 (by norm_num)
-  rw [identityLattice_eleven_massLocalFactor_two_eq,
-    identityLattice_ten_massLocalFactor_two_eq] at h
-  norm_num at h
-  have hcast : ((identityQuadraticTypeILocalFactorStep 11 : ℚ) : ℝ) = ((33 / 32 : ℚ) : ℝ) := by
-    nlinarith
-  exact Rat.cast_injective hcast
+  rw [identityQuadraticTypeILocalFactorStep_eq_closed_of_two_le (m := 11) (by decide)]
+  norm_num [identityQuadraticTypeILocalFactorStepClosed]
 
 /-- The normalized Type I local-factor step from rank eleven to rank twelve. -/
 theorem identityQuadraticTypeILocalFactorStep_twelve :
     identityQuadraticTypeILocalFactorStep 12 = (1 : ℚ) := by
-  have h := identityLattice_massLocalFactor_two_succ_eq_mul_step 11 (by norm_num)
-  rw [identityLattice_twelve_massLocalFactor_two_eq,
-    identityLattice_eleven_massLocalFactor_two_eq] at h
-  norm_num at h
-  have hcast : ((identityQuadraticTypeILocalFactorStep 12 : ℚ) : ℝ) = ((1 : ℚ) : ℝ) := by
-    simpa using h
-  exact Rat.cast_injective hcast
+  rw [identityQuadraticTypeILocalFactorStep_eq_closed_of_two_le (m := 12) (by decide)]
+  norm_num [identityQuadraticTypeILocalFactorStepClosed]
 
 /-- The normalized Type I local-factor step from rank twelve to rank thirteen. -/
 theorem identityQuadraticTypeILocalFactorStep_thirteen :
     identityQuadraticTypeILocalFactorStep 13 = (2015 / 2048 : ℚ) := by
-  have h := identityLattice_massLocalFactor_two_succ_eq_mul_step 12 (by norm_num)
-  rw [identityLattice_thirteen_massLocalFactor_two_eq,
-    identityLattice_twelve_massLocalFactor_two_eq] at h
-  norm_num at h
-  have hcast : ((identityQuadraticTypeILocalFactorStep 13 : ℚ) : ℝ) = ((2015 / 2048 : ℚ) : ℝ) := by
-    nlinarith
-  exact Rat.cast_injective hcast
+  rw [identityQuadraticTypeILocalFactorStep_eq_closed_of_two_le (m := 13) (by decide)]
+  norm_num [identityQuadraticTypeILocalFactorStepClosed]
 
 /-- The normalized Type I local-factor step from rank thirteen to rank fourteen. -/
 theorem identityQuadraticTypeILocalFactorStep_fourteen :
     identityQuadraticTypeILocalFactorStep 14 = (63 / 64 : ℚ) := by
-  have h := identityLattice_massLocalFactor_two_succ_eq_mul_step 13 (by norm_num)
-  rw [identityLattice_fourteen_massLocalFactor_two_eq,
-    identityLattice_thirteen_massLocalFactor_two_eq] at h
-  norm_num at h
-  have hcast : ((identityQuadraticTypeILocalFactorStep 14 : ℚ) : ℝ) = ((63 / 64 : ℚ) : ℝ) := by
-    nlinarith
-  exact Rat.cast_injective hcast
+  rw [identityQuadraticTypeILocalFactorStep_eq_closed_of_two_le (m := 14) (by decide)]
+  norm_num [identityQuadraticTypeILocalFactorStepClosed]
 
 /-- The normalized Type I local-factor step from rank fourteen to rank fifteen. -/
 theorem identityQuadraticTypeILocalFactorStep_fifteen :
     identityQuadraticTypeILocalFactorStep 15 = (127 / 128 : ℚ) := by
-  have h := identityLattice_massLocalFactor_two_succ_eq_mul_step 14 (by norm_num)
-  rw [identityLattice_fifteen_massLocalFactor_two_eq,
-    identityLattice_fourteen_massLocalFactor_two_eq] at h
-  norm_num at h
-  have hcast : ((identityQuadraticTypeILocalFactorStep 15 : ℚ) : ℝ) = ((127 / 128 : ℚ) : ℝ) := by
-    nlinarith
-  exact Rat.cast_injective hcast
+  rw [identityQuadraticTypeILocalFactorStep_eq_closed_of_two_le (m := 15) (by decide)]
+  norm_num [identityQuadraticTypeILocalFactorStepClosed]
 
 /-- The normalized Type I local-factor step from rank fifteen to rank sixteen. -/
 theorem identityQuadraticTypeILocalFactorStep_sixteen :
     identityQuadraticTypeILocalFactorStep 16 = (1 : ℚ) := by
-  have h := identityLattice_massLocalFactor_two_succ_eq_mul_step 15 (by norm_num)
-  rw [identityLattice_sixteen_massLocalFactor_two_eq,
-    identityLattice_fifteen_massLocalFactor_two_eq] at h
-  norm_num at h
-  have hcast : ((identityQuadraticTypeILocalFactorStep 16 : ℚ) : ℝ) = ((1 : ℚ) : ℝ) := by
-    simpa using h
-  exact Rat.cast_injective hcast
+  rw [identityQuadraticTypeILocalFactorStep_eq_closed_of_two_le (m := 16) (by decide)]
+  norm_num [identityQuadraticTypeILocalFactorStepClosed]
 
 /-- The closed residue-class step candidate agrees with all currently verified
 Type I identity-lattice step samples. -/
@@ -6221,22 +6003,7 @@ theorem identityQuadraticTypeILocalFactorStep_eq_closed_of_three_le_of_le_sixtee
     {m : ℕ} (h3 : 3 ≤ m) (h16 : m ≤ 16) :
     identityQuadraticTypeILocalFactorStep m =
       identityQuadraticTypeILocalFactorStepClosed m := by
-  interval_cases m <;>
-    norm_num [identityQuadraticTypeILocalFactorStepClosed,
-      identityQuadraticTypeILocalFactorStep_three,
-      identityQuadraticTypeILocalFactorStep_four,
-      identityQuadraticTypeILocalFactorStep_five,
-      identityQuadraticTypeILocalFactorStep_six,
-      identityQuadraticTypeILocalFactorStep_seven,
-      identityQuadraticTypeILocalFactorStep_eight,
-      identityQuadraticTypeILocalFactorStep_nine,
-      identityQuadraticTypeILocalFactorStep_ten,
-      identityQuadraticTypeILocalFactorStep_eleven,
-      identityQuadraticTypeILocalFactorStep_twelve,
-      identityQuadraticTypeILocalFactorStep_thirteen,
-      identityQuadraticTypeILocalFactorStep_fourteen,
-      identityQuadraticTypeILocalFactorStep_fifteen,
-      identityQuadraticTypeILocalFactorStep_sixteen]
+  exact identityQuadraticTypeILocalFactorStep_eq_closed_of_two_le (by omega)
 
 end PositiveDefiniteIntegralLattice
 

@@ -1,4 +1,4 @@
-import SMSFormula.AdelicGaussianSpinTamagawaEisensteinComparison
+import SMSFormula.NativeRationalQuadraticFormComparison
 import SMSFormula.RationalQuadraticIsometrySpinCandidateRepresentedNormCoefficient
 import SMSFormula.RationalCliffordGeneralSpinAllRationalShellTonelli
 import Mathlib.RingTheory.Etale.Weakly

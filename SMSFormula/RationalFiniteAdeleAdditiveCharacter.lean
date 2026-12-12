@@ -278,15 +278,6 @@ theorem continuous_rationalAdeleFiniteFourierChar :
     Continuous rationalAdeleFiniteFourierChar :=
   continuous_rationalFiniteAdeleFourierChar.comp continuous_snd
 
-private theorem rationalAdele_algebraMap_snd (q : ℚ) :
-    (algebraMap ℚ RationalAdele q).2 =
-      algebraMap ℚ RationalFiniteAdele q := by
-  exact DFunLike.congr_fun
-    (RingHom.ext_rat
-      ((RingHom.snd RationalInfiniteAdele RationalFiniteAdele).comp
-        (algebraMap ℚ RationalAdele))
-      (algebraMap ℚ RationalFiniteAdele)) q
-
 /-- The full-adele finite factor has the required inverse phase on rational
 diagonal points. -/
 @[simp]

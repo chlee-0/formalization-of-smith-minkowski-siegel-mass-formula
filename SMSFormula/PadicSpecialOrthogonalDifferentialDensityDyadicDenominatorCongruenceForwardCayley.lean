@@ -57,16 +57,8 @@ theorem
       rw [smul_eq_diagonal_mul]
       rfl]
     rfl
-  intro j
   rw [cayleyRingForwardMatrix_sub_one X hsource]
-  have hsum :
-      (∑ l : Fin n, B l j • (fun i ↦ P i l)) ∈
-        localDualPadicDenominator L 2 (r + 1) :=
-    (localDualPadicDenominator L 2 (r + 1)).sum_mem fun l _ ↦
-      (localDualPadicDenominator L 2 (r + 1)).smul_mem (B l j) (hP l)
-  convert hsum using 1
-  funext i
-  simp [P, B, Matrix.mul_apply, Pi.smul_apply, mul_comm]
+  exact Matrix.mul_col_mem_submodule (R := ℤ_[2]) _ P B hP
 
 /-- Every form-adapted coordinate in the ball at depth `k - 2` has an
 integral forward Cayley transform in the shifted dyadic subgroup `H₂`.  The
@@ -114,122 +106,9 @@ theorem
   obtain ⟨Xz, hXzmap, hXzcols, hXzdiv⟩ :=
     L.exists_integral_skewAdjoint_lift_mem_denominator_of_mem_formElementaryUniformCoordinateBall
       2 r hvr X (by simpa only [r, k] using hX)
-  have hdet :
-      (1 + (Xz : Matrix (Fin n) (Fin n) ℤ_[2])).det =
-        (1 - (Xz : Matrix (Fin n) (Fin n) ℤ_[2])).det := by
-    apply PadicInt.ext
-    calc
-      ((1 + (Xz : Matrix (Fin n) (Fin n) ℤ_[2])).det : ℚ_[2]) =
-          ((1 + (Xz : Matrix (Fin n) (Fin n) ℤ_[2])).map
-            PadicInt.Coe.ringHom).det :=
-        PadicInt.Coe.ringHom.map_det _
-      _ = (1 + (X : Matrix (Fin n) (Fin n) ℚ_[2])).det := by
-        rw [Matrix.map_add _ (fun a b ↦ map_add PadicInt.Coe.ringHom a b),
-          Matrix.map_one PadicInt.Coe.ringHom
-            (map_zero PadicInt.Coe.ringHom) (map_one PadicInt.Coe.ringHom),
-          hXzmap]
-      _ = (1 - (X : Matrix (Fin n) (Fin n) ℚ_[2])).det := by
-        apply skewAdjointCayleyRing_det_one_add_eq_det_one_sub
-          (L.rationalFormMatrix.map (algebraMap ℚ ℚ_[2]))
-        exact (isUnit_iff_ne_zero).2 (by
-          change
-            ((algebraMap ℚ ℚ_[2]).mapMatrix
-              L.rationalFormMatrix).det ≠ 0
-          rw [← RingHom.map_det]
-          intro hzero
-          apply L.rationalFormMatrix_det_ne_zero
-          apply (algebraMap ℚ ℚ_[2]).injective
-          simpa using hzero)
-      _ = ((1 - (Xz : Matrix (Fin n) (Fin n) ℤ_[2])).map
-            PadicInt.Coe.ringHom).det := by
-        rw [Matrix.map_sub _ (fun a b ↦ map_sub PadicInt.Coe.ringHom a b),
-          Matrix.map_one PadicInt.Coe.ringHom
-            (map_zero PadicInt.Coe.ringHom) (map_one PadicInt.Coe.ringHom),
-          hXzmap]
-      _ = ((1 - (Xz : Matrix (Fin n) (Fin n) ℤ_[2])).det : ℚ_[2]) :=
-        (PadicInt.Coe.ringHom.map_det _).symm
-  obtain ⟨U, hU, _hUreduce, hUmap⟩ :=
-    exists_padicInt_cayley_GL_toZModPow_eq_one_of_det_one_add_eq_det_one_sub
-      he (Xz : Matrix (Fin n) (Fin n) ℤ_[2]) (by simpa only [e, r, v] using hXzdiv) hdet
-  have hsourceZ :
-      (Xz : Matrix (Fin n) (Fin n) ℤ_[2]) ∈ cayleyRingSource :=
-    padicIntMatrix_one_sub_isUnit_of_mem_span_pow
-      he (Xz : Matrix (Fin n) (Fin n) ℤ_[2])
-        (by simpa only [e, r, v] using hXzdiv)
-  have hsourceQ :
-      (X : Matrix (Fin n) (Fin n) ℚ_[2]) ∈ cayleyRingSource := by
-    have hmap := hsourceZ.map (RingHom.mapMatrix PadicInt.Coe.ringHom)
-    change IsUnit
-      ((1 - (Xz : Matrix (Fin n) (Fin n) ℤ_[2])).map
-        PadicInt.Coe.ringHom) at hmap
-    simpa only [Matrix.map_sub _ (fun a b ↦
-      map_sub PadicInt.Coe.ringHom a b),
-      Matrix.map_one PadicInt.Coe.ringHom
-        (map_zero PadicInt.Coe.ringHom) (map_one PadicInt.Coe.ringHom),
-      hXzmap] using hmap
-  let xSource : Matrix.skewAdjointPadicCayleySource L.rationalFormMatrix 2 :=
-    ⟨X, hsourceQ⟩
-  let t :
-      padicCayleySpecialOrthogonalTranslatedTarget
-        L.rationalFormMatrix 2 1 :=
-    skewAdjointPadicCayleyTranslatedHomeomorph
-      L.rationalFormMatrix 2 L.rationalFormMatrix_det_ne_zero 1 xSource
-  let gq :
-      specialFormPreservingMatrixSubgroup
-        (L.rationalFormMatrix.map (algebraMap ℚ ℚ_[2])) := t.1
-  let Uq : GL (Fin n) ℚ_[2] :=
-    Matrix.GeneralLinearGroup.map PadicInt.Coe.ringHom U
-  have hUq :
-      Uq.1 = cayleyRingForwardMatrix
-        (X : Matrix (Fin n) (Fin n) ℚ_[2]) := by
-    change
-      (Matrix.GeneralLinearGroup.map PadicInt.Coe.ringHom U).1 =
-        cayleyRingForwardMatrix (X : Matrix (Fin n) (Fin n) ℚ_[2])
-    rw [hUmap, hXzmap]
-  have hgq :
-      gq.1.1.1 = cayleyRingForwardMatrix
-        (X : Matrix (Fin n) (Fin n) ℚ_[2]) := by
-    change
-      (skewAdjointPadicCayleyTranslatedHomeomorph
-        L.rationalFormMatrix 2 L.rationalFormMatrix_det_ne_zero 1
-          xSource).1.1.1.1 =
-        cayleyRingForwardMatrix (X : Matrix (Fin n) (Fin n) ℚ_[2])
-    rw [coe_skewAdjointPadicCayleyTranslatedHomeomorph_apply]
-    change
-      (1 : Matrix (Fin n) (Fin n) ℚ_[2]) *
-          ((1 + (X : Matrix (Fin n) (Fin n) ℚ_[2])) *
-            (1 - (X : Matrix (Fin n) (Fin n) ℚ_[2]))⁻¹) = _
-    rw [Matrix.one_mul]
-    rfl
-  have hgqunits : gq.1.1 = Uq := by
-    apply Units.ext
-    exact hgq.trans hUq.symm
-  have hgqint :
-      gq ∈ L.localPadicSpecialOrthogonalDifferentialStabilizerSubgroup 2 := by
-    apply
-      (L.mem_localPadicSpecialOrthogonalDifferentialStabilizerSubgroup_iff_integral
-        2 gq).2
-    constructor
-    · intro i j
-      rw [hgqunits, Matrix.GeneralLinearGroup.map_apply]
-      exact (U.1 i j).property
-    · intro i j
-      rw [hgqunits, ← map_inv, Matrix.GeneralLinearGroup.map_apply]
-      exact ((U⁻¹).1 i j).property
-  let gd :
-      L.localPadicSpecialOrthogonalDifferentialStabilizerSubgroup 2 :=
-    ⟨gq, hgqint⟩
-  let s : L.localPadicLatticeStabilizerSubgroup 2 :=
-    (L.localPadicSpecialOrthogonalDifferentialStabilizerContinuousMulEquiv
-      2 gd).1
-  have hsU :
-      (L.localPadicLatticeStabilizerIntegralGL 2 s).1 = U.1 := by
-    ext i j
-    apply PadicInt.ext
-    rw [L.localPadicLatticeStabilizerIntegralGL_apply]
-    change gq.1.1.1 i j = ((U.1 i j : ℤ_[2]) : ℚ_[2])
-    rw [hgqunits, Matrix.GeneralLinearGroup.map_apply]
-    rfl
+  obtain ⟨s, hsU, hsourceZ, hsourceQ, hsmap⟩ :=
+    L.exists_localPadicLatticeStabilizer_integralGL_eq_cayleyRingForwardMatrix 2 he X Xz hXzmap
+      (by simpa only [e, r, v] using hXzdiv)
   have hforwardCols : ∀ j : Fin n,
       (fun i ↦
         (cayleyRingForwardMatrix
@@ -243,20 +122,11 @@ theorem
     rw [localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceSubgroup,
       L.mem_localPadicLatticeStabilizerLocalDualDenominatorCongruenceSubgroup_iff]
     intro j
-    rw [hsU, hU]
+    rw [hsU]
     simpa only [r, k, show (k - 2) + 1 = k - 1 by omega] using hforwardCols j
   let g :
       L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceSubgroup :=
     ⟨s, hsH⟩
-  have hsmap :
-      (L.localPadicLatticeStabilizerIntegralGL 2 s).1.map
-          PadicInt.Coe.ringHom =
-        cayleyRingForwardMatrix
-          (X : Matrix (Fin n) (Fin n) ℚ_[2]) := by
-    rw [hsU]
-    change
-      (Matrix.GeneralLinearGroup.map PadicInt.Coe.ringHom U).1 = _
-    exact hUq
   have hinverse :
       cayleyRingInverseMatrix
           ((L.localPadicLatticeStabilizerIntegralGL 2 s).1.map
@@ -278,7 +148,7 @@ theorem
               PadicInt.Coe.ringHom) =
         (2 : ℚ_[2]) • (X : Matrix (Fin n) (Fin n) ℚ_[2])
     rw [hinverse]
-  exact ⟨Xz, g, hXzmap, hXzcols, hsU.trans hU, hscaled⟩
+  exact ⟨Xz, g, hXzmap, hXzcols, hsU, hscaled⟩
 
 /-- The scaled dyadic Cayley residue map covers the complete enlarged
 determinant-loss carrier `T₂`.  A target residue is first lifted to an

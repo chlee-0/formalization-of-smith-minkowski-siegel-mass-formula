@@ -1,4 +1,5 @@
 import SMSFormula.RationalQuadraticIsometrySpinCandidateGeneralHaarModulus
+import SMSFormula.SkewAdjointScalarExtensionTransport
 import SMSFormula.SkewAdjointPadicMeasureGeneralTransport
 
 /-!
@@ -82,20 +83,6 @@ local instance sourcePadicSkewAdjointSecondCountableTopology
       (U.pairingMatrix.map (algebraMap ℚ ℚ_[p]))).toSubmodule →
         Matrix (Fin r) (Fin r) ℚ_[p])
 
-local instance targetPadicSkewAdjointSecondCountableTopology
-    (p : ℕ) [Fact (Nat.Prime p)] :
-    SecondCountableTopology
-      (skewAdjointMatricesLieSubalgebra
-        (V.pairingMatrix.map (algebraMap ℚ ℚ_[p]))).toSubmodule := by
-  letI : SecondCountableTopology (Fin s → ℚ_[p]) :=
-    TopologicalSpace.instSecondCountableTopologyForallOfCountable
-  letI : SecondCountableTopology (Matrix (Fin s) (Fin s) ℚ_[p]) :=
-    TopologicalSpace.instSecondCountableTopologyForallOfCountable
-  exact TopologicalSpace.secondCountableTopology_induced _ _
-    ((↑) : (skewAdjointMatricesLieSubalgebra
-      (V.pairingMatrix.map (algebraMap ℚ ℚ_[p]))).toSubmodule →
-        Matrix (Fin s) (Fin s) ℚ_[p])
-
 /-- Scalar extension of the rational tangent equivalence to the native
 p-adic skew-adjoint carriers. -/
 def rationalIsometryPadicSkewAdjointLinearEquiv
@@ -160,50 +147,10 @@ theorem rationalIsometryPadicSkewAdjointSourceBasis_map
         (rationalIsometryPadicSkewAdjointLinearEquiv U V e p) =
       skewAdjointScalarExtensionBasis (K := ℚ_[p]) V.pairingMatrix
         (rationalIsometrySkewAdjointTransportedFinBasis U V e) := by
-  apply DFunLike.ext _ _
-  intro i
-  have hsource :
-      rationalIsometryPadicSkewAdjointSourceBasis U V e p i =
-        skewAdjointScalarExtensionEquiv (K := ℚ_[p]) U.pairingMatrix
-          (1 ⊗ₜ[ℚ] Matrix.skewAdjointFinBasis U.pairingMatrix
-            ((Fin.castOrderIso
-              (rationalIsometrySkewAdjointLinearEquiv U V e).finrank_eq).symm
-                i)) := by
-    calc
-      rationalIsometryPadicSkewAdjointSourceBasis U V e p i =
-          skewAdjointScalarExtensionFinBasis (K := ℚ_[p]) U.pairingMatrix
-            ((Fin.castOrderIso
-              (rationalIsometrySkewAdjointLinearEquiv U V e).finrank_eq).symm
-                i) := Module.Basis.reindex_apply _ _ _
-      _ = _ := by
-        apply Subtype.ext
-        rw [skewAdjointScalarExtensionFinBasis,
-          coe_skewAdjointScalarExtensionBasis_apply,
-          coe_skewAdjointScalarExtensionEquiv_tmul]
-        simp
-  rw [Module.Basis.map_apply, hsource,
-    rationalIsometryPadicSkewAdjointLinearEquiv_scalarExtension]
-  calc
-    skewAdjointScalarExtensionEquiv (K := ℚ_[p]) V.pairingMatrix
-        (1 ⊗ₜ[ℚ]
-          rationalIsometrySkewAdjointLinearEquiv U V e
-            (Matrix.skewAdjointFinBasis U.pairingMatrix
-              ((Fin.castOrderIso
-                (rationalIsometrySkewAdjointLinearEquiv U V e).finrank_eq).symm
-                  i))) =
-      skewAdjointScalarExtensionEquiv (K := ℚ_[p]) V.pairingMatrix
-        (1 ⊗ₜ[ℚ]
-          rationalIsometrySkewAdjointTransportedFinBasis U V e i) := by
-            congr 2
-            simp only [rationalIsometrySkewAdjointTransportedFinBasis,
-              Module.Basis.reindex_apply, Module.Basis.map_apply]
-            congr 1
-    _ = skewAdjointScalarExtensionBasis (K := ℚ_[p]) V.pairingMatrix
-        (rationalIsometrySkewAdjointTransportedFinBasis U V e) i := by
-          apply Subtype.ext
-          rw [coe_skewAdjointScalarExtensionEquiv_tmul,
-            coe_skewAdjointScalarExtensionBasis_apply]
-          simp
+  exact skewAdjointScalarExtensionFinBasis_reindex_map (K := ℚ_[p]) U.pairingMatrix
+    V.pairingMatrix (rationalIsometrySkewAdjointLinearEquiv U V e)
+    (rationalIsometryPadicSkewAdjointLinearEquiv U V e p)
+    (fun X ↦ rationalIsometryPadicSkewAdjointLinearEquiv_scalarExtension U V e p 1 X)
 
 /-- The p-adic determinant in the fixed scalar-extended bases is the literal
 p-adic image of the rational modulus. -/
@@ -213,35 +160,8 @@ theorem rationalIsometryPadicSkewAdjointDet_apply
         ((rationalIsometryPadicSkewAdjointSourceBasis U V e p).map
           (rationalIsometryPadicSkewAdjointLinearEquiv U V e p)) =
       algebraMap ℚ ℚ_[p] (rationalIsometrySkewAdjointDetScalar U V e) := by
-  rw [rationalIsometryPadicSkewAdjointSourceBasis_map,
-    rationalIsometrySkewAdjointDetScalar]
-  have hpoint (j : Fin (Module.finrank ℚ
-      (skewAdjointMatricesLieSubalgebra V.pairingMatrix))) :
-      skewAdjointScalarExtensionBasis (K := ℚ_[p]) V.pairingMatrix
-          (rationalIsometrySkewAdjointTransportedFinBasis U V e) j =
-        skewAdjointScalarExtensionEquiv (K := ℚ_[p]) V.pairingMatrix
-          (1 ⊗ₜ[ℚ]
-            rationalIsometrySkewAdjointTransportedFinBasis U V e j) := by
-    apply Subtype.ext
-    rw [coe_skewAdjointScalarExtensionBasis_apply (Q := ℚ) (K := ℚ_[p]),
-      coe_skewAdjointScalarExtensionEquiv_tmul (Q := ℚ) (K := ℚ_[p])]
-    simp
-  have hdet := skewAdjointScalarExtensionBasis_det_apply
-      (Q := ℚ) (K := ℚ_[p]) V.pairingMatrix
-      (Matrix.skewAdjointFinBasis V.pairingMatrix)
-      (rationalIsometrySkewAdjointTransportedFinBasis U V e)
-  change (skewAdjointScalarExtensionFinBasis (K := ℚ_[p]) V.pairingMatrix).det
-      (fun j => skewAdjointScalarExtensionBasis (K := ℚ_[p]) V.pairingMatrix
-        (rationalIsometrySkewAdjointTransportedFinBasis U V e) j) = _
-  rw [show
-    (fun j => skewAdjointScalarExtensionBasis (K := ℚ_[p]) V.pairingMatrix
-      (rationalIsometrySkewAdjointTransportedFinBasis U V e) j) =
-    (fun j => skewAdjointScalarExtensionEquiv (K := ℚ_[p]) V.pairingMatrix
-      (1 ⊗ₜ[ℚ]
-        rationalIsometrySkewAdjointTransportedFinBasis U V e j)) by
-      funext j
-      exact hpoint j]
-  exact hdet
+  rw [rationalIsometryPadicSkewAdjointSourceBasis_map, rationalIsometrySkewAdjointDetScalar]
+  exact skewAdjointScalarExtensionBasis_det_basis (K := ℚ_[p]) _ _ _
 
 /-- The normalized auxiliary equivalence which preserves fixed p-adic
 coordinates after the forced tangent-basis reindexing. -/
@@ -343,46 +263,10 @@ theorem map_rationalIsometryPadicFixedCoordinateMeasure
     Measure.map (rationalIsometryPadicFixedCoordinateEquiv U V e p)
         (skewAdjointPadicCoordinateMeasure U.pairingMatrix p) =
       skewAdjointPadicCoordinateMeasure V.pairingMatrix p := by
-  let h := rationalIsometryPadicFixedCoordinateEquiv U V e p
-  let C := skewAdjointPadicCoordinateLattice U.pairingMatrix p
-  let D := skewAdjointPadicCoordinateLattice V.pairingMatrix p
-  let mu := skewAdjointPadicCoordinateMeasure U.pairingMatrix p
-  have himage : h '' (C : Set _) = (D : Set _) :=
-    rationalIsometryPadicFixedCoordinateEquiv_image_coordinateLattice U V e p
-  have hpre : h ⁻¹' (D : Set _) = (C : Set _) := by
-    calc
-      h ⁻¹' (D : Set _) = h ⁻¹' (h '' (C : Set _)) :=
-        congrArg (fun t : Set _ => h ⁻¹' t) himage.symm
-      _ = C := h.toEquiv.preimage_image _
-  letI : Measure.IsAddHaarMeasure mu :=
-    skewAdjointPadicCoordinateMeasure_isAddHaarMeasure U.pairingMatrix p
-  letI : Measure.IsAddHaarMeasure (Measure.map h mu) :=
-    h.isAddHaarMeasure_map mu
-  letI : LocallyCompactSpace
-      (skewAdjointMatricesLieSubalgebra
-        (U.pairingMatrix.map (algebraMap ℚ ℚ_[p]))).toSubmodule :=
-    (skewAdjointPadicCoordinateEquiv U.pairingMatrix p).toHomeomorph
-      |>.isClosedEmbedding.locallyCompactSpace
-  letI : SigmaCompactSpace
-      (skewAdjointMatricesLieSubalgebra
-        (U.pairingMatrix.map (algebraMap ℚ ℚ_[p]))).toSubmodule := by
-    infer_instance
-  letI : SigmaFinite mu := by
-    dsimp [mu]
-    unfold skewAdjointPadicCoordinateMeasure
-    exact Measure.sigmaFinite_addHaarMeasure
-      (K₀ := skewAdjointPadicCoordinateLattice U.pairingMatrix p)
-  letI : SigmaFinite (Measure.map h mu) :=
-    h.toHomeomorph.toMeasurableEquiv.sigmaFinite_map
-  have hnormalized : Measure.map h mu D = 1 := by
-    rw [Measure.map_apply h.continuous.measurable D.isCompact.measurableSet]
-    rw [hpre]
-    exact skewAdjointPadicCoordinateMeasure_lattice U.pairingMatrix p
-  have hunique : Measure.addHaarMeasure D = Measure.map h mu :=
-    (Measure.addHaarMeasure_eq_iff D (Measure.map h mu)).2 hnormalized
-  change Measure.map h mu = skewAdjointPadicCoordinateMeasure V.pairingMatrix p
-  unfold skewAdjointPadicCoordinateMeasure
-  exact hunique.symm
+  exact Matrix.map_skewAdjointPadicCoordinateMeasure_of_image_lattice
+    U.pairingMatrix V.pairingMatrix p
+    (rationalIsometryPadicFixedCoordinateEquiv U V e p)
+    (rationalIsometryPadicFixedCoordinateEquiv_image_coordinateLattice U V e p)
 
 /-- The normalized auxiliary equivalence sends the reindexed source basis to
 the fixed target basis. -/

@@ -36,27 +36,11 @@ theorem identitySpecialOrthogonalNorthPoleConeRadialMeasure_univ
   · filter_upwards [ae_restrict_mem measurableSet_Ioc] with r hr
     exact pow_nonneg hr.1.le n
 
-theorem identitySpecialOrthogonalNorthPoleConeRadialMeasure_univ_pos
-    (n : ℕ) :
-    0 < identitySpecialOrthogonalNorthPoleConeRadialMeasure n univ := by
-  rw [identitySpecialOrthogonalNorthPoleConeRadialMeasure_univ,
-    ENNReal.ofReal_pos]
-  positivity
-
 theorem identitySpecialOrthogonalNorthPoleConeRadialMeasure_univ_lt_top
     (n : ℕ) :
     identitySpecialOrthogonalNorthPoleConeRadialMeasure n univ < ⊤ := by
   rw [identitySpecialOrthogonalNorthPoleConeRadialMeasure_univ]
   exact ENNReal.ofReal_lt_top
-
-theorem identitySpecialOrthogonalNorthPoleConeRadialMeasure_ne_zero
-    (n : ℕ) :
-    identitySpecialOrthogonalNorthPoleConeRadialMeasure n ≠ 0 := by
-  intro h
-  have hpos :=
-    identitySpecialOrthogonalNorthPoleConeRadialMeasure_univ_pos n
-  rw [h] at hpos
-  simp at hpos
 
 theorem
     identitySpecialOrthogonalNorthPoleConeRadialMeasure_finrankFactor

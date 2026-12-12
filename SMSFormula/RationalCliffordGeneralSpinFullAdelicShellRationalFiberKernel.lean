@@ -128,21 +128,8 @@ native Borel instances used by the rational-fiber kernel. -/
 theorem measurable_fullAdelicNonisotropicLastShellQuotientEquiv_symm_forRationalFiber
     (W : RationalQuadraticSpaceMatrix n) [NeZero n]
     (a : ℚ) (ha : a ≠ 0) :
-    Measurable (W.fullAdelicNonisotropicLastShellQuotientEquiv a ha).symm := by
-  rw [measurable_iff_le_map]
-  change borel (W.FullAdelicNonisotropicLastShellHomogeneousSpace a ha) ≤
-    MeasurableSpace.map
-      (W.fullAdelicNonisotropicLastShellQuotientEquiv a ha).symm
-      (borel (W.nonisotropicLastQuadraticShell a ha RationalAdele))
-  rw [← W.map_borel_fullAdelicNonisotropicLastShellQuotientMap_eq a ha]
-  rw [MeasurableSpace.map_comp]
-  have hcomp :
-      (W.fullAdelicNonisotropicLastShellQuotientEquiv a ha).symm ∘
-          W.fullAdelicNonisotropicLastShellQuotientMap a ha = id := by
-    funext x
-    exact (W.fullAdelicNonisotropicLastShellQuotientEquiv a ha).symm_apply_apply x
-  rw [hcomp]
-  rfl
+    Measurable (W.fullAdelicNonisotropicLastShellQuotientEquiv a ha).symm :=
+  W.measurable_fullAdelicNonisotropicLastShellQuotientEquiv_symm a ha
 
 namespace CliffordSpinCandidateRawOnoTamagawaData
 

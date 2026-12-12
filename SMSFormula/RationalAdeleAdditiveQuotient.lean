@@ -50,24 +50,6 @@ theorem isOpen_rationalAdeleAdditiveDiagonalZeroNeighborhood :
       (rationalInfiniteAdeleHomeomorphReal.continuous.comp continuous_fst)).inter
       (isOpen_integralFiniteAdeleSubring.preimage continuous_snd)
 
-private theorem rationalAdele_algebraMap_fst_additiveQuotient (q : ℚ) :
-    (algebraMap ℚ RationalAdele q).1 =
-      algebraMap ℚ RationalInfiniteAdele q := by
-  exact DFunLike.congr_fun
-    (RingHom.ext_rat
-      ((RingHom.fst RationalInfiniteAdele RationalFiniteAdele).comp
-        (algebraMap ℚ RationalAdele))
-      (algebraMap ℚ RationalInfiniteAdele)) q
-
-private theorem rationalAdele_algebraMap_snd_additiveQuotient (q : ℚ) :
-    (algebraMap ℚ RationalAdele q).2 =
-      algebraMap ℚ RationalFiniteAdele q := by
-  exact DFunLike.congr_fun
-    (RingHom.ext_rat
-      ((RingHom.snd RationalInfiniteAdele RationalFiniteAdele).comp
-        (algebraMap ℚ RationalAdele))
-      (algebraMap ℚ RationalFiniteAdele)) q
-
 private theorem rationalInfiniteAdele_algebraMap_equivReal_additiveQuotient
     (q : ℚ) :
     rationalInfiniteAdeleContinuousAddEquivReal
@@ -96,9 +78,9 @@ theorem algebraMap_mem_rationalAdeleAdditiveDiagonalZeroNeighborhood_iff
         rationalAdeleAdditiveDiagonalZeroNeighborhood ↔ q = 0 := by
   constructor
   · rintro ⟨hinf, hfin⟩
-    rw [rationalAdele_algebraMap_snd_additiveQuotient] at hfin
+    rw [rationalAdele_algebraMap_snd] at hfin
     rcases (rational_mem_integralFiniteAdeleSubring_iff q).mp hfin with ⟨z, rfl⟩
-    rw [rationalAdele_algebraMap_fst_additiveQuotient,
+    rw [rationalAdele_algebraMap_fst,
       rationalInfiniteAdele_algebraMap_homeomorphReal_additiveQuotient] at hinf
     norm_num at hinf
     have hzlow : (-1 : ℤ) < z := by exact_mod_cast hinf.1
@@ -107,10 +89,10 @@ theorem algebraMap_mem_rationalAdeleAdditiveDiagonalZeroNeighborhood_iff
     simp [hz]
   · rintro rfl
     constructor
-    · rw [rationalAdele_algebraMap_fst_additiveQuotient,
+    · rw [rationalAdele_algebraMap_fst,
         rationalInfiniteAdele_algebraMap_homeomorphReal_additiveQuotient]
       norm_num
-    · rw [rationalAdele_algebraMap_snd_additiveQuotient]
+    · rw [rationalAdele_algebraMap_snd]
       exact (rational_mem_integralFiniteAdeleSubring_iff 0).mpr ⟨0, by simp⟩
 
 noncomputable instance rationalAdeleRationalDiagonalDiscreteTopology :
@@ -183,7 +165,7 @@ theorem exists_rational_sub_mem_rationalAdeleStandardBlock
   · change rationalInfiniteAdeleContinuousAddEquivReal
         ((a - algebraMap ℚ RationalAdele (q + (z : ℚ))).1) ∈ Icc 0 1
     rw [Prod.fst_sub, map_sub,
-      rationalAdele_algebraMap_fst_additiveQuotient,
+      rationalAdele_algebraMap_fst,
       rationalInfiniteAdele_algebraMap_equivReal_additiveQuotient]
     have hfract : Int.fract x ∈ Icc (0 : ℝ) 1 :=
       ⟨Int.fract_nonneg x, le_of_lt (Int.fract_lt_one x)⟩
@@ -198,7 +180,7 @@ theorem exists_rational_sub_mem_rationalAdeleStandardBlock
     exact hfract
   · change a.2 - (algebraMap ℚ RationalAdele (q + (z : ℚ))).2 ∈
       integralFiniteAdeleSubring
-    rw [rationalAdele_algebraMap_snd_additiveQuotient]
+    rw [rationalAdele_algebraMap_snd]
     have hz : algebraMap ℚ RationalFiniteAdele (z : ℚ) ∈
         integralFiniteAdeleSubring :=
       (rational_mem_integralFiniteAdeleSubring_iff (z : ℚ)).mpr ⟨z, rfl⟩

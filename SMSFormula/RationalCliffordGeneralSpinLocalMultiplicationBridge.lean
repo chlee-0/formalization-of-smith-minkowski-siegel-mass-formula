@@ -372,31 +372,6 @@ theorem centralFiberGroupHom_padicCliffordGeneralSpinCentralSpinIdentityChart
     V.padicCliffordGeneralSpinHorizontalProductIdentityChart_apply,
     V.centralFiberGroupHom_cliffordGeneralSpinCentralSpinMultiplication]
 
-/-- On the chosen real product-chart source, scalar-times-Spin multiplication
-is injective. -/
-theorem real_cliffordGeneralSpinCentralSpinMultiplication_injOn :
-    Set.InjOn (V.cliffordGeneralSpinCentralSpinMultiplication ℝ)
-      V.realCliffordGeneralSpinHorizontalProductIdentityChart.source := by
-  intro x hx y hy hxy
-  apply V.realCliffordGeneralSpinHorizontalProductIdentityChart.injOn hx hy
-  rw [V.realCliffordGeneralSpinHorizontalProductIdentityChart_apply,
-    V.realCliffordGeneralSpinHorizontalProductIdentityChart_apply]
-  simpa [realCliffordSpinCandidateToSpecialOrthogonalHom] using congrArg
-    (CliffordGeneralSpinIntrinsicPoint.centralFiberGroupHom V ℝ) hxy
-
-/-- On every chosen p-adic product-chart source, scalar-times-Spin
-multiplication is injective. -/
-theorem padic_cliffordGeneralSpinCentralSpinMultiplication_injOn
-    (p : ℕ) [Fact (Nat.Prime p)] :
-    Set.InjOn (V.cliffordGeneralSpinCentralSpinMultiplication ℚ_[p])
-      (V.padicCliffordGeneralSpinHorizontalProductIdentityChart p).source := by
-  intro x hx y hy hxy
-  apply (V.padicCliffordGeneralSpinHorizontalProductIdentityChart p).injOn hx hy
-  rw [V.padicCliffordGeneralSpinHorizontalProductIdentityChart_apply,
-    V.padicCliffordGeneralSpinHorizontalProductIdentityChart_apply]
-  simpa using congrArg
-    (CliffordGeneralSpinIntrinsicPoint.centralFiberGroupHom V ℚ_[p]) hxy
-
 set_option synthInstance.maxHeartbeats 100000 in
 /-- Algebraic two-sheet completion over an arbitrary local product chart whose
 underlying map is the combined map after scalar-times-Spin multiplication. -/
@@ -444,41 +419,5 @@ theorem exists_centralSpinParameter_or_parameter_mul_negOne_of_mem_target
             group
       _ = V.cliffordGeneralSpinCentralSpinMultiplication K x *
           CliffordGeneralSpinIntrinsicPoint.centralFiberNegOnePoint V K := by rw [hneg]
-
-/-- Real specialization of the exact two-sheet completion over the product
-chart target. -/
-theorem exists_real_centralSpinParameter_or_parameter_mul_negOne_of_mem_target
-    (g : V.CliffordGeneralSpinIntrinsicPoint ℝ)
-    (hg : CliffordGeneralSpinIntrinsicPoint.centralFiberGroupHom V ℝ g ∈
-      V.realCliffordGeneralSpinHorizontalProductIdentityChart.target) :
-    ∃ x ∈ V.realCliffordGeneralSpinHorizontalProductIdentityChart.source,
-      g = V.cliffordGeneralSpinCentralSpinMultiplication ℝ x ∨
-      g = V.cliffordGeneralSpinCentralSpinMultiplication ℝ x *
-        CliffordGeneralSpinIntrinsicPoint.centralFiberNegOnePoint V ℝ := by
-  apply V.exists_centralSpinParameter_or_parameter_mul_negOne_of_mem_target ℝ
-    V.realCliffordGeneralSpinHorizontalProductIdentityChart
-  · intro x
-    exact (V.realCliffordGeneralSpinHorizontalProductIdentityChart_apply x).trans
-      (V.centralFiberGroupHom_cliffordGeneralSpinCentralSpinMultiplication ℝ x).symm
-  · exact hg
-
-/-- P-adic specialization of the exact two-sheet completion over the product
-chart target. -/
-theorem exists_padic_centralSpinParameter_or_parameter_mul_negOne_of_mem_target
-    (p : ℕ) [Fact (Nat.Prime p)]
-    (g : V.CliffordGeneralSpinIntrinsicPoint ℚ_[p])
-    (hg : CliffordGeneralSpinIntrinsicPoint.centralFiberGroupHom V ℚ_[p] g ∈
-      (V.padicCliffordGeneralSpinHorizontalProductIdentityChart p).target) :
-    ∃ x ∈ (V.padicCliffordGeneralSpinHorizontalProductIdentityChart p).source,
-      g = V.cliffordGeneralSpinCentralSpinMultiplication ℚ_[p] x ∨
-      g = V.cliffordGeneralSpinCentralSpinMultiplication ℚ_[p] x *
-        CliffordGeneralSpinIntrinsicPoint.centralFiberNegOnePoint V ℚ_[p] := by
-  apply V.exists_centralSpinParameter_or_parameter_mul_negOne_of_mem_target ℚ_[p]
-    (V.padicCliffordGeneralSpinHorizontalProductIdentityChart p)
-  · intro x
-    rw [V.padicCliffordGeneralSpinHorizontalProductIdentityChart_apply]
-    exact
-      (V.centralFiberGroupHom_cliffordGeneralSpinCentralSpinMultiplication ℚ_[p] x).symm
-  · exact hg
 
 end RationalQuadraticSpaceMatrix

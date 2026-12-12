@@ -53,14 +53,6 @@ theorem rationalIdelePadicSquareModulus_two :
     rationalIdelePadicSquareModulus 2 = (2 : ℝ≥0)⁻¹ := by
   exact Matrix.nnnorm_two_dyadic
 
-@[simp]
-theorem rationalIdeleReal_mul_dyadicSquareModulus :
-    rationalIdeleRealSquareModulus *
-        rationalIdelePadicSquareModulus 2 = 1 := by
-  rw [rationalIdeleRealSquareModulus_eq_two,
-    rationalIdelePadicSquareModulus_two]
-  exact mul_inv_cancel₀ (by norm_num)
-
 /-! ## Finite exceptional-place package -/
 
 /-- The finite rational place above `2`. -/
@@ -102,17 +94,6 @@ set.  This is a finite cylinder coefficient, never an Euler product. -/
 def rationalIdeleFiniteExceptionalSquareModulus
     (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) : ℝ≥0 :=
   ∏ v ∈ S, rationalIdeleFinitePlaceSquareModulus v
-
-@[simp]
-theorem rationalIdeleFiniteExceptionalSquareModulus_eq_one_of_not_mem_dyadic
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (hS : rationalIdeleDyadicPlace ∉ S) :
-    rationalIdeleFiniteExceptionalSquareModulus S = 1 := by
-  rw [rationalIdeleFiniteExceptionalSquareModulus]
-  apply Finset.prod_eq_one
-  intro v hv
-  exact rationalIdeleFinitePlaceSquareModulus_eq_one_of_ne_dyadic v
-    (fun h ↦ hS (h ▸ hv))
 
 @[simp]
 theorem rationalIdeleFiniteExceptionalSquareModulus_eq_inv_two_of_mem_dyadic

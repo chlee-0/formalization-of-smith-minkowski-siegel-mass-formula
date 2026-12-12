@@ -1,5 +1,5 @@
 import SMSFormula.Applications.Unimodular.PadicLifting.DyadicClassification
-import SMSFormula.FiniteOrthogonalGroupStandardModelTransport
+import SMSFormula.FiniteOrthogonalGroupTailWeightedClassification
 
 noncomputable section
 
@@ -18,38 +18,35 @@ theorem finiteField_det_one_normalizer {field : Type*} [Field field] [Fintype fi
     exact Fin.elim0 row
   | succ rank =>
     obtain ⟨weight, root, basis, hweight, hroot, hcongr, hsquare⟩ :=
-      PositiveDefiniteIntegralLattice.exists_congr_finSuccIdentityGramMatrix_with_det_square rank hchar gram
-        hsymm (hdet.trans_ne one_ne_zero)
+      PositiveDefiniteIntegralLattice.exists_congr_tailWeightedIdentityGramMatrix_with_det_square
+        rank hchar gram hsymm (hdet.trans_ne one_ne_zero)
     let scale : Matrix (Fin (rank + 1)) (Fin (rank + 1)) field :=
-      Matrix.diagonal (Fin.cases root⁻¹ (fun _ => 1))
+      Matrix.diagonal (fun i => if i = Fin.last rank then root⁻¹ else 1)
     let inverse : Matrix (Fin (rank + 1)) (Fin (rank + 1)) field :=
-      Matrix.diagonal (Fin.cases root (fun _ => 1))
+      Matrix.diagonal (fun i => if i = Fin.last rank then root else 1)
     have hright : scale * inverse = 1 := by
-      ext row col
-      refine Fin.cases ?_ (fun row => ?_) row <;> refine Fin.cases ?_ (fun col => ?_) col <;>
-        simp [scale, inverse, Matrix.diagonal_apply,
-          Matrix.one_apply, Fin.ext_iff, hroot]
+      rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
+      congr 1
+      funext i
+      split_ifs <;> simp [hroot]
     have hleft : inverse * scale = 1 := by
-      ext row col
-      refine Fin.cases ?_ (fun row => ?_) row <;> refine Fin.cases ?_ (fun col => ?_) col <;>
-        simp [scale, inverse, Matrix.diagonal_apply,
-          Matrix.one_apply, Fin.ext_iff, hroot]
+      rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
+      congr 1
+      funext i
+      split_ifs <;> simp [hroot]
     let unitScale : (Matrix (Fin (rank + 1)) (Fin (rank + 1)) field)ˣ :=
       ⟨scale, inverse, hright, hleft⟩
     have hscaled : scale.transpose *
-        PositiveDefiniteIntegralLattice.finSuccIdentityGramMatrix (n := rank) weight * scale = 1 := by
-      have hdiagonal : PositiveDefiniteIntegralLattice.finSuccIdentityGramMatrix (n := rank) weight =
-          Matrix.diagonal (Fin.cases weight (fun _ : Fin rank => 1)) := by
-        ext row col
-        refine Fin.cases ?_ (fun row => ?_) row <;> refine Fin.cases ?_ (fun col => ?_) col <;>
-          simp [PositiveDefiniteIntegralLattice.finSuccIdentityGramMatrix, PositiveDefiniteIntegralLattice.finSuccGramBlock,
-            Matrix.diagonal_apply, Matrix.one_apply, Fin.ext_iff]
-      rw [hdiagonal]
-      ext row col
-      refine Fin.cases ?_ (fun row => ?_) row <;> refine Fin.cases ?_ (fun col => ?_) col <;>
-        simp [scale, Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal,
-          Matrix.diagonal_apply, Matrix.one_apply, Fin.ext_iff,
-          hsquare, hdet, hroot, pow_two]
+        PositiveDefiniteIntegralLattice.tailWeightedIdentityGramMatrix rank weight * scale = 1 := by
+      rw [PositiveDefiniteIntegralLattice.tailWeightedIdentityGramMatrix_eq_diagonal_last,
+        Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal,
+        ← Matrix.diagonal_one]
+      congr 1
+      funext i
+      split_ifs
+      · rw [hsquare, hdet]
+        field_simp
+      · simp
     refine ⟨basis * unitScale, ?_⟩
     change ((basis : Matrix _ _ field) * scale).transpose * gram *
       ((basis : Matrix _ _ field) * scale) = 1

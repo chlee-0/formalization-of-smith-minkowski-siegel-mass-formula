@@ -127,19 +127,15 @@ theorem modularCharacterFun_eq_one_iff_isMulRightInvariant
       haarScalarFactor_self] using
       modularCharacterFun_eq_haarScalarFactor mu g
 
-/-- A regular Haar measure which is also right invariant is invariant under
-inversion.  This is the noncommutative form of Mathlib's abelian Haar
-inversion theorem. -/
-theorem isInvInvariant_of_isMulRightInvariant_of_regular
+/-- A Haar measure whose inversion is a scalar multiple of itself is
+invariant under inversion: applying inversion twice forces the scalar to be
+one. -/
+private theorem isInvInvariant_of_inv_eq_smul
     {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-    [MeasurableSpace G] [BorelSpace G]
-    (mu : Measure G) [IsHaarMeasure mu] [IsMulRightInvariant mu]
-    [LocallyCompactSpace G] [Regular mu] :
+    [MeasurableSpace G] [BorelSpace G] [LocallyCompactSpace G]
+    (mu : Measure G) [IsHaarMeasure mu] {c : ℝ≥0∞} (hc : mu.inv = c • mu) :
     IsInvInvariant mu := by
   constructor
-  let c : ℝ≥0∞ := haarScalarFactor mu.inv mu
-  have hc : mu.inv = c • mu :=
-    isMulLeftInvariant_eq_smul_of_regular mu.inv mu
   have hdouble : map Inv.inv (map Inv.inv mu) = c ^ 2 • mu := by
     rw [← inv_def mu, hc, Measure.map_smul, ← inv_def mu, hc,
       smul_smul, pow_two]
@@ -158,6 +154,17 @@ theorem isInvInvariant_of_isMulRightInvariant_of_regular
     (ENNReal.pow_right_strictMono two_ne_zero).injective hc_sq
   rw [hc, hc_one, one_smul]
 
+/-- A regular Haar measure which is also right invariant is invariant under
+inversion.  This is the noncommutative form of Mathlib's abelian Haar
+inversion theorem. -/
+theorem isInvInvariant_of_isMulRightInvariant_of_regular
+    {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    [MeasurableSpace G] [BorelSpace G]
+    (mu : Measure G) [IsHaarMeasure mu] [IsMulRightInvariant mu]
+    [LocallyCompactSpace G] [Regular mu] :
+    IsInvInvariant mu :=
+  isInvInvariant_of_inv_eq_smul mu (isMulLeftInvariant_eq_smul_of_regular mu.inv mu)
+
 /-- The same inversion theorem with inner regularity instead of full
 regularity. -/
 theorem isInvInvariant_of_isMulRightInvariant_of_innerRegular
@@ -165,28 +172,8 @@ theorem isInvInvariant_of_isMulRightInvariant_of_innerRegular
     [MeasurableSpace G] [BorelSpace G]
     (mu : Measure G) [IsHaarMeasure mu] [IsMulRightInvariant mu]
     [LocallyCompactSpace G] [InnerRegular mu] :
-    IsInvInvariant mu := by
-  constructor
-  let c : ℝ≥0∞ := haarScalarFactor mu.inv mu
-  have hc : mu.inv = c • mu :=
-    isMulLeftInvariant_eq_smul_of_innerRegular mu.inv mu
-  have hdouble : map Inv.inv (map Inv.inv mu) = c ^ 2 • mu := by
-    rw [← inv_def mu, hc, Measure.map_smul, ← inv_def mu, hc,
-      smul_smul, pow_two]
-  have mueq : mu = c ^ 2 • mu := by
-    rw [map_map continuous_inv.measurable continuous_inv.measurable] at hdouble
-    simpa only [inv_involutive, Function.Involutive.comp_self,
-      Measure.map_id] using hdouble
-  have K : PositiveCompacts G := Classical.arbitrary _
-  have hc_sq : c ^ 2 = 1 ^ 2 := by
-    apply (ENNReal.mul_left_inj
-      (measure_pos_of_nonempty_interior mu K.interior_nonempty).ne'
-      K.isCompact.measure_lt_top.ne).1
-    conv_rhs => rw [mueq]
-    simp
-  have hc_one : c = 1 :=
-    (ENNReal.pow_right_strictMono two_ne_zero).injective hc_sq
-  rw [hc, hc_one, one_smul]
+    IsInvInvariant mu :=
+  isInvInvariant_of_inv_eq_smul mu (isMulLeftInvariant_eq_smul_of_innerRegular mu.inv mu)
 
 /-- For a regular Haar measure, trivial modular character implies inversion
 invariance. -/

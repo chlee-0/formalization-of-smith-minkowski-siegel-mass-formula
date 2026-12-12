@@ -142,17 +142,6 @@ theorem specialOrthogonalMatrixGroupMap_apply_matrix
   simp [specialOrthogonalMatrixGroupMap]
 
 @[simp]
-theorem specialOrthogonalMatrixGroupMap_id
-    (K : Type*) [CommRing K] [Algebra ℚ K]
-    (g : V.specialOrthogonalMatrixGroup K) :
-    V.specialOrthogonalMatrixGroupMap (AlgHom.id ℚ K) g = g := by
-  apply Subtype.ext
-  apply Subtype.ext
-  apply Units.ext
-  ext i j
-  simp
-
-@[simp]
 theorem specialOrthogonalMatrixGroupMap_comp
     {K L M : Type*} [CommRing K] [CommRing L] [CommRing M]
     [Algebra ℚ K] [Algebra ℚ L] [Algebra ℚ M]

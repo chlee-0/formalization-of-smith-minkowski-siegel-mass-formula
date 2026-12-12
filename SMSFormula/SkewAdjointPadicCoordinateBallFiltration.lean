@@ -132,16 +132,6 @@ theorem antitone_skewAdjointPadicUniformCoordinateBallAddSubgroup
     (fun k =>
       skewAdjointPadicUniformCoordinateBallAddSubgroup_succ_le F p k)
 
-/-- The level-`k+1` uniform coordinate ball is contained in level `k`, stated
-on the original ball sets. -/
-theorem skewAdjointPadicUniformCoordinateBall_succ_subset
-    (F : Matrix ι ι ℚ) (p k : ℕ) [Fact (Nat.Prime p)] :
-    skewAdjointPadicUniformCoordinateBall F p (k + 1) ⊆
-      skewAdjointPadicUniformCoordinateBall F p k := by
-  rw [← skewAdjointPadicUniformCoordinateBallAddSubgroup_coe,
-    ← skewAdjointPadicUniformCoordinateBallAddSubgroup_coe]
-  exact skewAdjointPadicUniformCoordinateBallAddSubgroup_succ_le F p k
-
 /-- Uniform coordinate-ball sets are antitone in their level. -/
 theorem antitone_skewAdjointPadicUniformCoordinateBall
     (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)] :

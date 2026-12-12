@@ -1,4 +1,8 @@
+import SMSFormula.AdelicFinitePresentation
+import SMSFormula.MeasureProdComap
 import SMSFormula.RationalIdeleDifferentialExceptionalTailMeasure
+import SMSFormula.InfinitePiSubtypeProdPartition
+import SMSFormula.MeasurePiComap
 
 /-!
 # Coherent transitions for differential idele exceptional/tail sources
@@ -286,92 +290,16 @@ theorem rationalIdeleDifferentialNewExceptionalProductMeasure_comap_inclusion
   letI (v : {v // v ∈ T \ S}) :
       SigmaFinite (rationalPadicIdeleIntegralFactorMeasure v.1) :=
     IsFiniteMeasure.toSigmaFinite _
-  rw [rationalIdeleDifferentialNewIntegralProductMeasure]
-  symm
-  apply Measure.pi_eq
-  intro s hs
-  rw [(rationalIdeleDifferentialNewIntegralExceptionalInclusion_measurableEmbedding
-    S T).comap_apply]
-  change
-    rationalIdeleDifferentialNewExceptionalProductMeasure S T
-        (Pi.map (fun v
-          (z : padicIntegralUnitsSubgroup
-            (Rat.HeightOneSpectrum.primesEquiv v.1).1) ↦
-              (z : ℚ_[(Rat.HeightOneSpectrum.primesEquiv v.1).1]ˣ)) ''
-          Set.pi Set.univ s) = _
-  rw [Set.piMap_image_univ_pi]
-  unfold rationalIdeleDifferentialNewExceptionalProductMeasure
-  rw [Measure.pi_pi]
-  congr 1
-  funext v
-  unfold rationalPadicIdeleIntegralFactorMeasure
-  exact
-    (((isOpen_padicIntegralUnitsSubgroup
-      (Rat.HeightOneSpectrum.primesEquiv v.1).1).isOpenEmbedding_subtypeVal
-        |>.measurableEmbedding).comap_apply
-      (rationalPadicIdeleDifferentialHaarMeasure v.1) (s v)).symm
+  rw [rationalIdeleDifferentialNewExceptionalProductMeasure,
+    rationalIdeleDifferentialNewIntegralProductMeasure]
+  let f := fun (v : {v // v ∈ T \ S})
+    (z : padicIntegralUnitsSubgroup (Rat.HeightOneSpectrum.primesEquiv v.1).1) ↦ z.1
+  refine Measure.comap_piMap (f := f) (fun i ↦ ?_)
+    (rationalIdeleDifferentialNewIntegralExceptionalInclusion_measurableEmbedding S T) _ _ (fun _ ↦ rfl)
+  exact (isOpen_padicIntegralUnitsSubgroup
+    (Rat.HeightOneSpectrum.primesEquiv i.1).1).isOpenEmbedding_subtypeVal.measurableEmbedding
 
 /-! ## Exact product splittings -/
-
-private theorem measurePreserving_rationalIdeleInfinitePiEquivPiSubtypeProd
-    {iota : Type*} {X : iota → Type*} [∀ i, MeasurableSpace (X i)]
-    (mu : ∀ i, Measure (X i)) [∀ i, IsProbabilityMeasure (mu i)]
-    (p : iota → Prop) [DecidablePred p] :
-    MeasurePreserving
-      (MeasurableEquiv.piEquivPiSubtypeProd X p)
-      (Measure.infinitePi mu)
-      ((Measure.infinitePi fun i : Subtype p ↦ mu i).prod
-        (Measure.infinitePi fun i : {i // ¬ p i} ↦ mu i)) := by
-  set e := (MeasurableEquiv.piEquivPiSubtypeProd X p).symm
-  refine MeasurePreserving.symm e ?_
-  refine ⟨e.measurable, ?_⟩
-  apply Measure.eq_infinitePi
-  intro s t ht
-  rw [e.map_apply]
-  have hpre :
-      e ⁻¹' Set.pi (s : Set iota) t =
-        Set.pi (s.subtype p : Set (Subtype p)) (fun i ↦ t i) ×ˢ
-          Set.pi (s.subtype (fun i ↦ ¬ p i) : Set {i // ¬ p i})
-            (fun i ↦ t i) := by
-    ext ⟨f, g⟩
-    simp only [Set.mem_preimage, Set.mem_pi, Set.mem_prod, Finset.mem_coe,
-      Finset.mem_subtype, e]
-    constructor
-    · intro h
-      constructor
-      · intro i hi
-        simpa [e, Equiv.piEquivPiSubtypeProd_symm_apply, i.2] using h i hi
-      · intro i hi
-        simpa [e, Equiv.piEquivPiSubtypeProd_symm_apply, i.2] using h i hi
-    · rintro ⟨hf, hg⟩ i hi
-      by_cases hpi : p i
-      · simpa [e, Equiv.piEquivPiSubtypeProd_symm_apply, hpi] using
-          hf ⟨i, hpi⟩ hi
-      · simpa [e, Equiv.piEquivPiSubtypeProd_symm_apply, hpi] using
-          hg ⟨i, hpi⟩ hi
-  rw [hpre, Measure.prod_prod, Measure.infinitePi_pi, Measure.infinitePi_pi]
-  · have hp :
-        (∏ i ∈ s.subtype p, mu i (t i)) =
-          ∏ i ∈ (s.filter p).attach, mu i.1 (t i.1) := by
-      unfold Finset.subtype
-      rw [Finset.prod_map]
-      rfl
-    have hnp :
-        (∏ i ∈ s.subtype (fun i ↦ ¬ p i), mu i (t i)) =
-          ∏ i ∈ (s.filter (fun i ↦ ¬ p i)).attach,
-            mu i.1 (t i.1) := by
-      unfold Finset.subtype
-      rw [Finset.prod_map]
-      rfl
-    rw [hp, hnp,
-      Finset.prod_attach (s.filter p) (fun i ↦ mu i (t i)),
-      Finset.prod_attach (s.filter (fun i ↦ ¬ p i))
-        (fun i ↦ mu i (t i))]
-    exact Finset.prod_filter_mul_prod_filter_not s p (fun i ↦ mu i (t i))
-  · intro i hi
-    exact ht i
-  · intro i hi
-    exact ht i
 
 private def rationalIdeleExceptionalOldIndexEquiv
     (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
@@ -475,7 +403,7 @@ theorem rationalIdeleDifferentialNormalizedIntegralTailMeasure_map_transition
       padicIntegralUnitsSubgroup
         (Rat.HeightOneSpectrum.primesEquiv v.1).1)
     (rationalIdeleTailCommonIndexEquiv S T hST).symm
-  have hPart := measurePreserving_rationalIdeleInfinitePiEquivPiSubtypeProd
+  have hPart := Measure.measurePreserving_infinitePiEquivPiSubtypeProd
     (fun v : {v // v ∉ S} ↦
       rationalPadicIdeleIntegralFactorMeasure v.1) p
   have hNew :
@@ -502,36 +430,14 @@ theorem rationalIdeleDifferentialNormalizedIntegralTailMeasure_map_transition
           (fun v : {v // v ∉ T} ↦
             rationalPadicIdeleIntegralFactorMeasure v.1)
           (rationalIdeleTailCommonIndexEquiv S T hST).symm)
-  letI : SFinite
-      (Measure.infinitePi fun v : {v : {v // v ∉ S} // p v} ↦
+  have hTailSFinite (q : {v // v ∉ S} → Prop) :
+      SFinite (Measure.infinitePi fun v : Subtype q ↦
         rationalPadicIdeleIntegralFactorMeasure v.1.1) := by
-    letI : IsProbabilityMeasure
-        (Measure.infinitePi fun v : {v : {v // v ∉ S} // p v} ↦
-          rationalPadicIdeleIntegralFactorMeasure v.1.1) := inferInstance
-    letI : IsFiniteMeasure
-        (Measure.infinitePi fun v : {v : {v // v ∉ S} // p v} ↦
-          rationalPadicIdeleIntegralFactorMeasure v.1.1) :=
-      IsZeroOrProbabilityMeasure.toIsFiniteMeasure _
-    letI : SigmaFinite
-        (Measure.infinitePi fun v : {v : {v // v ∉ S} // p v} ↦
-          rationalPadicIdeleIntegralFactorMeasure v.1.1) :=
-      IsFiniteMeasure.toSigmaFinite _
+    letI (v : Subtype q) : IsProbabilityMeasure (rationalPadicIdeleIntegralFactorMeasure v.1.1) :=
+      rationalPadicIdeleIntegralFactorMeasure_isProbability v.1.1
     infer_instance
-  letI : SFinite
-      (Measure.infinitePi fun v : {v : {v // v ∉ S} // ¬ p v} ↦
-        rationalPadicIdeleIntegralFactorMeasure v.1.1) := by
-    letI : IsProbabilityMeasure
-        (Measure.infinitePi fun v : {v : {v // v ∉ S} // ¬ p v} ↦
-          rationalPadicIdeleIntegralFactorMeasure v.1.1) := inferInstance
-    letI : IsFiniteMeasure
-        (Measure.infinitePi fun v : {v : {v // v ∉ S} // ¬ p v} ↦
-          rationalPadicIdeleIntegralFactorMeasure v.1.1) :=
-      IsZeroOrProbabilityMeasure.toIsFiniteMeasure _
-    letI : SigmaFinite
-        (Measure.infinitePi fun v : {v : {v // v ∉ S} // ¬ p v} ↦
-          rationalPadicIdeleIntegralFactorMeasure v.1.1) :=
-      IsFiniteMeasure.toSigmaFinite _
-    infer_instance
+  letI := hTailSFinite p
+  letI := hTailSFinite (fun v ↦ ¬ p v)
   have hCombined := (MeasurePreserving.prod
     (μa := Measure.infinitePi fun v : {v : {v // v ∉ S} // p v} ↦
       rationalPadicIdeleIntegralFactorMeasure v.1.1)
@@ -551,51 +457,6 @@ theorem rationalIdeleDifferentialNormalizedIntegralTailMeasure_map_transition
     using hCombined.map_eq
 
 /-! ## Direct source transition and exact coherence -/
-
-private theorem rationalIdeleComapProdMap
-    {alpha beta gamma delta : Type*}
-    [MeasurableSpace alpha] [MeasurableSpace beta]
-    [MeasurableSpace gamma] [MeasurableSpace delta]
-    {f : alpha → beta} {g : gamma → delta}
-    (hf : MeasurableEmbedding f) (hg : MeasurableEmbedding g)
-    (mu : Measure beta) (nu : Measure delta)
-    [SigmaFinite mu] [SigmaFinite nu]
-    [SigmaFinite (mu.comap f)] [SigmaFinite (nu.comap g)] :
-    (mu.prod nu).comap (Prod.map f g) =
-      (mu.comap f).prod (nu.comap g) := by
-  symm
-  apply Measure.prod_eq
-  intro s t hs ht
-  rw [(hf.prodMap hg).comap_apply, Set.prodMap_image_prod,
-    Measure.prod_prod, hf.comap_apply, hg.comap_apply]
-
-private theorem rationalIdeleComapIdProdMapId
-    {gamma delta epsilon zeta : Type*}
-    [MeasurableSpace gamma] [MeasurableSpace delta]
-    [MeasurableSpace epsilon] [MeasurableSpace zeta]
-    {f : gamma → delta} (hf : MeasurableEmbedding f)
-    (mu : Measure epsilon) (nu : Measure delta) (kappa : Measure zeta)
-    [SigmaFinite mu] [SigmaFinite nu] [SigmaFinite kappa]
-    [SigmaFinite (nu.comap f)] :
-    (mu.prod (nu.prod kappa)).comap
-        (Prod.map (fun x ↦ x) (Prod.map f (fun x ↦ x))) =
-      mu.prod ((nu.comap f).prod kappa) := by
-  have hmu : MeasurableEmbedding (fun x : epsilon ↦ x) :=
-    MeasurableEmbedding.id
-  have hkappa : MeasurableEmbedding (fun x : zeta ↦ x) :=
-    MeasurableEmbedding.id
-  letI : SigmaFinite (kappa.comap (fun x ↦ x)) := by
-    rw [Measure.comap_id]
-    infer_instance
-  letI : SigmaFinite (mu.comap (fun x ↦ x)) := by
-    rw [Measure.comap_id]
-    infer_instance
-  letI : SigmaFinite ((nu.prod kappa).comap
-      (Prod.map f (fun x ↦ x))) := by
-    rw [rationalIdeleComapProdMap hf hkappa, Measure.comap_id]
-    infer_instance
-  rw [rationalIdeleComapProdMap hmu (hf.prodMap hkappa), Measure.comap_id,
-    rationalIdeleComapProdMap hf hkappa, Measure.comap_id]
 
 def rationalIdeleDifferentialLargerTransitionSourceHomeomorph
     (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
@@ -759,7 +620,7 @@ theorem rationalIdeleDifferentialTransitionSourceProduct_comap
     rw [rationalIdeleDifferentialNewExceptionalProductMeasure_comap_inclusion S T]
     infer_instance
   unfold rationalIdeleDifferentialTransitionSourceInclusion
-  rw [rationalIdeleComapIdProdMapId
+  rw [Measure.comap_id_prodMap_id
       (rationalIdeleDifferentialNewIntegralExceptionalInclusion_measurableEmbedding S T)
       (rationalIdeleDifferentialExceptionalProductMeasure S)
       (rationalIdeleDifferentialNewExceptionalProductMeasure S T)

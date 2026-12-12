@@ -1,3 +1,4 @@
+import SMSFormula.InfinitePiSubtypeProdPartition
 import SMSFormula.MeasureInversionTransport
 import SMSFormula.RationalCliffordSpinCandidateFiniteAdelicHaar
 import SMSFormula.RationalCliffordSpinCandidatePlacewiseUnimodular
@@ -204,29 +205,12 @@ instance
     V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure_isInvInvariant
       S v
   constructor
-  unfold
-    finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
-  change
-    Measure.map (fun x v ↦ (x v)⁻¹)
-        (Measure.infinitePi fun v :
-          V.CliffordSpinCandidateAdmissibleIntegralPlace S ↦
-          V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-            S v) =
-      Measure.infinitePi fun v :
-        V.CliffordSpinCandidateAdmissibleIntegralPlace S ↦
-        V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-          S v
-  rw [Measure.infinitePi_map_pi
-    (μ := fun v : V.CliffordSpinCandidateAdmissibleIntegralPlace S ↦
-      V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-        S v)
-    (f := fun _ x ↦ x⁻¹)
-    (fun _ ↦ measurable_inv)]
-  congr 1
-  funext v
-  exact Measure.map_inv_eq_self
-    (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-      S v)
+  unfold finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
+  exact Measure.infinitePi_map_pi_eq
+    (fun v : V.CliffordSpinCandidateAdmissibleIntegralPlace S ↦
+      V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure S v) _
+    (f := fun _ x ↦ x⁻¹) (fun _ ↦ measurable_inv)
+    (fun _ ↦ Measure.map_inv_eq_self _)
 
 /-- The exceptional finite product is inversion invariant. -/
 instance

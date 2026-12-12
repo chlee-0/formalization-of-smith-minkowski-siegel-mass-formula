@@ -1,6 +1,6 @@
 import SMSFormula.AdelicGaussianRankFourDualAggregate
-import SMSFormula.AdelicGaussianSpinTamagawaCommonComplementComparison
-import SMSFormula.AdelicGaussianSpecialOrthogonalTamagawaFromRankFour
+import SMSFormula.AdelicGaussianSpinTamagawaShellComparison
+import SMSFormula.AdelicGaussianLowRankSpinTamagawa
 
 /-!
 # `τ(Spin) = 1` in rank three implies `τ(Spin) = 1` in rank four

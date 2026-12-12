@@ -1,5 +1,8 @@
-import SMSFormula.RationalQuadraticIsometryGeneralSpinHaarFactorization
+import SMSFormula.RationalQuadraticSpaceAnisotropicPresentation
+import SMSFormula.SkewAdjointAlgebraicBaseChange
 import SMSFormula.RationalPadicNormProductFormula
+import Mathlib.AlgebraicTopology.SimplexCategory.Basic
+import SMSFormula.SkewAdjointRectangularConjugation
 
 /-!
 # Rational differential modulus of an anisotropic presentation
@@ -94,154 +97,11 @@ space.  The construction works across the two native coordinate index types. -/
 def blockToAmbientSkewAdjointLinearEquiv
     (hx : V.nativeRationalQuadraticForm x ≠ 0) :
     skewAdjointMatricesLieSubalgebra (P.blockSpace hx).pairingMatrix ≃ₗ[ℚ]
-      skewAdjointMatricesLieSubalgebra V.pairingMatrix where
-  toFun X := by
-    let M := P.blockToAmbientRationalMatrix hx
-    let N := P.ambientToBlockRationalMatrix hx
-    refine ⟨M * X.1 * N, ?_⟩
-    rw [mem_skewAdjointMatricesLieSubalgebra,
-      mem_skewAdjointMatricesSubmodule]
-    have hX := X.property
-    rw [mem_skewAdjointMatricesLieSubalgebra,
-      mem_skewAdjointMatricesSubmodule] at hX
-    have hMN : M * N = 1 :=
-      P.blockToAmbientRationalMatrix_mul_ambientToBlockRationalMatrix hx
-    have hNM : N * M = 1 :=
-      P.ambientToBlockRationalMatrix_mul_blockToAmbientRationalMatrix hx
-    have hform : Mᵀ * V.pairingMatrix * M = (P.blockSpace hx).pairingMatrix :=
-      P.blockToAmbientRationalMatrix_form_congruence hx
-    have hleft : Mᵀ * V.pairingMatrix = (P.blockSpace hx).pairingMatrix * N := by
-      calc
-        Mᵀ * V.pairingMatrix = (Mᵀ * V.pairingMatrix) *
-            (1 : Matrix (Fin n) (Fin n) ℚ) := by rw [Matrix.mul_one]
-        _ = (Mᵀ * V.pairingMatrix) * (M * N) := by rw [hMN]
-        _ = (Mᵀ * V.pairingMatrix * M) * N := by
-          simp only [Matrix.mul_assoc]
-        _ = (P.blockSpace hx).pairingMatrix * N := by rw [hform]
-    have hright : Nᵀ * (P.blockSpace hx).pairingMatrix = V.pairingMatrix * M := by
-      calc
-        Nᵀ * (P.blockSpace hx).pairingMatrix =
-            Nᵀ * (Mᵀ * V.pairingMatrix * M) := by rw [hform]
-        _ = (Nᵀ * Mᵀ) * V.pairingMatrix * M := by
-          simp only [Matrix.mul_assoc]
-        _ = (M * N)ᵀ * V.pairingMatrix * M := by rw [Matrix.transpose_mul]
-        _ = V.pairingMatrix * M := by rw [hMN, Matrix.transpose_one]; simp
-    simp only [Matrix.IsSkewAdjoint, Matrix.IsAdjointPair,
-      Matrix.mul_neg] at hX ⊢
-    calc
-      (M * X.1 * N)ᵀ * V.pairingMatrix =
-          (Nᵀ * (X.1ᵀ * Mᵀ)) * V.pairingMatrix := by
-            rw [Matrix.transpose_mul, Matrix.transpose_mul]
-      _ = Nᵀ * X.1ᵀ * (Mᵀ * V.pairingMatrix) := by
-            simp only [Matrix.mul_assoc]
-      _ = Nᵀ * X.1ᵀ * ((P.blockSpace hx).pairingMatrix * N) := by
-            rw [hleft]
-      _ = Nᵀ * (X.1ᵀ * (P.blockSpace hx).pairingMatrix) * N := by
-            simp only [Matrix.mul_assoc]
-      _ = Nᵀ * (-((P.blockSpace hx).pairingMatrix * X.1)) * N := by rw [hX]
-      _ = -((Nᵀ * (P.blockSpace hx).pairingMatrix) * X.1 * N) := by
-            simp only [Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc]
-      _ = -((V.pairingMatrix * M) * X.1 * N) := by rw [hright]
-      _ = -(V.pairingMatrix * (M * X.1 * N)) := by
-            simp only [Matrix.mul_assoc]
-  invFun Y := by
-    let M := P.blockToAmbientRationalMatrix hx
-    let N := P.ambientToBlockRationalMatrix hx
-    refine ⟨N * Y.1 * M, ?_⟩
-    rw [mem_skewAdjointMatricesLieSubalgebra,
-      mem_skewAdjointMatricesSubmodule]
-    have hY := Y.property
-    rw [mem_skewAdjointMatricesLieSubalgebra,
-      mem_skewAdjointMatricesSubmodule] at hY
-    have hMN : M * N = 1 :=
-      P.blockToAmbientRationalMatrix_mul_ambientToBlockRationalMatrix hx
-    have hform : Mᵀ * V.pairingMatrix * M = (P.blockSpace hx).pairingMatrix :=
-      P.blockToAmbientRationalMatrix_form_congruence hx
-    have hleft : Mᵀ * V.pairingMatrix = (P.blockSpace hx).pairingMatrix * N := by
-      calc
-        Mᵀ * V.pairingMatrix = (Mᵀ * V.pairingMatrix) *
-            (1 : Matrix (Fin n) (Fin n) ℚ) := by rw [Matrix.mul_one]
-        _ = (Mᵀ * V.pairingMatrix) * (M * N) := by rw [hMN]
-        _ = (Mᵀ * V.pairingMatrix * M) * N := by
-          simp only [Matrix.mul_assoc]
-        _ = (P.blockSpace hx).pairingMatrix * N := by rw [hform]
-    simp only [Matrix.IsSkewAdjoint, Matrix.IsAdjointPair,
-      Matrix.mul_neg] at hY ⊢
-    calc
-      (N * Y.1 * M)ᵀ * (P.blockSpace hx).pairingMatrix =
-          (Mᵀ * (Y.1ᵀ * Nᵀ)) * (P.blockSpace hx).pairingMatrix := by
-            rw [Matrix.transpose_mul, Matrix.transpose_mul]
-      _ = Mᵀ * Y.1ᵀ * (Nᵀ * (P.blockSpace hx).pairingMatrix) := by
-            simp only [Matrix.mul_assoc]
-      _ = Mᵀ * Y.1ᵀ * (V.pairingMatrix * M) := by
-            have hright :
-                Nᵀ * (P.blockSpace hx).pairingMatrix = V.pairingMatrix * M := by
-              calc
-                Nᵀ * (P.blockSpace hx).pairingMatrix =
-                    Nᵀ * (Mᵀ * V.pairingMatrix * M) := by rw [hform]
-                _ = (Nᵀ * Mᵀ) * V.pairingMatrix * M := by
-                  simp only [Matrix.mul_assoc]
-                _ = (M * N)ᵀ * V.pairingMatrix * M := by
-                  rw [Matrix.transpose_mul]
-                _ = V.pairingMatrix * M := by
-                  rw [hMN, Matrix.transpose_one]
-                  simp
-            rw [hright]
-      _ = Mᵀ * (Y.1ᵀ * V.pairingMatrix) * M := by
-            simp only [Matrix.mul_assoc]
-      _ = Mᵀ * (-(V.pairingMatrix * Y.1)) * M := by rw [hY]
-      _ = -((Mᵀ * V.pairingMatrix) * Y.1 * M) := by
-            simp only [Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc]
-      _ = -(((P.blockSpace hx).pairingMatrix * N) * Y.1 * M) := by
-            rw [hleft]
-      _ = -((P.blockSpace hx).pairingMatrix * (N * Y.1 * M)) := by
-            simp only [Matrix.mul_assoc]
-  left_inv X := by
-    apply Subtype.ext
-    change P.ambientToBlockRationalMatrix hx *
-          (P.blockToAmbientRationalMatrix hx * X.1 *
-            P.ambientToBlockRationalMatrix hx) *
-          P.blockToAmbientRationalMatrix hx = X.1
-    calc
-      _ = (P.ambientToBlockRationalMatrix hx *
-            P.blockToAmbientRationalMatrix hx) * X.1 *
-          (P.ambientToBlockRationalMatrix hx *
-            P.blockToAmbientRationalMatrix hx) := by
-              simp only [Matrix.mul_assoc]
-      _ = X.1 := by
-        rw [P.ambientToBlockRationalMatrix_mul_blockToAmbientRationalMatrix hx]
-        simp
-  right_inv Y := by
-    apply Subtype.ext
-    change P.blockToAmbientRationalMatrix hx *
-          (P.ambientToBlockRationalMatrix hx * Y.1 *
-            P.blockToAmbientRationalMatrix hx) *
-          P.ambientToBlockRationalMatrix hx = Y.1
-    calc
-      _ = (P.blockToAmbientRationalMatrix hx *
-            P.ambientToBlockRationalMatrix hx) * Y.1 *
-          (P.blockToAmbientRationalMatrix hx *
-            P.ambientToBlockRationalMatrix hx) := by
-              simp only [Matrix.mul_assoc]
-      _ = Y.1 := by
-        rw [P.blockToAmbientRationalMatrix_mul_ambientToBlockRationalMatrix hx]
-        simp
-  map_add' X Y := by
-    apply Subtype.ext
-    change P.blockToAmbientRationalMatrix hx * (X.1 + Y.1) *
-        P.ambientToBlockRationalMatrix hx =
-      P.blockToAmbientRationalMatrix hx * X.1 *
-          P.ambientToBlockRationalMatrix hx +
-        P.blockToAmbientRationalMatrix hx * Y.1 *
-          P.ambientToBlockRationalMatrix hx
-    rw [Matrix.mul_add, Matrix.add_mul]
-  map_smul' a X := by
-    apply Subtype.ext
-    change P.blockToAmbientRationalMatrix hx * (a • X.1) *
-        P.ambientToBlockRationalMatrix hx =
-      a • (P.blockToAmbientRationalMatrix hx * X.1 *
-        P.ambientToBlockRationalMatrix hx)
-    simp
+      skewAdjointMatricesLieSubalgebra V.pairingMatrix :=
+  Matrix.skewAdjointRectangularConjugation ((P.blockSpace hx)).pairingMatrix V.pairingMatrix
+    (P.blockToAmbientRationalMatrix hx) (P.ambientToBlockRationalMatrix hx)
+    (P.blockToAmbientRationalMatrix_mul_ambientToBlockRationalMatrix hx) (P.ambientToBlockRationalMatrix_mul_blockToAmbientRationalMatrix hx)
+    (P.blockToAmbientRationalMatrix_form_congruence hx)
 
 @[simp]
 theorem coe_blockToAmbientSkewAdjointLinearEquiv_apply

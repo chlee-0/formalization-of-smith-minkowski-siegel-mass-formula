@@ -204,11 +204,6 @@ abbrev RealCliffordGeneralSpinTranslatedDifferentialChartSource
     (g : V.CliffordGeneralSpinIntrinsicPoint ℝ) :=
   source V.realCliffordGeneralSpinCentralFiberIdentityChart g
 
-abbrev RealCliffordGeneralSpinTranslatedDifferentialChartTarget
-    (g : V.CliffordGeneralSpinIntrinsicPoint ℝ) :=
-  target (CliffordGeneralSpinIntrinsicPoint.centralFiberGroupHom V ℝ)
-    V.realCliffordGeneralSpinCentralFiberIdentityChart g
-
 set_option backward.isDefEq.respectTransparency false in
 noncomputable def realCliffordGeneralSpinTranslatedDifferentialChartSourceMeasure
     (g : V.CliffordGeneralSpinIntrinsicPoint ℝ) :
@@ -218,24 +213,6 @@ noncomputable def realCliffordGeneralSpinTranslatedDifferentialChartSourceMeasur
     (H := ℝˣ × V.specialOrthogonalMatrixGroup ℝ)
     (CliffordGeneralSpinIntrinsicPoint.centralFiberGroupHom V ℝ)
     V.realCliffordGeneralSpinCentralFiberIdentityChart g
-    V.realCliffordGeneralSpinHorizontalDifferentialProductMeasure
-
-set_option backward.isDefEq.respectTransparency false in
-theorem map_realCliffordGeneralSpinTranslatedDifferentialChartSourceMeasure
-    (g : V.CliffordGeneralSpinIntrinsicPoint ℝ) :
-    Measure.map
-        (fun x : V.RealCliffordGeneralSpinTranslatedDifferentialChartSource g ↦
-          CliffordGeneralSpinIntrinsicPoint.centralFiberGroupHom V ℝ x.1)
-        (V.realCliffordGeneralSpinTranslatedDifferentialChartSourceMeasure g) =
-      V.realCliffordGeneralSpinHorizontalDifferentialProductMeasure.restrict
-        (target (CliffordGeneralSpinIntrinsicPoint.centralFiberGroupHom V ℝ)
-          V.realCliffordGeneralSpinCentralFiberIdentityChart g) :=
-  map_sourceMeasure_pointMap
-    (G := V.CliffordGeneralSpinIntrinsicPoint ℝ)
-    (H := ℝˣ × V.specialOrthogonalMatrixGroup ℝ)
-    (CliffordGeneralSpinIntrinsicPoint.centralFiberGroupHom V ℝ)
-    V.realCliffordGeneralSpinCentralFiberIdentityChart
-    V.realCliffordGeneralSpinCentralFiberIdentityChart_coe g
     V.realCliffordGeneralSpinHorizontalDifferentialProductMeasure
 
 set_option backward.isDefEq.respectTransparency false in
@@ -316,34 +293,12 @@ abbrev PadicCliffordGeneralSpinTranslatedDifferentialChartSource
     (g : V.CliffordGeneralSpinIntrinsicPoint ℚ_[p]) :=
   source (V.padicCliffordGeneralSpinCentralFiberIdentityChart p) g
 
-abbrev PadicCliffordGeneralSpinTranslatedDifferentialChartTarget
-    (p : ℕ) [Fact (Nat.Prime p)]
-    (g : V.CliffordGeneralSpinIntrinsicPoint ℚ_[p]) :=
-  target (CliffordGeneralSpinIntrinsicPoint.centralFiberGroupHom V ℚ_[p])
-    (V.padicCliffordGeneralSpinCentralFiberIdentityChart p) g
-
 noncomputable def padicCliffordGeneralSpinTranslatedDifferentialChartSourceMeasure
     (p : ℕ) [Fact (Nat.Prime p)]
     (g : V.CliffordGeneralSpinIntrinsicPoint ℚ_[p]) :
     Measure (V.PadicCliffordGeneralSpinTranslatedDifferentialChartSource p g) :=
   sourceMeasure (CliffordGeneralSpinIntrinsicPoint.centralFiberGroupHom V ℚ_[p])
     (V.padicCliffordGeneralSpinCentralFiberIdentityChart p) g
-    (V.padicCliffordGeneralSpinHorizontalDifferentialProductMeasure p)
-
-theorem map_padicCliffordGeneralSpinTranslatedDifferentialChartSourceMeasure
-    (p : ℕ) [Fact (Nat.Prime p)]
-    (g : V.CliffordGeneralSpinIntrinsicPoint ℚ_[p]) :
-    Measure.map
-        (fun x : V.PadicCliffordGeneralSpinTranslatedDifferentialChartSource p g ↦
-          CliffordGeneralSpinIntrinsicPoint.centralFiberGroupHom V ℚ_[p] x.1)
-        (V.padicCliffordGeneralSpinTranslatedDifferentialChartSourceMeasure p g) =
-      (V.padicCliffordGeneralSpinHorizontalDifferentialProductMeasure p).restrict
-        (target (CliffordGeneralSpinIntrinsicPoint.centralFiberGroupHom V ℚ_[p])
-          (V.padicCliffordGeneralSpinCentralFiberIdentityChart p) g) :=
-  map_sourceMeasure_pointMap
-    (CliffordGeneralSpinIntrinsicPoint.centralFiberGroupHom V ℚ_[p])
-    (V.padicCliffordGeneralSpinCentralFiberIdentityChart p)
-    (V.padicCliffordGeneralSpinCentralFiberIdentityChart_coe p) g
     (V.padicCliffordGeneralSpinHorizontalDifferentialProductMeasure p)
 
 theorem

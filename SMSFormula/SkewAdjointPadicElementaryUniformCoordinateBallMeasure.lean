@@ -58,26 +58,10 @@ theorem
     skewAdjointFormElementaryToFixedPadicBasisChange_image_lattice
       p F hF hdet
   change e '' (A '' (C : Set _)) = A '' (D : Set _)
-  ext y
-  constructor
-  · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩
-    refine ⟨e x, ?_, ?_⟩
-    · rw [← hCD]
-      exact ⟨x, hx, rfl⟩
-    · have hcomm : e (A x) = A (e x) := by
-        dsimp only [A]
-        rw [skewAdjointPadicUniformCoordinateDilation_apply,
-          skewAdjointPadicUniformCoordinateDilation_apply]
-        exact e.map_smul ((p : ℚ_[p]) ^ k) x
-      exact hcomm.symm
-  · rintro ⟨_, hy, rfl⟩
-    rw [← hCD] at hy
-    rcases hy with ⟨x, hx, rfl⟩
-    refine ⟨A x, ⟨x, hx, rfl⟩, ?_⟩
-    dsimp only [A]
-    rw [skewAdjointPadicUniformCoordinateDilation_apply,
-      skewAdjointPadicUniformCoordinateDilation_apply]
+  have hcomm : (fun x ↦ e (A x)) = (fun x ↦ A (e x)) := by
+    funext x
     exact e.map_smul ((p : ℚ_[p]) ^ k) x
+  rw [← hCD, Set.image_image, Set.image_image, hcomm]
 
 /-- The inverse image of a fixed-coordinate ball under the
 form-to-fixed basis change is the form-adapted ball at the same level. -/
@@ -90,17 +74,9 @@ theorem
         skewAdjointPadicUniformCoordinateBall F p k =
       skewAdjointFormElementaryPadicUniformCoordinateBall
         p k F hF hdet := by
-  let e := skewAdjointFormElementaryToFixedPadicBasisChange p F hF hdet
-  let C :=
-    skewAdjointFormElementaryPadicUniformCoordinateBall p k F hF hdet
-  have himage : e '' C = skewAdjointPadicUniformCoordinateBall F p k :=
-    skewAdjointFormElementaryToFixedPadicBasisChange_image_uniformCoordinateBall
-      p k F hF hdet
-  calc
-    e ⁻¹' skewAdjointPadicUniformCoordinateBall F p k =
-        e ⁻¹' (e '' C) :=
-      congrArg (fun s : Set _ ↦ e ⁻¹' s) himage.symm
-    _ = C := e.toEquiv.preimage_image C
+  rw [← skewAdjointFormElementaryToFixedPadicBasisChange_image_uniformCoordinateBall
+    p k F hF hdet]
+  exact (skewAdjointFormElementaryToFixedPadicBasisChange p F hF hdet).toEquiv.preimage_image _
 
 /-- The form-adapted normalized additive Haar measure of its level-`k`
 uniform coordinate ball is `p ^ (-k d)`, where `d` is the symbolic rational

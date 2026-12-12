@@ -1,5 +1,5 @@
 import SMSFormula.RationalQuadraticIsometrySpinCandidateGeneralPadicMeasureTransport
-import SMSFormula.RationalQuadraticIsometryGeneralSpinIntegralSupport
+import SMSFormula.RationalCliffordGeneralSpinHorizontalIntegralTailAmbient
 import SMSFormula.RationalCliffordGeneralSpinVerticalPositiveOrbitalRetainedFiniteLocal
 
 /-!
@@ -150,18 +150,6 @@ theorem exists_horizontalIntegralTailRationalIsometrySupport :
       apply hv
       simp only [S, Finset.mem_union] at hvSr ⊢
       tauto
-
-/-- The fixed finite support supplied by compactness of the two existing
-integral tails.  Only a finite set of places is selected. -/
-def horizontalIntegralTailRationalIsometrySupport :
-    Finset (IsDedekindDomain.HeightOneSpectrum ℤ) :=
-  Classical.choose (exists_horizontalIntegralTailRationalIsometrySupport U V e)
-
-theorem horizontalIntegralTailRationalIsometrySupport_spec :
-    IsHorizontalIntegralTailRationalIsometrySupport U V e
-      (horizontalIntegralTailRationalIsometrySupport U V e) :=
-  Classical.choose_spec
-    (exists_horizontalIntegralTailRationalIsometrySupport U V e)
 
 /-- Outside a certified support, arbitrary-isometry transport maps each
 literal source `GSpin` integral point into the target integral locus. -/

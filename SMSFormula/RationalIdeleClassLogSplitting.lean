@@ -45,10 +45,6 @@ def rationalIdeleClassLogSectionHom :
   map_one' := rationalIdeleClassLogSection_zero
   map_mul' s t := rationalIdeleClassLogSection_add s.toAdd t.toAdd
 
-theorem continuous_rationalIdeleClassLogSectionHom :
-    Continuous rationalIdeleClassLogSectionHom :=
-  continuous_rationalIdeleClassLogSection
-
 /-- The logarithmic module as a multiplicative homomorphism to the additive
 real line written multiplicatively. -/
 def rationalIdeleClassLogModuleHom :

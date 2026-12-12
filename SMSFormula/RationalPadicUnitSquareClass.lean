@@ -20,7 +20,8 @@ noncomputable section
 
 namespace Rat
 
-private lemma isSquare_unit_iff_isSquare_val
+/-- A unit of a field is a square in the unit group iff its value is a square. -/
+lemma _root_.Units.isSquare_iff_isSquare_val
     {K : Type*} [Field K] (x : Kˣ) :
     IsSquare x ↔ IsSquare (x : K) := by
   constructor
@@ -106,7 +107,7 @@ theorem padicUnitSquareClassHom_eq_one_iff_isSquare_toZMod
     (((Units.map PadicInt.Coe.ringHom.toMonoidHom u : ℚ_[p]ˣ) :
         SquareClass ℚ_[p]) = 1) ↔ _
   rw [QuotientGroup.eq_one_iff, Subgroup.mem_square,
-    isSquare_unit_iff_isSquare_val]
+    Units.isSquare_iff_isSquare_val]
   change IsSquare (((u : ℤ_[p]) : ℚ_[p])) ↔ _
   rw [isSquare_padic_coe_iff_isSquare_padicInt_of_isUnit (Units.isUnit u)]
   exact PadicInt.isSquare_iff_isSquare_toZMod_of_isUnit
@@ -171,18 +172,6 @@ theorem oddPrimeNonsquarePadicIntUnit_toZMod
   rw [oddPrimeNonsquarePadicIntUnit,
     (oddPrimeNonsquarePadicIntValue_isUnit p hpodd).unit_spec,
     oddPrimeNonsquarePadicIntValue_toZMod]
-
-theorem oddPrimeNonsquarePadicIntUnit_not_isSquare
-    (p : ℕ) [Fact p.Prime] (hpodd : p ≠ 2) :
-    ¬IsSquare (oddPrimeNonsquarePadicIntUnit p hpodd : ℤ_[p]) := by
-  intro hsquare
-  have hresidue :
-      IsSquare
-        (PadicInt.toZMod (oddPrimeNonsquarePadicIntUnit p hpodd : ℤ_[p])) :=
-    (PadicInt.isSquare_iff_isSquare_toZMod_of_isUnit hpodd
-      (Units.isUnit (oddPrimeNonsquarePadicIntUnit p hpodd))).mp hsquare
-  rw [oddPrimeNonsquarePadicIntUnit_toZMod] at hresidue
-  exact oddPrimeNonsquareResidueUnit_not_isSquare p hpodd hresidue
 
 /-- The distinguished nontrivial integral-unit square class at an odd
 prime. -/

@@ -233,77 +233,42 @@ theorem
     change Disjoint (ball x) (ball y)
     rcases lt_trichotomy (level x) (level y) with hxy | hxy | hxy
     · exact hy.2 x hx.1 hxy
-    · rcases
-        Matrix.skewAdjointPadicTranslatedUniformCoordinateBall_disjoint_or_eq
-          F p (level x) x y with hdisj | heq
-      · simpa only [hball x, hball y, hxy] using hdisj
-      · have hballxy : ball x = ball y := by
-          calc
-            ball x =
-                Matrix.skewAdjointPadicTranslatedUniformCoordinateBall
-                  F p (level x) x := hball x
-            _ =
-                Matrix.skewAdjointPadicTranslatedUniformCoordinateBall
-                  F p (level x) y := heq
-            _ =
-                Matrix.skewAdjointPadicTranslatedUniformCoordinateBall
-                  F p (level y) y := by rw [hxy]
-            _ = ball y := (hball y).symm
-        exact (hBC hballxy).elim
+    · change ball x ≠ ball y at hBC
+      rw [hball x, hball y, ← hxy] at hBC ⊢
+      exact
+        (Matrix.skewAdjointPadicTranslatedUniformCoordinateBall_disjoint_or_eq
+          F p (level x) x y).resolve_right hBC
     · exact (hx.2 y hy.1 hxy).symm
-  refine ⟨hballs_countable, hballs_pairwise, ?_, ?_, ?_⟩
-  · intro B hB
-    exact hB
-  · intro B hB
-    obtain ⟨x, hx, rfl⟩ := hB
+  have hsubset : ∀ B ∈ balls, B ⊆ U := by
+    rintro _ ⟨x, _, rfl⟩
     exact
       skewAdjointPadicCayleyTranslatedSourceOverlapCertifiedSourceBall_subset
         p n F hF c d x
-  · apply Set.Subset.antisymm
-    · exact Set.sUnion_subset fun B hB => by
-        obtain ⟨x, hx, rfl⟩ := hB
-        exact
-          skewAdjointPadicCayleyTranslatedSourceOverlapCertifiedSourceBall_subset
-            p n F hF c d x
-    · intro z hzU
-      have hzcover : z ∈ ⋃ x ∈ t, ball x := by
-        rw [← hcover]
-        exact hzU
-      rcases Set.mem_iUnion.mp hzcover with ⟨i, hzcover⟩
-      rcases Set.mem_iUnion.mp hzcover with ⟨hi, hzi⟩
-      let P : ℕ → Prop := fun k =>
-        ∃ j : {x // x ∈ U},
-          j ∈ t ∧ level j = k ∧ (ball i ∩ ball j).Nonempty
-      have hPi : P (level i) :=
-        ⟨i, hi, rfl, ⟨z, hzi, hzi⟩⟩
-      have hP : ∃ k, P k := ⟨level i, hPi⟩
-      obtain ⟨j, hjt, hjlevel, hinter⟩ := Nat.find_spec hP
-      have hji : level j ≤ level i := by
-        simpa only [hjlevel] using Nat.find_min' hP hPi
-      have hsub : ball i ⊆ ball j := by
-        rw [hball i, hball j]
+  refine ⟨hballs_countable, hballs_pairwise, fun _ hB => hB, hsubset, ?_⟩
+  apply Set.Subset.antisymm (Set.sUnion_subset hsubset)
+  intro z hzU
+  have hP : ∃ k, ∃ j ∈ t, level j = k ∧ z ∈ ball j := by
+    change z ∈ U at hzU
+    rw [hcover] at hzU
+    obtain ⟨j, hz⟩ := Set.mem_iUnion.mp hzU
+    obtain ⟨hj, hzj⟩ := Set.mem_iUnion.mp hz
+    exact ⟨level j, j, hj, rfl, hzj⟩
+  obtain ⟨j, hjt, hjlevel, hzj⟩ := Nat.find_spec hP
+  have hjselected : j ∈ selected := by
+    refine ⟨hjt, ?_⟩
+    intro q hqt hqlt
+    rcases Set.disjoint_or_nonempty_inter (ball q) (ball j) with hdisj | hqj
+    · exact hdisj
+    · have hjq : ball j ⊆ ball q := by
+        rw [hball j, hball q]
         apply
           Matrix.skewAdjointPadicTranslatedUniformCoordinateBall_subset_of_le_of_nonempty_inter
-            F p hji
-        simpa only [hball i, hball j, Set.inter_comm] using hinter
-      have hjselected : j ∈ selected := by
-        refine ⟨hjt, ?_⟩
-        intro q hqt hqlt
-        rcases Set.disjoint_or_nonempty_inter (ball q) (ball j) with hdisj | hqj
-        · exact hdisj
-        · have hjq : ball j ⊆ ball q := by
-            rw [hball j, hball q]
-            apply
-              Matrix.skewAdjointPadicTranslatedUniformCoordinateBall_subset_of_le_of_nonempty_inter
-                F p (Nat.le_of_lt hqlt)
-            simpa only [hball q, hball j] using hqj
-          have hPq : P (level q) :=
-            ⟨q, hqt, rfl, ⟨z, hzi, hjq (hsub hzi)⟩⟩
-          have hjleq : level j ≤ level q := by
-            simpa only [hjlevel] using Nat.find_min' hP hPq
-          exact (not_lt_of_ge hjleq hqlt).elim
-      exact Set.mem_sUnion.mpr
-        ⟨ball j, ⟨j, hjselected, rfl⟩, hsub hzi⟩
+            F p hqlt.le
+        simpa only [hball q, hball j] using hqj
+      have hmin : Nat.find hP ≤ level q :=
+        Nat.find_min' hP ⟨q, hqt, rfl, hjq hzj⟩
+      exact (not_lt_of_ge (hjlevel.trans_le hmin) hqlt).elim
+  exact Set.mem_sUnion.mpr ⟨ball j, ⟨j, hjselected, rfl⟩, hzj⟩
 
 local instance
     skewAdjointPadicCayleyTranslatedSourceOverlapCertifiedDisjointSourceBallIndexCountable

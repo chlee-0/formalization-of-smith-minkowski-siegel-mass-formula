@@ -1,5 +1,5 @@
 import SMSFormula.PadicCayleyTranslatedChartAtlas
-import SMSFormula.PadicCayleyTranslatedChartDifferentialMeasure
+import SMSFormula.PadicCayleyTranslatedChartDifferentialMeasureCore
 
 /-!
 # Corrected p-adic differential contributions on disjoint atlas pieces
@@ -48,16 +48,6 @@ def padicCayleySpecialOrthogonalChartCoverPieceWithinTarget
       (padicCayleySpecialOrthogonalChartCoverCenter F p k)) :=
   Subtype.val ⁻¹'
     padicCayleySpecialOrthogonalChartCoverPiece F p k
-
-/-- The `k`-th atlas piece is measurable inside its selected target
-subtype. -/
-theorem measurableSet_padicCayleySpecialOrthogonalChartCoverPieceWithinTarget
-    (F : Matrix (Fin n) (Fin n) ℚ) (k : ℕ) :
-    MeasurableSet
-      (padicCayleySpecialOrthogonalChartCoverPieceWithinTarget
-        p n F k) :=
-  (measurableSet_padicCayleySpecialOrthogonalChartCoverPiece F p k).preimage
-    continuous_subtype_val.measurable
 
 /-- The corrected differential contribution of the `k`-th disjoint
 translated Cayley atlas piece, viewed as a measure on the full p-adic

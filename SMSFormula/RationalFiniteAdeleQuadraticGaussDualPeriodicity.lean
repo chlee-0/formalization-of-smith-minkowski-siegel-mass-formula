@@ -115,11 +115,11 @@ theorem measurePreserving_finitePolarDualCoe (L : PositiveDefiniteIntegralLattic
   exact map_comap_subtype_coe
     (measurableSet_finitePolarDualLattice L) _
 
-private theorem finiteAdelicPolarMatrix_det_isUnit
-    (V : RationalQuadraticSpaceMatrix n) :
+/-- The finite adelic polar matrix is a unit: its determinant is the image of the nonzero rational
+polar determinant. -/
+theorem finiteAdelicPolarMatrix_isUnit_det (V : RationalQuadraticSpaceMatrix n) :
     IsUnit V.finiteAdelicPolarMatrix.det := by
-  change IsUnit
-    (((algebraMap ℚ RationalFiniteAdele).mapMatrix V.polarMatrix).det)
+  change IsUnit (((algebraMap ℚ RationalFiniteAdele).mapMatrix V.polarMatrix).det)
   rw [← RingHom.map_det]
   exact IsUnit.map (algebraMap ℚ RationalFiniteAdele)
     (isUnit_iff_ne_zero.mpr V.polarMatrix_det_ne_zero)
@@ -132,7 +132,7 @@ noncomputable def finiteAdelicPolarMatrixLinearEquiv
       (Fin n → RationalFiniteAdele) :=
   Matrix.toLinearEquiv' V.finiteAdelicPolarMatrix
     (Matrix.invertibleOfIsUnitDet _
-      V.finiteAdelicPolarMatrix_det_isUnit)
+      V.finiteAdelicPolarMatrix_isUnit_det)
 
 @[simp]
 theorem finiteAdelicPolarMatrixLinearEquiv_apply
@@ -352,53 +352,6 @@ private theorem finiteAdelicPolarPairing_mem_integral_of_mem_dual
   exact Subring.sum_mem integralFiniteAdeleSubring fun i _ ↦
     integralFiniteAdeleSubring.mul_mem (hx i) (hy i)
 
-private theorem finiteAdelicQuadraticFormValue_nsmul'
-    (V : RationalQuadraticSpaceMatrix n) (m : ℕ)
-    (x : Fin n → RationalFiniteAdele) :
-    V.finiteAdelicQuadraticFormValue (m • x) =
-      (m : RationalFiniteAdele) ^ 2 * V.finiteAdelicQuadraticFormValue x := by
-  simp only [finiteAdelicQuadraticFormValue, Matrix.mulVec, dotProduct,
-    Pi.smul_apply, nsmul_eq_mul, Finset.mul_sum]
-  ring_nf
-
-private theorem rational_den_coefficient_mem_integral'
-    (t : ℚ) :
-    algebraMap ℚ RationalFiniteAdele t * (t.den : RationalFiniteAdele) ∈
-      integralFiniteAdeleSubring := by
-  have hcoeff :
-      algebraMap ℚ RationalFiniteAdele t * (t.den : RationalFiniteAdele) =
-        algebraMap ℚ RationalFiniteAdele (t.num : ℚ) := by
-    rw [show (t.den : RationalFiniteAdele) =
-      algebraMap ℚ RationalFiniteAdele (t.den : ℚ) by norm_num]
-    rw [← map_mul, Rat.mul_den_eq_num]
-  rw [hcoeff]
-  exact integer_mem_integralFiniteAdeleSubring t.num
-
-private theorem rational_den_sq_coefficient_mem_integral'
-    (t : ℚ) :
-    algebraMap ℚ RationalFiniteAdele t * (t.den : RationalFiniteAdele) ^ 2 ∈
-      integralFiniteAdeleSubring := by
-  rw [pow_two, ← mul_assoc]
-  exact integralFiniteAdeleSubring.mul_mem
-    (rational_den_coefficient_mem_integral' t)
-    (by
-      exact_mod_cast
-        integer_mem_integralFiniteAdeleSubring (t.den : ℤ))
-
-private theorem dotProduct_scaledFiniteAdelicPolarFrequency_nsmul'
-    (V : RationalQuadraticSpaceMatrix n) (t : ℚ) (m : ℕ)
-    (x y : Fin n → RationalFiniteAdele) :
-    dotProduct x (V.scaledFiniteAdelicPolarFrequency t (m • y)) =
-      (algebraMap ℚ RationalFiniteAdele t * (m : RationalFiniteAdele)) *
-        dotProduct x (V.finiteAdelicPolarMatrix.mulVec y) := by
-  simp only [scaledFiniteAdelicPolarFrequency, Matrix.mulVec, dotProduct,
-    Pi.smul_apply, nsmul_eq_mul, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i _hi
-  apply Finset.sum_congr rfl
-  intro j _hj
-  ring
-
 theorem rationalFiniteAdelePolarDualQuadraticPhase_add_denDilation
     (L : PositiveDefiniteIntegralLattice n) (t : ℚ)
     (x z : FinitePolarDualAdeleVector L)
@@ -430,18 +383,18 @@ theorem rationalFiniteAdelePolarDualQuadraticPhase_add_denDilation
           (t.den • wa) = 1 := by
     unfold rationalFiniteAdeleQuadraticPhase
     apply rationalFiniteAdeleFourierChar_eq_one_of_mem_integral
-    rw [finiteAdelicQuadraticFormValue_nsmul']
+    rw [finiteAdelicQuadraticFormValue_nsmul]
     simpa [mul_assoc] using integralFiniteAdeleSubring.mul_mem
-      (rational_den_sq_coefficient_mem_integral' t) hq
+      (rational_den_sq_coefficient_mem_integral t) hq
   have hpair :
       rationalFiniteAdeleVectorPairingChar xa
         (L.rationalQuadraticSpaceMatrix.scaledFiniteAdelicPolarFrequency t
           (t.den • wa)) = 1 := by
     unfold rationalFiniteAdeleVectorPairingChar
     apply rationalFiniteAdeleFourierChar_eq_one_of_mem_integral
-    rw [dotProduct_scaledFiniteAdelicPolarFrequency_nsmul']
+    rw [dotProduct_scaledFiniteAdelicPolarFrequency_nsmul]
     exact integralFiniteAdeleSubring.mul_mem
-      (rational_den_coefficient_mem_integral' t)
+      (rational_den_coefficient_mem_integral t)
       (finiteAdelicPolarPairing_mem_integral_of_mem_dual L xa wa hxa hwa)
   rw [hphase, hpair]
   simp [xa]

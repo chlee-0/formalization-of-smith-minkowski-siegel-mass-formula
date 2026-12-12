@@ -43,20 +43,6 @@ local instance realIndependenceModelBorelSpace
         (F.map (algebraMap ℚ ℝ))).toSubmodule :=
   ⟨rfl⟩
 
-/-- On a same-point overlap, the native right target coordinate is exactly
-the right chart coordinate of the same group point. -/
-theorem coe_specialFormPreservingSmoothRealChartSourceOverlapNativeTargetHomeomorphFromRight
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ)))
-    (x : specialFormPreservingSmoothRealChartSourceOverlap F hF hdet g h) :
-    ((specialFormPreservingSmoothRealChartSourceOverlapNativeTargetHomeomorphFromRight
-      F hF hdet g h x).1 :
-        (specialFormPreservingSmoothRealChart F hF hdet h).target) =
-      (specialFormPreservingSmoothRealChart F hF hdet h).toHomeomorphSourceTarget
-        (specialFormPreservingSmoothRealChartSourceOverlapToRight
-          F hF hdet g h x) := by
-  rfl
-
 /-- Pulling the right chart-source differential measure back along the
 same-point inclusion recovers the right overlap-density measure. -/
 theorem comap_specialFormPreservingSmoothRealChartSourceDensityMeasure_right
@@ -262,24 +248,20 @@ theorem specialFormPreservingSmoothRealChartCoverPieceMeasure_eq_restrict_ambien
     (measurableSet_specialFormPreservingSmoothRealChartCoverPiece
       F hF hdet k)
 
-/-- Inside a selected chart, every disjoint atlas contribution is the
-selected chart measure restricted to that contribution's piece. -/
-theorem restrict_specialFormPreservingSmoothRealChartCoverPieceMeasure_selected_source
+/-- Inside an arbitrary centered chart, every disjoint atlas contribution is
+that chart's ambient differential measure restricted to the assigned piece. -/
+theorem restrict_specialFormPreservingSmoothRealChartCoverPieceMeasure_source
     (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (k m : ℕ) :
+    (k : ℕ)
+    (h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
     (specialFormPreservingSmoothRealChartCoverPieceMeasure
       F hF hdet k).restrict
-        (specialFormPreservingSmoothRealChart F hF hdet
-          (specialFormPreservingSmoothRealChartCoverCenter
-            F hF hdet m)).source =
+        (specialFormPreservingSmoothRealChart F hF hdet h).source =
       (specialFormPreservingSmoothRealChartAmbientDensityMeasure F hF hdet
-        (specialFormPreservingSmoothRealChartCoverCenter
-          F hF hdet m)).restrict
+        h).restrict
         (specialFormPreservingSmoothRealChartCoverPiece F hF hdet k) := by
   let g :=
     specialFormPreservingSmoothRealChartCoverCenter F hF hdet k
-  let h :=
-    specialFormPreservingSmoothRealChartCoverCenter F hF hdet m
   let P :=
     specialFormPreservingSmoothRealChartCoverPiece F hF hdet k
   let U :=
@@ -313,21 +295,16 @@ theorem restrict_specialFormPreservingSmoothRealChartCoverPieceMeasure_selected_
       congr 1
       exact Set.inter_eq_left.mpr hPV
 
-/-- The glued real differential measure restricts to every selected chart as
-the differential measure induced by that chart. -/
-theorem restrict_specialFormPreservingSmoothRealDifferentialMeasure_selected_source
+/-- The glued real differential measure restricts to every centered chart,
+not only the centers selected by the countable subcover. -/
+theorem restrict_specialFormPreservingSmoothRealDifferentialMeasure_source
     (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (m : ℕ) :
+    (h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
     (specialFormPreservingSmoothRealDifferentialMeasure
       F hF hdet).restrict
-        (specialFormPreservingSmoothRealChart F hF hdet
-          (specialFormPreservingSmoothRealChartCoverCenter
-            F hF hdet m)).source =
-      specialFormPreservingSmoothRealChartAmbientDensityMeasure F hF hdet
-        (specialFormPreservingSmoothRealChartCoverCenter
-          F hF hdet m) := by
-  let h :=
-    specialFormPreservingSmoothRealChartCoverCenter F hF hdet m
+        (specialFormPreservingSmoothRealChart F hF hdet h).source =
+      specialFormPreservingSmoothRealChartAmbientDensityMeasure
+        F hF hdet h := by
   let U :=
     (specialFormPreservingSmoothRealChart F hF hdet h).source
   let ν :=
@@ -355,8 +332,8 @@ theorem restrict_specialFormPreservingSmoothRealDifferentialMeasure_selected_sou
       congr 1
       funext k
       exact
-        restrict_specialFormPreservingSmoothRealChartCoverPieceMeasure_selected_source
-          F hF hdet k m
+        restrict_specialFormPreservingSmoothRealChartCoverPieceMeasure_source
+          F hF hdet k h
     _ = ν := by
       symm
       exact measure_eq_sum_restrict_of_disjoint_iUnion_eq_univ ν P
@@ -366,53 +343,20 @@ theorem restrict_specialFormPreservingSmoothRealDifferentialMeasure_selected_sou
           F hF hdet)
         (iUnion_specialFormPreservingSmoothRealChartCoverPiece F hF hdet)
 
-/-- Pulling the glued measure back to a selected exact chart source recovers
-the chart-source differential measure. -/
-theorem comap_specialFormPreservingSmoothRealDifferentialMeasure_selected_source
+/-- The glued real differential measure restricts to every selected chart as
+the differential measure induced by that chart. -/
+theorem restrict_specialFormPreservingSmoothRealDifferentialMeasure_selected_source
     (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
     (m : ℕ) :
-    Measure.comap Subtype.val
-        (specialFormPreservingSmoothRealDifferentialMeasure F hF hdet) =
-      specialFormPreservingSmoothRealChartSourceDensityMeasure F hF hdet
+    (specialFormPreservingSmoothRealDifferentialMeasure
+      F hF hdet).restrict
+        (specialFormPreservingSmoothRealChart F hF hdet
+          (specialFormPreservingSmoothRealChartCoverCenter
+            F hF hdet m)).source =
+      specialFormPreservingSmoothRealChartAmbientDensityMeasure F hF hdet
         (specialFormPreservingSmoothRealChartCoverCenter
-          F hF hdet m) := by
-  let h :=
-    specialFormPreservingSmoothRealChartCoverCenter F hF hdet m
-  let i :
-      (specialFormPreservingSmoothRealChart F hF hdet h).source →
-        specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ)) :=
-    Subtype.val
-  apply
-    (MeasurableEmbedding.subtype_coe
-      (specialFormPreservingSmoothRealChart
-        F hF hdet h).open_source.measurableSet).map_injective
-  calc
-    Measure.map i
-        (Measure.comap i
-          (specialFormPreservingSmoothRealDifferentialMeasure F hF hdet)) =
-        (specialFormPreservingSmoothRealDifferentialMeasure
-          F hF hdet).restrict (Set.range i) :=
-      (MeasurableEmbedding.subtype_coe
-        (specialFormPreservingSmoothRealChart
-          F hF hdet h).open_source.measurableSet).map_comap _
-    _ = (specialFormPreservingSmoothRealDifferentialMeasure
-          F hF hdet).restrict
-          (specialFormPreservingSmoothRealChart F hF hdet h).source := by
-      congr 1
-      ext x
-      constructor
-      · rintro ⟨y, rfl⟩
-        exact y.2
-      · intro hx
-        exact ⟨⟨x, hx⟩, rfl⟩
-    _ = specialFormPreservingSmoothRealChartAmbientDensityMeasure
-          F hF hdet h :=
-      restrict_specialFormPreservingSmoothRealDifferentialMeasure_selected_source
-        F hF hdet m
-    _ = Measure.map i
-          (specialFormPreservingSmoothRealChartSourceDensityMeasure
-            F hF hdet h) := by
-      rfl
+          F hF hdet m) :=
+  restrict_specialFormPreservingSmoothRealDifferentialMeasure_source F hF hdet _
 
 /-- The selected chart restrictions uniquely determine the glued real
 differential measure. This is the cover-independence principle used by any

@@ -162,29 +162,6 @@ theorem specialFormPreservingSmoothRealFormCongruenceSourcePointTransitionAt_sel
     OpenPartialHomeomorph.trans_apply]
   exact specialFormPreservingSmoothRealChart_center F hF hdet _
 
-/-- The inverse source moving transition recovers the represented coordinate. -/
-@[simp]
-theorem specialFormPreservingSmoothRealFormCongruenceSourcePointTransitionAt_symm_zero
-    (F F' : Matrix (Fin n) (Fin n) ℚ)
-    (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hF' : F'.IsSymm) (hdet' : F'.det ≠ 0)
-    (c : SpecialOrthogonalRealFormCongruenceData F F')
-    (x : (skewAdjointMatricesLieSubalgebra
-      (F.map (algebraMap ℚ ℝ))).toSubmodule)
-    (hx : x ∈ (specialFormPreservingSmoothRealIdentityChart
-      F hF hdet).target) :
-    (specialFormPreservingSmoothRealFormCongruenceSourcePointTransitionAt
-      F F' hF hdet hF' hdet' c x).symm 0 = x := by
-  let S :=
-    specialFormPreservingSmoothRealFormCongruenceSourcePointTransitionAt
-      F F' hF hdet hF' hdet' c x
-  calc
-    S.symm 0 = S.symm (S x) := by
-      rw [specialFormPreservingSmoothRealFormCongruenceSourcePointTransitionAt_self]
-    _ = x := S.left_inv
-      (sourceCoordinate_mem_specialFormPreservingSmoothRealFormCongruenceSourcePointTransitionAt
-        F F' hF hdet hF' hdet' c x hx)
-
 /-- At the represented coordinate, the cross transition is the standard
 target coordinate pulled back through tangent congruence. -/
 theorem specialFormPreservingSmoothRealFormCongruenceAmbientTransition_at
@@ -252,47 +229,6 @@ theorem ambientTransitionAt_mem_specialFormPreservingSmoothRealFormCongruenceTar
         exact (specialFormPreservingSmoothRealIdentityChart
           F' hF' hdet').left_inv hx.2]
     exact self_mem_specialFormPreservingSmoothRealChart_source F' hF' hdet' _
-
-/-- The target moving transition sends the represented coordinate to zero. -/
-@[simp]
-theorem specialFormPreservingSmoothRealFormCongruenceTargetPointTransitionAt_ambientTransition
-    (F F' : Matrix (Fin n) (Fin n) ℚ)
-    (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hF' : F'.IsSymm) (hdet' : F'.det ≠ 0)
-    (c : SpecialOrthogonalRealFormCongruenceData F F')
-    (x : (skewAdjointMatricesLieSubalgebra
-      (F.map (algebraMap ℚ ℝ))).toSubmodule)
-    (hx : x ∈
-      specialFormPreservingSmoothRealFormCongruenceAmbientSourceOverlapSet
-        F F' hF hdet hF' hdet' c) :
-    specialFormPreservingSmoothRealFormCongruenceTargetPointTransitionAt
-        F F' hF hdet hF' hdet' c x
-        (specialFormPreservingSmoothRealFormCongruenceAmbientTransition
-          F F' hF hdet hF' hdet' c x) =
-      0 := by
-  rw [specialFormPreservingSmoothRealFormCongruenceTargetPointTransitionAt,
-    specialFormPreservingSmoothRealFormCongruenceAmbientTransition_at
-      F F' hF hdet hF' hdet' c x hx,
-    c.tangentEquiv.apply_symm_apply]
-  let q :
-      (specialFormPreservingSmoothRealIdentityChart F' hF' hdet').source :=
-    ⟨specialFormPreservingSmoothRealFormCongruenceTargetPointAt
-      F F' hF hdet hF' hdet' c x, hx.2⟩
-  have hcenter :=
-    specialFormPreservingSmoothRealChart_transition_to_self_apply_coordinate
-      F' hF' hdet' 1 q
-  have hmiddle :
-      (specialFormPreservingSmoothRealSkewAdjointTransition
-        F' hF' hdet' 1
-        (specialFormPreservingSmoothRealFormCongruenceTargetPointAt
-          F F' hF hdet hF' hdet' c x))
-        (specialFormPreservingSmoothRealFormCongruenceStandardCoordinateAt
-          F F' hF hdet hF' hdet' c x hx).1 = 0 := by
-    simpa only [specialFormPreservingSmoothRealSkewAdjointTransition,
-      q, specialFormPreservingSmoothRealFormCongruenceStandardCoordinateAt,
-      specialFormPreservingSmoothRealFormCongruenceTargetPointAt] using hcenter
-  rw [hmiddle]
-  exact map_zero _
 
 /-- The inverse target moving transition recovers the represented coordinate. -/
 @[simp]

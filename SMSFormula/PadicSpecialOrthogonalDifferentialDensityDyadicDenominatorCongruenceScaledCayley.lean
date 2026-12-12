@@ -102,22 +102,54 @@ theorem
         (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth 2 - 1) := by
     intro j
     simpa only [D, G, Matrix.sub_apply] using g.2 j
-  intro j
-  change (fun i ↦ (D * B) i j) ∈ _
-  have hsum :
-      (∑ l : Fin n, B l j • (fun i ↦ D i l)) ∈
-        localDualPadicDenominator L 2
-          (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth 2 - 1) := by
-    exact
-      (localDualPadicDenominator L 2
-        (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth 2 - 1)).sum_mem
-          fun l _ ↦
-            (localDualPadicDenominator L 2
-              (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth 2 - 1)).smul_mem
-                (B l j) (hD l)
-  convert hsum using 1
-  funext i
-  simp [Matrix.mul_apply, Pi.smul_apply, mul_comm]
+  exact Matrix.mul_col_mem_submodule (R := ℤ_[2]) _ D B hD
+
+/-- The dyadic inverse denominator is twice the residual denominator. -/
+theorem dyadicDenominatorCongruence_integralGL_add_one
+    (L : PositiveDefiniteIntegralLattice n)
+    (g : L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceSubgroup) :
+    (L.localPadicLatticeStabilizerIntegralGL 2 g.1).1 + 1 =
+      (2 : ℤ_[2]) •
+        (1 + L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference g) := by
+  rw [smul_add,
+    L.two_smul_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference,
+    two_smul]
+  abel
+
+private theorem dyadicDenominatorCongruence_map_integralGL_add_one
+    (L : PositiveDefiniteIntegralLattice n)
+    (g : L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceSubgroup) :
+    (L.localPadicLatticeStabilizerIntegralGL 2 g.1).1.map PadicInt.Coe.ringHom + 1 =
+      (2 : ℚ_[2]) •
+        (1 + L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference g :
+          Matrix (Fin n) (Fin n) ℤ_[2]).map PadicInt.Coe.ringHom := by
+  let G := (L.localPadicLatticeStabilizerIntegralGL 2 g.1).1
+  let A : Matrix (Fin n) (Fin n) ℤ_[2] :=
+    1 + L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference g
+  have hGadd : G + 1 = (2 : ℤ_[2]) • A :=
+    L.dyadicDenominatorCongruence_integralGL_add_one g
+  have h := congrArg (fun M ↦ M.map PadicInt.Coe.ringHom) hGadd
+  change G.map PadicInt.Coe.ringHom + 1 = (2 : ℚ_[2]) • A.map PadicInt.Coe.ringHom
+  simpa only [Matrix.map_add _ (fun a b ↦ map_add PadicInt.Coe.ringHom a b),
+    Matrix.map_one PadicInt.Coe.ringHom
+      (map_zero PadicInt.Coe.ringHom) (map_one PadicInt.Coe.ringHom),
+    Matrix.map_smul] using h
+
+/-- The field-valued denominator `G + 1` is invertible after the certified
+common scalar two is allowed to become a unit. -/
+theorem
+    isUnit_map_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceIntegralGL_add_one
+    (L : PositiveDefiniteIntegralLattice n)
+    (g : L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceSubgroup) :
+    IsUnit
+      ((L.localPadicLatticeStabilizerIntegralGL 2 g.1).1.map
+          PadicInt.Coe.ringHom + 1) := by
+  rw [L.dyadicDenominatorCongruence_map_integralGL_add_one, smul_eq_diagonal_mul]
+  have htwo : IsUnit (2 : ℚ_[2]) := isUnit_iff_ne_zero.mpr (by norm_num)
+  have hA :=
+    L.isUnit_one_add_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference g
+  exact (htwo.map (Matrix.scalar (Fin n))).mul
+    (hA.map (RingHom.mapMatrix PadicInt.Coe.ringHom))
 
 /-- Scalar extension of the scaled integral coordinate is twice
 the field-valued inverse-Cayley matrix of the stabilizer element. -/
@@ -139,52 +171,12 @@ theorem
     simpa only [A, E] using
       L.isUnit_one_add_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference
         g
-  have htwo : (2 : ℤ_[2]) • E = G - 1 := by
-    simpa only [E, G] using
-      L.two_smul_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference
-        g
-  have hGadd : G + 1 = (2 : ℤ_[2]) • A := by
-    ext i j
-    have hij := congr_fun (congr_fun htwo i) j
-    simp only [A, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply] at hij ⊢
-    simp only [smul_eq_mul] at hij ⊢
-    calc
-      G i j + (1 : Matrix (Fin n) (Fin n) ℤ_[2]) i j =
-          (G i j - (1 : Matrix (Fin n) (Fin n) ℤ_[2]) i j) +
-            2 * (1 : Matrix (Fin n) (Fin n) ℤ_[2]) i j := by ring
-      _ = 2 * E i j +
-            2 * (1 : Matrix (Fin n) (Fin n) ℤ_[2]) i j := by rw [← hij]
-      _ = 2 * ((1 : Matrix (Fin n) (Fin n) ℤ_[2]) i j + E i j) := by ring
-  have hAinvmap :
-      A⁻¹.map PadicInt.Coe.ringHom =
-        (A.map PadicInt.Coe.ringHom)⁻¹ := by
-    rw [show A⁻¹ = (hA.unit⁻¹).1 by
-      rw [Matrix.coe_units_inv, hA.unit_spec]]
-    change
-      (Matrix.GeneralLinearGroup.map PadicInt.Coe.ringHom hA.unit⁻¹).1 =
-        (A.map PadicInt.Coe.ringHom)⁻¹
-    rw [map_inv, Matrix.coe_units_inv]
-    congr 1
-  have hAmap :
-      (2 : ℚ_[2]) • A.map PadicInt.Coe.ringHom =
-        G.map PadicInt.Coe.ringHom + 1 := by
-    have := congrArg (fun M ↦ M.map PadicInt.Coe.ringHom) hGadd
-    simpa only [Matrix.map_add _ (fun a b ↦ map_add PadicInt.Coe.ringHom a b),
-      Matrix.map_one PadicInt.Coe.ringHom
-        (map_zero PadicInt.Coe.ringHom) (map_one PadicInt.Coe.ringHom),
-      Matrix.map_smul] using this.symm
-  have hGunit : IsUnit (G.map PadicInt.Coe.ringHom + 1) := by
-    rw [← hAmap]
-    have htwoUnit : IsUnit (2 : ℚ_[2]) :=
-      isUnit_iff_ne_zero.mpr (by norm_num)
-    have hAmapUnit : IsUnit (A.map PadicInt.Coe.ringHom) :=
-      hA.map (RingHom.mapMatrix PadicInt.Coe.ringHom)
-    rw [show (2 : ℚ_[2]) • A.map PadicInt.Coe.ringHom =
-        Matrix.scalar (Fin n) (2 : ℚ_[2]) * A.map PadicInt.Coe.ringHom by
-      ext i j
-      rw [Matrix.scalar_apply, Matrix.diagonal_mul]
-      rfl]
-    exact (htwoUnit.map (Matrix.scalar (Fin n))).mul hAmapUnit
+  have hAinvmap := Matrix.map_nonsing_inv_of_isUnit PadicInt.Coe.ringHom A hA
+  have hAmap : G.map PadicInt.Coe.ringHom + 1 =
+      (2 : ℚ_[2]) • A.map PadicInt.Coe.ringHom :=
+    L.dyadicDenominatorCongruence_map_integralGL_add_one g
+  have hGunit : IsUnit (G.map PadicInt.Coe.ringHom + 1) :=
+    L.isUnit_map_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceIntegralGL_add_one g
   change ((G - 1) * A⁻¹).map PadicInt.Coe.ringHom = _
   rw [Matrix.map_mul, hAinvmap,
     Matrix.map_sub _ (fun a b ↦ map_sub PadicInt.Coe.ringHom a b),
@@ -194,8 +186,6 @@ theorem
   have hAdet : IsUnit (A.map PadicInt.Coe.ringHom).det :=
     (Matrix.isUnit_iff_isUnit_det _).mp
       (hA.map (RingHom.mapMatrix PadicInt.Coe.ringHom))
-  have hGdet : IsUnit (G.map PadicInt.Coe.ringHom + 1).det :=
-    (Matrix.isUnit_iff_isUnit_det _).mp hGunit
   calc
     ((G.map PadicInt.Coe.ringHom - 1) *
           (A.map PadicInt.Coe.ringHom)⁻¹) *
@@ -209,62 +199,7 @@ theorem
     _ = ((2 : ℚ_[2]) •
           cayleyRingInverseMatrix (G.map PadicInt.Coe.ringHom)) *
         (G.map PadicInt.Coe.ringHom + 1) := by
-      rw [Matrix.smul_mul,
-        Matrix.cayleyRingInverseMatrix_eq_sub_mul_nonsing_inv _ hGunit,
-        Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hGdet, Matrix.mul_one]
-
-/-- The field-valued denominator `G + 1` is invertible after the certified
-common scalar two is allowed to become a unit. -/
-theorem
-    isUnit_map_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceIntegralGL_add_one
-    (L : PositiveDefiniteIntegralLattice n)
-    (g : L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceSubgroup) :
-    IsUnit
-      ((L.localPadicLatticeStabilizerIntegralGL 2 g.1).1.map
-          PadicInt.Coe.ringHom + 1) := by
-  let G := (L.localPadicLatticeStabilizerIntegralGL 2 g.1).1
-  let E :=
-    L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference g
-  let A : Matrix (Fin n) (Fin n) ℤ_[2] := 1 + E
-  have hA : IsUnit A := by
-    simpa only [A, E] using
-      L.isUnit_one_add_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference
-        g
-  have htwo : (2 : ℤ_[2]) • E = G - 1 := by
-    simpa only [E, G] using
-      L.two_smul_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference
-        g
-  have hGadd : G + 1 = (2 : ℤ_[2]) • A := by
-    ext i j
-    have hij := congr_fun (congr_fun htwo i) j
-    simp only [A, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply] at hij ⊢
-    simp only [smul_eq_mul] at hij ⊢
-    calc
-      G i j + (1 : Matrix (Fin n) (Fin n) ℤ_[2]) i j =
-          (G i j - (1 : Matrix (Fin n) (Fin n) ℤ_[2]) i j) +
-            2 * (1 : Matrix (Fin n) (Fin n) ℤ_[2]) i j := by ring
-      _ = 2 * E i j +
-            2 * (1 : Matrix (Fin n) (Fin n) ℤ_[2]) i j := by rw [← hij]
-      _ = 2 * ((1 : Matrix (Fin n) (Fin n) ℤ_[2]) i j + E i j) := by ring
-  have hmap := congrArg (fun M ↦ M.map PadicInt.Coe.ringHom) hGadd
-  have hformula :
-      G.map PadicInt.Coe.ringHom + 1 =
-        (2 : ℚ_[2]) • A.map PadicInt.Coe.ringHom := by
-    simpa only [Matrix.map_add _ (fun a b ↦ map_add PadicInt.Coe.ringHom a b),
-      Matrix.map_one PadicInt.Coe.ringHom
-        (map_zero PadicInt.Coe.ringHom) (map_one PadicInt.Coe.ringHom),
-      Matrix.map_smul] using hmap
-  rw [hformula]
-  have htwoUnit : IsUnit (2 : ℚ_[2]) :=
-    isUnit_iff_ne_zero.mpr (by norm_num)
-  have hAmapUnit : IsUnit (A.map PadicInt.Coe.ringHom) :=
-    hA.map (RingHom.mapMatrix PadicInt.Coe.ringHom)
-  rw [show (2 : ℚ_[2]) • A.map PadicInt.Coe.ringHom =
-      Matrix.scalar (Fin n) (2 : ℚ_[2]) * A.map PadicInt.Coe.ringHom by
-    ext i j
-    rw [Matrix.scalar_apply, Matrix.diagonal_mul]
-    rfl]
-  exact (htwoUnit.map (Matrix.scalar (Fin n))).mul hAmapUnit
+      rw [Matrix.smul_mul, Matrix.cayleyRingInverseMatrix_cross_right _ hGunit]
 
 /-- The scaled integral Cayley matrix is skew-adjoint for the integral form. -/
 theorem

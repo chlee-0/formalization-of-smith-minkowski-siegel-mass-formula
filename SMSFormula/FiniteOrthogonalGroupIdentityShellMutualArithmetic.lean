@@ -416,21 +416,6 @@ theorem oddIdentityAffine_nextNonsplitNonzero
     ← evenIdentityShellMain_succ q m]
   rfl
 
-/-- In the split binary case, the next nonsplit zero expression satisfies the
-coaffine complementary equation. -/
-theorem oddIdentityCoaffine_nextNonsplitZero_add
-    {q m : ℕ} (hq : 2 ≤ q) :
-    evenIdentityNonsplitZero q (m + 1) +
-        oddIdentityShellCorrection q m * (2 * q - 1) =
-      q * oddIdentityCoaffineBase q m := by
-  let A := oddIdentityShellCorrection q m
-  have hA : 1 ≤ A := oddIdentityShellCorrection_pos hq
-  change (evenIdentityShellMain q (m + 1) - (q - 1) * A) +
-      A * (2 * q - 1) = _
-  rw [evenIdentityShellMain_succ q m,
-    coaffine_square_zero_arithmetic hq hA,
-    oddIdentityCoaffineBase_eq]
-
 /-- In the split binary case, the next nonsplit nonzero expression satisfies
 the coaffine complementary equation. -/
 theorem oddIdentityCoaffine_nextNonsplitNonzero_add
@@ -527,35 +512,6 @@ theorem zeroNonzeroShellCardinality_twoStep_of_evenIdentitySplit_of_neg_one_nons
     rw [oddIdentityAffine_nextNonsplitZero hq,
       oddIdentityAffine_nextNonsplitNonzero hq] at hout
     exact hout
-
-/-- A larger-nonzero even state remains larger-nonzero after two dimensions
-when `-1` is square. -/
-theorem zeroNonzeroShellCardinality_twoStep_of_evenIdentityNonsplit_of_neg_one_square
-    {K : Type*} [Field K] [Fintype K]
-    (hchar : ringChar K ≠ 2)
-    (B : Matrix (Fin n) (Fin n) K) (m : ℕ)
-    (hq : 2 ≤ Nat.card K)
-    (h : ZeroNonzeroShellCardinality B
-      (evenIdentityNonsplitZero (Nat.card K) m)
-      (evenIdentityNonsplitNonzero (Nat.card K) m))
-    (t : K) (ht : t ^ 2 = -1) :
-    ZeroNonzeroShellCardinality
-      (finSuccGramBlock 1 (finSuccGramBlock 1 B))
-      (evenIdentityNonsplitZero (Nat.card K) (m + 1))
-      (evenIdentityNonsplitNonzero (Nat.card K) (m + 1)) := by
-  have hodd :=
-    rootCoaffineShellCardinality_finSuccGramBlock_of_evenIdentityNonsplit
-      B m hq h
-  exact
-    zeroNonzeroShellCardinality_finSuccGramBlock_of_rootCoaffine_of_neg_square
-      hchar (finSuccGramBlock 1 B) 1
-      (oddIdentityCoaffineBase (Nat.card K) m)
-      (oddIdentityShellCorrection (Nat.card K) m)
-      hodd one_ne_zero t ht
-      (evenIdentityNonsplitZero (Nat.card K) (m + 1))
-      (evenIdentityNonsplitNonzero (Nat.card K) (m + 1))
-      (oddIdentityCoaffine_nextNonsplitZero_add hq)
-      (oddIdentityCoaffine_nextNonsplitNonzero_add hq)
 
 /-- A larger-nonzero even state becomes larger-zero after two dimensions when
 `-1` is nonsquare. -/

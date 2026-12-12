@@ -22,21 +22,6 @@ open scoped BigOperators FourierTransform
 
 namespace PositiveDefiniteIntegralLattice
 
-private theorem summable_fin_coordinate_prod
-    {α : Type*} {f : α → ℂ} (hf : Summable f) (d : ℕ) :
-    Summable (fun x : Fin d → α => ∏ i, f (x i)) := by
-  induction d with
-  | zero =>
-      apply summable_of_finite_support
-      exact Set.toFinite _
-  | succ d ih =>
-      let e : (Fin (d + 1) → α) ≃ α × (Fin d → α) :=
-        (Fin.insertNthEquiv (fun _ => α) 0).symm
-      apply e.symm.summable_iff.mp
-      refine (summable_mul_of_summable_norm hf.norm ih.norm).congr ?_
-      intro x
-      simp [e, Fin.prod_univ_succ]
-
 /-- Coordinate tensor product of the scalar adelic Gaussian test. -/
 noncomputable def rationalAdeleCoordinateGaussianIntegralTest
     (d : ℕ) (b : ℂ) (x : Fin d → RationalAdele) : ℂ :=

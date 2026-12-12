@@ -186,75 +186,21 @@ private theorem realCompositeSourceMeasure_eq_comap_soSource :
         (specialFormPreservingSmoothRealChartSourceDensityMeasure
           V.pairingMatrix V.form_symm V.form_det_ne_zero 1) := by
   rw [realCliffordSpinCandidateSkewAdjointIdentityChartSourceMeasure,
-    specialFormPreservingSmoothRealChartSourceDensityMeasure_eq_target_comap]
-  have hmapSymm :
-      Measure.map
-          (V.realCliffordSpinCandidateSkewAdjointIdentityChart
-            |>.toHomeomorphSourceTarget.symm)
-          V.realCliffordSpinCandidateSkewAdjointIdentityChartTargetMeasure =
-        Measure.comap
-          (V.realCliffordSpinCandidateSkewAdjointIdentityChart
-            |>.toHomeomorphSourceTarget)
-          V.realCliffordSpinCandidateSkewAdjointIdentityChartTargetMeasure :=
-    V.realCliffordSpinCandidateSkewAdjointIdentityChart
-      |>.toHomeomorphSourceTarget.toMeasurableEquiv.map_symm
-  rw [hmapSymm]
-  rw [← V.realCompositeTargetMeasure_eq_comap]
-  calc
-    Measure.comap
-        V.realCliffordSpinCandidateSkewAdjointIdentityChart.toHomeomorphSourceTarget
-        (Measure.comap V.realCompositeTargetToSOTarget
-          (specialFormPreservingSmoothRealChartTargetDensityMeasure
-            V.pairingMatrix V.form_symm V.form_det_ne_zero 1)) =
-        Measure.comap
-          (V.realCompositeTargetToSOTarget ∘
-            (V.realCliffordSpinCandidateSkewAdjointIdentityChart
-              |>.toHomeomorphSourceTarget))
-          (specialFormPreservingSmoothRealChartTargetDensityMeasure
-            V.pairingMatrix V.form_symm V.form_det_ne_zero 1) :=
-      Measure.comap_comap
-        (fun s hs ↦
-          V.realCliffordSpinCandidateSkewAdjointIdentityChart
-            |>.toHomeomorphSourceTarget.toMeasurableEquiv.measurableEmbedding
-            |>.measurableSet_image.2 hs)
-        V.measurableEmbedding_realCompositeTargetToSOTarget.injective
-        (fun s hs ↦
-          V.measurableEmbedding_realCompositeTargetToSOTarget.measurableSet_image.2 hs)
-        _
-    _ = Measure.comap
-          ((specialFormPreservingSmoothRealIdentityChart
-              V.pairingMatrix V.form_symm V.form_det_ne_zero
-              |>.toHomeomorphSourceTarget) ∘
-            V.realCompositeSourceToSOSource)
-          (specialFormPreservingSmoothRealChartTargetDensityMeasure
-            V.pairingMatrix V.form_symm V.form_det_ne_zero 1) := by
-      congr 1
-      funext x
-      exact (specialFormPreservingSmoothRealIdentityChart
-        V.pairingMatrix V.form_symm V.form_det_ne_zero
-        |>.toHomeomorphSourceTarget.apply_symm_apply
-          (V.realCompositeTargetToSOTarget
-            (V.realCliffordSpinCandidateSkewAdjointIdentityChart
-              |>.toHomeomorphSourceTarget x))).symm
-    _ = Measure.comap V.realCompositeSourceToSOSource
-          (Measure.comap
-            (specialFormPreservingSmoothRealIdentityChart
-              V.pairingMatrix V.form_symm V.form_det_ne_zero
-              |>.toHomeomorphSourceTarget)
-            (specialFormPreservingSmoothRealChartTargetDensityMeasure
-              V.pairingMatrix V.form_symm V.form_det_ne_zero 1)) := by
-      symm
-      exact Measure.comap_comap
-        (fun s hs ↦
-          V.measurableEmbedding_realCompositeSourceToSOSource.measurableSet_image.2 hs)
-        (specialFormPreservingSmoothRealIdentityChart
+    ← V.realCompositeTargetMeasure_eq_comap]
+  exact map_comap_eq_comap_map_of_measurableEquiv
+    (V.realCliffordSpinCandidateSkewAdjointIdentityChart
+      |>.toHomeomorphSourceTarget.symm.toMeasurableEquiv)
+    (specialFormPreservingSmoothRealIdentityChart
+      V.pairingMatrix V.form_symm V.form_det_ne_zero
+      |>.toHomeomorphSourceTarget.symm.toMeasurableEquiv)
+    V.measurableEmbedding_realCompositeTargetToSOTarget
+    V.measurableEmbedding_realCompositeSourceToSOSource
+    (fun a ↦ (congrArg
+      (fun y ↦ (specialFormPreservingSmoothRealIdentityChart
           V.pairingMatrix V.form_symm V.form_det_ne_zero
-          |>.toHomeomorphSourceTarget.toMeasurableEquiv.measurableEmbedding).injective
-        (fun s hs ↦
-          (specialFormPreservingSmoothRealIdentityChart
-            V.pairingMatrix V.form_symm V.form_det_ne_zero
-            |>.toHomeomorphSourceTarget.toMeasurableEquiv.measurableEmbedding
-            |>.measurableSet_image.2 hs)) _
+          |>.toHomeomorphSourceTarget.symm) (V.realCompositeTargetToSOTarget y))
+      (V.realCliffordSpinCandidateSkewAdjointIdentityChart
+        |>.toHomeomorphSourceTarget.apply_symm_apply a)).symm) _
 
 private theorem realSOSourceDensityMeasure_eq_comap :
     specialFormPreservingSmoothRealChartSourceDensityMeasure
@@ -606,99 +552,21 @@ private theorem padicCompositeSourceMeasure_eq_comap_cayleyTarget
       Measure.comap (V.padicCompositeSourceToCayleyTarget p)
         (padicCayleySpecialOrthogonalTranslatedTargetDifferentialMeasure
           p n V.pairingMatrix V.form_det_ne_zero 1) := by
-  rw [padicCliffordSpinCandidateSkewAdjointIdentityChartSourceMeasure]
-  have hmapSymm :
-      Measure.map
-          (V.padicCliffordSpinCandidateSkewAdjointIdentityChart
-            p).toHomeomorphSourceTarget.symm
-          (V.padicCliffordSpinCandidateSkewAdjointIdentityChartTargetMeasure p) =
-        Measure.comap
-          (V.padicCliffordSpinCandidateSkewAdjointIdentityChart
-            p).toHomeomorphSourceTarget
-          (V.padicCliffordSpinCandidateSkewAdjointIdentityChartTargetMeasure p) :=
-    (V.padicCliffordSpinCandidateSkewAdjointIdentityChart p)
-      |>.toHomeomorphSourceTarget.toMeasurableEquiv.map_symm
-  rw [hmapSymm]
-  rw [← V.padicCompositeTargetMeasure_eq_comap p]
-  have hskew :
-      Matrix.skewAdjointPadicCayleySourceDifferentialSubtypeMeasure
-          p n V.pairingMatrix =
-        Measure.comap
-          (skewAdjointPadicCayleyTranslatedHomeomorph
-            V.pairingMatrix p V.form_det_ne_zero 1)
-          (padicCayleySpecialOrthogonalTranslatedTargetDifferentialMeasure
-            p n V.pairingMatrix V.form_det_ne_zero 1) := by
-    rw [← map_padicCayleySpecialOrthogonalTranslatedTargetDifferentialMeasure_chart_symm
-      p n V.pairingMatrix V.form_det_ne_zero 1]
-    exact (skewAdjointPadicCayleyTranslatedHomeomorph
-      V.pairingMatrix p V.form_det_ne_zero 1).toMeasurableEquiv.map_symm
-  rw [hskew]
-  calc
-    Measure.comap
-        (V.padicCliffordSpinCandidateSkewAdjointIdentityChart
-          p).toHomeomorphSourceTarget
-        (Measure.comap (V.padicCompositeTargetToCayleySource p)
-          (Measure.comap
-            (skewAdjointPadicCayleyTranslatedHomeomorph
-              V.pairingMatrix p V.form_det_ne_zero 1)
-            (padicCayleySpecialOrthogonalTranslatedTargetDifferentialMeasure
-              p n V.pairingMatrix V.form_det_ne_zero 1))) =
-        Measure.comap
-          ((V.padicCompositeTargetToCayleySource p) ∘
-            (V.padicCliffordSpinCandidateSkewAdjointIdentityChart
-              p).toHomeomorphSourceTarget)
-          (Measure.comap
-            (skewAdjointPadicCayleyTranslatedHomeomorph
-              V.pairingMatrix p V.form_det_ne_zero 1)
-            (padicCayleySpecialOrthogonalTranslatedTargetDifferentialMeasure
-              p n V.pairingMatrix V.form_det_ne_zero 1)) :=
-      Measure.comap_comap
-        (fun s hs ↦
-          (V.padicCliffordSpinCandidateSkewAdjointIdentityChart p)
-            |>.toHomeomorphSourceTarget.toMeasurableEquiv.measurableEmbedding
-            |>.measurableSet_image.2 hs)
-        (V.measurableEmbedding_padicCompositeTargetToCayleySource p).injective
-        (fun s hs ↦
-          (V.measurableEmbedding_padicCompositeTargetToCayleySource p)
-            |>.measurableSet_image.2 hs) _
-    _ = Measure.comap (V.padicCompositeSourceToCayleyTarget p)
-          (padicCayleySpecialOrthogonalTranslatedTargetDifferentialMeasure
-            p n V.pairingMatrix V.form_det_ne_zero 1) := by
-      calc
-        Measure.comap
-            ((V.padicCompositeTargetToCayleySource p) ∘
-              (V.padicCliffordSpinCandidateSkewAdjointIdentityChart
-                p).toHomeomorphSourceTarget)
-            (Measure.comap
-              (skewAdjointPadicCayleyTranslatedHomeomorph
-                V.pairingMatrix p V.form_det_ne_zero 1)
-              (padicCayleySpecialOrthogonalTranslatedTargetDifferentialMeasure
-                p n V.pairingMatrix V.form_det_ne_zero 1)) =
-            Measure.comap
-              ((skewAdjointPadicCayleyTranslatedHomeomorph
-                  V.pairingMatrix p V.form_det_ne_zero 1) ∘
-                (V.padicCompositeTargetToCayleySource p) ∘
-                  (V.padicCliffordSpinCandidateSkewAdjointIdentityChart
-                    p).toHomeomorphSourceTarget)
-              (padicCayleySpecialOrthogonalTranslatedTargetDifferentialMeasure
-                p n V.pairingMatrix V.form_det_ne_zero 1) :=
-          Measure.comap_comap
-            (fun s hs ↦
-              ((V.measurableEmbedding_padicCompositeTargetToCayleySource p).comp
-                ((V.padicCliffordSpinCandidateSkewAdjointIdentityChart p)
-                  |>.toHomeomorphSourceTarget.toMeasurableEquiv.measurableEmbedding))
-                |>.measurableSet_image.2 hs)
-            (skewAdjointPadicCayleyTranslatedHomeomorph
-              V.pairingMatrix p V.form_det_ne_zero 1
-              |>.toMeasurableEquiv.measurableEmbedding).injective
-            (fun s hs ↦
-              (skewAdjointPadicCayleyTranslatedHomeomorph
-                V.pairingMatrix p V.form_det_ne_zero 1
-                |>.toMeasurableEquiv.measurableEmbedding.measurableSet_image.2 hs)) _
-        _ = Measure.comap (V.padicCompositeSourceToCayleyTarget p)
-              (padicCayleySpecialOrthogonalTranslatedTargetDifferentialMeasure
-                p n V.pairingMatrix V.form_det_ne_zero 1) := by
-          rfl
+  rw [padicCliffordSpinCandidateSkewAdjointIdentityChartSourceMeasure,
+    ← V.padicCompositeTargetMeasure_eq_comap p]
+  exact map_comap_eq_comap_map_of_measurableEquiv
+    ((V.padicCliffordSpinCandidateSkewAdjointIdentityChart p)
+      |>.toHomeomorphSourceTarget.symm.toMeasurableEquiv)
+    (skewAdjointPadicCayleyTranslatedHomeomorph
+      V.pairingMatrix p V.form_det_ne_zero 1).toMeasurableEquiv
+    (V.measurableEmbedding_padicCompositeTargetToCayleySource p)
+    (V.measurableEmbedding_padicCompositeSourceToCayleyTarget p)
+    (fun a ↦ (congrArg
+      (fun y ↦ skewAdjointPadicCayleyTranslatedHomeomorph
+          V.pairingMatrix p V.form_det_ne_zero 1
+          (V.padicCompositeTargetToCayleySource p y))
+      ((V.padicCliffordSpinCandidateSkewAdjointIdentityChart p)
+        |>.toHomeomorphSourceTarget.apply_symm_apply a)).symm) _
 
 private theorem padicCayleyTargetMeasure_eq_comap
     (p : ℕ) [Fact (Nat.Prime p)] :

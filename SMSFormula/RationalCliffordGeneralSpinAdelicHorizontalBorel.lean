@@ -24,48 +24,6 @@ variable {n : ℕ} (V : RationalQuadraticSpaceMatrix n)
 set_option maxHeartbeats 1200000
 set_option synthInstance.maxHeartbeats 400000
 
-/-- A witness that full-adelic intrinsic general Spin is second countable in
-its finite-coordinate topology.  It is not a global instance; it is used only
-in the quotient Borel comparison below. -/
-noncomputable def fullAdelicCliffordGeneralSpinGroupSecondCountableTopology :
-    SecondCountableTopology V.FullAdelicCliffordGeneralSpinGroup := by
-  letI : T2Space RationalFiniteAdele := RestrictedProduct.instT2Space
-  letI : T2Space RationalInfiniteAdele :=
-    rationalInfiniteAdeleHomeomorphReal.symm.t2Space
-  letI : T2Space RationalAdele := by
-    change T2Space (RationalInfiniteAdele × RationalFiniteAdele)
-    infer_instance
-  let hCoeff : SecondCountableTopology (Finset (Fin n) → RationalAdele) :=
-    TopologicalSpace.instSecondCountableTopologyForallOfCountable
-  letI := hCoeff
-  let hCoeffPair : SecondCountableTopology
-      ((Finset (Fin n) → RationalAdele) ×
-        (Finset (Fin n) → RationalAdele)) :=
-    @TopologicalSpace.instSecondCountableTopologyProd _ _ _ _ hCoeff hCoeff
-  letI : SecondCountableTopology RationalAdeleᵐᵒᵖ :=
-    MulOpposite.opHomeomorph.symm.isEmbedding.secondCountableTopology
-  letI : SecondCountableTopology (RationalAdele × RationalAdeleᵐᵒᵖ) :=
-    inferInstance
-  let hUnits : SecondCountableTopology RationalAdeleˣ :=
-    Units.isEmbedding_embedProduct.secondCountableTopology
-  letI := hCoeffPair
-  letI := hUnits
-  let hCliffordUnits : SecondCountableTopology
-      (((Finset (Fin n) → RationalAdele) ×
-          (Finset (Fin n) → RationalAdele)) × RationalAdeleˣ) :=
-    @TopologicalSpace.instSecondCountableTopologyProd _ _ _ _
-      hCoeffPair hUnits
-  let hSO : SecondCountableTopology V.FullAdelicSpecialOrthogonalGroup :=
-    V.fullAdelicSpecialOrthogonalGroupRealFiniteContinuousEquiv.toHomeomorph
-      |>.isEmbedding.secondCountableTopology
-  let hClosed : SecondCountableTopology
-      (V.CliffordGeneralSpinClosedCoordinateSpace RationalAdele) :=
-    @TopologicalSpace.instSecondCountableTopologyProd _ _ _ _
-      hCliffordUnits hSO
-  letI := hClosed
-  exact V.cliffordGeneralSpinClosedCoordinateMap_isClosedEmbedding RationalAdele
-    |>.isEmbedding.secondCountableTopology
-
 /-- A witness that the actual rational adelic general-Spin quotient topology
 is second countable.  Like the source witness, it is deliberately local to
 the Borel comparison. -/

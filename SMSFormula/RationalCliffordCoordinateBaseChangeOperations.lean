@@ -70,14 +70,6 @@ theorem cliffordCoordinateBaseChangeReverse_zero :
   map_zero _
 
 @[simp]
-theorem cliffordCoordinateBaseChangeReverse_add
-    (x y : V.cliffordCoordinateBaseChangeAlgebra A) :
-    V.cliffordCoordinateBaseChangeReverse A (x + y) =
-      V.cliffordCoordinateBaseChangeReverse A x +
-        V.cliffordCoordinateBaseChangeReverse A y :=
-  map_add _ _ _
-
-@[simp]
 theorem cliffordCoordinateBaseChangeReverse_one :
     V.cliffordCoordinateBaseChangeReverse A 1 = 1 := by
   change V.cliffordCoordinateBaseChangeReverse A
@@ -137,19 +129,6 @@ theorem cliffordCoordinateBaseChangeReverse_involute
         V.cliffordCoordinateBaseChangeReverse_tmul,
         V.cliffordCoordinateBaseChangeInvolute_tmul,
         CliffordAlgebra.reverse_involute]
-
-@[simp]
-theorem cliffordCoordinateBaseChangeInvolute_involute
-    (x : V.cliffordCoordinateBaseChangeAlgebra A) :
-    V.cliffordCoordinateBaseChangeInvolute A
-        (V.cliffordCoordinateBaseChangeInvolute A x) = x := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp
-  | add x y hx hy => simp only [map_add, hx, hy]
-  | tmul a x =>
-      rw [V.cliffordCoordinateBaseChangeInvolute_tmul,
-        V.cliffordCoordinateBaseChangeInvolute_tmul]
-      simp
 
 theorem cliffordCoordinateBaseChangeBasis_involute_eq_sum
     (s : Finset (Fin n)) :

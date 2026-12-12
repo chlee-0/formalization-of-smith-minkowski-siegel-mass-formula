@@ -170,30 +170,6 @@ def realCrossChartAmbientTargetRangeToGroup
     exact J.continuousOn.comp_continuous continuous_subtype_val
       (fun q => q.2.2)
 
-/-- Tangent equivalence identifies the pulled-back target with its explicit
-second-chart coordinate range. -/
-def realCrossChartAmbientTargetToRange
-    (I : OpenPartialHomeomorph G E) (J : OpenPartialHomeomorph H E')
-    (C : G ≃ₜ H) (e : E ≃L[ℝ] E') :
-    realCrossChartAmbientTarget I J C e ≃ₜ
-      realCrossChartAmbientTargetRange I J C where
-  toFun z := ⟨e z.1, z.2⟩
-  invFun w := ⟨e.symm w.1, by
-    change e (e.symm w.1) ∈ realCrossChartAmbientTargetRange I J C
-    simpa using w.2⟩
-  left_inv z := by
-    apply Subtype.ext
-    exact e.symm_apply_apply z.1
-  right_inv w := by
-    apply Subtype.ext
-    exact e.apply_symm_apply w.1
-  continuous_toFun := by
-    apply Continuous.subtype_mk
-    exact e.continuous.comp continuous_subtype_val
-  continuous_invFun := by
-    apply Continuous.subtype_mk
-    exact e.symm.continuous.comp continuous_subtype_val
-
 /-- The common-group identification gives the coordinate transition directly
 between the two ambient overlap subtypes. -/
 def realCrossChartAmbientSourceToTargetRange
@@ -215,23 +191,6 @@ theorem coe_realCrossChartAmbientSourceToTargetRange
   change J (C (I.symm x.1)) =
     e (e.symm (J (C (I.symm x.1))))
   rw [e.apply_symm_apply]
-
-omit [NormedSpace ℝ E] [NormedSpace ℝ E'] in
-/-- Both coordinate overlap homeomorphisms represent the same common group
-point. -/
-theorem realCrossChartAmbientTargetRangeToGroup_sourceToTargetRange
-    (I : OpenPartialHomeomorph G E) (J : OpenPartialHomeomorph H E')
-    (C : G ≃ₜ H)
-    (x : realCrossChartAmbientSource I J C) :
-    realCrossChartAmbientTargetRangeToGroup I J C
-        (realCrossChartAmbientSourceToTargetRange I J C x) =
-      realCrossChartAmbientSourceToGroup I J C x := by
-  change
-    realCrossChartAmbientTargetRangeToGroup I J C
-        ((realCrossChartAmbientTargetRangeToGroup I J C).symm
-          (realCrossChartAmbientSourceToGroup I J C x)) =
-      realCrossChartAmbientSourceToGroup I J C x
-  exact (realCrossChartAmbientTargetRangeToGroup I J C).apply_symm_apply _
 
 /-- The generic transition maps source to target. -/
 theorem mapsTo_realCrossChartAmbientTransition

@@ -1965,55 +1965,45 @@ theorem e8SplitTailQuadraticIsometryModTwo_mulVec_inverse
   rw [Matrix.mulVec_mulVec, e8SplitTailQuadraticIsometryModTwo_mul_rightInverseMatrix]
   simp
 
+private def matrixMulVecFiberEquiv {n : ℕ}
+    {P : Matrix (Fin n) (Fin n) (ZMod 2) → Prop} {S : (Fin n → ZMod 2) → Prop}
+    (a : Fin n → ZMod 2) (v : Subtype S)
+    (f : Subtype P → Subtype S) (hf : ∀ Y, (f Y).val = Y.val.mulVec a)
+    (comp : Subtype P → Subtype P → Subtype P)
+    (hcomp : ∀ Y Z, (comp Y Z).val = Y.val * Z.val)
+    (T Tinv : Subtype P) (hT : f T = v)
+    (hleft : Tinv.val * T.val = 1) (hright : T.val * Tinv.val = 1) :
+    {Y : Subtype P // Y.val.mulVec a = a} ≃ {Y : Subtype P // f Y = v} where
+  toFun Y := ⟨comp T Y.val, by
+    apply Subtype.ext
+    rw [hf, hcomp, ← Matrix.mulVec_mulVec, Y.property, ← hf, hT]⟩
+  invFun Z := ⟨comp Tinv Z.val, by
+    have hZ : Z.val.val.mulVec a = T.val.mulVec a := by
+      rw [← hf, ← hf, Z.property, hT]
+    rw [hcomp, ← Matrix.mulVec_mulVec, hZ, Matrix.mulVec_mulVec, hleft, Matrix.one_mulVec]⟩
+  left_inv Y := by
+    apply Subtype.ext
+    apply Subtype.ext
+    rw [hcomp, hcomp, ← Matrix.mul_assoc, hleft, Matrix.one_mul]
+  right_inv Z := by
+    apply Subtype.ext
+    apply Subtype.ext
+    rw [hcomp, hcomp, ← Matrix.mul_assoc, hright, Matrix.one_mul]
+
 /-- Any tail first-vector fiber is equivalent to the fixed tail first-vector stabilizer. -/
 noncomputable def e8SplitTailQuadraticIsometryModTwoFirstVectorFiberEquivStabilizer
     (v : e8SplitTailNonzeroSingularVectors) :
     e8SplitTailQuadraticIsometryModTwoFirstVectorStabilizer ≃
       {Y : e8SplitTailQuadraticIsometryModTwo //
         e8SplitTailQuadraticIsometryModTwoFirstVectorMap Y = v} := by
-  let T : e8SplitTailQuadraticIsometryModTwo :=
-    Classical.choose (e8SplitTailQuadraticIsometryModTwoFirstVectorMap_surjective v)
-  have hT : e8SplitTailQuadraticIsometryModTwoFirstVectorMap T = v :=
-    Classical.choose_spec (e8SplitTailQuadraticIsometryModTwoFirstVectorMap_surjective v)
-  refine
-    { toFun := fun H => ?_
-      invFun := fun K => ?_
-      left_inv := ?_
-      right_inv := ?_ }
-  · refine ⟨e8SplitTailQuadraticIsometryModTwoComp T H.1, ?_⟩
-    apply Subtype.ext
-    change ((T.1 * H.1.1).mulVec e8SplitTailFirstBasisVector) = v.1
-    rw [← Matrix.mulVec_mulVec, H.2]
-    have hTval := congrArg Subtype.val hT
-    simpa [e8SplitTailQuadraticIsometryModTwoFirstVectorMap] using hTval
-  · refine ⟨e8SplitTailQuadraticIsometryModTwoComp
-        (e8SplitTailQuadraticIsometryModTwoInverse T) K.1, ?_⟩
-    change (((e8SplitTailQuadraticIsometryModTwoInverse T).1 * K.1.1).mulVec
-        e8SplitTailFirstBasisVector) = e8SplitTailFirstBasisVector
-    rw [← Matrix.mulVec_mulVec]
-    have hKval := congrArg Subtype.val K.2
-    have hKfirst : K.1.1.mulVec e8SplitTailFirstBasisVector = v.1 := by
-      simpa [e8SplitTailQuadraticIsometryModTwoFirstVectorMap] using hKval
-    rw [hKfirst]
-    have hTval := congrArg Subtype.val hT
-    have hTfirst : T.1.mulVec e8SplitTailFirstBasisVector = v.1 := by
-      simpa [e8SplitTailQuadraticIsometryModTwoFirstVectorMap] using hTval
-    rw [← hTfirst]
-    exact e8SplitTailQuadraticIsometryModTwo_inverse_mulVec T e8SplitTailFirstBasisVector
-  · intro H
-    apply Subtype.ext
-    apply Subtype.ext
-    change ((e8SplitTailQuadraticIsometryModTwoInverse T).1 * (T.1 * H.1.1)) = H.1.1
-    rw [← Matrix.mul_assoc]
-    change (e8SplitTailQuadraticIsometryModTwoRightInverseMatrix T * T.1) * H.1.1 = H.1.1
-    rw [e8SplitTailQuadraticIsometryModTwo_rightInverseMatrix_mul, Matrix.one_mul]
-  · intro K
-    apply Subtype.ext
-    apply Subtype.ext
-    change (T.1 * ((e8SplitTailQuadraticIsometryModTwoInverse T).1 * K.1.1)) = K.1.1
-    rw [← Matrix.mul_assoc]
-    change (T.1 * e8SplitTailQuadraticIsometryModTwoRightInverseMatrix T) * K.1.1 = K.1.1
-    rw [e8SplitTailQuadraticIsometryModTwo_mul_rightInverseMatrix, Matrix.one_mul]
+  let T := Classical.choose (e8SplitTailQuadraticIsometryModTwoFirstVectorMap_surjective v)
+  exact matrixMulVecFiberEquiv e8SplitTailFirstBasisVector v
+    e8SplitTailQuadraticIsometryModTwoFirstVectorMap (fun _ ↦ rfl)
+    e8SplitTailQuadraticIsometryModTwoComp (fun _ _ ↦ rfl)
+    T (e8SplitTailQuadraticIsometryModTwoInverse T)
+    (Classical.choose_spec (e8SplitTailQuadraticIsometryModTwoFirstVectorMap_surjective v))
+    (e8SplitTailQuadraticIsometryModTwo_rightInverseMatrix_mul T)
+    (e8SplitTailQuadraticIsometryModTwo_mul_rightInverseMatrix T)
 
 /-- All tail first-vector fibers have the cardinality of the fixed tail first-vector stabilizer. -/
 theorem e8SplitTailQuadraticIsometryModTwo_firstVectorFiber_natCard_eq_stabilizer_at
@@ -2818,50 +2808,14 @@ noncomputable def e8SplitTailTailQuadraticIsometryModTwoFirstVectorFiberEquivSta
     e8SplitTailTailQuadraticIsometryModTwoFirstVectorStabilizer ≃
       {Y : e8SplitTailTailQuadraticIsometryModTwo //
         e8SplitTailTailQuadraticIsometryModTwoFirstVectorMap Y = v} := by
-  let T : e8SplitTailTailQuadraticIsometryModTwo :=
-    Classical.choose (e8SplitTailTailQuadraticIsometryModTwoFirstVectorMap_surjective v)
-  have hT : e8SplitTailTailQuadraticIsometryModTwoFirstVectorMap T = v :=
-    Classical.choose_spec (e8SplitTailTailQuadraticIsometryModTwoFirstVectorMap_surjective v)
-  refine
-    { toFun := fun H => ?_
-      invFun := fun K => ?_
-      left_inv := ?_
-      right_inv := ?_ }
-  · refine ⟨e8SplitTailTailQuadraticIsometryModTwoComp T H.1, ?_⟩
-    apply Subtype.ext
-    change ((T.1 * H.1.1).mulVec e8SplitTailTailFirstBasisVector) = v.1
-    rw [← Matrix.mulVec_mulVec, H.2]
-    have hTval := congrArg Subtype.val hT
-    simpa [e8SplitTailTailQuadraticIsometryModTwoFirstVectorMap] using hTval
-  · refine ⟨e8SplitTailTailQuadraticIsometryModTwoComp
-        (e8SplitTailTailQuadraticIsometryModTwoInverse T) K.1, ?_⟩
-    change (((e8SplitTailTailQuadraticIsometryModTwoInverse T).1 * K.1.1).mulVec
-      e8SplitTailTailFirstBasisVector) = e8SplitTailTailFirstBasisVector
-    rw [← Matrix.mulVec_mulVec]
-    have hKval := congrArg Subtype.val K.2
-    have hKfirst : K.1.1.mulVec e8SplitTailTailFirstBasisVector = v.1 := by
-      simpa [e8SplitTailTailQuadraticIsometryModTwoFirstVectorMap] using hKval
-    rw [hKfirst]
-    have hTval := congrArg Subtype.val hT
-    have hTfirst : T.1.mulVec e8SplitTailTailFirstBasisVector = v.1 := by
-      simpa [e8SplitTailTailQuadraticIsometryModTwoFirstVectorMap] using hTval
-    rw [← hTfirst]
-    exact e8SplitTailTailQuadraticIsometryModTwo_inverse_mulVec T
-      e8SplitTailTailFirstBasisVector
-  · intro H
-    apply Subtype.ext
-    apply Subtype.ext
-    change ((e8SplitTailTailQuadraticIsometryModTwoInverse T).1 * (T.1 * H.1.1)) = H.1.1
-    rw [← Matrix.mul_assoc]
-    change (e8SplitTailTailQuadraticIsometryModTwoRightInverseMatrix T * T.1) * H.1.1 = H.1.1
-    rw [e8SplitTailTailQuadraticIsometryModTwo_rightInverseMatrix_mul, Matrix.one_mul]
-  · intro K
-    apply Subtype.ext
-    apply Subtype.ext
-    change (T.1 * ((e8SplitTailTailQuadraticIsometryModTwoInverse T).1 * K.1.1)) = K.1.1
-    rw [← Matrix.mul_assoc]
-    change (T.1 * e8SplitTailTailQuadraticIsometryModTwoRightInverseMatrix T) * K.1.1 = K.1.1
-    rw [e8SplitTailTailQuadraticIsometryModTwo_mul_rightInverseMatrix, Matrix.one_mul]
+  let T := Classical.choose (e8SplitTailTailQuadraticIsometryModTwoFirstVectorMap_surjective v)
+  exact matrixMulVecFiberEquiv e8SplitTailTailFirstBasisVector v
+    e8SplitTailTailQuadraticIsometryModTwoFirstVectorMap (fun _ ↦ rfl)
+    e8SplitTailTailQuadraticIsometryModTwoComp (fun _ _ ↦ rfl)
+    T (e8SplitTailTailQuadraticIsometryModTwoInverse T)
+    (Classical.choose_spec (e8SplitTailTailQuadraticIsometryModTwoFirstVectorMap_surjective v))
+    (e8SplitTailTailQuadraticIsometryModTwo_rightInverseMatrix_mul T)
+    (e8SplitTailTailQuadraticIsometryModTwo_mul_rightInverseMatrix T)
 
 /-- All four-dimensional first-vector fibers have the cardinality of the fixed
 first-vector stabilizer. -/

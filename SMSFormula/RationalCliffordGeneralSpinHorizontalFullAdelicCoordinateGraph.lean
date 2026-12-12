@@ -1,4 +1,5 @@
 import SMSFormula.RationalCliffordGeneralSpinHorizontalFullAdelicChartParameter
+import SMSFormula.RationalIdeleClassTopology
 
 /-!
 # The full-adelic horizontal coordinate graph

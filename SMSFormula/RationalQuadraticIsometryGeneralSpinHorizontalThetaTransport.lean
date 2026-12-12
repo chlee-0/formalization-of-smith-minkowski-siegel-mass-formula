@@ -1,6 +1,6 @@
 import SMSFormula.RationalQuadraticIsometryGeneralSpinHorizontalQuotientMeasureTransport
 import SMSFormula.RationalCliffordGeneralSpinFullAdelicShellRationalThetaOrbitEquiv
-import SMSFormula.SpecialOrthogonalRealCongruenceOverlapWeightedMeasure
+import SMSFormula.MeasureMapTransport
 
 /-!
 # Transport of a rational shell theta density to the ambient quotient

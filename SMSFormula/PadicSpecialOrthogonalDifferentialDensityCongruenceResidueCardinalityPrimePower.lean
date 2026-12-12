@@ -1,6 +1,7 @@
 import SMSFormula.PadicSpecialOrthogonalDifferentialDensityCongruenceResidueCardinalityBoundary
 import SMSFormula.PadicSpecialOrthogonalDifferentialGoodPrimeDensityCongruenceElementaryBallMeasure
 import SMSFormula.PadicCayleyTangentModulus
+import SMSFormula.ENNRealDenominatorClearing
 
 /-!
 # The odd-prime density condition as a natural cardinality identity
@@ -24,61 +25,6 @@ open scoped ENNReal Matrix NNReal
 namespace PositiveDefiniteIntegralLattice
 
 variable {n : ℕ}
-
-private theorem ennreal_mul_inv_mul_eq_inv_mul_iff
-    {a b c p v : ℝ≥0∞}
-    (hp0 : p ≠ 0) (hptop : p ≠ ⊤)
-    (hv0 : v ≠ 0) (hvtop : v ≠ ⊤) :
-    (a * (p * v)⁻¹) * b = p⁻¹ * c ↔ a * b = v * c := by
-  have hpv0 : p * v ≠ 0 := mul_ne_zero hp0 hv0
-  have hpvtop : p * v ≠ ⊤ := ENNReal.mul_ne_top hptop hvtop
-  constructor
-  · intro h
-    calc
-      a * b = ((a * (p * v)⁻¹) * b) * (p * v) := by
-        rw [show ((a * (p * v)⁻¹) * b) * (p * v) =
-            (a * b) * ((p * v)⁻¹ * (p * v)) by ac_rfl,
-          ENNReal.inv_mul_cancel hpv0 hpvtop, mul_one]
-      _ = (p⁻¹ * c) * (p * v) := by rw [h]
-      _ = v * c := by
-        rw [show (p⁻¹ * c) * (p * v) =
-            (p⁻¹ * p) * (v * c) by ac_rfl,
-          ENNReal.inv_mul_cancel hp0 hptop, one_mul]
-  · intro h
-    have hmul :
-        ((a * (p * v)⁻¹) * b) * (p * v) =
-          (p⁻¹ * c) * (p * v) := by
-      calc
-        ((a * (p * v)⁻¹) * b) * (p * v) = a * b := by
-          rw [show ((a * (p * v)⁻¹) * b) * (p * v) =
-              (a * b) * ((p * v)⁻¹ * (p * v)) by ac_rfl,
-            ENNReal.inv_mul_cancel hpv0 hpvtop, mul_one]
-        _ = v * c := h
-        _ = (p⁻¹ * c) * (p * v) := by
-          rw [show (p⁻¹ * c) * (p * v) =
-              (p⁻¹ * p) * (v * c) by ac_rfl,
-            ENNReal.inv_mul_cancel hp0 hptop, one_mul]
-    calc
-      (a * (p * v)⁻¹) * b =
-          ((a * (p * v)⁻¹) * b) * 1 := (mul_one _).symm
-      _ = ((a * (p * v)⁻¹) * b) * ((p * v) * (p * v)⁻¹) := by
-        rw [ENNReal.mul_inv_cancel hpv0 hpvtop]
-      _ = ((a * (p * v)⁻¹) * b) * (p * v) * (p * v)⁻¹ := by
-        rw [← mul_assoc]
-      _ = (p⁻¹ * c) * (p * v) * (p * v)⁻¹ := by rw [hmul]
-      _ = p⁻¹ * c := by
-        rw [mul_assoc, ENNReal.mul_inv_cancel hpv0 hpvtop, mul_one]
-
-/-- The selected local-density denominator exponent is the density
-depth times the rational skew-adjoint tangent rank. -/
-theorem
-    localDensityDenominatorExponent_eq_mul_finrank_skewAdjoint_rationalFormMatrix
-    (L : PositiveDefiniteIntegralLattice n) (k : ℕ) :
-    localDensityDenominatorExponent n k =
-      k * Module.finrank ℚ
-        (skewAdjointMatricesLieSubalgebra L.rationalFormMatrix) :=
-  (L.mul_finrank_skewAdjoint_rationalFormMatrix_eq_localDensityDenominatorExponent
-    k).symm
 
 /-- Expanding the prescribed residue level splits its prime-power exponent
 into the selected density denominator exponent and the exact Gram-determinant
@@ -143,55 +89,14 @@ theorem
             (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth
               q.1) := by
   letI : Fact (Nat.Prime q.1) := ⟨q.2⟩
+  have hq0 : (q.1 : ℝ≥0∞) ≠ 0 := by exact_mod_cast q.2.ne_zero
+  have hqtop (m : ℕ) : (q.1 : ℝ≥0∞) ^ m ≠ ⊤ := ENNReal.pow_ne_top (ENNReal.natCast_ne_top q.1)
   rw [Matrix.nnnorm_two_padic_eq_one_of_ne_two q.1 hq2, ENNReal.coe_one,
     one_pow, one_mul,
     L.densityCongruenceFormCoordinateResidueLevel_mul_finrank_eq_densityDenominatorExponent_add_pairingDeterminantVal_mul_finrank
       q.1,
-    pow_add]
-  let N :=
-    (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueImage
-      q.1).ncard
-  let O :=
-    Nat.card
-      (L.localPadicSpecialOrthogonalDifferentialDensityOrdinaryReductionRange
-        q.1)
-  let Q :=
-    associatedBilinearDualQuotientCount L q.1
-      (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth q.1)
-  let P : ℝ≥0∞ :=
-    (q.1 : ℝ≥0∞) ^
-      localDensityDenominatorExponent n
-        (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth q.1)
-  let V : ℝ≥0∞ :=
-    (q.1 : ℝ≥0∞) ^
-      (padicValInt q.1 L.pairingDeterminant *
-        Module.finrank ℚ
-          (skewAdjointMatricesLieSubalgebra L.rationalFormMatrix))
-  have hq0 : (q.1 : ℝ≥0∞) ≠ 0 := by
-    exact_mod_cast q.2.ne_zero
-  have hqtop : (q.1 : ℝ≥0∞) ≠ ⊤ := by simp
-  have hP0 : P ≠ 0 := pow_ne_zero _ hq0
-  have hPtop : P ≠ ⊤ := ENNReal.pow_ne_top hqtop
-  have hV0 : V ≠ 0 := pow_ne_zero _ hq0
-  have hVtop : V ≠ ⊤ := ENNReal.pow_ne_top hqtop
-  have hV : V =
-      ((q.1 ^
-        (padicValInt q.1 L.pairingDeterminant *
-          Module.finrank ℚ
-            (skewAdjointMatricesLieSubalgebra L.rationalFormMatrix)) : ℕ) :
-        ℝ≥0∞) := by
-    dsimp only [V]
-    norm_cast
-  change
-    (((N : ℝ≥0∞) * (P * V)⁻¹) * (O : ℝ≥0∞) =
-        P⁻¹ * (Q : ℝ≥0∞)) ↔
-      N * O =
-        q.1 ^
-            (padicValInt q.1 L.pairingDeterminant *
-              Module.finrank ℚ
-                (skewAdjointMatricesLieSubalgebra L.rationalFormMatrix)) * Q
-  rw [ennreal_mul_inv_mul_eq_inv_mul_iff hP0 hPtop hV0 hVtop]
-  rw [hV]
+    pow_add, ENNReal.mul_inv_prod_mul_eq_inv_mul_iff (pow_ne_zero _ hq0) (hqtop _)
+      (pow_ne_zero _ hq0) (hqtop _)]
   norm_cast
 
 /-- At an odd prime, the pointwise gauge-defect target itself is equivalent

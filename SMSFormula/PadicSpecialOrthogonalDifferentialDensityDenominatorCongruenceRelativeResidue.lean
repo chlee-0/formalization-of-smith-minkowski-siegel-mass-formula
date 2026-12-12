@@ -90,20 +90,17 @@ theorem entriesMemIdeal_unit_smul_iff
   · intro h i j
     exact I.mul_mem_left (u : R) (h i j)
 
-/-- The exact forward-Cayley difference identity preserves entrywise ideal
-membership when two is a unit. -/
-theorem entriesMemIdeal_cayleyRingForwardMatrix_sub_iff
+/-- Cross multiplication identifies the ideal condition on a Cayley difference
+with the condition on twice the corresponding coordinate difference. -/
+theorem entriesMemIdeal_cayleyRingForwardMatrix_sub_iff_two_mul
     (I : Ideal R) (X Y : Matrix (Fin n) (Fin n) R)
-    (hX : X ∈ cayleyRingSource) (hY : Y ∈ cayleyRingSource)
-    (h2 : IsUnit (2 : R)) :
+    (hX : X ∈ cayleyRingSource) (hY : Y ∈ cayleyRingSource) :
     entriesMemIdeal I (cayleyRingForwardMatrix X - cayleyRingForwardMatrix Y) ↔
-      entriesMemIdeal I (X - Y) := by
+      entriesMemIdeal I (cayleyRingTwoMatrix * (X - Y)) := by
   let UX : GL (Fin n) R := hX.unit
   let UY : GL (Fin n) R := hY.unit
-  let u2 : Rˣ := h2.unit
   have hUX : UX.1 = 1 - X := hX.unit_spec
   have hUY : UY.1 = 1 - Y := hY.unit_spec
-  have hu2 : (u2 : R) = 2 := h2.unit_spec
   have hcross := cayleyRingForwardMatrix_sub_cross X Y hX hY
   calc
     entriesMemIdeal I (cayleyRingForwardMatrix X - cayleyRingForwardMatrix Y) ↔
@@ -116,12 +113,22 @@ theorem entriesMemIdeal_cayleyRingForwardMatrix_sub_iff
             entriesMemIdeal_unit_mul_iff]
     _ ↔ entriesMemIdeal I (cayleyRingTwoMatrix * (X - Y)) := by
       rw [hcross]
-    _ ↔ entriesMemIdeal I ((2 : R) • (X - Y)) := by
-      rw [smul_eq_diagonal_mul]
-      rfl
-    _ ↔ entriesMemIdeal I (X - Y) := by
-      rw [← hu2]
-      exact entriesMemIdeal_unit_smul_iff I u2 (X - Y)
+
+/-- The exact forward-Cayley difference identity preserves entrywise ideal
+membership when two is a unit. -/
+theorem entriesMemIdeal_cayleyRingForwardMatrix_sub_iff
+    (I : Ideal R) (X Y : Matrix (Fin n) (Fin n) R)
+    (hX : X ∈ cayleyRingSource) (hY : Y ∈ cayleyRingSource)
+    (h2 : IsUnit (2 : R)) :
+    entriesMemIdeal I (cayleyRingForwardMatrix X - cayleyRingForwardMatrix Y) ↔
+      entriesMemIdeal I (X - Y) := by
+  let u2 : Rˣ := h2.unit
+  have hu2 : (u2 : R) = 2 := h2.unit_spec
+  rw [entriesMemIdeal_cayleyRingForwardMatrix_sub_iff_two_mul I X Y hX hY]
+  rw [show cayleyRingTwoMatrix * (X - Y) = (2 : R) • (X - Y) by
+    rw [smul_eq_diagonal_mul]
+    rfl, ← hu2]
+  exact entriesMemIdeal_unit_smul_iff I u2 (X - Y)
 
 end Matrix
 
@@ -197,44 +204,13 @@ theorem
   let Y : Matrix (Fin n) (Fin n) ℤ_[p] :=
     L.localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceInverseCayleyIntegral
       p hp2 h
-  have h2 : IsUnit (2 : ℤ_[p]) := two_isUnit_padicInt_of_ne_two p hp2
-  have hGdomain : G.1 ∈ Matrix.cayleyRingInverseDomain :=
-    L.isUnit_localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceIntegralGL_add_one
-      p hp2 g
-  have hHdomain : H.1 ∈ Matrix.cayleyRingInverseDomain :=
-    L.isUnit_localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceIntegralGL_add_one
-      p hp2 h
-  have hXeq : X = Matrix.cayleyRingInverseMatrix G.1 := by
-    exact
-      L.coe_localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceInverseCayleyIntegral
-        p hp2 g
-  have hYeq : Y = Matrix.cayleyRingInverseMatrix H.1 := by
-    exact
-      L.coe_localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceInverseCayleyIntegral
-        p hp2 h
-  have hXsource : X ∈ Matrix.cayleyRingSource := by
-    rw [hXeq]
-    exact Matrix.cayleyRingInverseMatrix_mem_source h2 G.1 hGdomain
-  have hYsource : Y ∈ Matrix.cayleyRingSource := by
-    rw [hYeq]
-    exact Matrix.cayleyRingInverseMatrix_mem_source h2 H.1 hHdomain
-  have hGforward : Matrix.cayleyRingForwardMatrix X = G.1 := by
-    rw [hXeq]
-    exact Matrix.cayleyRingForwardMatrix_inverse h2 G.1 hGdomain
-  have hHforward : Matrix.cayleyRingForwardMatrix Y = H.1 := by
-    rw [hYeq]
-    exact Matrix.cayleyRingForwardMatrix_inverse h2 H.1 hHdomain
-  have hHinv :
-      L.localPadicLatticeStabilizerIntegralGL p h.1⁻¹ = H⁻¹ := by
-    simpa only [H] using
-      (L.localPadicLatticeStabilizerIntegralGLHom p).map_inv h.1
+  obtain ⟨hXsource, hGforward⟩ :=
+    L.denominatorCongruenceInverseCayleyIntegral_source_and_forward p hp2 g
+  obtain ⟨hYsource, hHforward⟩ :=
+    L.denominatorCongruenceInverseCayleyIntegral_source_and_forward p hp2 h
   have hRmatrix : R.1 = G.1 * (H⁻¹).1 := by
-    calc
-      R.1 = (G * (L.localPadicLatticeStabilizerIntegralGL p h.1⁻¹)).1 := by
-        exact congrArg Units.val
-          ((L.localPadicLatticeStabilizerIntegralGLHom p).map_mul g.1 h.1⁻¹)
-      _ = (G * H⁻¹).1 := by rw [hHinv]
-      _ = G.1 * (H⁻¹).1 := rfl
+    simpa only [R, G, H, div_eq_mul_inv, Units.val_mul] using
+      congrArg Units.val ((L.localPadicLatticeStabilizerIntegralGLHom p).map_div g.1 h.1)
   have hrelative : R.1 - 1 = (G.1 - H.1) * (H⁻¹).1 := by
     rw [hRmatrix]
     have hHmul : H.1 * (H⁻¹).1 = 1 := H.val_inv
@@ -251,7 +227,7 @@ theorem
   rw [← hGforward, ← hHforward]
   exact
     Matrix.entriesMemIdeal_cayleyRingForwardMatrix_sub_iff
-      I X Y hXsource hYsource h2
+      I X Y hXsource hYsource (two_isUnit_padicInt_of_ne_two p hp2)
 
 /-- The difference of two absolute denominator-Cayley coordinates belongs to
 the original density source exactly when their literal integral coordinate

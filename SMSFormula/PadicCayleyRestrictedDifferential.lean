@@ -39,17 +39,4 @@ theorem skewAdjointPadicAmbientInclusion_apply
       (X : Matrix ι ι ℚ_[p]) :=
   rfl
 
-/-- The derivative at zero of the p-adic Cayley forward map restricted to
-the transported skew-adjoint model is twice its ambient inclusion. -/
-theorem hasFDerivAt_skewAdjointPadicCayleyForwardMatrix_zero
-    (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)] :
-    HasFDerivAt
-      (skewAdjointPadicCayleyForwardMatrix F p)
-      ((2 : ℚ_[p]) • skewAdjointPadicAmbientInclusion F p)
-      0 := by
-  have hcomp :=
-    (hasFDerivAt_padicCayleyForwardMatrix_zero (ι := ι) p).comp
-      0 (skewAdjointPadicAmbientInclusion F p).hasFDerivAt
-  convert hcomp using 1
-
 end Matrix

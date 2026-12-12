@@ -111,19 +111,6 @@ theorem
     L.heightOnePadicCliffordSpinCandidateIntegralVolume_eq_soIntegralVolume_of_rankAtLeastThree
       hn S ⟨v, hvAdmissible⟩ hvRange hvLift
 
-private theorem ennreal_eq_of_mul_eq_mul_right_finite
-    {a b c : ℝ≥0∞} (hc0 : c ≠ 0) (hctop : c ≠ ⊤)
-    (h : a * c = b * c) :
-    a = b := by
-  calc
-    a = a * 1 := (mul_one a).symm
-    _ = a * (c * c⁻¹) := by rw [ENNReal.mul_inv_cancel hc0 hctop]
-    _ = (a * c) * c⁻¹ := by rw [mul_assoc]
-    _ = (b * c) * c⁻¹ := by rw [h]
-    _ = b * (c * c⁻¹) := by rw [mul_assoc]
-    _ = b * 1 := by rw [ENNReal.mul_inv_cancel hc0 hctop]
-    _ = b := mul_one b
-
 /-- The raw Spin and `SO` block scalars remain equal on every enlargement of
 the comparison bad set. -/
 theorem
@@ -143,9 +130,9 @@ theorem
   let V := L.rationalQuadraticSpaceMatrix
   let S := V.cliffordSpinCandidateIntegralVolumeComparisonBadPlaces
   let c := V.finiteAdelicSpecialOrthogonalTransitionVolume S T
-  apply ennreal_eq_of_mul_eq_mul_right_finite
+  apply (ENNReal.mul_left_inj
     (V.finiteAdelicSpecialOrthogonalTransitionVolume_ne_zero S T)
-    (V.finiteAdelicSpecialOrthogonalTransitionVolume_ne_top S T)
+    (V.finiteAdelicSpecialOrthogonalTransitionVolume_ne_top S T)).mp
   have htransition :
       V.finiteAdelicCliffordSpinCandidateAdmissibleTransitionVolume S T = c :=
     L.finiteAdelicCliffordSpinCandidateAdmissibleTransitionVolume_eq_specialOrthogonal_of_comparisonBadPlaces_subset

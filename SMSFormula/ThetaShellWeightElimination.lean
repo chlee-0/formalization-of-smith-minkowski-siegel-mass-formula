@@ -1,5 +1,4 @@
 import Mathlib.Data.ENNReal.Inv
-import Mathlib.Tactic
 
 /-!
 # Eliminating the orbit Riesz ratio between the two one-shell identities
@@ -25,14 +24,16 @@ theorem thetaShellWeight_eq_of_riesz {r Θ tW bW τV tV bV τW d F cG dR G₁ G�
     (h₂ : r * F = cG * (dR * (tV / tW * G₁ * G₂) * X / Y))
     (htW0 : tW ≠ 0) (htWt : tW ≠ ⊤) (htV0 : tV ≠ 0) (htVt : tV ≠ ⊤) :
     Θ * (bW * τV * cG * dR * G₁ * G₂ * X / Y) = bV * τW * d * F := by
-  have e : tV * (bV * τW * d * F) = tV * (Θ * (bW * τV * cG * dR * G₁ * G₂ * X / Y)) := by
-    calc tV * (bV * τW * d * F) = (tV * bV) * τW * d * F := by ring
-      _ = r * Θ * (tW * bW) * τV * F := by rw [h₁]
-      _ = (r * F) * Θ * tW * bW * τV := by ring
-      _ = cG * (dR * (tV / tW * G₁ * G₂) * X / Y) * Θ * tW * bW * τV := by rw [h₂]
-      _ = tV * (Θ * (bW * τV * cG * dR * G₁ * G₂ * X / Y)) * (tW⁻¹ * tW) := by
-        simp only [div_eq_mul_inv]; ring
-      _ = _ := by rw [ENNReal.inv_mul_cancel htW0 htWt, mul_one]
-  exact ((ENNReal.mul_right_inj htV0 htVt).mp e).symm
+  symm
+  apply (ENNReal.mul_right_inj htV0 htVt).mp
+  calc
+    tV * (bV * τW * d * F) = (tV * bV) * τW * d * F := by ac_rfl
+    _ = r * Θ * (tW * bW) * τV * F := by rw [h₁]
+    _ = (r * F) * Θ * tW * bW * τV := by ac_rfl
+    _ = cG * (dR * (tV / tW * G₁ * G₂) * X / Y) * Θ * tW * bW * τV := by rw [h₂]
+    _ = tV * (Θ * (bW * τV * cG * dR * G₁ * G₂ * X / Y)) * (tW⁻¹ * tW) := by
+      simp only [div_eq_mul_inv]
+      ac_rfl
+    _ = _ := by rw [ENNReal.inv_mul_cancel htW0 htWt, mul_one]
 
 end ENNReal

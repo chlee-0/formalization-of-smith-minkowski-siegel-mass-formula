@@ -1,4 +1,5 @@
 import SMSFormula.RationalAdeleVectorShiftedGaussianTheta
+import SMSFormula.RealMatrixSchurComplement
 
 /-!
 # Schur-complement form of the shifted Gaussian theta slice

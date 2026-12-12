@@ -1,25 +1,30 @@
-import SMSFormula.RationalCliffordSpinCandidateFiniteAdelicMixedPrincipalBlockProductComap
+import SMSFormula.RationalCliffordSpinCandidateFiniteAdelicMixedPrincipalBlockEmbedding
+import SMSFormula.RationalCliffordSpinCandidateFiniteAdelicLocalCompactness
+import SMSFormula.HaarMeasureEqOfApplyEq
+import SMSFormula.InfinitePiSubtypeProdPartition
 
 /-!
 # Measure transitions for mixed finite-adelic principal-block cylinders
 
-For finite exceptional sets `S ⊆ T`, this module conjugates the direct
-source-coordinate transition comparison through the exact exceptional and
-integral-tail splittings.  The finite exceptional product and normalized
-infinite tail split as the literal old/new product measures.  Consequently,
-comapping the `T` mixed-block cylinder along the direct block embedding gives
-the literal transition volume times the `S` mixed-block cylinder.
+For finite exceptional sets `S ⊆ T`, comapping the `T` mixed-block cylinder
+along the direct block embedding gives the literal transition volume times the
+`S` mixed-block cylinder.
 
-The infinite-tail proof is a direct product-measure argument.  A reusable
-partition theorem for `Measure.infinitePi` is proved from finite-cylinder
-uniqueness and then combined with explicit reindexing equivalences.  No
-topology or measure is transported through the restricted-family block
-equivalence, and no global finite-adelic measure is constructed.
+Both sides are Haar measures on the `S` block: the raw cylinders are Haar
+(local chart-glued Haar factors and the compact normalized tail), and the
+transition is a group homomorphism and an open embedding.  Haar uniqueness
+(`MeasureTheory.Measure.eq_of_isHaarMeasure_of_apply_eq`) then reduces the
+transition to one calibration set: a compact identity neighbourhood at every
+exceptional place of `S`.  Its image in the `T` block is integral exactly at
+the new exceptional places, so its two masses differ by the literal product
+of the new integral volumes.  No global finite-adelic measure, coherence or
+Tamagawa statement is used.
 -/
 
 noncomputable section
 
 open MeasureTheory
+open Topology
 open scoped BigOperators ENNReal
 
 namespace MeasureTheory.Measure
@@ -28,7 +33,8 @@ variable {ι : Type*} {X : ι → Type*}
   [∀ i, MeasurableSpace (X i)]
 
 /-- Splitting the coordinates of an infinite product of probability measures
-by a decidable predicate is measure preserving. -/
+by a decidable predicate is measure preserving
+(`Measure.measurePreserving_infinitePiEquivPiSubtypeProd` under this module's name). -/
 theorem measurePreserving_cliffordSpinCandidateInfinitePiEquivPiSubtypeProd
     (μ : ∀ i, Measure (X i))
     [∀ i, IsProbabilityMeasure (μ i)]
@@ -37,57 +43,8 @@ theorem measurePreserving_cliffordSpinCandidateInfinitePiEquivPiSubtypeProd
       (MeasurableEquiv.piEquivPiSubtypeProd X p)
       (Measure.infinitePi μ)
       ((Measure.infinitePi fun i : Subtype p => μ i).prod
-        (Measure.infinitePi fun i : {i // ¬ p i} => μ i)) := by
-  set e := (MeasurableEquiv.piEquivPiSubtypeProd X p).symm
-  refine MeasurePreserving.symm e ?_
-  refine ⟨e.measurable, ?_⟩
-  apply Measure.eq_infinitePi
-  intro s t ht
-  rw [e.map_apply]
-  have hpre :
-      e ⁻¹' Set.pi (s : Set ι) t =
-        Set.pi (s.subtype p : Set (Subtype p)) (fun i => t i) ×ˢ
-          Set.pi (s.subtype (fun i => ¬ p i) : Set {i // ¬ p i})
-            (fun i => t i) := by
-    ext ⟨f, g⟩
-    simp only [Set.mem_preimage, Set.mem_pi, Set.mem_prod, Finset.mem_coe,
-      Finset.mem_subtype, e]
-    constructor
-    · intro h
-      constructor
-      · intro i hi
-        simpa [e, Equiv.piEquivPiSubtypeProd_symm_apply, i.2] using h i hi
-      · intro i hi
-        simpa [e, Equiv.piEquivPiSubtypeProd_symm_apply, i.2] using h i hi
-    · rintro ⟨hf, hg⟩ i hi
-      by_cases hpi : p i
-      · simpa [e, Equiv.piEquivPiSubtypeProd_symm_apply, hpi] using
-          hf ⟨i, hpi⟩ hi
-      · simpa [e, Equiv.piEquivPiSubtypeProd_symm_apply, hpi] using
-          hg ⟨i, hpi⟩ hi
-  rw [hpre, Measure.prod_prod, Measure.infinitePi_pi, Measure.infinitePi_pi]
-  · have hp :
-        (∏ i ∈ s.subtype p, μ i (t i)) =
-          ∏ i ∈ (s.filter p).attach, μ i.1 (t i.1) := by
-        unfold Finset.subtype
-        rw [Finset.prod_map]
-        rfl
-    have hnp :
-        (∏ i ∈ s.subtype (fun i => ¬ p i), μ i (t i)) =
-          ∏ i ∈ (s.filter (fun i => ¬ p i)).attach,
-            μ i.1 (t i.1) := by
-        unfold Finset.subtype
-        rw [Finset.prod_map]
-        rfl
-    rw [hp, hnp,
-      Finset.prod_attach (s.filter p) (fun i => μ i (t i)),
-      Finset.prod_attach (s.filter (fun i => ¬ p i))
-        (fun i => μ i (t i))]
-    exact Finset.prod_filter_mul_prod_filter_not s p (fun i => μ i (t i))
-  · intro i hi
-    exact ht i
-  · intro i hi
-    exact ht i
+        (Measure.infinitePi fun i : {i // ¬ p i} => μ i)) :=
+  measurePreserving_infinitePiEquivPiSubtypeProd μ p
 
 end MeasureTheory.Measure
 
@@ -172,34 +129,6 @@ local instance cliffordSpinCandidateMixedPrincipalBlockCylinderTransitionExcepti
       (V.FiniteAdelicCliffordSpinCandidateAdmissibleExceptionalProduct S) :=
   Pi.borelSpace
 
-local instance cliffordSpinCandidateMixedPrincipalBlockCylinderTransitionNewExceptionalSecondCountable
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    SecondCountableTopology
-      (V.FiniteAdelicCliffordSpinCandidateAdmissibleNewExceptionalProduct S T) :=
-  TopologicalSpace.instSecondCountableTopologyForallOfCountable
-
-local instance cliffordSpinCandidateMixedPrincipalBlockCylinderTransitionNewExceptionalBorelSpace
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    BorelSpace
-      (V.FiniteAdelicCliffordSpinCandidateAdmissibleNewExceptionalProduct S T) :=
-  Pi.borelSpace
-
-local instance cliffordSpinCandidateMixedPrincipalBlockCylinderTransitionNewIntegralSecondCountable
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    SecondCountableTopology
-      (V.FiniteAdelicCliffordSpinCandidateAdmissibleNewIntegralProduct S T) :=
-  TopologicalSpace.instSecondCountableTopologyForallOfCountable
-
-local instance cliffordSpinCandidateMixedPrincipalBlockCylinderTransitionNewIntegralBorelSpace
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    BorelSpace
-      (V.FiniteAdelicCliffordSpinCandidateAdmissibleNewIntegralProduct S T) :=
-  Pi.borelSpace
-
 local instance cliffordSpinCandidateMixedPrincipalBlockCylinderTransitionTailSecondCountable
     (V : RationalQuadraticSpaceMatrix n)
     (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
@@ -228,693 +157,176 @@ local instance cliffordSpinCandidateMixedPrincipalBlockCylinderTransitionMixedBo
       (V.FiniteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlock S) :=
   Pi.borelSpace
 
-/-! ## Exact index reindexings -/
+/-! ## Raw block Haar measures -/
 
-private def exceptionalOldIndexEquiv
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (hST : S ⊆ T) :
-    {v // v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S} ≃ {v : {v // v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces T} // v.1 ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S} where
-  toFun v :=
-    ⟨⟨v.1,
-      V.cliffordSpinCandidateAdmissibleExceptionalPlaces_mono hST v.2⟩,
-      v.2⟩
-  invFun v := ⟨v.1.1, v.2⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-private def exceptionalNewIndexEquiv
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    {v // v ∈ (V.cliffordSpinCandidateAdmissibleExceptionalPlaces T) \ (V.cliffordSpinCandidateAdmissibleExceptionalPlaces S)} ≃
-      {v : {v // v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces T} //
-        v.1 ∉ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S} where
-  toFun v :=
-    ⟨⟨v.1, (Finset.mem_sdiff.mp v.2).1⟩,
-      (Finset.mem_sdiff.mp v.2).2⟩
-  invFun v := ⟨v.1.1, Finset.mem_sdiff.mpr ⟨v.1.2, v.2⟩⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-private def tailNewIndexEquiv
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    {v // v ∈ (V.cliffordSpinCandidateAdmissibleExceptionalPlaces T) \ (V.cliffordSpinCandidateAdmissibleExceptionalPlaces S)} ≃ {v : V.CliffordSpinCandidateAdmissibleIntegralPlace S // v.1 ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces T} where
-  toFun v :=
-    ⟨⟨v.1, (Finset.mem_sdiff.mp v.2).2⟩,
-      (Finset.mem_sdiff.mp v.2).1⟩
-  invFun v := ⟨v.1.1, Finset.mem_sdiff.mpr ⟨v.2, v.1.2⟩⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-private def tailCommonIndexEquiv
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (hST : S ⊆ T) :
-    V.CliffordSpinCandidateAdmissibleIntegralPlace T ≃
-      {v : V.CliffordSpinCandidateAdmissibleIntegralPlace S //
-        v.1 ∉ V.cliffordSpinCandidateAdmissibleExceptionalPlaces T} where
-  toFun v :=
-    ⟨⟨v.1, fun hv =>
-      v.2 (V.cliffordSpinCandidateAdmissibleExceptionalPlaces_mono hST hv)⟩,
-      v.2⟩
-  invFun v := ⟨v.1.1, v.2⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-/-- A place good for the larger normalized block is also good for the
-smaller one. -/
-private def tailCommonPlace
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (hST : S ⊆ T)
-    (v : V.CliffordSpinCandidateAdmissibleIntegralPlace T) :
-    V.CliffordSpinCandidateAdmissibleIntegralPlace S :=
-  ⟨v.1, fun hv =>
-    v.2 (V.cliffordSpinCandidateAdmissibleExceptionalPlaces_mono hST hv)⟩
-
-/-- The two good local-factor wrappers at a common place are canonically
-homeomorphic by the identity on the ambient p-adic Spin point. -/
-private def tailCommonLocalHomeomorph
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (hST : S ⊆ T)
-    (v : V.CliffordSpinCandidateAdmissibleIntegralPlace T) :
-    V.FiniteAdelicCliffordSpinCandidateAdmissibleIntegralLocalFactor S
-        (tailCommonPlace V S T hST v) ≃ₜ
-      V.FiniteAdelicCliffordSpinCandidateAdmissibleIntegralLocalFactor T v where
-  toFun g := ⟨g.1, fun _ => g.2 (tailCommonPlace V S T hST v).2⟩
-  invFun g := ⟨g.1, fun _ => g.2 v.2⟩
-  left_inv g := by ext; rfl
-  right_inv g := by ext; rfl
-  continuous_toFun := Continuous.subtype_mk continuous_subtype_val _
-  continuous_invFun := Continuous.subtype_mk continuous_subtype_val _
-
-/-- The common-place homeomorphism preserves the normalized local
-probability measure. -/
-private theorem tailCommonLocalHomeomorph_measurePreserving
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (hST : S ⊆ T)
-    (v : V.CliffordSpinCandidateAdmissibleIntegralPlace T) :
-    MeasurePreserving
-      (tailCommonLocalHomeomorph V S T hST v)
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-        S (tailCommonPlace V S T hST v))
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-        T v) := by
-  let e := tailCommonLocalHomeomorph V S T hST v
-  let jT :=
-    V.finiteAdelicCliffordSpinCandidateAdmissibleIntegralLocalFactorInclusion T v
-  have hjT : MeasurableEmbedding jT :=
-    (V.isOpen_finiteAdelicCliffordSpinCandidateAdmissiblePrincipalBlockLocalFactor
-      T v.1 v.2).isOpenEmbedding_subtypeVal.measurableEmbedding
-  refine ⟨e.measurable, ?_⟩
-  apply hjT.map_injective
-  rw [Measure.map_map hjT.measurable e.measurable]
-  change
-    Measure.map
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleIntegralLocalFactorInclusion
-          S (tailCommonPlace V S T hST v))
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-          S (tailCommonPlace V S T hST v)) =
-      Measure.map jT
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-          T v)
-  rw [
-    V.map_finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-      S (tailCommonPlace V S T hST v),
-    V.map_finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-      T v]
-  rfl
-
-/-! ## Exceptional and tail measure splittings -/
-
-/-- The finite exceptional product at `T` splits into the old exceptional
-product at `S` and the unrestricted product on the new coordinates `(V.cliffordSpinCandidateAdmissibleExceptionalPlaces T) \ (V.cliffordSpinCandidateAdmissibleExceptionalPlaces S)`. -/
+/-- The finite exceptional product is Haar for the componentwise group law. -/
 theorem
-    finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure_map_transition
+    finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure_isHaarMeasure
     (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (hST : S ⊆ T) :
-    Measure.map
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTransitionHomeomorph
-          S T hST)
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure T) =
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure S).prod
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleNewExceptionalProductMeasure S T) := by
-  let p : {v // v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces T} → Prop := fun v => v.1 ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S
-  let oldReindex :=
-    MeasurableEquiv.piCongrLeft
-      (fun v : {v // v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S} =>
-        V.HeightOnePadicCliffordSpinCandidateGroup v.1)
-      (exceptionalOldIndexEquiv V S T hST).symm
-  let newReindex :=
-    MeasurableEquiv.piCongrLeft
-      (fun v : {v // v ∈ (V.cliffordSpinCandidateAdmissibleExceptionalPlaces T) \ (V.cliffordSpinCandidateAdmissibleExceptionalPlaces S)} =>
-        V.HeightOnePadicCliffordSpinCandidateGroup v.1)
-      (exceptionalNewIndexEquiv V S T).symm
-  have hPart :=
-    measurePreserving_piEquivPiSubtypeProd
-      (fun v : {v // v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces T} =>
-        V.heightOnePadicCliffordSpinCandidateChartGluedGroupMeasure v.1)
-      p
-  have hOld :=
-    measurePreserving_piCongrLeft
-      (fun v : {v // v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S} =>
-        V.heightOnePadicCliffordSpinCandidateChartGluedGroupMeasure v.1)
-      (exceptionalOldIndexEquiv V S T hST).symm
-  have hNew :=
-    measurePreserving_piCongrLeft
-      (fun v : {v // v ∈ (V.cliffordSpinCandidateAdmissibleExceptionalPlaces T) \ (V.cliffordSpinCandidateAdmissibleExceptionalPlaces S)} =>
-        V.heightOnePadicCliffordSpinCandidateChartGluedGroupMeasure v.1)
-      (exceptionalNewIndexEquiv V S T).symm
-  have hCombined := (hOld.prod hNew).comp hPart
-  have hfun :
-      (Prod.map oldReindex newReindex) ∘
-          (MeasurableEquiv.piEquivPiSubtypeProd
-            (fun v : {v // v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces T} =>
-              V.HeightOnePadicCliffordSpinCandidateGroup v.1)
-            p) =
-        V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTransitionHomeomorph
-          S T hST := by
-    funext g
-    apply Prod.ext
-    · funext v
-      rfl
-    · funext v
-      rfl
-  simpa only [
-    finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure,
-    finiteAdelicCliffordSpinCandidateAdmissibleNewExceptionalProductMeasure,
-    hfun] using hCombined.map_eq
+    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
+    Measure.IsHaarMeasure
+      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure
+        S) := by
+  letI (v : {v // v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S}) :
+      Measure.IsHaarMeasure
+        (V.heightOnePadicCliffordSpinCandidateChartGluedGroupMeasure v.1) :=
+    V.heightOnePadicCliffordSpinCandidateChartGluedGroupMeasure_isHaarMeasure
+      v.1
+  unfold
+    finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure
+  exact Measure.pi.isHaarMeasure _
 
-set_option backward.isDefEq.respectTransparency false in
-/-- The normalized integral tail at `S` splits into the normalized finite
-product on the new coordinates `(V.cliffordSpinCandidateAdmissibleExceptionalPlaces T) \ (V.cliffordSpinCandidateAdmissibleExceptionalPlaces S)` and the normalized common tail outside
-`T`. -/
+/-- The normalized integral tail is Haar on its compact product group. -/
 theorem
-    finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure_map_transition
+    finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure_isHaarMeasure
     (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (hST : S ⊆ T) :
-    Measure.map
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleIntegralTailTransitionHomeomorph
-          S T hST)
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure S) =
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleNewNormalizedIntegralProductMeasure
-        S T).prod
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure T) := by
+    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
+    Measure.IsHaarMeasure
+      (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
+        S) := by
   letI (v : V.CliffordSpinCandidateAdmissibleIntegralPlace S) :
-      IsProbabilityMeasure
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-          S v) :=
-    V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure_isProbability
-      S v
-  letI (v : V.CliffordSpinCandidateAdmissibleIntegralPlace T) :
-      IsProbabilityMeasure
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-          T v) :=
-    V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure_isProbability
-      T v
-  let p : V.CliffordSpinCandidateAdmissibleIntegralPlace S → Prop := fun v => v.1 ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces T
-  let newReindex :=
-    MeasurableEquiv.piCongrLeft
-      (fun v : {v // v ∈ (V.cliffordSpinCandidateAdmissibleExceptionalPlaces T) \ (V.cliffordSpinCandidateAdmissibleExceptionalPlaces S)} =>
-        V.FiniteAdelicCliffordSpinCandidateAdmissibleIntegralLocalFactor S
-          ⟨v.1, (Finset.mem_sdiff.mp v.2).2⟩)
-      (tailNewIndexEquiv V S T).symm
-  let commonIndexReindex :=
-    MeasurableEquiv.piCongrLeft
-      (fun v : V.CliffordSpinCandidateAdmissibleIntegralPlace T =>
-        V.FiniteAdelicCliffordSpinCandidateAdmissibleIntegralLocalFactor S
-          (tailCommonPlace V S T hST v))
-      (tailCommonIndexEquiv V S T hST).symm
-  let commonFiberReindex :=
-    MeasurableEquiv.piCongrRight fun
-      v : V.CliffordSpinCandidateAdmissibleIntegralPlace T =>
-        (tailCommonLocalHomeomorph V S T hST v).toMeasurableEquiv
-  let commonReindex := commonIndexReindex.trans commonFiberReindex
-  have hPart :=
-    Measure.measurePreserving_cliffordSpinCandidateInfinitePiEquivPiSubtypeProd
-      (fun v : V.CliffordSpinCandidateAdmissibleIntegralPlace S =>
-        V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-          S v)
-      p
-  have hNew :
-      MeasurePreserving newReindex
-        (Measure.infinitePi fun
-          v : {v : V.CliffordSpinCandidateAdmissibleIntegralPlace S // p v} =>
-            V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-              S v.1)
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleNewNormalizedIntegralProductMeasure
-          S T) := by
-    refine ⟨newReindex.measurable, ?_⟩
-    simpa only [
-      finiteAdelicCliffordSpinCandidateAdmissibleNewNormalizedIntegralProductMeasure,
-      Measure.infinitePi_eq_pi] using
-        (Measure.infinitePi_map_piCongrLeft
-          (fun v : {v // v ∈ (V.cliffordSpinCandidateAdmissibleExceptionalPlaces T) \ (V.cliffordSpinCandidateAdmissibleExceptionalPlaces S)} =>
-            V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-              S ⟨v.1, (Finset.mem_sdiff.mp v.2).2⟩)
-          (tailNewIndexEquiv V S T).symm)
-  have hCommonIndex :
-      MeasurePreserving commonIndexReindex
-        (Measure.infinitePi fun
-          v : {v : V.CliffordSpinCandidateAdmissibleIntegralPlace S // ¬ p v} =>
-            V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-              S v.1)
-        (Measure.infinitePi fun
-          v : V.CliffordSpinCandidateAdmissibleIntegralPlace T =>
-            V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-              S (tailCommonPlace V S T hST v)) := by
-    refine ⟨commonIndexReindex.measurable, ?_⟩
-    simpa only [commonIndexReindex] using
-      (Measure.infinitePi_map_piCongrLeft
-        (fun v : V.CliffordSpinCandidateAdmissibleIntegralPlace T =>
-          V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-            S (tailCommonPlace V S T hST v))
-        (tailCommonIndexEquiv V S T hST).symm)
-  have hCommonFiber :
-      MeasurePreserving commonFiberReindex
-        (Measure.infinitePi fun
-          v : V.CliffordSpinCandidateAdmissibleIntegralPlace T =>
-            V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-              S (tailCommonPlace V S T hST v))
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure T) := by
-    refine ⟨commonFiberReindex.measurable, ?_⟩
-    unfold
-      finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
-    change
-      Measure.map
-          (fun g v => tailCommonLocalHomeomorph V S T hST v (g v))
-          (Measure.infinitePi fun
-            v : V.CliffordSpinCandidateAdmissibleIntegralPlace T =>
-              V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-                S (tailCommonPlace V S T hST v)) =
-        Measure.infinitePi fun
-          v : V.CliffordSpinCandidateAdmissibleIntegralPlace T =>
-            V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-              T v
-    rw [Measure.infinitePi_map_pi
-      (μ := fun v : V.CliffordSpinCandidateAdmissibleIntegralPlace T =>
-        V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-          S (tailCommonPlace V S T hST v))
-      (f := fun v g => tailCommonLocalHomeomorph V S T hST v g)
-      (fun v => (tailCommonLocalHomeomorph V S T hST v).measurable)]
-    congr 1
-    funext v
-    exact (tailCommonLocalHomeomorph_measurePreserving V S T hST v).map_eq
-  have hCommon :
-      MeasurePreserving commonReindex
-        (Measure.infinitePi fun
-          v : {v : V.CliffordSpinCandidateAdmissibleIntegralPlace S // ¬ p v} =>
-            V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-              S v.1)
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure T) :=
-    hCommonFiber.comp hCommonIndex
-  letI : SFinite
-      (Measure.infinitePi fun v : {v : V.CliffordSpinCandidateAdmissibleIntegralPlace S // p v} =>
-        V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure S v.1) := by
-    letI : IsProbabilityMeasure
-        (Measure.infinitePi fun v : {v : V.CliffordSpinCandidateAdmissibleIntegralPlace S // p v} =>
-          V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure S v.1) :=
-      inferInstance
-    letI : IsFiniteMeasure
-        (Measure.infinitePi fun v : {v : V.CliffordSpinCandidateAdmissibleIntegralPlace S // p v} =>
-          V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure S v.1) :=
-      IsZeroOrProbabilityMeasure.toIsFiniteMeasure _
-    letI : SigmaFinite
-        (Measure.infinitePi fun v : {v : V.CliffordSpinCandidateAdmissibleIntegralPlace S // p v} =>
-          V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure S v.1) :=
-      IsFiniteMeasure.toSigmaFinite _
+      CompactSpace
+        (V.FiniteAdelicCliffordSpinCandidateAdmissibleIntegralLocalFactor S v) :=
+    V.finiteAdelicCliffordSpinCandidateAdmissiblePrincipalBlockLocalFactorCompactSpace
+      S v.1 v.2
+  letI : CompactSpace
+      (V.FiniteAdelicCliffordSpinCandidateAdmissibleIntegralTail S) := by
     infer_instance
-  letI : SFinite
-      (Measure.infinitePi fun v : {v : V.CliffordSpinCandidateAdmissibleIntegralPlace S // ¬ p v} =>
-        V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure S v.1) := by
-    letI : IsProbabilityMeasure
-        (Measure.infinitePi fun v : {v : V.CliffordSpinCandidateAdmissibleIntegralPlace S // ¬ p v} =>
-          V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure S v.1) :=
-      inferInstance
-    letI : IsFiniteMeasure
-        (Measure.infinitePi fun v : {v : V.CliffordSpinCandidateAdmissibleIntegralPlace S // ¬ p v} =>
-          V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure S v.1) :=
-      IsZeroOrProbabilityMeasure.toIsFiniteMeasure _
-    letI : SigmaFinite
-        (Measure.infinitePi fun v : {v : V.CliffordSpinCandidateAdmissibleIntegralPlace S // ¬ p v} =>
-          V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure S v.1) :=
-      IsFiniteMeasure.toSigmaFinite _
-    infer_instance
-  have hCombined := (MeasurePreserving.prod
-    (μa := Measure.infinitePi fun
-      v : {v : V.CliffordSpinCandidateAdmissibleIntegralPlace S // p v} =>
-        V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure S v.1)
-    (μc := Measure.infinitePi fun
-      v : {v : V.CliffordSpinCandidateAdmissibleIntegralPlace S // ¬ p v} =>
-        V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure S v.1)
-    hNew hCommon).comp hPart
-  have hfun :
-      (Prod.map newReindex commonReindex) ∘
-          (MeasurableEquiv.piEquivPiSubtypeProd
-            (fun v : V.CliffordSpinCandidateAdmissibleIntegralPlace S =>
-              V.FiniteAdelicCliffordSpinCandidateAdmissibleIntegralLocalFactor
-                S v)
-            p) =
-        V.finiteAdelicCliffordSpinCandidateAdmissibleIntegralTailTransitionHomeomorph
-          S T hST := by
-    funext g
-    apply Prod.ext
-    · funext v
-      rfl
-    · funext v
-      rfl
-  simpa only [
-    finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure,
-    hfun] using hCombined.map_eq
+  letI : Measure.IsMulLeftInvariant
+      (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
+        S) :=
+    V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure_isMulLeftInvariant
+      S
+  apply Measure.isHaarMeasure_of_isCompact_nonempty_interior
+    (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
+      S) Set.univ
+  · exact isCompact_univ
+  · rw [interior_univ]
+    exact Set.univ_nonempty
+  · simp
+  · simp
 
-/-! ## Nested transition coordinates -/
-
-/-- Split the `T` source coordinates and reassociate them as
-`old exceptional × (new unrestricted × common tail)`. -/
-def finiteAdelicCliffordSpinCandidateAdmissibleLargerTransitionSourceHomeomorph
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (hST : S ⊆ T) :
-    (V.FiniteAdelicCliffordSpinCandidateAdmissibleExceptionalProduct T ×
-        V.FiniteAdelicCliffordSpinCandidateAdmissibleIntegralTail T) ≃ₜ
-      (V.FiniteAdelicCliffordSpinCandidateAdmissibleExceptionalProduct S ×
-        (V.FiniteAdelicCliffordSpinCandidateAdmissibleNewExceptionalProduct S T ×
-          V.FiniteAdelicCliffordSpinCandidateAdmissibleIntegralTail T)) :=
-  (Homeomorph.prodCongr
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTransitionHomeomorph
-        S T hST)
-      (Homeomorph.refl _)).trans
-    (Homeomorph.prodAssoc _ _ _)
-
-/-- Split the `S` source tail as
-`old exceptional × (new integral × common tail)`. -/
-def finiteAdelicCliffordSpinCandidateAdmissibleSmallerTransitionSourceHomeomorph
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (hST : S ⊆ T) :
-    (V.FiniteAdelicCliffordSpinCandidateAdmissibleExceptionalProduct S ×
-        V.FiniteAdelicCliffordSpinCandidateAdmissibleIntegralTail S) ≃ₜ
-      (V.FiniteAdelicCliffordSpinCandidateAdmissibleExceptionalProduct S ×
-        (V.FiniteAdelicCliffordSpinCandidateAdmissibleNewIntegralProduct S T ×
-          V.FiniteAdelicCliffordSpinCandidateAdmissibleIntegralTail T)) :=
-  Homeomorph.prodCongr
-    (Homeomorph.refl _)
-    (V.finiteAdelicCliffordSpinCandidateAdmissibleIntegralTailTransitionHomeomorph
-      S T hST)
-
-/-- In nested transition coordinates, the conjugated mixed-block embedding is
-the literal identity on old exceptional coordinates and the common tail, with
-only the new integral coordinates included into the unrestricted groups. -/
+/-- The exceptional Haar product times the compact normalized tail is Haar. -/
 theorem
-    finiteAdelicCliffordSpinCandidateAdmissibleTransitionSourceHomeomorph_exact
+    finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure_isHaarMeasure
     (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (hST : S ⊆ T)
-    (g :
-      V.FiniteAdelicCliffordSpinCandidateAdmissibleExceptionalProduct S ×
-        V.FiniteAdelicCliffordSpinCandidateAdmissibleIntegralTail S) :
-    V.finiteAdelicCliffordSpinCandidateAdmissibleLargerTransitionSourceHomeomorph
-        S T hST
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionCoordinateHom
-          S T hST g) =
-      V.finiteAdelicCliffordSpinCandidateAdmissibleTransitionSourceInclusion S T
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleSmallerTransitionSourceHomeomorph
-          S T hST g) := by
-  change
-    let q :=
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTransitionMulEquiv S T hST
-          ((V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionCoordinateHom
-            S T hST g).1),
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionCoordinateHom
-          S T hST g).2)
-    (q.1.1, q.1.2, q.2) =
-      _
-  rw [
-    V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionCoordinate_exact
-      S T hST g]
-  rfl
-
-/-- The `T` exceptional/tail source measure becomes the literal nested product
-of the old exceptional, new unrestricted, and common-tail measures. -/
-theorem
-    finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure_map_largerTransition
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (hST : S ⊆ T) :
-    Measure.map
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleLargerTransitionSourceHomeomorph
-          S T hST)
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-          T) =
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure S).prod
-        ((V.finiteAdelicCliffordSpinCandidateAdmissibleNewExceptionalProductMeasure S T).prod
-          (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure T)) := by
+    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
+    Measure.IsHaarMeasure
+      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
+        S) := by
+  letI : Measure.IsHaarMeasure
+      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure
+        S) :=
+    V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure_isHaarMeasure
+      S
+  letI : Measure.IsHaarMeasure
+      (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
+        S) :=
+    V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure_isHaarMeasure
+      S
   letI : SigmaFinite
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure T) :=
-    finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure_isSigmaFinite V T
+      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure
+        S) :=
+    V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure_isSigmaFinite
+      S
   letI : SFinite
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure T) := by
+      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure
+        S) := by
     infer_instance
   letI : IsProbabilityMeasure
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure T) :=
-    finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure_isProbability
-      V T
-  letI : IsZeroOrProbabilityMeasure
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure T) := by
-    infer_instance
+      (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
+        S) :=
+    V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure_isProbability
+      S
   letI : IsFiniteMeasure
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure T) :=
-    IsZeroOrProbabilityMeasure.toIsFiniteMeasure _
-  letI : SigmaFinite
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure T) :=
-    IsFiniteMeasure.toSigmaFinite _
-  have hidTail :
-      Measure.map (fun g => g)
-          (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure T) =
-        V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure T := by
-    exact Measure.map_id
-  have hAssoc :
-      Measure.map
-          (Homeomorph.prodAssoc
-            (V.FiniteAdelicCliffordSpinCandidateAdmissibleExceptionalProduct S)
-            (V.FiniteAdelicCliffordSpinCandidateAdmissibleNewExceptionalProduct S T)
-            (V.FiniteAdelicCliffordSpinCandidateAdmissibleIntegralTail T))
-          (((V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure S).prod
-              (V.finiteAdelicCliffordSpinCandidateAdmissibleNewExceptionalProductMeasure
-                S T)).prod
-            (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure T)) =
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure S).prod
-          ((V.finiteAdelicCliffordSpinCandidateAdmissibleNewExceptionalProductMeasure
-            S T).prod
-            (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure T)) := by
-    exact Measure.prodAssoc_prod
-  unfold
-    finiteAdelicCliffordSpinCandidateAdmissibleLargerTransitionSourceHomeomorph
-    finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-  change
-    Measure.map
-        ((Homeomorph.prodAssoc
-          (V.FiniteAdelicCliffordSpinCandidateAdmissibleExceptionalProduct S)
-          (V.FiniteAdelicCliffordSpinCandidateAdmissibleNewExceptionalProduct S T)
-          (V.FiniteAdelicCliffordSpinCandidateAdmissibleIntegralTail T)) ∘
-          Prod.map
-            (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTransitionHomeomorph
-              S T hST)
-            (fun g => g))
-        ((V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure T).prod
-          (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure T)) =
-      _
-  rw [
-    ← Measure.map_map,
-    ← Measure.map_prod_map,
-    V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure_map_transition
-      S T hST,
-    hidTail,
-    hAssoc]
-  all_goals fun_prop
-
-/-- The `S` exceptional/tail source measure becomes the literal nested product
-of the old exceptional, new normalized integral, and common-tail measures. -/
-theorem
-    finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure_map_smallerTransition
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (hST : S ⊆ T) :
-    Measure.map
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleSmallerTransitionSourceHomeomorph
-          S T hST)
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-          S) =
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure S).prod
-        ((V.finiteAdelicCliffordSpinCandidateAdmissibleNewNormalizedIntegralProductMeasure
-          S T).prod
-          (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure T)) := by
-  letI : SigmaFinite
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure S) :=
-    finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure_isSigmaFinite V S
+      (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
+        S) := by
+    infer_instance
   letI : SFinite
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure S) := by
+      (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
+        S) := by
     infer_instance
-  letI : IsProbabilityMeasure
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure S) :=
-    finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure_isProbability
-      V S
-  letI : IsZeroOrProbabilityMeasure
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure S) := by
-    infer_instance
-  letI : IsFiniteMeasure
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure S) :=
-    IsZeroOrProbabilityMeasure.toIsFiniteMeasure _
-  letI : SigmaFinite
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure S) :=
-    IsFiniteMeasure.toSigmaFinite _
-  have hid :
-      Measure.map
-          (Homeomorph.refl
-            (V.FiniteAdelicCliffordSpinCandidateAdmissibleExceptionalProduct S))
-          (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure S) =
-        V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure S := by
-    exact Measure.map_id
   unfold
-    finiteAdelicCliffordSpinCandidateAdmissibleSmallerTransitionSourceHomeomorph
     finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-  rw [
-    Homeomorph.coe_prodCongr,
-    ← Measure.map_prod_map,
-    hid,
-    V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure_map_transition
-      S T hST]
-  all_goals fun_prop
+  exact Measure.prod.instIsHaarMeasure
+    (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure S)
+    (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure S)
 
-/-- The conjugated exceptional/tail coordinate embedding is measurably
-embedded; this follows directly by conjugating the genuine mixed-block
-measurable embedding by the two direct source homeomorphisms. -/
+/-- The raw mixed-block cylinder is Haar after multiplicative homeomorphic
+transport. -/
 theorem
-    finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionCoordinate_measurableEmbedding
+    finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockCylinderMeasure_isHaarMeasure
     (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (hST : S ⊆ T) :
-    MeasurableEmbedding
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionCoordinateHom
-        S T hST) := by
-  simpa only [
-    finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionCoordinateHom,
-    MonoidHom.coe_comp,
-    Function.comp_def] using
-      ((V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailMixedHomeomorph T).symm
-        |>.measurableEmbedding.comp
-          ((V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionEmbedding_measurableEmbedding
-              S T hST).comp
-            (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailMixedHomeomorph S
-              |>.measurableEmbedding)))
+    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
+    Measure.IsHaarMeasure
+      (V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockCylinderMeasure
+        S) := by
+  letI : Measure.IsHaarMeasure
+      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
+        S) :=
+    V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure_isHaarMeasure
+      S
+  unfold
+    finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockCylinderMeasure
+  change Measure.IsHaarMeasure
+    (Measure.map
+      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailMixedContinuousMulEquiv
+        S)
+      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
+        S))
+  infer_instance
 
-/-- The exact transition formula on the direct exceptional/tail source
-carriers. -/
-theorem
-    finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure_comap_transition
+/-! ## Calibration of the transition by Haar uniqueness -/
+
+/-- A mixed-block cylinder evaluates on a rectangle over the exceptional
+places to the literal product of the local chart-glued masses. -/
+private theorem mixedCylinderMeasure_exceptionalRectangle
     (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (hST : S ⊆ T) :
-    (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-        T).comap
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionCoordinateHom
-          S T hST) =
-      V.finiteAdelicCliffordSpinCandidateAdmissibleTransitionVolume S T •
-        V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-          S := by
-  let larger :=
-    V.finiteAdelicCliffordSpinCandidateAdmissibleLargerTransitionSourceHomeomorph S T hST
-  let smaller :=
-    V.finiteAdelicCliffordSpinCandidateAdmissibleSmallerTransitionSourceHomeomorph S T hST
-  let coordinate :=
-    V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionCoordinateHom
-      S T hST
-  let inclusion :=
-    V.finiteAdelicCliffordSpinCandidateAdmissibleTransitionSourceInclusion S T
-  have hCoordinate : MeasurableEmbedding coordinate :=
-    V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionCoordinate_measurableEmbedding
-      S T hST
-  have hInclusion : MeasurableEmbedding inclusion := by
-    let hIdOld :=
-      (MeasurableEquiv.refl
-        (V.FiniteAdelicCliffordSpinCandidateAdmissibleExceptionalProduct S))
-        |>.measurableEmbedding
-    let hIdTail :=
-      (MeasurableEquiv.refl
-        (V.FiniteAdelicCliffordSpinCandidateAdmissibleIntegralTail T))
-        |>.measurableEmbedding
-    have hNewTail :=
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleNewIntegralExceptionalInclusion_measurableEmbedding
-        S T).prodMap hIdTail
-    simpa only [
-      inclusion,
-      finiteAdelicCliffordSpinCandidateAdmissibleTransitionSourceInclusion] using
-        hIdOld.prodMap hNewTail
-  have hfun : larger ∘ coordinate = inclusion ∘ smaller := by
-    funext g
-    exact
-      V.finiteAdelicCliffordSpinCandidateAdmissibleTransitionSourceHomeomorph_exact
-        S T hST g
-  calc
-    (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-        T).comap coordinate =
-        ((Measure.map larger
-          (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-            T)).comap larger).comap coordinate := by
-          rw [larger.measurableEmbedding.comap_map]
-    _ = (Measure.map larger
-          (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-            T)).comap (larger ∘ coordinate) := by
-          rw [Measure.comap_comap
-            hCoordinate.measurableSet_image'
-            larger.injective
-            larger.measurableEmbedding.measurableSet_image']
-    _ = (Measure.map larger
-          (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-            T)).comap (inclusion ∘ smaller) := by rw [hfun]
-    _ = ((Measure.map larger
-          (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-            T)).comap inclusion).comap smaller := by
-          rw [Measure.comap_comap
-            smaller.measurableEmbedding.measurableSet_image'
-            hInclusion.injective
-            hInclusion.measurableSet_image']
-    _ = (((V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure S).prod
-            ((V.finiteAdelicCliffordSpinCandidateAdmissibleNewExceptionalProductMeasure
-              S T).prod
-              (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
-                T))).comap inclusion).comap smaller := by
-          rw [
-            V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure_map_largerTransition
-              S T hST]
-    _ = (V.finiteAdelicCliffordSpinCandidateAdmissibleTransitionVolume S T •
-          ((V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure S).prod
-            ((V.finiteAdelicCliffordSpinCandidateAdmissibleNewNormalizedIntegralProductMeasure
-              S T).prod
-              (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
-                T)))).comap smaller := by
-          rw [
-            V.finiteAdelicCliffordSpinCandidateAdmissibleTransitionSourceProduct_comap_eq_volume_smul
-              S T]
-    _ = V.finiteAdelicCliffordSpinCandidateAdmissibleTransitionVolume S T •
-          (((V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure S).prod
-            ((V.finiteAdelicCliffordSpinCandidateAdmissibleNewNormalizedIntegralProductMeasure
-              S T).prod
-              (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
-                T))).comap smaller) := by
-          rw [Measure.comap_smul]
-    _ = V.finiteAdelicCliffordSpinCandidateAdmissibleTransitionVolume S T •
-        V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-          S := by
-          rw [
-            ← V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure_map_smallerTransition
-              S T hST,
-            smaller.measurableEmbedding.comap_map]
+    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
+    (A : ∀ v : IsDedekindDomain.HeightOneSpectrum ℤ,
+      Set (V.HeightOnePadicCliffordSpinCandidateGroup v)) :
+    V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockCylinderMeasure S
+        {g | ∀ v (_ : v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S),
+          (g v).1 ∈ A v} =
+      ∏ v : {v // v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S},
+        V.heightOnePadicCliffordSpinCandidateChartGluedGroupMeasure v.1 (A v.1) := by
+  letI : IsProbabilityMeasure
+      (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
+        S) :=
+    V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure_isProbability
+      S
+  let e := V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailMixedHomeomorph S
+  have hpre :
+      e ⁻¹' {g | ∀ v (_ : v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S),
+          (g v).1 ∈ A v} =
+        Set.pi Set.univ
+            (fun v : {v // v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S} =>
+              A v.1) ×ˢ Set.univ := by
+    ext x
+    have happly :
+        ∀ v (hv : v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S),
+          (e x v).1 = x.1 ⟨v, hv⟩ := fun v hv =>
+      V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailToMixed_apply_mem
+        S x v hv
+    simp only [Set.mem_preimage, Set.mem_setOf_eq, Set.mem_prod, Set.mem_pi,
+      Set.mem_univ, true_implies, and_true]
+    constructor
+    · intro h v
+      simpa only [happly v.1 v.2] using h v.1 v.2
+    · intro h v hv
+      rw [happly v hv]
+      exact h ⟨v, hv⟩
+  unfold finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockCylinderMeasure
+  change Measure.map e.toMeasurableEquiv _ _ = _
+  rw [MeasurableEquiv.map_apply]
+  change
+    V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure S
+      (e ⁻¹' _) = _
+  rw [hpre,
+    finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure,
+    Measure.prod_prod,
+    finiteAdelicCliffordSpinCandidateAdmissibleExceptionalProductMeasure_pi,
+    measure_univ, mul_one]
 
 /-! ## Exact mixed-cylinder transition -/
 
@@ -931,79 +343,119 @@ theorem
           S T hST) =
       V.finiteAdelicCliffordSpinCandidateAdmissibleTransitionVolume S T •
         V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockCylinderMeasure S := by
-  let sourceToMixedS :=
-    V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailMixedHomeomorph S
-  let sourceToMixedT :=
-    V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailMixedHomeomorph T
-  let embedding :=
-    V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionEmbeddingHom
+  classical
+  letI := V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockLocallyCompactSpace S
+  letI (v : IsDedekindDomain.HeightOneSpectrum ℤ) :
+      Measure.IsHaarMeasure (V.heightOnePadicCliffordSpinCandidateChartGluedGroupMeasure v) :=
+    V.heightOnePadicCliffordSpinCandidateChartGluedGroupMeasure_isHaarMeasure v
+  letI := V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockCylinderMeasure_isHaarMeasure T
+  letI := V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockCylinderMeasure_isHaarMeasure S
+  have hE :
+      V.cliffordSpinCandidateAdmissibleExceptionalPlaces S ⊆
+        V.cliffordSpinCandidateAdmissibleExceptionalPlaces T :=
+    V.cliffordSpinCandidateAdmissibleExceptionalPlaces_mono hST
+  have hOpen :
+      IsOpenEmbedding
+        (V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionEmbeddingHom
+          S T hST) :=
+    V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionEmbedding_isOpenEmbedding
       S T hST
-  let coordinate :=
-    V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionCoordinateHom
-      S T hST
-  have hEmbedding : MeasurableEmbedding embedding :=
-    V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionEmbedding_measurableEmbedding
-      S T hST
-  have hCoordinate : MeasurableEmbedding coordinate :=
-    V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionCoordinate_measurableEmbedding
-      S T hST
-  have hfun :
-      embedding ∘ sourceToMixedS = sourceToMixedT ∘ coordinate := by
-    funext g
-    change
-      embedding (sourceToMixedS g) =
-        sourceToMixedT
-          (sourceToMixedT.symm (embedding (sourceToMixedS g)))
-    exact (sourceToMixedT.apply_symm_apply _).symm
-  unfold finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockCylinderMeasure
-  calc
-    (Measure.map sourceToMixedT
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-          T)).comap embedding =
-        Measure.map sourceToMixedS
-          (((Measure.map sourceToMixedT
-              (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-                T)).comap embedding).comap sourceToMixedS) := by
-          rw [
-            sourceToMixedS.measurableEmbedding.map_comap,
-            sourceToMixedS.surjective.range_eq,
-            Measure.restrict_univ]
-    _ = Measure.map sourceToMixedS
-          ((Measure.map sourceToMixedT
-            (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-              T)).comap (embedding ∘ sourceToMixedS)) := by
-          rw [Measure.comap_comap
-            sourceToMixedS.measurableEmbedding.measurableSet_image'
-            hEmbedding.injective
-            hEmbedding.measurableSet_image']
-    _ = Measure.map sourceToMixedS
-          ((Measure.map sourceToMixedT
-            (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-              T)).comap (sourceToMixedT ∘ coordinate)) := by
-          rw [hfun]
-    _ = Measure.map sourceToMixedS
-          (((Measure.map sourceToMixedT
-            (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-              T)).comap sourceToMixedT).comap coordinate) := by
-          rw [Measure.comap_comap
-            hCoordinate.measurableSet_image'
-            sourceToMixedT.injective
-            sourceToMixedT.measurableEmbedding.measurableSet_image']
-    _ = Measure.map sourceToMixedS
-          ((V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-            T).comap coordinate) := by
-          rw [sourceToMixedT.measurableEmbedding.comap_map]
-    _ = Measure.map sourceToMixedS
-          (V.finiteAdelicCliffordSpinCandidateAdmissibleTransitionVolume S T •
-            V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-              S) := by
-          rw [
-            V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure_comap_transition
-              S T hST]
-    _ = V.finiteAdelicCliffordSpinCandidateAdmissibleTransitionVolume S T •
-          Measure.map sourceToMixedS
-            (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailCylinderSourceMeasure
-              S) := by
-          rw [Measure.map_smul]
+  -- The transition scalar is a nonzero finite product of good-place volumes.
+  have hc0 : V.finiteAdelicCliffordSpinCandidateAdmissibleTransitionVolume S T ≠ 0 := by
+    unfold finiteAdelicCliffordSpinCandidateAdmissibleTransitionVolume
+    exact Finset.prod_ne_zero_iff.mpr fun v _ =>
+      V.heightOnePadicCliffordSpinCandidateChartGluedIntegralVolume_ne_zero S
+        ⟨v.1, (Finset.mem_sdiff.mp v.2).2⟩
+  have hctop : V.finiteAdelicCliffordSpinCandidateAdmissibleTransitionVolume S T ≠ ⊤ := by
+    unfold finiteAdelicCliffordSpinCandidateAdmissibleTransitionVolume
+    exact ENNReal.prod_ne_top fun v _ =>
+      V.heightOnePadicCliffordSpinCandidateChartGluedIntegralVolume_ne_top v.1
+  letI : ((V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockCylinderMeasure
+      T).comap
+        (V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionEmbeddingHom
+          S T hST)).IsHaarMeasure :=
+    Measure.IsHaarMeasure.comap (mH := inferInstance) _ hOpen
+  letI : (V.finiteAdelicCliffordSpinCandidateAdmissibleTransitionVolume S T •
+      V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockCylinderMeasure
+        S).IsHaarMeasure :=
+    Measure.IsHaarMeasure.smul _ hc0 hctop
+  -- Calibration: compact identity neighbourhoods at the exceptional places.
+  choose C hCc hCn using fun v : IsDedekindDomain.HeightOneSpectrum ℤ =>
+    exists_compact_mem_nhds (1 : V.HeightOnePadicCliffordSpinCandidateGroup v)
+  let D : ∀ v : IsDedekindDomain.HeightOneSpectrum ℤ,
+      Set (V.HeightOnePadicCliffordSpinCandidateGroup v) := fun v =>
+    if v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S then C v
+    else {g | V.HeightOnePadicCliffordSpinCandidateIsIntegral v g}
+  have himage :
+      (V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionEmbeddingHom
+          S T hST) ''
+          {g | ∀ v (_ : v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S),
+            (g v).1 ∈ C v} =
+        {g | ∀ v (_ : v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces T),
+          (g v).1 ∈ D v} := by
+    ext y
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      simp only [Set.mem_setOf_eq] at hx ⊢
+      intro v _
+      by_cases hvS : v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S
+      · simp only [D, if_pos hvS]
+        exact hx v hvS
+      · simp only [D, if_neg hvS]
+        exact (x v).2 hvS
+    · intro hy
+      simp only [Set.mem_setOf_eq] at hy
+      refine ⟨fun v => ⟨(y v).1, fun hvS => ?_⟩, fun v hv => ?_, ?_⟩
+      · by_cases hvT : v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces T
+        · have h := hy v hvT
+          simp only [D, if_neg hvS] at h
+          exact h
+        · exact (y v).2 hvT
+      · show (y v).1 ∈ C v
+        have h := hy v (hE hv)
+        simp only [D, if_pos hv] at h
+        exact h
+      · funext v
+        apply Subtype.ext
+        rfl
+  have hK :
+      V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockCylinderMeasure S
+          {g | ∀ v (_ : v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S),
+            (g v).1 ∈ C v} =
+        ∏ v : {v // v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S},
+          V.heightOnePadicCliffordSpinCandidateChartGluedGroupMeasure v.1 (C v.1) :=
+    mixedCylinderMeasure_exceptionalRectangle V S C
+  have hK0 :
+      (∏ v : {v // v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S},
+        V.heightOnePadicCliffordSpinCandidateChartGluedGroupMeasure v.1 (C v.1)) ≠ 0 :=
+    Finset.prod_ne_zero_iff.mpr fun v _ =>
+      (Measure.measure_pos_of_mem_nhds
+        (μ := V.heightOnePadicCliffordSpinCandidateChartGluedGroupMeasure v.1) (hCn v.1)).ne'
+  have hKtop :
+      (∏ v : {v // v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S},
+        V.heightOnePadicCliffordSpinCandidateChartGluedGroupMeasure v.1 (C v.1)) ≠ ⊤ :=
+    ENNReal.prod_ne_top fun v _ => (hCc v.1).measure_lt_top.ne
+  refine Measure.eq_of_isHaarMeasure_of_apply_eq _ _
+    (E := {g | ∀ v (_ : v ∈ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S),
+      (g v).1 ∈ C v}) ?_ ?_ ?_
+  · rw [Measure.smul_apply, smul_eq_mul, hK]
+    exact mul_ne_zero hc0 hK0
+  · rw [Measure.smul_apply, smul_eq_mul, hK]
+    exact ENNReal.mul_ne_top hctop hKtop
+  · rw [hOpen.measurableEmbedding.comap_apply, himage,
+      mixedCylinderMeasure_exceptionalRectangle V T D, Measure.smul_apply,
+      smul_eq_mul, hK,
+      finiteAdelicCliffordSpinCandidateAdmissibleTransitionVolume_eq_prod_sdiff]
+    rw [Finset.prod_coe_sort (s := V.cliffordSpinCandidateAdmissibleExceptionalPlaces T)
+        (f := fun v => V.heightOnePadicCliffordSpinCandidateChartGluedGroupMeasure v (D v)),
+      Finset.prod_coe_sort (s := V.cliffordSpinCandidateAdmissibleExceptionalPlaces S)
+        (f := fun v => V.heightOnePadicCliffordSpinCandidateChartGluedGroupMeasure v (C v)),
+      ← Finset.prod_sdiff hE]
+    congr 1
+    · refine Finset.prod_congr rfl fun v hv => ?_
+      simp only [D, if_neg (Finset.mem_sdiff.mp hv).2]
+      rfl
+    · refine Finset.prod_congr rfl fun v hv => ?_
+      simp only [D, if_pos hv]
 
 end RationalQuadraticSpaceMatrix

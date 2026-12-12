@@ -1,5 +1,7 @@
 import SMSFormula.AdelicDoubleCosets
+import SMSFormula.FormPreservingMatrixSubgroup
 import SMSFormula.Mass
+import SMSFormula.FinitenessBoundedGramCoordinates
 import SMSFormula.HasseMinkowskiSource
 import Mathlib.MeasureTheory.Constructions.Polish.Basic
 import Mathlib.NumberTheory.Padics.HeightOneSpectrum
@@ -30,45 +32,6 @@ open TopologicalSpace
 open scoped ENNReal Matrix RestrictedProduct Uniformity
 
 /-! ## Concrete finite-adelic orthogonal group -/
-
-/-- The subgroup of invertible matrices preserving a fixed bilinear-form
-matrix. -/
-def formPreservingMatrixSubgroup {R : Type*} [CommRing R]
-    (F : Matrix (Fin n) (Fin n) R) :
-    Subgroup (Matrix (Fin n) (Fin n) R)ˣ where
-  carrier := {g | g.1ᵀ * F * g.1 = F}
-  one_mem' := by simp
-  mul_mem' := by
-    intro g h hg hh
-    simp only [Set.mem_setOf_eq, Units.val_mul, Matrix.transpose_mul]
-    calc
-      (h.1ᵀ * g.1ᵀ) * F * (g.1 * h.1) =
-          h.1ᵀ * (g.1ᵀ * F * g.1) * h.1 := by
-            simp only [Matrix.mul_assoc]
-      _ = F := by rw [hg, hh]
-  inv_mem' := by
-    intro g hg
-    simp only [Set.mem_setOf_eq]
-    calc
-      (g⁻¹).1ᵀ * F * (g⁻¹).1 =
-          (g⁻¹).1ᵀ * (g.1ᵀ * F * g.1) * (g⁻¹).1 := by
-            rw [hg]
-      _ = F := by
-        have hval : g.1 * (g⁻¹).1 = 1 := by
-          change (g * g⁻¹).1 = 1
-          simp
-        calc
-          (g⁻¹).1ᵀ * (g.1ᵀ * F * g.1) * (g⁻¹).1 =
-              (g.1 * (g⁻¹).1)ᵀ * F * (g.1 * (g⁻¹).1) := by
-                simp only [Matrix.transpose_mul, Matrix.mul_assoc]
-          _ = F := by rw [hval]; simp
-
-@[simp]
-theorem mem_formPreservingMatrixSubgroup_iff {R : Type*} [CommRing R]
-    (F : Matrix (Fin n) (Fin n) R)
-    (g : (Matrix (Fin n) (Fin n) R)ˣ) :
-    g ∈ formPreservingMatrixSubgroup F ↔ g.1ᵀ * F * g.1 = F :=
-  Iff.rfl
 
 /-- The finite adele ring of `ℚ`, presented using the Dedekind domain `ℤ`. -/
 abbrev RationalFiniteAdele :=
@@ -351,13 +314,6 @@ noncomputable instance rationalOrthogonalDiagonalSubgroupCountable
     (L : PositiveDefiniteIntegralLattice n) :
     Countable L.rationalOrthogonalDiagonalSubgroup :=
   L.rationalOrthogonalDiagonalHom.rangeRestrict_surjective.countable
-
-theorem mem_rationalOrthogonalDiagonalSubgroup_iff
-    (L : PositiveDefiniteIntegralLattice n) (g : L.ConcreteFiniteAdelicOrthogonalGroup) :
-    g ∈ L.rationalOrthogonalDiagonalSubgroup ↔
-      ∃ q : L.rationalOrthogonalMatrixSubgroup,
-        L.rationalOrthogonalDiagonalHom q = g :=
-  Iff.rfl
 
 /-- The diagonal embedding of rational orthogonal matrices into the finite
 adeles is injective. -/
@@ -1471,18 +1427,6 @@ theorem measurableSet_finiteLocalLatticeStabilizerSubgroup
       Set L.ConcreteFiniteAdelicOrthogonalGroup) :=
   L.isOpen_finiteLocalLatticeStabilizerSubgroup.measurableSet
 
-/-- The finite local lattice stabilizer is measurable for the inherited Borel
-measurable space on the concrete finite-adelic orthogonal group. -/
-theorem measurableSet_finiteLocalLatticeStabilizerSubgroup_borel
-    (L : PositiveDefiniteIntegralLattice n) :
-    @MeasurableSet L.ConcreteFiniteAdelicOrthogonalGroup
-      (borel L.ConcreteFiniteAdelicOrthogonalGroup)
-      L.finiteLocalLatticeStabilizerSubgroup := by
-  letI : MeasurableSpace L.ConcreteFiniteAdelicOrthogonalGroup :=
-    borel L.ConcreteFiniteAdelicOrthogonalGroup
-  letI : BorelSpace L.ConcreteFiniteAdelicOrthogonalGroup := ⟨rfl⟩
-  exact L.measurableSet_finiteLocalLatticeStabilizerSubgroup
-
 /-! ## Concrete normalized Haar measures -/
 
 /-- The compact-open finite local stabilizer, bundled as the normalization set
@@ -1744,13 +1688,6 @@ theorem concreteRationalLeftQuotientMeasurableSpace_eq_map
         (borel L.ConcreteFiniteAdelicOrthogonalGroup) :=
   rfl
 
-/-- The canonical concrete rational quotient map is measurable for the map
-measurable structure. -/
-theorem concreteRationalLeftQuotientMap_measurable
-    (L : PositiveDefiniteIntegralLattice n) :
-    Measurable L.concreteRationalLeftQuotientMap := by
-  exact leftCosetMap_measurable_map L.rationalOrthogonalDiagonalSubgroup
-
 /-- The concrete rational quotient measure obtained by restricting normalized
 ambient Haar measure to a fundamental-domain candidate and pushing it forward
 along the quotient map. -/
@@ -1761,27 +1698,6 @@ noncomputable def concreteRationalLeftQuotientMeasure
   leftQuotientFundamentalDomainMeasure
     L.rationalOrthogonalDiagonalSubgroup
     L.concreteFiniteAdelicOrthogonalHaarMeasure F
-
-/-- The concrete quotient measure is the pushforward of restricted normalized
-ambient Haar measure. -/
-theorem concreteRationalLeftQuotientMeasure_eq_map_restrict
-    (L : PositiveDefiniteIntegralLattice n)
-    (F : Set L.ConcreteFiniteAdelicOrthogonalGroup) :
-    L.concreteRationalLeftQuotientMeasure F =
-      Measure.map L.concreteRationalLeftQuotientMap
-        (L.concreteFiniteAdelicOrthogonalHaarMeasure.restrict F) :=
-  rfl
-
-/-- Setwise evaluation of the concrete quotient measure on measurable sets. -/
-theorem concreteRationalLeftQuotientMeasure_apply
-    (L : PositiveDefiniteIntegralLattice n)
-    (F : Set L.ConcreteFiniteAdelicOrthogonalGroup)
-    {A : Set L.ConcreteRationalLeftQuotient} (hA : MeasurableSet A) :
-    L.concreteRationalLeftQuotientMeasure F A =
-      L.concreteFiniteAdelicOrthogonalHaarMeasure
-        (F ∩ L.concreteRationalLeftQuotientMap ⁻¹' A) := by
-  exact leftQuotientFundamentalDomainMeasure_apply_map_mspace
-    L.concreteRationalLeftQuotientMeasurableSpace_eq_map hA
 
 /-- The total concrete quotient mass is the normalized ambient Haar volume of
 the chosen fundamental-domain candidate. -/
@@ -1831,15 +1747,6 @@ theorem concreteRationalDoubleCosetMeasurableSpace_eq_map
       MeasurableSpace.map L.concreteRationalLeftQuotientToDoubleCoset
         (inferInstance : MeasurableSpace L.ConcreteRationalLeftQuotient) :=
   rfl
-
-/-- The concrete left-to-double-quotient projection is measurable for the map
-measurable structure. -/
-theorem concreteRationalLeftQuotientToDoubleCoset_measurable
-    (L : PositiveDefiniteIntegralLattice n) :
-    Measurable L.concreteRationalLeftQuotientToDoubleCoset := by
-  exact leftCosetToLeftRightDoubleCoset_measurable_map
-    L.rationalOrthogonalDiagonalSubgroup
-    L.finiteLocalLatticeStabilizerSubgroup
 
 /-- A right translate of concrete compact-open `H_f` is open. -/
 theorem isOpen_finiteLocalLatticeStabilizer_rightTranslate
@@ -2029,17 +1936,6 @@ theorem concreteRationalDoubleCosetPieceQuotientMeasure_univ
   simpa [concreteRationalDoubleCosetPieceQuotientMeasure,
     leftRightDoubleCosetPieceSet, subtype_val_range] using hrange.symm
 
-/-- Real-valued form of the concrete selected-fiber total-mass identity. -/
-theorem concreteRationalDoubleCosetPieceQuotientMeasure_univ_toReal
-    (L : PositiveDefiniteIntegralLattice n)
-    (F : Set L.ConcreteFiniteAdelicOrthogonalGroup)
-    (C : L.ConcreteRationalDoubleCosetSet) :
-    (L.concreteRationalDoubleCosetPieceQuotientMeasure F C Set.univ).toReal =
-      (L.concreteRationalLeftQuotientMeasure F
-        (leftRightDoubleCosetPieceSet L.rationalOrthogonalDiagonalSubgroup
-          L.finiteLocalLatticeStabilizerSubgroup C)).toReal := by
-  rw [L.concreteRationalDoubleCosetPieceQuotientMeasure_univ F C]
-
 /-! ## Concrete rational quotient real volumes -/
 
 /-- The concrete finite-adelic quotient volume attached to a domain candidate
@@ -2058,12 +1954,6 @@ theorem concreteFiniteAdelicQuotientVolume_eq_ambient
       (L.concreteFiniteAdelicOrthogonalHaarMeasure F).toReal := by
   simpa [concreteFiniteAdelicQuotientVolume] using
     L.concreteRationalLeftQuotientMeasure_univ_toReal F
-
-theorem concreteFiniteAdelicQuotientVolume_nonneg
-    (L : PositiveDefiniteIntegralLattice n)
-    (F : Set L.ConcreteFiniteAdelicOrthogonalGroup) :
-    0 ≤ L.concreteFiniteAdelicQuotientVolume F :=
-  ENNReal.toReal_nonneg
 
 /-- The concrete quotient-piece volume over a raw representative is the real
 total mass of the corresponding selected-fiber comap measure. -/
@@ -2159,23 +2049,6 @@ theorem concreteLocalRightStabilizer_conjugates
   refine ⟨⟨L.rationalOrthogonalDiagonalHom q, ⟨q, rfl⟩⟩, ?_⟩
   rw [hq]
   simp [mul_assoc]
-
-theorem concreteFiniteTransversalFundamentalDomain_measurableSet
-    (L : PositiveDefiniteIntegralLattice n)
-    (inst : Fintype L.ConcreteRationalDoubleCosetSet) :
-    MeasurableSet L.concreteFiniteTransversalFundamentalDomain := by
-  letI : Fintype L.ConcreteRationalDoubleCosetSet := inst
-  have hsub_comap := subgroup_comap_mspace_of_subtype_mspace
-    L.finiteLocalLatticeStabilizerSubgroup
-    L.concreteFiniteLocalLatticeStabilizerMeasurableSpace_eq
-  exact finiteRightTransversalFundamentalDomain_measurableSet_of_subgroup_comap
-    L.finiteLocalLatticeStabilizerSubgroup
-    (fun C : L.ConcreteRationalDoubleCosetSet => Quot.out C)
-    (fun C : L.ConcreteRationalDoubleCosetSet =>
-      L.concreteLocalRightStabilizerEmbeddingRealSlice (Quot.out C))
-    hsub_comap L.measurableSet_finiteLocalLatticeStabilizerSubgroup
-    (fun C =>
-      L.concreteLocalRightStabilizerEmbeddingRealSlice_measurableSet (Quot.out C))
 
 set_option synthInstance.maxHeartbeats 100000 in
 theorem concreteFiniteTransversalFundamentalDomain_isFundamentalDomain
@@ -3387,40 +3260,6 @@ theorem concreteAttachedRationalLatticeBasis_apply_val
               L.concreteAttachedDenominatorClearedSubmodule g) :
             Fin n → ℤ) := by
   rfl
-
-/-- The chosen square basis reconstructs every element of the attached
-rational lattice from an integral coordinate vector. -/
-theorem mem_concreteAttachedRationalLatticeSubmodule_iff_exists_basisCoords
-    (L : PositiveDefiniteIntegralLattice n)
-    (g : L.ConcreteFiniteAdelicOrthogonalGroup)
-    (x : Fin n → ℚ) :
-    x ∈ L.concreteAttachedRationalLatticeSubmodule g ↔
-      ∃ z : Fin n → ℤ,
-        x = (finiteAdeleMatrixDenominator g.1.1 : ℚ)⁻¹ •
-          intVectorToRatLinear n
-            (((L.concreteAttachedDenominatorClearedBasis g).equivFun.symm z :
-                L.concreteAttachedDenominatorClearedSubmodule g) :
-              Fin n → ℤ) := by
-  let d := finiteAdeleMatrixDenominator g.1.1
-  have hupper := L.concreteAttachedRationalLatticeSubmodule_le_invScalar g
-  rw [mem_iff_exists_denominatorClearedSubmodule d hupper x]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨(L.concreteAttachedDenominatorClearedBasis g).equivFun
-      ⟨y, hy⟩, ?_⟩
-    change (d : ℚ)⁻¹ • intVectorToRatLinear n y =
-      (d : ℚ)⁻¹ • intVectorToRatLinear n
-        (((L.concreteAttachedDenominatorClearedBasis g).equivFun.symm
-          ((L.concreteAttachedDenominatorClearedBasis g).equivFun ⟨y, hy⟩) :
-            L.concreteAttachedDenominatorClearedSubmodule g) :
-          Fin n → ℤ)
-    simp
-  · rintro ⟨z, rfl⟩
-    refine ⟨(L.concreteAttachedDenominatorClearedBasis g).equivFun.symm z,
-      ?_, ?_⟩
-    · exact
-        ((L.concreteAttachedDenominatorClearedBasis g).equivFun.symm z).property
-    · rfl
 
 /-- The integral form matrix of the concrete attached rational lattice in its
 chosen square basis. -/
@@ -5940,18 +5779,6 @@ noncomputable def finiteTransversalFundamentalDomain {L : PositiveDefiniteIntegr
   finiteRightTransversalFundamentalDomain
     Gf.finiteLocalLatticeStabilizer Gf.doubleCosetRepresentative slice
 
-/-- Membership in the finite-adelic fundamental-domain candidate built from
-local transversals. -/
-theorem mem_finiteTransversalFundamentalDomain {L : PositiveDefiniteIntegralLattice n}
-    (Gf : FiniteAdelicOrthogonalGroup.{u} L)
-    (slice : Gf.doubleCosetSet → Set Gf.finiteLocalLatticeStabilizer)
-    (x : Gf.carrier) :
-    x ∈ Gf.finiteTransversalFundamentalDomain slice ↔
-      ∃ C : Gf.doubleCosetSet, ∃ h : Gf.finiteLocalLatticeStabilizer,
-        h ∈ slice C ∧ x = Gf.doubleCosetRepresentative C * (h : Gf.carrier) := by
-  simp [finiteTransversalFundamentalDomain,
-    mem_finiteRightTransversalFundamentalDomain]
-
 /-- The translated slices making up the finite-adelic finite-transversal
 candidate are pairwise disjoint for distinct double-coset indices. -/
 theorem finiteTransversalFundamentalDomain_translatedSlices_pairwiseDisjoint
@@ -5967,34 +5794,6 @@ theorem finiteTransversalFundamentalDomain_translatedSlices_pairwiseDisjoint
     rightTranslateSliceSet_pairwiseDisjoint_of_leftRightDoubleCosetRepresentatives
       Gf.rationalOrthogonal Gf.finiteLocalLatticeStabilizer
       Gf.doubleCosetRepresentative (fun C => Quot.out_eq C) slice
-
-/-- Measurability of the finite-adelic fundamental-domain candidate follows
-from measurable local transversals and the standard measurable-subgroup
-structure on `H_f`. -/
-theorem finiteTransversalFundamentalDomain_measurableSet {L : PositiveDefiniteIntegralLattice n}
-    (Gf : FiniteAdelicOrthogonalGroup.{u} L)
-    [mG : MeasurableSpace Gf.carrier] [MeasurableMul Gf.carrier]
-    [Fintype Gf.doubleCosetSet]
-    {slice : Gf.doubleCosetSet → Set Gf.finiteLocalLatticeStabilizer}
-    (hsub_comap :
-      MeasurableSpace.comap
-          (fun h : Gf.finiteLocalLatticeStabilizer => (h : Gf.carrier))
-          mG =
-        Gf.finiteLocalLatticeStabilizerMeasurableSpace)
-    (hsub_meas :
-      @MeasurableSet Gf.carrier mG
-        (Gf.finiteLocalLatticeStabilizer : Set Gf.carrier))
-    (hslice : ∀ C : Gf.doubleCosetSet,
-      @MeasurableSet Gf.finiteLocalLatticeStabilizer
-        Gf.finiteLocalLatticeStabilizerMeasurableSpace (slice C)) :
-    @MeasurableSet Gf.carrier mG
-      (Gf.finiteTransversalFundamentalDomain slice) := by
-  letI : MeasurableSpace Gf.finiteLocalLatticeStabilizer :=
-    Gf.finiteLocalLatticeStabilizerMeasurableSpace
-  exact
-    finiteRightTransversalFundamentalDomain_measurableSet_of_subgroup_comap
-      Gf.finiteLocalLatticeStabilizer Gf.doubleCosetRepresentative slice
-      hsub_comap hsub_meas hslice
 
 /-- Haar-volume computation for the finite-adelic finite-transversal
 fundamental-domain candidate.
@@ -6041,37 +5840,6 @@ theorem finiteTransversalFundamentalDomain_measure_eq_sum_subgroupHaar
     finiteRightTransversalFundamentalDomain_measure_eq_sum_subgroupHaar
       Gf.finiteLocalLatticeStabilizer Gf.doubleCosetRepresentative slice
       hsub_comap hsub_meas hsub_haar hslice hdisj
-
-/-- Exact left-translate uniqueness for the finite-adelic finite-transversal
-candidate gives the concrete `IsFundamentalDomain` field required by the
-standard quotient package. -/
-theorem finiteTransversalFundamentalDomain_isFundamentalDomain_of_unique
-    {L : PositiveDefiniteIntegralLattice n} (Gf : FiniteAdelicOrthogonalGroup.{u} L)
-    [mG : MeasurableSpace Gf.carrier] [MeasurableMul Gf.carrier]
-    [Fintype Gf.doubleCosetSet]
-    {slice : Gf.doubleCosetSet → Set Gf.finiteLocalLatticeStabilizer}
-    {μG : Measure Gf.carrier}
-    (hsub_comap :
-      MeasurableSpace.comap
-          (fun h : Gf.finiteLocalLatticeStabilizer => (h : Gf.carrier))
-          mG =
-        Gf.finiteLocalLatticeStabilizerMeasurableSpace)
-    (hsub_meas :
-      @MeasurableSet Gf.carrier mG
-        (Gf.finiteLocalLatticeStabilizer : Set Gf.carrier))
-    (hslice : ∀ C : Gf.doubleCosetSet,
-      @MeasurableSet Gf.finiteLocalLatticeStabilizer
-        Gf.finiteLocalLatticeStabilizerMeasurableSpace (slice C))
-    (hunique : ∀ x : Gf.carrier, ∃! gamma : Gf.rationalOrthogonal,
-      (gamma : Gf.carrier) * x ∈ Gf.finiteTransversalFundamentalDomain slice) :
-    IsFundamentalDomain Gf.rationalOrthogonal
-      (Gf.finiteTransversalFundamentalDomain slice) μG := by
-  letI : MeasurableSpace Gf.finiteLocalLatticeStabilizer :=
-    Gf.finiteLocalLatticeStabilizerMeasurableSpace
-  exact
-    finiteRightTransversalFundamentalDomain_isFundamentalDomain_of_unique
-      Gf.rationalOrthogonal Gf.finiteLocalLatticeStabilizer
-      Gf.doubleCosetRepresentative slice hsub_comap hsub_meas hslice hunique
 
 /-- Local-witness form of the finite-adelic finite-transversal
 fundamental-domain constructor.
@@ -7477,37 +7245,6 @@ theorem doubleCosetPieceOrbitScaledMeasure_univ_slice_eq
     Gf.doubleCosetPieceOrbitScaledMeasure_slice_eq C mH μH hcard_pos
       (B := Set.univ) MeasurableSet.univ
 
-/-- Total mass of the canonical orbit-scaled measure on a selected
-double-coset piece.
-
-This is the canonical-measure version of the one-piece quotient-volume
-calculation: after choosing the orbit-induced measurable structure and the
-finite-stabilizer-scaled pushforward of Haar measure on `H_f`, the total mass
-is the Haar mass of `H_f` divided by `|H_f ∩ g⁻¹Γg|`. -/
-theorem doubleCosetPieceOrbitScaledMeasure_univ_eq_ofReal_div_nat
-    {L : PositiveDefiniteIntegralLattice n} (Gf : FiniteAdelicOrthogonalGroup.{u} L)
-    (C : Gf.doubleCosetSet)
-    (mH : MeasurableSpace Gf.finiteLocalLatticeStabilizer)
-    (μH : @Measure Gf.finiteLocalLatticeStabilizer mH)
-    (hcard_pos :
-      0 < Nat.card (Gf.localRightStabilizerInFiniteLocalLatticeStabilizer
-        (Gf.doubleCosetRepresentative C)))
-    {M : ℝ} (hμH : μH Set.univ = ENNReal.ofReal M) :
-    (Gf.doubleCosetPieceOrbitScaledMeasure C mH μH) Set.univ =
-      ENNReal.ofReal
-        (M / (Nat.card
-          (Gf.localRightStabilizerInFiniteLocalLatticeStabilizer
-            (Gf.doubleCosetRepresentative C)) : ℝ)) := by
-  simpa [FiniteAdelicOrthogonalGroup.doubleCosetPieceOrbitScaledMeasure] using
-    @scaled_pushforward_measure_univ_eq_ofReal_div_nat
-      Gf.finiteLocalLatticeStabilizer (Gf.doubleCosetQuotientPiece C)
-      mH (Gf.doubleCosetQuotientPieceOrbitMeasurableSpace C mH) μH
-      (Gf.rightStabilizerOrbitToDoubleCosetQuotientPiece C)
-      (Gf.rightStabilizerOrbitToDoubleCosetQuotientPiece_measurable_canonical C mH)
-      (Nat.card (Gf.localRightStabilizerInFiniteLocalLatticeStabilizer
-        (Gf.doubleCosetRepresentative C)))
-      hcard_pos M hμH
-
 /-- Normalized total-mass formula for the canonical orbit-scaled measure:
 when the Haar slice has mass `1`, the selected piece has mass
 `1 / |H_f ∩ g⁻¹Γg|`. -/
@@ -7757,41 +7494,6 @@ theorem doubleCosetPieceRepresentativeSlicePeriodizedIndicator_preimage_ae_eq_in
       (Gf.doubleCosetPieceRepresentativeSlicePeriodizedIndicator_preimage_eq_indicator
         C B) X)
 
-/-- Convert the sharper representative-slice periodization comparison into
-the indicator-form comparison currently stored in a finite-adelic
-presentation.
-
-Concrete Weil quotient constructions can prove the actual translated
-periodization agrees with the canonical representative-slice count on
-`orbit^{-1}(B)`.  This lemma then supplies the older
-indicator-form field by rewriting the chosen representative back to the
-selected quotient point. -/
-theorem doubleCosetPieceTranslatedSlicePeriodize_eq_indicator_of_representativeSlice
-    {L : PositiveDefiniteIntegralLattice n} (Gf : FiniteAdelicOrthogonalGroup.{u} L)
-    (C : Gf.doubleCosetSet)
-    (Periodize :
-      Set Gf.finiteLocalLatticeStabilizer →
-        Gf.doubleCosetQuotientPiece C → ℝ≥0∞)
-    (hperiodize :
-      ∀ ⦃B : Set (Gf.doubleCosetQuotientPiece C)⦄,
-        @MeasurableSet (Gf.doubleCosetQuotientPiece C)
-          (Gf.doubleCosetPieceMeasurableSpace C) B →
-        Periodize ((Gf.rightStabilizerOrbitToDoubleCosetQuotientPiece C) ⁻¹' B) =ᵐ[
-          Gf.doubleCosetPieceQuotientMeasure C]
-          Gf.doubleCosetPieceRepresentativeSlicePeriodizedIndicator C
-            ((Gf.rightStabilizerOrbitToDoubleCosetQuotientPiece C) ⁻¹' B)) :
-    ∀ ⦃B : Set (Gf.doubleCosetQuotientPiece C)⦄,
-      @MeasurableSet (Gf.doubleCosetQuotientPiece C)
-        (Gf.doubleCosetPieceMeasurableSpace C) B →
-      Periodize ((Gf.rightStabilizerOrbitToDoubleCosetQuotientPiece C) ⁻¹' B) =ᵐ[
-        Gf.doubleCosetPieceQuotientMeasure C]
-        B.indicator (Gf.doubleCosetPiecePeriodizedIndicatorCount C) := by
-  intro B hB
-  exact (hperiodize hB).trans
-    (Gf.doubleCosetPieceRepresentativeSlicePeriodizedIndicator_preimage_ae_eq_indicator
-      C B (Gf.doubleCosetPieceMeasurableSpace C)
-      (Gf.doubleCosetPieceQuotientMeasure C))
-
 /-- Representative-slice periodization rewrite on orbit-map preimages.
 
 The finite-adelic presentation stores this saturated-preimage form directly.
@@ -7934,54 +7636,6 @@ theorem doubleCosetPieceTranslatedSlicePeriodize_eq_indicator
             ℝ≥0∞)
       exact_mod_cast hcount
     · simp [hX])
-
-/-- Compact-slice Weil source specialized to the current translated-slice
-presentation fields.
-
-The standard fixed-`g`, fixed-`H_f` quotient-integral theorem is naturally
-stated for every measurable subset `A ⊆ H_f`: the actual translated
-periodization of `A` agrees with the representative-slice count, and its
-lintegral is the Haar measure of `A`.  This lemma specializes that standard
-all-subsets input to the orbit-map preimages used by
-`FiniteAdelicOrthogonalGroup`, proving exactly the two remaining
-translated-slice fields. -/
-theorem doubleCosetPieceTranslatedSlice_weilFields_of_compactSlice
-    {L : PositiveDefiniteIntegralLattice n} (Gf : FiniteAdelicOrthogonalGroup.{u} L)
-    (C : Gf.doubleCosetSet)
-    (Periodize :
-      Set Gf.finiteLocalLatticeStabilizer →
-        Gf.doubleCosetQuotientPiece C → ℝ≥0∞)
-    (hperiodize :
-      ∀ ⦃A : Set Gf.finiteLocalLatticeStabilizer⦄,
-        @MeasurableSet Gf.finiteLocalLatticeStabilizer
-          Gf.finiteLocalLatticeStabilizerMeasurableSpace A →
-        Periodize A =ᵐ[Gf.doubleCosetPieceQuotientMeasure C]
-          Gf.doubleCosetPieceRepresentativeSlicePeriodizedIndicator C A)
-    (hWeil :
-      ∀ ⦃A : Set Gf.finiteLocalLatticeStabilizer⦄,
-        @MeasurableSet Gf.finiteLocalLatticeStabilizer
-          Gf.finiteLocalLatticeStabilizerMeasurableSpace A →
-        ∫⁻ X, Periodize A X ∂Gf.doubleCosetPieceQuotientMeasure C =
-          Gf.finiteLocalLatticeStabilizerHaarMeasure A) :
-    (∀ ⦃B : Set (Gf.doubleCosetQuotientPiece C)⦄,
-      @MeasurableSet (Gf.doubleCosetQuotientPiece C)
-        (Gf.doubleCosetPieceMeasurableSpace C) B →
-      Periodize ((Gf.rightStabilizerOrbitToDoubleCosetQuotientPiece C) ⁻¹' B) =ᵐ[
-        Gf.doubleCosetPieceQuotientMeasure C]
-        Gf.doubleCosetPieceRepresentativeSlicePeriodizedIndicator C
-          ((Gf.rightStabilizerOrbitToDoubleCosetQuotientPiece C) ⁻¹' B)) ∧
-    (∀ ⦃B : Set (Gf.doubleCosetQuotientPiece C)⦄,
-      @MeasurableSet (Gf.doubleCosetQuotientPiece C)
-        (Gf.doubleCosetPieceMeasurableSpace C) B →
-      ∫⁻ X, Periodize ((Gf.rightStabilizerOrbitToDoubleCosetQuotientPiece C) ⁻¹' B) X
-          ∂Gf.doubleCosetPieceQuotientMeasure C =
-        Gf.finiteLocalLatticeStabilizerHaarMeasure
-          ((Gf.rightStabilizerOrbitToDoubleCosetQuotientPiece C) ⁻¹' B)) := by
-  constructor
-  · intro B hB
-    exact hperiodize ((Gf.rightOrbitToDoubleCosetPiece_measurable C) hB)
-  · intro B hB
-    exact hWeil ((Gf.rightOrbitToDoubleCosetPiece_measurable C) hB)
 
 end FiniteAdelicOrthogonalGroup
 

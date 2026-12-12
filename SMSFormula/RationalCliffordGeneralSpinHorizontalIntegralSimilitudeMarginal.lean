@@ -1,3 +1,4 @@
+import SMSFormula.InfinitePiSubtypeProdPartition
 import SMSFormula.RationalCliffordGeneralSpinHorizontalIntegralSOMarginal
 import SMSFormula.RationalCliffordGeneralSpinHorizontalCentralExtensionCylinder
 import SMSFormula.RationalIdeleDifferentialExceptionalTailMeasure
@@ -192,25 +193,15 @@ theorem map_padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure_si
         (L.rationalQuadraticSpaceMatrix.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure
           S v) =
       RationalQuadraticSpaceMatrix.rationalPadicIdeleIntegralFactorMeasure v.1 := by
-  have h : MeasurePreserving
-      (L.rationalQuadraticSpaceMatrix.padicCliffordGeneralSpinHorizontalIntegralSimilitude
-        S v)
-      (L.rationalQuadraticSpaceMatrix.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure
-        S v)
-      (RationalQuadraticSpaceMatrix.rationalPadicIdeleIntegralFactorMeasure v.1) :=
-    (L.rationalQuadraticSpaceMatrix.padicCliffordGeneralSpinHorizontalIntegralSimilitude
-      S v).measurePreserving
-      (μ := L.rationalQuadraticSpaceMatrix.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure
-        S v)
-      (ν := RationalQuadraticSpaceMatrix.rationalPadicIdeleIntegralFactorMeasure v.1)
-      (L.rationalQuadraticSpaceMatrix.continuous_padicCliffordGeneralSpinHorizontalIntegralSimilitude
-        S v)
-      (L.padicCliffordGeneralSpinHorizontalIntegralSimilitude_surjective
-        S v hvAdmissible hvOdd)
-      (by
-        rw [L.rationalQuadraticSpaceMatrix.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure_univ,
-          RationalQuadraticSpaceMatrix.rationalPadicIdeleIntegralFactorMeasure_univ])
-  exact h.map_eq
+  let V := L.rationalQuadraticSpaceMatrix
+  let μ := V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S v
+  let ν := RationalQuadraticSpaceMatrix.rationalPadicIdeleIntegralFactorMeasure v.1
+  exact ((V.padicCliffordGeneralSpinHorizontalIntegralSimilitude S v).measurePreserving
+    (μ := μ) (ν := ν)
+    (V.continuous_padicCliffordGeneralSpinHorizontalIntegralSimilitude S v)
+    (L.padicCliffordGeneralSpinHorizontalIntegralSimilitude_surjective S v hvAdmissible hvOdd)
+    ((V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure_univ S v).trans
+      (RationalQuadraticSpaceMatrix.rationalPadicIdeleIntegralFactorMeasure_univ v.1).symm)).map_eq
 
 /-- Componentwise similitude from the normalized horizontal `GSpin` good tail
 to the corresponding integral idelic tail. -/
@@ -261,17 +252,14 @@ theorem map_cliffordGeneralSpinHorizontalNormalizedIntegralTailMeasure_similitud
   unfold cliffordGeneralSpinHorizontalIntegralTailSimilitude
     RationalQuadraticSpaceMatrix.cliffordGeneralSpinHorizontalNormalizedIntegralTailMeasure
     RationalQuadraticSpaceMatrix.rationalIdeleDifferentialNormalizedIntegralTailMeasure
-  rw [Measure.infinitePi_map_pi
-    (μ := fun v : V.CliffordGeneralSpinHorizontalIntegralPlace S ↦
-      V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S v)
-    (f := fun v x ↦
-      V.padicCliffordGeneralSpinHorizontalIntegralSimilitude S v x)
+  exact Measure.infinitePi_map_pi_eq
+    (fun v : V.CliffordGeneralSpinHorizontalIntegralPlace S ↦
+      V.padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure S v) _
+    (f := fun v x ↦ V.padicCliffordGeneralSpinHorizontalIntegralSimilitude S v x)
+    (fun v ↦ (V.continuous_padicCliffordGeneralSpinHorizontalIntegralSimilitude S v).measurable)
     (fun v ↦
-      (V.continuous_padicCliffordGeneralSpinHorizontalIntegralSimilitude S v).measurable)]
-  congr 1
-  funext v
-  exact L.map_padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure_similitude
-    S v (hvAdmissible v) (hvOdd v)
+      L.map_padicCliffordGeneralSpinHorizontalNormalizedIntegralFactorMeasure_similitude
+        S v (hvAdmissible v) (hvOdd v))
 
 /-- For the retained central-extension exceptional set, the required lifting
 hypotheses are already built into that set.  Hence its normalized horizontal

@@ -1,4 +1,5 @@
-import SMSFormula.Finiteness
+import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Data.Real.StarOrdered
 import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
 
 /-!

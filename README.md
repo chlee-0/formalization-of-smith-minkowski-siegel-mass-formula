@@ -168,6 +168,19 @@ lake build Solution   # proofs of the statements in Challenge.lean
 To use the library in another project, add it as a Lake dependency (with the
 same Mathlib) and write `import SMSFormula`.
 
+## Related project
+
+The repository
+[formalization-local-density-and-mass-formulas](https://github.com/chlee-0/formalization-local-density-and-mass-formulas)
+formalizes the main results of
+[*A uniform closed formula for local densities of dyadic quadratic lattices*](https://arxiv.org/abs/2612.10202)
+by Sungmun Cho, Chul-hee Lee and Jungin Lee: closed formulas for local
+densities of quadratic lattices at dyadic and non-dyadic places, and the
+Smith–Minkowski–Siegel mass formula for totally positive definite lattices of
+rank at least 3 over totally real number fields. The present project is
+devoted to the mass formula for lattices over $\mathbb{Z}$ in every positive
+rank, with applications to such lattices.
+
 ## License
 
 Apache License 2.0; see [`LICENSE`](LICENSE). Citation metadata is in

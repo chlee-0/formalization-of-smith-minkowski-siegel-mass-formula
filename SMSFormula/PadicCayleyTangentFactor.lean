@@ -1,4 +1,5 @@
 import SMSFormula.PadicCayleyRestrictedDifferential
+import SMSFormula.SkewAdjointBaseChange
 import Mathlib.LinearAlgebra.Determinant
 
 /-!
@@ -51,16 +52,6 @@ theorem skewAdjointPadicCayleyTangentFactor_apply
       (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule) :
     skewAdjointPadicCayleyTangentFactor F p X = 2 • X := by
   rfl
-
-/-- Intrinsic multiplication by `2`, followed by the ambient inclusion, is
-the restricted Cayley derivative. -/
-theorem skewAdjointPadicAmbientInclusion_comp_cayleyTangentFactor
-    (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)] :
-    (skewAdjointPadicAmbientInclusion F p).comp
-        (skewAdjointPadicCayleyTangentFactor F p) =
-      (2 : ℚ_[p]) • skewAdjointPadicAmbientInclusion F p := by
-  ext X i j
-  simp
 
 /-- The intrinsic p-adic Cayley tangent factor has determinant `2^d`, where
 `d` is the fixed rational skew-adjoint rank. -/

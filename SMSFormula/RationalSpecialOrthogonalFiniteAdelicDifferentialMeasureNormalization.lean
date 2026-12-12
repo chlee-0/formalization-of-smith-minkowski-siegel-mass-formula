@@ -129,15 +129,6 @@ theorem finiteAdelicInvariantDifferentialGroupMeasure_emptyBlock
     at h
   exact h
 
-/-- The general finite-adelic invariant-differential measure is nonzero. -/
-theorem finiteAdelicInvariantDifferentialGroupMeasure_ne_zero
-    (V : RationalQuadraticSpaceMatrix n) :
-    V.finiteAdelicInvariantDifferentialGroupMeasure ≠ 0 := by
-  intro hzero
-  have hmass := V.finiteAdelicInvariantDifferentialGroupMeasure_emptyBlock
-  rw [hzero] at hmass
-  simp at hmass
-
 /-! ## Local finiteness and sigma-finiteness -/
 
 /-- Translates of the normalized open empty block give a finite-measure

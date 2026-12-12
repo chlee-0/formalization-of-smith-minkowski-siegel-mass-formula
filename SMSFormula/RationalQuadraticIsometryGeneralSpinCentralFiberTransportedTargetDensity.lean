@@ -106,13 +106,6 @@ def transportedRealCentralFiberSourceOverlapToTransportedSource
       (P.blockToAmbientTransportedRealCentralFiberIdentityChart hx).source :=
   fun g => ⟨g.1, g.2.1⟩
 
-theorem measurableSet_transportedRealCentralFiberSourceOverlapWithinTransportedSource
-    (hx : V.nativeRationalQuadraticForm x ≠ 0) :
-    MeasurableSet
-      (P.transportedRealCentralFiberSourceOverlapWithinTransportedSource hx) :=
-  V.realCliffordGeneralSpinCentralFiberIdentityChart.open_source.measurableSet.preimage
-    continuous_subtype_val.measurable
-
 /-- The fixed block product differential measure transported to the ambient
 central-fiber target coordinates. -/
 def transportedBlockRealCentralFiberProductMeasure

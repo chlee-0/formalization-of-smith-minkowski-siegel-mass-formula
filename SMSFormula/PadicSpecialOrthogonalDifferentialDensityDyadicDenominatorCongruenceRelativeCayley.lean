@@ -85,22 +85,7 @@ theorem
     (Classical.choose_spec
       (L.exists_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference
         g)).2.1
-  intro j
-  change (fun i ↦ (E * B) i j) ∈ _
-  have hsum :
-      (∑ l : Fin n, B l j • (fun i ↦ E i l)) ∈
-        localDualPadicDenominator L 2
-          (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth 2 - 2) := by
-    exact
-      (localDualPadicDenominator L 2
-        (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth 2 - 2)).sum_mem
-          fun l _ ↦
-            (localDualPadicDenominator L 2
-              (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth 2 - 2)).smul_mem
-                (B l j) (hE l)
-  convert hsum using 1
-  funext i
-  simp [Matrix.mul_apply, Pi.smul_apply, mul_comm]
+  exact Matrix.mul_col_mem_submodule (R := ℤ_[2]) _ E B hE
 
 /-- Scalar extension of the integral unscaled coordinate is the literal
 field-valued inverse-Cayley matrix. -/
@@ -149,53 +134,22 @@ theorem
     (g : L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceSubgroup) :
     L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceUnscaledInverseCayleyMatrix
         g ∈ skewAdjointMatricesLieSubalgebra (L.pairingMatrix_padic 2) := by
-  let G := (L.localPadicLatticeStabilizerIntegralGL 2 g.1).1
   let U :=
     L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceUnscaledInverseCayleyMatrix
       g
-  let Gq := G.map PadicInt.Coe.ringHom
-  let Uq := U.map PadicInt.Coe.ringHom
-  have hGunit : IsUnit (Gq + 1) := by
-    simpa only [Gq, G] using
-      L.isUnit_map_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceIntegralGL_add_one
-        g
-  have hformz := L.localPadicLatticeStabilizerIntegralGL_preserves_form 2 g.1
-  have hformq :
-      Gqᵀ * (L.rationalFormMatrix.map (algebraMap ℚ ℚ_[2])) * Gq =
-        L.rationalFormMatrix.map (algebraMap ℚ ℚ_[2]) := by
-    have hmap := congrArg (fun M ↦ M.map PadicInt.Coe.ringHom) hformz
-    simpa only [Gq, G, Matrix.map_mul, Matrix.transpose_map,
-      L.rationalFormMatrix_map_padic_eq_pairingMatrix_padicField] using hmap
-  have hcayley :
-      skewAdjointOperator
-          (L.rationalFormMatrix.map (algebraMap ℚ ℚ_[2]))
-          (cayleyRingInverseMatrix Gq) = 0 :=
-    Matrix.skewAdjointOperator_cayleyRingInverseMatrix_eq_zero_of_formPreserving
-      _ Gq hGunit hformq
-  have hUq : Uq = cayleyRingInverseMatrix Gq := by
-    simpa only [Uq, U, Gq, G] using
-      L.map_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceUnscaledInverseCayleyMatrix_eq_ringFormula
-        g
-  apply (mem_ker_skewAdjointOperator_iff _ _).mp
-  apply LinearMap.mem_ker.mpr
-  apply Matrix.ext
-  intro i j
-  apply PadicInt.ext
-  have hmap :
-      (skewAdjointOperator (L.pairingMatrix_padic 2) U).map
-          PadicInt.Coe.ringHom =
-        skewAdjointOperator
-          (L.rationalFormMatrix.map (algebraMap ℚ ℚ_[2])) Uq := by
-    simp only [skewAdjointOperator_apply]
-    rw [Matrix.map_add _ (fun a b ↦ map_add PadicInt.Coe.ringHom a b),
-      Matrix.map_mul, Matrix.map_mul, Matrix.transpose_map,
-      L.rationalFormMatrix_map_padic_eq_pairingMatrix_padicField]
-    rfl
-  change
-    ((skewAdjointOperator (L.pairingMatrix_padic 2) U).map
-      PadicInt.Coe.ringHom) i j = 0
-  rw [hmap, hUq, hcayley]
-  rfl
+  have hscaled :=
+    L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceScaledInverseCayleyMatrix_mem_skewAdjoint
+      g
+  rw [← L.two_smul_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceUnscaledInverseCayleyMatrix
+    g] at hscaled
+  let S := skewAdjointOperator (L.pairingMatrix_padic 2)
+  have hzero : S ((2 : ℤ_[2]) • U) = 0 :=
+    LinearMap.mem_ker.mp ((mem_ker_skewAdjointOperator_iff _ _).mpr hscaled)
+  rw [map_smul] at hzero
+  have hU : S U = 0 :=
+    (smul_right_injective (Matrix (Fin n) (Fin n) ℤ_[2])
+      (by norm_num : (2 : ℤ_[2]) ≠ 0)) (hzero.trans (smul_zero _).symm)
+  exact (mem_ker_skewAdjointOperator_iff _ _).mp (LinearMap.mem_ker.mpr hU)
 
 /-- The exact relative identity for integral unscaled coordinates.  Its proof
 uses the ordinary Cayley identity over `ℚ₂`, where the relative denominator is
@@ -284,31 +238,11 @@ theorem
   have hHforward : Hq.1 = Matrix.cayleyRingForwardMatrix Yq := by
     rw [hYeq]
     exact (Matrix.cayleyRingForwardMatrix_inverse htwoUnit Hq.1 hHdomain).symm
-  have hHinv :
-      L.localPadicLatticeStabilizerIntegralGL 2 h.1⁻¹ = H⁻¹ := by
-    simpa only [H] using
-      (L.localPadicLatticeStabilizerIntegralGLHom 2).map_inv h.1
-  have hRmatrix : R.1 = G.1 * (H⁻¹).1 := by
-    calc
-      R.1 = (G * (L.localPadicLatticeStabilizerIntegralGL 2 h.1⁻¹)).1 := by
-        exact congrArg Units.val
-          ((L.localPadicLatticeStabilizerIntegralGLHom 2).map_mul g.1 h.1⁻¹)
-      _ = (G * H⁻¹).1 := by rw [hHinv]
-      _ = G.1 * (H⁻¹).1 := rfl
-  have hmapinv :
-      Matrix.GeneralLinearGroup.map PadicInt.Coe.ringHom (H⁻¹) = Hq⁻¹ := by
-    simpa only [Hq] using
-      (Matrix.GeneralLinearGroup.map PadicInt.Coe.ringHom).map_inv H
-  have hmapinvVal :
-      (H⁻¹).1.map PadicInt.Coe.ringHom = (Hq⁻¹).1 := by
-    exact congrArg Units.val hmapinv
   have hRqmatrix : Rq = Gq * (Hq⁻¹).1 := by
-    have hm := congrArg (fun M ↦ M.map PadicInt.Coe.ringHom) hRmatrix
-    calc
-      Rq = (G.1 * (H⁻¹).1).map PadicInt.Coe.ringHom := hm
-      _ = Gq * ((H⁻¹).1.map PadicInt.Coe.ringHom) := by
-        rw [Matrix.map_mul]
-      _ = Gq * (Hq⁻¹).1 := by rw [hmapinvVal]
+    simpa only [Rq, R, Gq, G, Hq, H, MonoidHom.comp_apply, div_eq_mul_inv, Units.val_mul] using
+      congrArg Units.val
+        (((Matrix.GeneralLinearGroup.map PadicInt.Coe.ringHom).comp
+          (L.localPadicLatticeStabilizerIntegralGLHom 2)).map_div g.1 h.1)
   have hmain :=
     Matrix.cayleyRingRelativeInverse_cross_sub
       Xq Yq hXsource hYsource Hq hHforward (by

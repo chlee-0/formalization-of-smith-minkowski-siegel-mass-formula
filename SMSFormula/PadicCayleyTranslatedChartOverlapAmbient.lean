@@ -88,17 +88,6 @@ theorem isOpen_skewAdjointPadicCayleyTranslatedSourceOverlapAmbientSet
   (isOpenEmbedding_skewAdjointPadicCayleyTranslatedSourceOverlapAmbientInclusion
     p n F hF c d).isOpen_range
 
-/-- The ambient overlap image is measurable. -/
-theorem measurableSet_skewAdjointPadicCayleyTranslatedSourceOverlapAmbientSet
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.det ≠ 0)
-    (c d : specialFormPreservingMatrixSubgroup
-      (F.map (algebraMap ℚ ℚ_[p]))) :
-    MeasurableSet
-      (skewAdjointPadicCayleyTranslatedSourceOverlapAmbientSet
-        p n F hF c d) :=
-  (isOpen_skewAdjointPadicCayleyTranslatedSourceOverlapAmbientSet
-    p n F hF c d).measurableSet
-
 /-- A globally measurable extension of the relative translated-coordinate
 transition from the exact ambient overlap. -/
 def skewAdjointPadicCayleyTranslatedSourceOverlapAmbientMeasurableTransition
@@ -295,21 +284,6 @@ theorem skewAdjointPadicCayleyTranslatedSourceOverlapAmbientTransitionJacobianIn
     (isOpenEmbedding_skewAdjointPadicCayleyTranslatedSourceOverlapAmbientInclusion
       p n F hF c d).injective _ _ X
 
-/-- On the exact overlap, the ambient reciprocal density is the reciprocal
-determinant modulus of the restricted derivative. -/
-theorem skewAdjointPadicCayleyTranslatedSourceOverlapAmbientTransitionJacobianInverse_eq_endomorphism
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.det ≠ 0)
-    (c d : specialFormPreservingMatrixSubgroup
-      (F.map (algebraMap ℚ ℚ_[p])))
-    (X : skewAdjointPadicCayleyTranslatedSourceOverlap F p hF c d) :
-    skewAdjointPadicCayleyTranslatedSourceOverlapAmbientTransitionJacobianInverse p n F hF c d (skewAdjointPadicCayleyTranslatedSourceOverlapAmbientInclusion p n F hF c d X) =
-      (‖LinearMap.det
-        (skewAdjointPadicCayleyTranslatedSourceOverlapTransitionEndomorphism
-          F p hF c d X).toLinearMap‖₊ : ENNReal)⁻¹ := by
-  rw [skewAdjointPadicCayleyTranslatedSourceOverlapAmbientTransitionJacobianInverse_eq p n F hF c d X,
-    skewAdjointPadicCayleyTranslatedSourceOverlapTransitionEndomorphism_eq]
-  rfl
-
 /-- Pulling the ambient overlap image back to the common Cayley source gives
 the original translated source-overlap set. -/
 theorem preimage_skewAdjointPadicCayleyTranslatedSourceOverlapAmbientSet
@@ -387,37 +361,6 @@ theorem map_skewAdjointPadicCayleyTranslatedSourceOverlapCoordinateMeasure_ambie
   rw [Measure.restrict_restrict hU]
   rw [Set.inter_eq_left.mpr (skewAdjointPadicCayleyTranslatedSourceOverlapAmbientSet_subset_source p n F hF c d)]
 
-/-- The same ambient inclusion transports the reciprocal-Jacobian weighted
-coordinate overlap measure to its ambient restricted-Haar form. -/
-theorem map_skewAdjointPadicCayleyTranslatedSourceOverlapCoordinateMeasure_withDensity_ambientInclusion
-    (F : Matrix (Fin n) (Fin n) ℚ) (hFsymm : F.IsSymm)
-    (hF : F.det ≠ 0)
-    (c d : specialFormPreservingMatrixSubgroup
-      (F.map (algebraMap ℚ ℚ_[p]))) :
-    Measure.map (skewAdjointPadicCayleyTranslatedSourceOverlapAmbientInclusion p n F hF c d)
-        ((skewAdjointPadicCayleyTranslatedSourceOverlapCoordinateMeasure
-            p n F hF c d).withDensity
-          (skewAdjointPadicCayleyTranslatedSourceOverlapTransitionJacobianInverse
-            p n F hF c d)) =
-      ((Matrix.skewAdjointPadicCoordinateMeasure F p).restrict
-        (skewAdjointPadicCayleyTranslatedSourceOverlapAmbientSet p n F hF c d)).withDensity
-          (skewAdjointPadicCayleyTranslatedSourceOverlapAmbientTransitionJacobianInverse p n F hF c d) := by
-  have hfun :
-      skewAdjointPadicCayleyTranslatedSourceOverlapTransitionJacobianInverse
-          p n F hF c d =
-        skewAdjointPadicCayleyTranslatedSourceOverlapAmbientTransitionJacobianInverse p n F hF c d ∘ skewAdjointPadicCayleyTranslatedSourceOverlapAmbientInclusion p n F hF c d := by
-    funext X
-    exact (skewAdjointPadicCayleyTranslatedSourceOverlapAmbientTransitionJacobianInverse_eq p n F hF c d X).symm
-  rw [hfun]
-  rw [map_withDensity_comp_of_measurable
-    (skewAdjointPadicCayleyTranslatedSourceOverlapAmbientInclusion p n F hF c d)
-    (skewAdjointPadicCayleyTranslatedSourceOverlapCoordinateMeasure
-      p n F hF c d)
-    (skewAdjointPadicCayleyTranslatedSourceOverlapAmbientTransitionJacobianInverse p n F hF c d)
-    (isOpenEmbedding_skewAdjointPadicCayleyTranslatedSourceOverlapAmbientInclusion p n F hF c d).continuous.measurable
-    (measurable_skewAdjointPadicCayleyTranslatedSourceOverlapAmbientTransitionJacobianInverse p n F hFsymm hF c d)]
-  rw [map_skewAdjointPadicCayleyTranslatedSourceOverlapCoordinateMeasure_ambientInclusion p n F hF c d]
-
 /-- Mapping after the ambient inclusion commutes with the overlap
 transition. -/
 theorem map_skewAdjointPadicCayleyTranslatedSourceOverlapAmbientMeasurableTransition_map_ambientInclusion
@@ -442,78 +385,5 @@ theorem map_skewAdjointPadicCayleyTranslatedSourceOverlapAmbientMeasurableTransi
   apply congrArg (fun f => Measure.map f μ)
   funext X
   exact skewAdjointPadicCayleyTranslatedSourceOverlapAmbientMeasurableTransition_eq p n F hF c d X
-
-/-- The remaining reciprocal-Jacobian pushforward on exact overlap subtypes is
-equivalent to the corresponding pushforward between two open restrictions of
-ambient additive Haar. -/
-theorem map_skewAdjointPadicCayleyTranslatedSourceOverlapCoordinateMeasure_withDensity_transitionJacobianInverse_iff_ambient
-    (F : Matrix (Fin n) (Fin n) ℚ) (hFsymm : F.IsSymm)
-    (hF : F.det ≠ 0)
-    (c d : specialFormPreservingMatrixSubgroup
-      (F.map (algebraMap ℚ ℚ_[p]))) :
-    (Measure.map
-        (skewAdjointPadicCayleyTranslatedSourceOverlapTransitionHomeomorph
-          F p hF c d)
-        ((skewAdjointPadicCayleyTranslatedSourceOverlapCoordinateMeasure
-            p n F hF c d).withDensity
-          (skewAdjointPadicCayleyTranslatedSourceOverlapTransitionJacobianInverse
-            p n F hF c d)) =
-      skewAdjointPadicCayleyTranslatedSourceOverlapCoordinateMeasure
-        p n F hF d c) ↔
-    (Measure.map (skewAdjointPadicCayleyTranslatedSourceOverlapAmbientMeasurableTransition p n F hF c d)
-        (((Matrix.skewAdjointPadicCoordinateMeasure F p).restrict
-            (skewAdjointPadicCayleyTranslatedSourceOverlapAmbientSet p n F hF c d)).withDensity
-          (skewAdjointPadicCayleyTranslatedSourceOverlapAmbientTransitionJacobianInverse p n F hF c d)) =
-      (Matrix.skewAdjointPadicCoordinateMeasure F p).restrict
-        (skewAdjointPadicCayleyTranslatedSourceOverlapAmbientSet p n F hF d c)) := by
-  let i :=
-    skewAdjointPadicCayleyTranslatedSourceOverlapAmbientInclusion p n F hF c d
-  let j :=
-    skewAdjointPadicCayleyTranslatedSourceOverlapAmbientInclusion p n F hF d c
-  let T :=
-    skewAdjointPadicCayleyTranslatedSourceOverlapTransitionHomeomorph
-      F p hF c d
-  let Ψ :=
-    skewAdjointPadicCayleyTranslatedSourceOverlapAmbientMeasurableTransition p n F hF c d
-  let μ :=
-    (skewAdjointPadicCayleyTranslatedSourceOverlapCoordinateMeasure
-      p n F hF c d).withDensity
-      (skewAdjointPadicCayleyTranslatedSourceOverlapTransitionJacobianInverse
-        p n F hF c d)
-  let ν :=
-    skewAdjointPadicCayleyTranslatedSourceOverlapCoordinateMeasure
-      p n F hF d c
-  let μa :=
-    ((Matrix.skewAdjointPadicCoordinateMeasure F p).restrict
-      (skewAdjointPadicCayleyTranslatedSourceOverlapAmbientSet p n F hF c d)).withDensity
-        (skewAdjointPadicCayleyTranslatedSourceOverlapAmbientTransitionJacobianInverse p n F hF c d)
-  let νa :=
-    (Matrix.skewAdjointPadicCoordinateMeasure F p).restrict
-      (skewAdjointPadicCayleyTranslatedSourceOverlapAmbientSet p n F hF d c)
-  have hμ : Measure.map i μ = μa :=
-    map_skewAdjointPadicCayleyTranslatedSourceOverlapCoordinateMeasure_withDensity_ambientInclusion p n F hFsymm hF c d
-  have hν : Measure.map j ν = νa :=
-    map_skewAdjointPadicCayleyTranslatedSourceOverlapCoordinateMeasure_ambientInclusion p n F hF d c
-  have hcomm : Measure.map Ψ (Measure.map i μ) =
-      Measure.map j (Measure.map T μ) :=
-    map_skewAdjointPadicCayleyTranslatedSourceOverlapAmbientMeasurableTransition_map_ambientInclusion p n F hF c d μ
-  constructor
-  · intro h
-    change Measure.map Ψ μa = νa
-    calc
-      Measure.map Ψ μa =
-          Measure.map Ψ (Measure.map i μ) := by rw [hμ]
-      _ = Measure.map j (Measure.map T μ) := hcomm
-      _ = Measure.map j ν := by rw [h]
-      _ = νa := hν
-  · intro h
-    change Measure.map T μ = ν
-    apply (isOpenEmbedding_skewAdjointPadicCayleyTranslatedSourceOverlapAmbientInclusion p n F hF d c).measurableEmbedding.map_injective
-    calc
-      Measure.map j (Measure.map T μ) =
-          Measure.map Ψ (Measure.map i μ) := hcomm.symm
-      _ = Measure.map Ψ μa := by rw [hμ]
-      _ = νa := h
-      _ = Measure.map j ν := hν.symm
 
 end PositiveDefiniteIntegralLattice

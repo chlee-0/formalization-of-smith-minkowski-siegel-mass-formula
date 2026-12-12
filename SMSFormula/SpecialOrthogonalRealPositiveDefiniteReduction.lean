@@ -1,5 +1,5 @@
 import SMSFormula.QuadraticComplement
-import SMSFormula.SpecialOrthogonalRealCongruenceHaarScalarCancellation
+import SMSFormula.SpecialOrthogonalRealCongruenceHaarScalarFromForm
 
 /-!
 # Positive-definite rational reduction of the real differential mass

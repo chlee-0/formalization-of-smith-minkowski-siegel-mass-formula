@@ -89,19 +89,6 @@ def concreteRealSpecialOrthogonalDifferentialMeasure
       L.rationalFormMatrix (L.form_symm.map _)
       L.rationalFormMatrix_det_ne_zero)
 
-/-- Inverse transport recovers the rationally normalized differential Haar. -/
-theorem map_concreteRealSpecialOrthogonalDifferentialMeasure_symm
-    (L : PositiveDefiniteIntegralLattice n) :
-    Measure.map
-        L.rationalDifferentialSpecialOrthogonalContinuousEquivReal.symm.toHomeomorph
-        L.concreteRealSpecialOrthogonalDifferentialMeasure =
-      specialFormPreservingSmoothRealDifferentialMeasure
-        L.rationalFormMatrix (L.form_symm.map _)
-        L.rationalFormMatrix_det_ne_zero := by
-  rw [concreteRealSpecialOrthogonalDifferentialMeasure]
-  exact MeasurableEquiv.map_map_symm
-    L.rationalDifferentialSpecialOrthogonalContinuousEquivReal.symm.toMeasurableEquiv
-
 /-- Transport to the exact lattice carrier preserves total mass. -/
 theorem concreteRealSpecialOrthogonalDifferentialMeasure_univ
     (L : PositiveDefiniteIntegralLattice n) :

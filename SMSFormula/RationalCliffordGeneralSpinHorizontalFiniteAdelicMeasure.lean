@@ -123,32 +123,11 @@ theorem cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockAmbientMeasure
     (hST : S ⊆ T) :
     V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockAmbientMeasure S ≤
       V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockAmbientMeasure T := by
-  let iS := V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion S
-  let iT := V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion T
-  let j := V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockTransition S T hST
-  let μS := V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockMeasure S
-  let μT := V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockMeasure T
-  have hiT : Measurable iT :=
-    (V.continuous_cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion
-      T).measurable
-  have hj : Measurable j :=
-    (V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockTransition_measurableEmbedding
-      S T hST).measurable
-  have hcomp : iT ∘ j = iS := by
-    funext x
-    exact V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion_comp_transition
-      S T hST x
-  unfold cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockAmbientMeasure
-  change Measure.map iS μS ≤ Measure.map iT μT
-  calc
-    Measure.map iS μS = Measure.map (iT ∘ j) μS := by rw [hcomp]
-    _ = Measure.map iT (Measure.map j μS) := by
-      rw [Measure.map_map hiT hj]
-    _ ≤ Measure.map iT μT := by
-      apply Measure.map_mono _ hiT
-      rw [V.map_cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockMeasure_transition
-        S T hST]
-      exact Measure.restrict_le_self
+  exact (Measure.map_le_and_comap_eq_of_transition
+    (V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion_measurableEmbedding T)
+    (V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockTransition_measurableEmbedding S T hST)
+    (funext (V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion_comp_transition S T hST))
+    (V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockMeasure_comap_transition S T hST)).1
 
 /-- The horizontal finite-adelic measure obtained as the directed supremum of
 the coherent supported block cylinders. -/
@@ -203,37 +182,13 @@ theorem
     V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockAmbientMeasure T
         (V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion S '' s) =
       V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockMeasure S s := by
-  let iS := V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion S
-  let μT :=
-    V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockAmbientMeasure T
-  have hiS : MeasurableEmbedding iS :=
-    V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion_measurableEmbedding
-      S
-  have hcompat :
-      μT.comap iS =
-        V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockMeasure S := by
-    let iT := V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion T
-    let j := V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockTransition S T hST
-    have hiT : MeasurableEmbedding iT :=
-      V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion_measurableEmbedding
-        T
-    have hj : MeasurableEmbedding j :=
-      V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockTransition_measurableEmbedding
-        S T hST
-    have hcomp : iT ∘ j = iS := by
-      funext x
-      exact
-        V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion_comp_transition
-          S T hST x
-    unfold μT cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockAmbientMeasure
-    change (Measure.map iT
-      (V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockMeasure T)).comap iS = _
-    rw [← hcomp,
-      ← Measure.comap_comap
-        hj.measurableSet_image' hiT.injective hiT.measurableSet_image',
-      hiT.comap_map,
-      V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockMeasure_comap_transition]
-  rw [← hiS.comap_apply μT s, hcompat]
+  unfold cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockAmbientMeasure
+  rw [← (V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion_measurableEmbedding S).comap_apply,
+    (Measure.map_le_and_comap_eq_of_transition
+    (V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion_measurableEmbedding T)
+    (V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockTransition_measurableEmbedding S T hST)
+    (funext (V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion_comp_transition S T hST))
+    (V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockMeasure_comap_transition S T hST)).2]
 
 /-- Comapping the directed finite-adelic horizontal measure to any genuine
 principal block recovers its coherent block measure exactly. -/
@@ -243,33 +198,9 @@ theorem finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure_comap_genuineBlock
     V.finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure.comap
         (V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion S) =
       V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockMeasure S := by
-  apply Measure.ext
-  intro s hs
-  let iS := V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion S
-  have hiS : MeasurableEmbedding iS :=
-    V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion_measurableEmbedding
-      S
-  rw [hiS.comap_apply]
   unfold finiteAdelicCliffordGeneralSpinHorizontalGroupMeasure
-  rw [Measure.directedSup_apply _ _ (hiS.measurableSet_image.mpr hs)]
-  apply le_antisymm
-  · apply iSup_le
-    intro T
-    let U := S ∪ T
-    calc
-      V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockAmbientMeasure T
-          (iS '' s) ≤
-        V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockAmbientMeasure U
-          (iS '' s) :=
-        V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockAmbientMeasure_mono
-          Finset.subset_union_right (iS '' s)
-      _ = V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockMeasure S s :=
-        V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockAmbientMeasure_apply_image_of_subset
-          Finset.subset_union_left s
-  · exact le_iSup_of_le S
-      (le_of_eq
-        (V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockAmbientMeasure_apply_image
-          S s).symm)
+  exact Measure.comap_directedSup_eq_of_apply_image _ _ (V.cliffordGeneralSpinHorizontalGenuinePrincipalBlockAmbientInclusion_measurableEmbedding S) S _
+    fun _ hT s => V.cliffordGeneralSpinHorizontalCoherentGenuinePrincipalBlockAmbientMeasure_apply_image_of_subset hT s
 
 /-- Restricting the directed measure to a genuine block image recovers the
 ambient pushforward of that block's coherent measure. -/

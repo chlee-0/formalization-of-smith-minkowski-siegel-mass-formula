@@ -29,21 +29,10 @@ theorem continuousOn_padicNonsingInv
       (fun A : Matrix ι ι ℚ_[p] ↦ A⁻¹)
       {A | IsUnit A} := by
   intro A hA
-  have hAdetUnit : IsUnit A.det :=
-    (Matrix.isUnit_iff_isUnit_det A).mp hA
-  have hAdet : A.det ≠ 0 := isUnit_iff_ne_zero.mp hAdetUnit
-  have hcontinuous :
-      ContinuousAt
-        (fun B : Matrix ι ι ℚ_[p] ↦ B.det⁻¹ • B.adjugate) A :=
-    (continuous_id.matrix_det.continuousAt.inv₀ hAdet).smul
-      continuous_id.matrix_adjugate.continuousAt
-  apply hcontinuous.continuousWithinAt.congr_of_mem _ hA
-  intro B hB
-  have hBdetUnit : IsUnit B.det :=
-    (Matrix.isUnit_iff_isUnit_det B).mp hB
-  rw [B.nonsing_inv_apply hBdetUnit]
-  congr 1
-  simp
+  have hdet : A.det ≠ 0 := isUnit_iff_ne_zero.mp ((Matrix.isUnit_iff_isUnit_det A).mp hA)
+  exact (continuousAt_matrix_inv A (by
+    rw [Ring.inverse_eq_inv']
+    exact continuousAt_inv₀ hdet)).continuousWithinAt
 
 /-- The ambient p-adic Cayley forward formula is continuous on its explicit
 source. -/
@@ -52,17 +41,9 @@ theorem continuousOn_padicCayleyForwardMatrix
     ContinuousOn
       (padicCayleyForwardMatrix (ι := ι) p)
       (padicCayleySource p) := by
-  have hnum :
-      Continuous (fun X : Matrix ι ι ℚ_[p] ↦ 1 + X) := by fun_prop
-  have hden :
-      Continuous (fun X : Matrix ι ι ℚ_[p] ↦ 1 - X) := by fun_prop
-  have hinv :
-      ContinuousOn
-        (fun X : Matrix ι ι ℚ_[p] ↦ (1 - X)⁻¹)
-        (padicCayleySource p) :=
-    (continuousOn_padicNonsingInv p).comp hden.continuousOn
-      (fun _ hX ↦ hX)
-  exact hnum.continuousOn.mul hinv
+  exact (continuous_const.add continuous_id).continuousOn.mul
+    ((continuousOn_padicNonsingInv p).comp (continuous_const.sub continuous_id).continuousOn
+      (fun _ hX ↦ hX))
 
 /-- The ambient p-adic Cayley inverse formula is continuous on its explicit
 inverse domain. -/
@@ -71,17 +52,9 @@ theorem continuousOn_padicCayleyInverseMatrix
     ContinuousOn
       (padicCayleyInverseMatrix (ι := ι) p)
       (padicCayleyInverseDomain p) := by
-  have hden :
-      Continuous (fun g : Matrix ι ι ℚ_[p] ↦ g + 1) := by fun_prop
-  have hnum :
-      Continuous (fun g : Matrix ι ι ℚ_[p] ↦ g - 1) := by fun_prop
-  have hinv :
-      ContinuousOn
-        (fun g : Matrix ι ι ℚ_[p] ↦ (g + 1)⁻¹)
-        (padicCayleyInverseDomain p) :=
-    (continuousOn_padicNonsingInv p).comp hden.continuousOn
-      (fun _ hg ↦ hg)
-  exact hinv.mul hnum.continuousOn
+  exact ((continuousOn_padicNonsingInv p).comp (continuous_id.add continuous_const).continuousOn
+      (fun _ hg ↦ hg)).mul
+    (continuous_id.sub continuous_const).continuousOn
 
 /-- The packaged p-adic Cayley forward map is continuous between its explicit
 source and special-orthogonal inverse domain. -/
@@ -90,21 +63,11 @@ theorem continuous_skewAdjointPadicCayleySpecialOrthogonalTarget
     (hF : F.det ≠ 0) :
     Continuous
       (skewAdjointPadicCayleySpecialOrthogonalTarget F p hF) := by
-  have hcoe :
-      Continuous
-        (fun X : skewAdjointPadicCayleySource F p ↦
-          (X.1 : Matrix ι ι ℚ_[p])) :=
-    continuous_subtype_val.comp continuous_subtype_val
-  have hforward :
-      Continuous
-        (fun X : skewAdjointPadicCayleySource F p ↦
-          padicCayleyForwardMatrix p (X.1 : Matrix ι ι ℚ_[p])) := by
-    simpa only [Function.comp_def] using
-      (continuousOn_padicCayleyForwardMatrix p).comp_continuous hcoe
-        (fun X ↦ X.2)
   apply Continuous.subtype_mk
   apply Continuous.subtype_mk
-  exact hforward
+  exact (continuousOn_padicCayleyForwardMatrix p).comp_continuous
+    (continuous_subtype_val.comp continuous_subtype_val)
+    (fun X : skewAdjointPadicCayleySource F p ↦ X.2)
 
 /-- The packaged p-adic Cayley inverse map is continuous from the explicit
 special-orthogonal inverse domain to the transported skew-adjoint source. -/
@@ -112,20 +75,10 @@ theorem continuous_padicCayleySpecialOrthogonalInverseSource
     (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)] :
     Continuous
       (padicCayleySpecialOrthogonalInverseSource F p) := by
-  have hcoe :
-      Continuous
-        (fun g : padicCayleySpecialOrthogonalInverseDomain F p ↦
-          (g.1 : Matrix ι ι ℚ_[p])) :=
-    continuous_subtype_val.comp continuous_subtype_val
-  have hinverse :
-      Continuous
-        (fun g : padicCayleySpecialOrthogonalInverseDomain F p ↦
-          padicCayleyInverseMatrix p (g.1 : Matrix ι ι ℚ_[p])) := by
-    simpa only [Function.comp_def] using
-      (continuousOn_padicCayleyInverseMatrix p).comp_continuous hcoe
-        (fun g ↦ g.2)
   apply Continuous.subtype_mk
   apply Continuous.subtype_mk
-  exact hinverse
+  exact (continuousOn_padicCayleyInverseMatrix p).comp_continuous
+    (continuous_subtype_val.comp continuous_subtype_val)
+    (fun g : padicCayleySpecialOrthogonalInverseDomain F p ↦ g.2)
 
 end Matrix

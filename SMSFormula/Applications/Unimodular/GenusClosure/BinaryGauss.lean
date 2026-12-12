@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Field.ZMod
 import SMSFormula.Applications.Unimodular.GenusClosure.WordCertificates
 
 noncomputable section

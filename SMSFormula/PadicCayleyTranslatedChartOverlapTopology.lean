@@ -42,28 +42,6 @@ abbrev padicCayleySpecialOrthogonalTranslatedTargetOverlap
   {g // g ∈
     padicCayleySpecialOrthogonalTranslatedTargetOverlapSet F p c d}
 
-/-- Membership in the common target overlap is membership in both translated
-Cayley targets. -/
-theorem mem_padicCayleySpecialOrthogonalTranslatedTargetOverlapSet_iff
-    (F : Matrix (Fin n) (Fin n) ℚ) (p : ℕ) [Fact (Nat.Prime p)]
-    (c d g : specialFormPreservingMatrixSubgroup
-      (F.map (algebraMap ℚ ℚ_[p]))) :
-    g ∈ padicCayleySpecialOrthogonalTranslatedTargetOverlapSet F p c d ↔
-      g ∈ padicCayleySpecialOrthogonalTranslatedTarget F p c ∧
-      g ∈ padicCayleySpecialOrthogonalTranslatedTarget F p d :=
-  Iff.rfl
-
-/-- The exact common target overlap is open in the p-adic
-special-orthogonal subgroup. -/
-theorem isOpen_padicCayleySpecialOrthogonalTranslatedTargetOverlapSet
-    (F : Matrix (Fin n) (Fin n) ℚ) (p : ℕ) [Fact (Nat.Prime p)]
-    (c d : specialFormPreservingMatrixSubgroup
-      (F.map (algebraMap ℚ ℚ_[p]))) :
-    IsOpen
-      (padicCayleySpecialOrthogonalTranslatedTargetOverlapSet F p c d) :=
-  (isOpen_padicCayleySpecialOrthogonalTranslatedTarget F p c).inter
-    (isOpen_padicCayleySpecialOrthogonalTranslatedTarget F p d)
-
 /-- Swapping the two centers gives the same common target points. -/
 def padicCayleySpecialOrthogonalTranslatedTargetOverlapSwapHomeomorph
     (F : Matrix (Fin n) (Fin n) ℚ) (p : ℕ) [Fact (Nat.Prime p)]
@@ -286,24 +264,6 @@ theorem skewAdjointPadicCayleyTranslatedSourceOverlapTransition_target
         ⟨(skewAdjointPadicCayleyTranslatedHomeomorph
           F p hF c X.1).1, X.2⟩)
 
-/-- The inverse transition preserves the represented target point,
-pointwise. -/
-theorem skewAdjointPadicCayleyTranslatedSourceOverlapTransition_symm_target
-    (F : Matrix (Fin n) (Fin n) ℚ) (p : ℕ) [Fact (Nat.Prime p)]
-    (hF : F.det ≠ 0)
-    (c d : specialFormPreservingMatrixSubgroup
-      (F.map (algebraMap ℚ ℚ_[p])))
-    (X : skewAdjointPadicCayleyTranslatedSourceOverlap F p hF d c) :
-    (skewAdjointPadicCayleyTranslatedHomeomorph F p hF c
-      ((skewAdjointPadicCayleyTranslatedSourceOverlapTransitionHomeomorph
-        F p hF c d).symm X).1).1 =
-      (skewAdjointPadicCayleyTranslatedHomeomorph F p hF d X.1).1 := by
-  exact congrArg Subtype.val
-    ((skewAdjointPadicCayleyTranslatedHomeomorph
-      F p hF c).apply_symm_apply
-        ⟨(skewAdjointPadicCayleyTranslatedHomeomorph
-          F p hF d X.1).1, X.2⟩)
-
 /-- The forward source-coordinate transition has the explicit ambient
 inverse-Cayley matrix formula centered at `d`. -/
 theorem coe_skewAdjointPadicCayleyTranslatedSourceOverlapTransitionHomeomorph_apply_matrix
@@ -334,36 +294,5 @@ theorem coe_skewAdjointPadicCayleyTranslatedSourceOverlapTransitionHomeomorph_ap
       F p hF d
         ⟨(skewAdjointPadicCayleyTranslatedHomeomorph
           F p hF c X.1).1, X.2⟩
-
-/-- The inverse source-coordinate transition has the explicit ambient
-inverse-Cayley matrix formula centered at `c`. -/
-theorem coe_skewAdjointPadicCayleyTranslatedSourceOverlapTransitionHomeomorph_symm_apply_matrix
-    (F : Matrix (Fin n) (Fin n) ℚ) (p : ℕ) [Fact (Nat.Prime p)]
-    (hF : F.det ≠ 0)
-    (c d : specialFormPreservingMatrixSubgroup
-      (F.map (algebraMap ℚ ℚ_[p])))
-    (X : skewAdjointPadicCayleyTranslatedSourceOverlap F p hF d c) :
-    (((skewAdjointPadicCayleyTranslatedSourceOverlapTransitionHomeomorph
-        F p hF c d).symm X).1.1 :
-        Matrix (Fin n) (Fin n) ℚ_[p]) =
-      ((((c⁻¹ *
-          (skewAdjointPadicCayleyTranslatedHomeomorph
-            F p hF d X.1).1).1.1.1 :
-            Matrix (Fin n) (Fin n) ℚ_[p]) + 1)⁻¹ *
-        (((c⁻¹ *
-          (skewAdjointPadicCayleyTranslatedHomeomorph
-            F p hF d X.1).1).1.1.1 :
-            Matrix (Fin n) (Fin n) ℚ_[p]) - 1)) := by
-  change
-    (((skewAdjointPadicCayleyTranslatedHomeomorph
-      F p hF c).symm
-        ⟨(skewAdjointPadicCayleyTranslatedHomeomorph
-          F p hF d X.1).1, X.2⟩).1 :
-          Matrix (Fin n) (Fin n) ℚ_[p]) = _
-  exact
-    coe_skewAdjointPadicCayleyTranslatedHomeomorph_symm_apply
-      F p hF c
-        ⟨(skewAdjointPadicCayleyTranslatedHomeomorph
-          F p hF d X.1).1, X.2⟩
 
 end PositiveDefiniteIntegralLattice

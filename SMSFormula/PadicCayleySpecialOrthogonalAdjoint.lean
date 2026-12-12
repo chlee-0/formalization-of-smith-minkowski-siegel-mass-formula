@@ -1,5 +1,5 @@
 import SMSFormula.SkewAdjointPadicSpecialOrthogonalAdjointDeterminant
-import SMSFormula.PadicCayleyTranslatedChartDifferentialMeasure
+import SMSFormula.PadicCayleyTranslatedChartDifferentialMeasureCore
 
 /-!
 # Special-orthogonal adjoint symmetry of p-adic Cayley coordinates
@@ -54,14 +54,7 @@ theorem one_sub_skewAdjointPadicSpecialOrthogonalAdjoint
         (X : Matrix (Fin n) (Fin n) ℚ_[p]) * W =
       (W⁻¹ : Matrix (Fin n) (Fin n) ℚ_[p]) *
         (1 - (X : Matrix (Fin n) (Fin n) ℚ_[p])) * W
-  calc
-    1 - (W⁻¹ : Matrix (Fin n) (Fin n) ℚ_[p]) *
-        (X : Matrix (Fin n) (Fin n) ℚ_[p]) * W =
-      (W⁻¹ : Matrix (Fin n) (Fin n) ℚ_[p]) * W -
-        (W⁻¹ : Matrix (Fin n) (Fin n) ℚ_[p]) *
-          (X : Matrix (Fin n) (Fin n) ℚ_[p]) * W := by
-            rw [hWinv]
-    _ = _ := by noncomm_ring
+  rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, hWinv]
 
 /-- The determinant of the Cayley denominator is invariant under the p-adic
 special-orthogonal adjoint action. -/
@@ -206,32 +199,17 @@ theorem padicCayleyForwardMatrix_specialOrthogonalAdjoint
     (Matrix.isUnit_iff_isUnit_det _).mp hWunit
   have hWmul : W * W⁻¹ = 1 := Matrix.mul_nonsing_inv _ hWdet
   have hWinv : W⁻¹ * W = 1 := Matrix.nonsing_inv_mul _ hWdet
-  have hBunit : IsUnit B := X.2
-  have hBdet : IsUnit B.det :=
-    (Matrix.isUnit_iff_isUnit_det _).mp hBunit
-  have hBmul : B * B⁻¹ = 1 := Matrix.mul_nonsing_inv _ hBdet
   have hD : D = W⁻¹ * B * W := by
     exact one_sub_skewAdjointPadicSpecialOrthogonalAdjoint
       p n F hF hdet g X.1
   have hN : 1 + Y = W⁻¹ * (1 + (X.1 : Matrix _ _ ℚ_[p])) * W := by
-    dsimp [Y, W]
-    rw [coe_skewAdjointPadicSpecialOrthogonalAdjointContinuousLinearEquiv_apply]
-    change
-      1 + W⁻¹ * (X.1 : Matrix _ _ ℚ_[p]) * W =
-        W⁻¹ * (1 + (X.1 : Matrix _ _ ℚ_[p])) * W
-    calc
-      1 + W⁻¹ * (X.1 : Matrix _ _ ℚ_[p]) * W =
-          W⁻¹ * W + W⁻¹ * (X.1 : Matrix _ _ ℚ_[p]) * W := by
-            rw [hWinv]
-      _ = _ := by noncomm_ring
+    have hY : Y = W⁻¹ * (X.1 : Matrix _ _ ℚ_[p]) * W :=
+      coe_skewAdjointPadicSpecialOrthogonalAdjointContinuousLinearEquiv_apply
+        p n F hF hdet g X.1
+    rw [hY, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, hWinv]
   have hDinv : D⁻¹ = W⁻¹ * B⁻¹ * W := by
-    apply Matrix.inv_eq_right_inv
-    rw [hD]
-    calc
-      (W⁻¹ * B * W) * (W⁻¹ * B⁻¹ * W) =
-          W⁻¹ * B * (W * W⁻¹) * B⁻¹ * W := by noncomm_ring
-      _ = W⁻¹ * (B * B⁻¹) * W := by rw [hWmul]; noncomm_ring
-      _ = 1 := by rw [hBmul, Matrix.mul_one, hWinv]
+    rw [hD, Matrix.mul_inv_rev, Matrix.mul_inv_rev, Matrix.nonsing_inv_nonsing_inv _ hWdet,
+      Matrix.mul_assoc]
   change (1 + Y) * D⁻¹ = W⁻¹ * ((1 + X.1) * B⁻¹) * W
   rw [hN, hDinv]
   calc

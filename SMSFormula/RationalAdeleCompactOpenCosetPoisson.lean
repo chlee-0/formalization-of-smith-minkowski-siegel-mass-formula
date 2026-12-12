@@ -32,21 +32,6 @@ their `N`-th dilation.  This is the existing quotient the coset indicators are i
 abbrev StandardClass (n N : ℕ) :=
   (Fin n → IntegralFiniteAdele) ⧸ (integralFiniteAdeleCoordinateNatDilation n N).range
 
-/-- Finite linearity in the weak form, which needs no summability hypothesis at all: a finite
-combination of the per-class identities. -/
-theorem sum_tsum_polarGaussian_finiteCosetCombination_poisson
-    (L : PositiveDefiniteIntegralLattice n) {b : ℂ} (hb : 0 < b.re) {N : ℕ} (hN : N ≠ 0)
-    (S : Finset (StandardClass n N)) (c : StandardClass n N → ℂ) :
-    (∑ α ∈ S, c α * ∑' q : Fin n → ℚ, polarRealGaussian L b (rationalRealVector n q) *
-        standardCosetIndicator n N α (rationalFiniteAdeleVectorDiagonal n q)) =
-      ∑ α ∈ S, c α * ∑' q : Fin n → ℚ,
-        Fourier.fourierIntegral (realCoordinateFourierChar n) volume (polarRealGaussian L b)
-            (rationalRealVector n q) *
-          standardFiniteFourier (standardCosetIndicator n N α)
-            (rationalFiniteAdeleVectorDiagonal n q) :=
-  Finset.sum_congr rfl fun α _ ↦ by
-    rw [tsum_polarGaussian_standardCoset_poisson L hb hN α]
-
 /-- The left summability input is discharged: the coset indicator is standard carried at `1` and
 standard periodic at `N`, and the polar Gaussian is absolutely summable along the integer lattice. -/
 theorem summable_polarGaussian_standardCosetIndicator

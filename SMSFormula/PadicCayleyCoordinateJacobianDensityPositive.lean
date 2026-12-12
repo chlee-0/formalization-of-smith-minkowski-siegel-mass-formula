@@ -1,4 +1,5 @@
 import SMSFormula.PadicCayleyCoordinateJacobianDensity
+import SMSFormula.PadicCayleyAlgebra
 
 /-!
 # Positivity of the p-adic Cayley coordinate Jacobian density

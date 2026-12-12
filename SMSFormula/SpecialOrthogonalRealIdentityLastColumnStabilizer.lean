@@ -413,13 +413,4 @@ theorem mem_identitySpecialOrthogonalLastColumnStabilizerSubgroup_iff
     exact congrArg Subtype.val
       (identitySpecialOrthogonalLastColumnFiberEmbed_extract n ⟨g, hg⟩)
 
-/-- The lower-rank identity-form special orthogonal group is multiplicatively
-equivalent to the last-column stabilizer subgroup. -/
-def identitySpecialOrthogonalLastColumnStabilizerMulEquiv :
-    identitySpecialOrthogonalRankGroup n ≃*
-      identitySpecialOrthogonalLastColumnStabilizerSubgroup n :=
-  MonoidHom.ofInjective
-    (f := identitySpecialOrthogonalLastColumnFiberEmbedHom n)
-    (identitySpecialOrthogonalLastColumnFiberEmbedHom_injective n)
-
 end PositiveDefiniteIntegralLattice

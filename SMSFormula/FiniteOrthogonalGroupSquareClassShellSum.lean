@@ -37,25 +37,6 @@ lemma RootAffineShellCardinality.zero
     Nat.card (finiteGramNormVectors B 0) = base + correction := by
   rw [h 0, mul_zero, natCard_squareRootFiber_zero, Nat.mul_one]
 
-lemma RootAffineShellCardinality.of_sq
-    {K : Type*} [Field K] [Finite K]
-    {B : Matrix (Fin n) (Fin n) K} {ε : K} {base correction : ℕ}
-    (hchar : ringChar K ≠ 2)
-    (h : RootAffineShellCardinality B ε base correction)
-    (c : K) (hc : ε * c ≠ 0) (t : K) (ht : t ^ 2 = ε * c) :
-    Nat.card (finiteGramNormVectors B c) = base + 2 * correction := by
-  rw [h c, natCard_squareRootFiber_of_sq hchar (ε * c) hc t ht]
-  omega
-
-lemma RootAffineShellCardinality.of_nonsquare
-    {K : Type*} [Field K] [Finite K]
-    {B : Matrix (Fin n) (Fin n) K} {ε : K} {base correction : ℕ}
-    (h : RootAffineShellCardinality B ε base correction)
-    (c : K) (hc : ∀ t : K, t ^ 2 ≠ ε * c) :
-    Nat.card (finiteGramNormVectors B c) = base := by
-  rw [h c, natCard_squareRootFiber_of_nonsquare (ε * c) hc,
-    Nat.mul_zero, Nat.add_zero]
-
 /-- The family of square roots of `ε(c-x²)` is exactly the weighted binary
 fiber `εx²+y²=εc`. -/
 noncomputable def sigmaSquareRootFiberMulSubSqEquivWeightedBinary
@@ -201,25 +182,6 @@ lemma RootCoaffineShellCardinality.zero
   rw [mul_zero, natCard_squareRootFiber_zero, Nat.mul_one] at h0
   exact h0
 
-lemma RootCoaffineShellCardinality.of_sq
-    {K : Type*} [Field K] [Finite K]
-    {B : Matrix (Fin n) (Fin n) K} {ε : K} {base correction : ℕ}
-    (hchar : ringChar K ≠ 2)
-    (h : RootCoaffineShellCardinality B ε base correction)
-    (c : K) (hc : ε * c ≠ 0) (t : K) (ht : t ^ 2 = ε * c) :
-    Nat.card (finiteGramNormVectors B c) + 2 * correction = base := by
-  have hs := h c
-  rw [natCard_squareRootFiber_of_sq hchar (ε * c) hc t ht] at hs
-  omega
-
-lemma RootCoaffineShellCardinality.of_nonsquare
-    {K : Type*} [Field K] [Finite K]
-    {B : Matrix (Fin n) (Fin n) K} {ε : K} {base correction : ℕ}
-    (h : RootCoaffineShellCardinality B ε base correction)
-    (c : K) (hc : ∀ t : K, t ^ 2 ≠ ε * c) :
-    Nat.card (finiteGramNormVectors B c) = base := by
-  simpa [natCard_squareRootFiber_of_nonsquare (ε * c) hc] using h c
-
 /-- Complementary square-class sum.  The complete correction remains on the
 left, giving a literal natural-number equality with no division, cancellation,
 or subtraction. -/
@@ -297,36 +259,6 @@ theorem natCard_finSuccGramBlock_ne_zero_add_of_rootCoaffine_of_neg_nonsquare
     B ε base correction h c
   rw [natCard_weightedBinarySumSquaresFiber_of_neg_d_nonsquare_ne_zero
     ε hneg (ε * c) (mul_ne_zero hε hc)] at hmain
-  exact hmain
-
-theorem natCard_finSuccGramBlock_zero_add_of_rootCoaffine_of_neg_square
-    {K : Type*} [Field K] [Fintype K]
-    (hchar : ringChar K ≠ 2)
-    (B : Matrix (Fin n) (Fin n) K) (ε : K) (base correction : ℕ)
-    (h : RootCoaffineShellCardinality B ε base correction)
-    (hε : ε ≠ 0) (t : K) (ht : t ^ 2 = -ε) :
-    Nat.card (finiteGramNormVectors (finSuccGramBlock 1 B) 0) +
-      correction * (2 * Nat.card K - 1) = Nat.card K * base := by
-  have hmain := natCard_finSuccGramBlock_fixedNorm_add_of_rootCoaffine
-    B ε base correction h 0
-  rw [mul_zero,
-    natCard_weightedBinarySumSquaresFiber_zero_of_neg_d_square
-      hchar ε hε t ht] at hmain
-  exact hmain
-
-theorem natCard_finSuccGramBlock_ne_zero_add_of_rootCoaffine_of_neg_square
-    {K : Type*} [Field K] [Fintype K]
-    (hchar : ringChar K ≠ 2)
-    (B : Matrix (Fin n) (Fin n) K) (ε : K) (base correction : ℕ)
-    (h : RootCoaffineShellCardinality B ε base correction)
-    (hε : ε ≠ 0) (t : K) (ht : t ^ 2 = -ε)
-    (c : K) (hc : c ≠ 0) :
-    Nat.card (finiteGramNormVectors (finSuccGramBlock 1 B) c) +
-      correction * (Nat.card K - 1) = Nat.card K * base := by
-  have hmain := natCard_finSuccGramBlock_fixedNorm_add_of_rootCoaffine
-    B ε base correction h c
-  rw [natCard_weightedBinarySumSquaresFiber_of_neg_d_square_ne_zero
-    hchar ε hε t ht (ε * c) (mul_ne_zero hε hc)] at hmain
   exact hmain
 
 end PositiveDefiniteIntegralLattice

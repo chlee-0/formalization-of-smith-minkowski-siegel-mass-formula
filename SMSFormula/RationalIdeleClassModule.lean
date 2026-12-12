@@ -36,13 +36,6 @@ def rationalIdeleClassModuleHom : RationalIdeleClassGroup →* NNRealˣ :=
   QuotientGroup.lift rationalIdeleDiagonalSubgroup rationalIdeleModuleHom
     rationalIdeleDiagonalSubgroup_le_module_ker
 
-@[simp]
-theorem rationalIdeleClassModuleHom_mk (a : RationalAdeleˣ) :
-    rationalIdeleClassModuleHom
-        (QuotientGroup.mk' rationalIdeleDiagonalSubgroup a) =
-      rationalIdeleModuleHom a :=
-  QuotientGroup.lift_mk _ _ a
-
 /-- The logarithmic module on rational idele classes. -/
 def rationalIdeleClassLogModule (c : RationalIdeleClassGroup) : ℝ :=
   Real.log ((rationalIdeleClassModuleHom c : NNReal) : ℝ)

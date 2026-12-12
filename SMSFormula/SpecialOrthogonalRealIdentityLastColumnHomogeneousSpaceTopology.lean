@@ -112,10 +112,4 @@ theorem identitySpecialOrthogonalLastColumnQuotientHomeomorph_mk
       identitySpecialOrthogonalLastColumn n g :=
   rfl
 
-theorem identitySpecialOrthogonalLastColumnQuotientHomeomorph_toEquiv
-    (hn : 0 < n) :
-    (identitySpecialOrthogonalLastColumnQuotientHomeomorph n hn).toEquiv =
-      identitySpecialOrthogonalLastColumnQuotientEquiv n hn :=
-  rfl
-
 end PositiveDefiniteIntegralLattice

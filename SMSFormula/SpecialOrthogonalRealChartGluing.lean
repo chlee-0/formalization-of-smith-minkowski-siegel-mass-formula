@@ -1,3 +1,4 @@
+import SMSFormula.MeasureMapTransport
 import SMSFormula.SpecialOrthogonalRealChartOverlapCompatibility
 
 /-!
@@ -30,14 +31,8 @@ private theorem realGluing_isSymm_map_algebraMap
 private theorem realGluing_det_map_algebraMap_ne_zero
     (F : Matrix (Fin n) (Fin n) ℚ) (hdet : F.det ≠ 0) :
     (F.map (algebraMap ℚ ℝ)).det ≠ 0 := by
-  rw [show (F.map (algebraMap ℚ ℝ)).det =
-    algebraMap ℚ ℝ F.det by
-      simpa [RingHom.mapMatrix_apply] using
-        ((algebraMap ℚ ℝ).map_det F).symm]
-  intro hz
-  apply hdet
-  apply (algebraMap ℚ ℝ).injective
-  simpa using hz
+  rw [← RingHom.mapMatrix_apply, ← RingHom.map_det]
+  exact (map_ne_zero _).2 hdet
 
 private theorem realGluing_ringChar_ne_two : ringChar ℝ ≠ 2 := by
   norm_num [ringChar.eq ℝ]
@@ -67,20 +62,6 @@ local instance realGluingModelBorelSpace
       (skewAdjointMatricesLieSubalgebra
         (F.map (algebraMap ℚ ℝ))).toSubmodule :=
   ⟨rfl⟩
-
-/-- Countable additivity in the exact form used by chart gluing: a measure is
-the sum of its restrictions to any measurable disjoint countable cover. -/
-theorem measure_eq_sum_restrict_of_disjoint_iUnion_eq_univ
-    {α : Type*} [MeasurableSpace α] (μ : Measure α)
-    (s : ℕ → Set α) (hs : ∀ k, MeasurableSet (s k))
-    (hdisj : Pairwise (Function.onFun Disjoint s))
-    (hcover : (⋃ k, s k) = Set.univ) :
-    μ = Measure.sum (fun k => μ.restrict (s k)) := by
-  calc
-    μ = μ.restrict Set.univ := Measure.restrict_univ.symm
-    _ = μ.restrict (⋃ k, s k) := by rw [hcover]
-    _ = Measure.sum (fun k => μ.restrict (s k)) :=
-      Measure.restrict_iUnion hdisj hs
 
 /-- The real special-orthogonal matrix group inherits a second-countable
 topology from its finite-dimensional matrix ambient space. -/
@@ -414,16 +395,6 @@ def specialFormPreservingSmoothRealChartCoverPieceWithinSource
   Subtype.val ⁻¹'
     specialFormPreservingSmoothRealChartCoverPiece F hF hdet k
 
-/-- The `k`-th atlas piece is measurable inside its assigned source subtype. -/
-theorem measurableSet_specialFormPreservingSmoothRealChartCoverPieceWithinSource
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (k : ℕ) :
-    MeasurableSet
-      (specialFormPreservingSmoothRealChartCoverPieceWithinSource
-        F hF hdet k) :=
-  (measurableSet_specialFormPreservingSmoothRealChartCoverPiece
-    F hF hdet k).preimage continuous_subtype_val.measurable
-
 /-- The measure contribution of the `k`-th disjoint chart piece, now on the
 full real special-orthogonal group. -/
 def specialFormPreservingSmoothRealChartCoverPieceMeasure
@@ -486,20 +457,6 @@ theorem specialFormPreservingSmoothRealChartCoverPieceMeasure_compl
     ext x
     simp [specialFormPreservingSmoothRealChartCoverPieceWithinSource]
   rw [hset, measure_empty]
-
-/-- Restricting a chart-piece contribution to its assigned disjoint piece
-does not change it. -/
-theorem restrict_specialFormPreservingSmoothRealChartCoverPieceMeasure
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (k : ℕ) :
-    (specialFormPreservingSmoothRealChartCoverPieceMeasure
-      F hF hdet k).restrict
-        (specialFormPreservingSmoothRealChartCoverPiece F hF hdet k) =
-      specialFormPreservingSmoothRealChartCoverPieceMeasure F hF hdet k := by
-  apply Measure.restrict_eq_self_of_ae_mem
-  exact mem_ae_iff.mpr
-    (specialFormPreservingSmoothRealChartCoverPieceMeasure_compl
-      F hF hdet k)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Each disjoint chart-piece contribution is sigma-finite. -/
@@ -650,16 +607,6 @@ def specialFormPreservingSmoothRealDifferentialSpanningSet
   specialFormPreservingSmoothRealChartCoverPieceFiniteSet F hF hdet
     m.unpair.1 m.unpair.2
 
-/-- The enumerated exhaustion sets are measurable. -/
-theorem measurableSet_specialFormPreservingSmoothRealDifferentialSpanningSet
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (m : ℕ) :
-    MeasurableSet
-      (specialFormPreservingSmoothRealDifferentialSpanningSet
-        F hF hdet m) :=
-  measurableSet_specialFormPreservingSmoothRealChartCoverPieceFiniteSet
-    F hF hdet m.unpair.1 m.unpair.2
-
 /-- The enumerated exhaustion sets cover the full real group. -/
 theorem iUnion_specialFormPreservingSmoothRealDifferentialSpanningSet
     (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0) :
@@ -694,26 +641,6 @@ theorem specialFormPreservingSmoothRealDifferentialMeasure_sigmaFinite
   intro m
   exact specialFormPreservingSmoothRealDifferentialMeasure_finiteSet_lt_top
     F hF hdet m.unpair.1 m.unpair.2
-
-/-- The glued measure is explicitly the countable sum of the local
-source-density masses of the disjoint chart-piece intersections. -/
-theorem specialFormPreservingSmoothRealDifferentialMeasure_apply
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    {s : Set (specialFormPreservingMatrixSubgroup
-      (F.map (algebraMap ℚ ℝ)))} (hs : MeasurableSet s) :
-    specialFormPreservingSmoothRealDifferentialMeasure F hF hdet s =
-      ∑' k,
-        specialFormPreservingSmoothRealChartSourceDensityMeasure F hF hdet
-            (specialFormPreservingSmoothRealChartCoverCenter F hF hdet k)
-          (specialFormPreservingSmoothRealChartCoverPieceWithinSource
-              F hF hdet k ∩
-            Subtype.val ⁻¹' s) := by
-  rw [specialFormPreservingSmoothRealDifferentialMeasure,
-    Measure.sum_apply _ hs]
-  congr 1
-  funext k
-  exact specialFormPreservingSmoothRealChartCoverPieceMeasure_apply
-    F hF hdet k hs
 
 /-- On a same-point overlap, the native left target coordinate is exactly the
 left chart coordinate of the same group point. -/
@@ -841,29 +768,5 @@ theorem map_specialFormPreservingSmoothRealChartSourceOverlapDensityMeasureFromL
         preimage_specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageFromLeft
           F hF hdet g h] at hr
       simpa [ρ, t, ν, s] using hr
-
-/-- Equivalently, pulling the left chart-source differential measure back
-along the same-point inclusion recovers the overlap measure. -/
-theorem comap_specialFormPreservingSmoothRealChartSourceDensityMeasure_left
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Measure.comap
-        (specialFormPreservingSmoothRealChartSourceOverlapToLeft
-          F hF hdet g h)
-        (specialFormPreservingSmoothRealChartSourceDensityMeasure
-          F hF hdet g) =
-      specialFormPreservingSmoothRealChartSourceOverlapDensityMeasureFromLeft
-        F hF hdet g h := by
-  let i :=
-    specialFormPreservingSmoothRealChartSourceOverlapToLeft
-      F hF hdet g h
-  apply
-    (measurableEmbedding_specialFormPreservingSmoothRealChartSourceOverlapToLeft
-      F hF hdet g h).map_injective
-  rw [
-    (measurableEmbedding_specialFormPreservingSmoothRealChartSourceOverlapToLeft
-      F hF hdet g h).map_comap,
-    range_specialFormPreservingSmoothRealChartSourceOverlapToLeft F hF hdet g h,
-    map_specialFormPreservingSmoothRealChartSourceOverlapDensityMeasureFromLeft_source]
 
 end PositiveDefiniteIntegralLattice

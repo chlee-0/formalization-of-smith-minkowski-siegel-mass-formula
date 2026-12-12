@@ -41,16 +41,6 @@ theorem map_rationalQuadraticSpaceMatrixFullAdelicDifferentialMeasure
     MeasurableEquiv.map_map_symm
       (L.rationalQuadraticSpaceMatrixFullAdelicSpecialOrthogonalContinuousEquiv).toMeasurableEquiv
 
-/-- Mapping the concrete differential measure through the inverse carrier
-identification is the named general-carrier differential measure. -/
-theorem map_fullAdelicSpecialOrthogonalDifferentialMeasure_to_rationalCarrier
-    (L : PositiveDefiniteIntegralLattice n) (P : ℝ) :
-    Measure.map
-        (L.rationalQuadraticSpaceMatrixFullAdelicSpecialOrthogonalContinuousEquiv).symm.toHomeomorph
-        (L.fullAdelicSpecialOrthogonalDifferentialMeasure P) =
-      L.rationalQuadraticSpaceMatrixFullAdelicDifferentialMeasure P :=
-  rfl
-
 /-- The transported general-carrier differential measure is nonzero. -/
 theorem rationalQuadraticSpaceMatrixFullAdelicDifferentialMeasure_ne_zero
     (L : PositiveDefiniteIntegralLattice n) {P : ℝ} (hP : 0 < P) :
@@ -144,17 +134,5 @@ theorem map_rationalQuadraticSpaceMatrixFullAdelicLeftQuotientMeasure
   exact
     MeasurableEquiv.map_map_symm
       L.rationalQuadraticSpaceMatrixFullAdelicLeftQuotientMeasurableEquiv
-
-/-- The defining inverse transport of an arbitrary concrete quotient
-measure. -/
-theorem map_concreteFullAdelicLeftQuotientMeasure_to_rationalCarrier
-    (L : PositiveDefiniteIntegralLattice n)
-    (μ :
-      Measure L.ConcreteFullAdelicSpecialOrthogonalLeftQuotient) :
-    Measure.map
-        L.rationalQuadraticSpaceMatrixFullAdelicLeftQuotientMeasurableEquiv.symm
-        μ =
-      L.rationalQuadraticSpaceMatrixFullAdelicLeftQuotientMeasure μ :=
-  rfl
 
 end PositiveDefiniteIntegralLattice

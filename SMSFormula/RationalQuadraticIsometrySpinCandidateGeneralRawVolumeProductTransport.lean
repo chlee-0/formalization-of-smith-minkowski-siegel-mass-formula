@@ -365,18 +365,6 @@ theorem spinCandidateRawRationalIsometryInverseVolumeCorrection_eq_of_supports
     _ = e.spinCandidateRawRationalIsometryInverseVolumeCorrection  T := by
       rw [mul_one]
 
-theorem spinCandidateRawRationalIsometryInverseVolumeCorrectionNNReal_eq_of_supports
-    {S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)}
-    (hS : IsHorizontalIntegralTailRationalIsometrySupport W Z e S)
-    (hT : IsHorizontalIntegralTailRationalIsometrySupport W Z e T) :
-    e.spinCandidateRawRationalIsometryInverseVolumeCorrectionNNReal  S =
-      e.spinCandidateRawRationalIsometryInverseVolumeCorrectionNNReal  T := by
-  apply ENNReal.coe_injective
-  rw [e.coe_spinCandidateRawRationalIsometryInverseVolumeCorrectionNNReal  S,
-    e.coe_spinCandidateRawRationalIsometryInverseVolumeCorrectionNNReal  T]
-  exact e.spinCandidateRawRationalIsometryInverseVolumeCorrection_eq_of_supports
-     hS hT
-
 /-- A target raw volume-product certificate transports to the source matrix.
 The scale is divided by the exact positive finite exceptional correction. -/
 theorem transport_target_cliffordSpinCandidateRawDifferentialVolumeProductCertificate_toSource

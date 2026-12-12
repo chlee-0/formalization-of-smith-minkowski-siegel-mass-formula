@@ -90,24 +90,12 @@ theorem
               (Matrix.skewAdjointPadicTranslatedUniformCoordinateBall F p l y) := by
   obtain ⟨q₀, hq₀, habsorb⟩ :=
     Matrix.exists_skewAdjointPadicUniformCoordinateBall_norm_absorption F p
-  let qReal : ℝ := min q₀ 1 / 2
-  have hqReal : 0 < qReal := by
-    dsimp [qReal]
-    positivity
-  have hqReal_lt_one : qReal < 1 := by
-    have hmin_le : min q₀ 1 ≤ 1 := min_le_right _ _
-    dsimp [qReal]
-    nlinarith
-  let q : ℝ≥0 := ⟨qReal, le_of_lt hqReal⟩
+  obtain ⟨qReal, hqReal, hqReal_lt⟩ := exists_between (lt_min hq₀ zero_lt_one)
+  let q : ℝ≥0 := ⟨qReal, hqReal.le⟩
   have hq : q < 1 := by
-    exact_mod_cast hqReal_lt_one
-  have hq_le_q₀ : (q : ℝ) ≤ q₀ := by
-    change qReal ≤ q₀
-    dsimp [qReal]
-    have hmin_nonneg : 0 ≤ min q₀ 1 := le_of_lt (lt_min hq₀ one_pos)
-    calc
-      min q₀ 1 / 2 ≤ min q₀ 1 := by linarith
-      _ ≤ q₀ := min_le_left _ _
+    exact_mod_cast hqReal_lt.trans_le (min_le_right q₀ 1)
+  have hq_le_q₀ : (q : ℝ) ≤ q₀ :=
+    hqReal_lt.le.trans (min_le_left q₀ 1)
   obtain ⟨k, hkU, hkconst, hknormRaw⟩ :=
     exists_skewAdjointPadicTranslatedUniformCoordinateBall_subset_ambientOverlap_const_jacobianInverse_reverse_contraction
       F p hF c d X hqReal
@@ -122,30 +110,9 @@ theorem
         ∀ z ∈ Matrix.skewAdjointPadicTranslatedUniformCoordinateBall F p k x,
           ‖N y - N z - (y - z)‖ ≤ (q : ℝ) * ‖y - z‖ := by
     intro y hy z hz
-    have herr :
-        N y - N z - (y - z) =
-          skewAdjointPadicCayleyTranslatedSourceOverlapTransitionReverseEndomorphism
-                F p hF c d X
-                (skewAdjointPadicCayleyTranslatedSourceOverlapAmbientMeasurableTransition
-                    p n F hF c d y -
-                  skewAdjointPadicCayleyTranslatedSourceOverlapAmbientMeasurableTransition
-                    p n F hF c d z) -
-              (y - z) := by
-      dsimp [N]
-      exact
-        skewAdjointPadicCayleyTranslatedSourceOverlapDerivativeNormalizedTransition_sub_sub
-          F p hF c d X y z
-    calc
-      ‖N y - N z - (y - z)‖ =
-          ‖skewAdjointPadicCayleyTranslatedSourceOverlapTransitionReverseEndomorphism
-                F p hF c d X
-                (skewAdjointPadicCayleyTranslatedSourceOverlapAmbientMeasurableTransition
-                    p n F hF c d y -
-                  skewAdjointPadicCayleyTranslatedSourceOverlapAmbientMeasurableTransition
-                    p n F hF c d z) -
-              (y - z)‖ := congrArg norm herr
-      _ ≤ qReal * ‖y - z‖ := hknormRaw y hy z hz
-      _ = (q : ℝ) * ‖y - z‖ := rfl
+    simpa only [N,
+      skewAdjointPadicCayleyTranslatedSourceOverlapDerivativeNormalizedTransition_sub_sub]
+      using hknormRaw y hy z hz
   refine ⟨q, hq, k, hkU, hkconst, hNnorm, ?_⟩
   intro l hkl y hy
   have hsubset :
@@ -153,84 +120,15 @@ theorem
         Matrix.skewAdjointPadicTranslatedUniformCoordinateBall F p k x :=
     Matrix.skewAdjointPadicTranslatedUniformCoordinateBall_subset_of_le_of_mem
       F p hkl hy
-  let L := Matrix.skewAdjointPadicUniformCoordinateBallAddSubgroup F p l
-  have hball :
-      Matrix.skewAdjointPadicTranslatedUniformCoordinateBall F p l y =
-        L.translatedCoset y := by
-    exact skewAdjointPadicTranslatedUniformCoordinateBall_eq_translatedCoset
-      F p l y
-  have hL :
-      IsClosed
-        (↑L :
-          Set
-            (skewAdjointMatricesLieSubalgebra
-              (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule) := by
-    dsimp [L]
-    rw [Matrix.skewAdjointPadicUniformCoordinateBallAddSubgroup_coe]
-    exact (Matrix.isClopen_skewAdjointPadicUniformCoordinateBall F p l).1
-  have hcongr :
-      ∀ z ∈ L.translatedCoset y,
-        ∀ w ∈ L.translatedCoset y,
-          N z - N w - (z - w) ∈ L := by
-    intro z hz w hw
-    rw [← hball] at hz hw
-    have hzw :
-        z - w ∈ Matrix.skewAdjointPadicUniformCoordinateBall F p l :=
-      Matrix.sub_mem_skewAdjointPadicUniformCoordinateBall_of_mem_translated
-        F p l y z w hz hw
-    have herrNorm :
-        ‖N z - N w - (z - w)‖ ≤ q₀ * ‖z - w‖ :=
-      (hNnorm z (hsubset hz) w (hsubset hw)).trans
-        (mul_le_mul_of_nonneg_right hq_le_q₀ (norm_nonneg (z - w)))
-    have herr :
-        N z - N w - (z - w) ∈
-          Matrix.skewAdjointPadicUniformCoordinateBall F p l :=
-      habsorb l (z - w) (N z - N w - (z - w)) hzw herrNorm
-    rw [← Matrix.skewAdjointPadicUniformCoordinateBallAddSubgroup_coe] at herr
-    exact herr
-  have hnorm :
-      ∀ z ∈ L.translatedCoset y,
-        ∀ w ∈ L.translatedCoset y,
-          ‖N z - N w - (z - w)‖ ≤ (q : ℝ) * ‖z - w‖ := by
-    intro z hz w hw
-    rw [← hball] at hz hw
-    exact hNnorm z (hsubset hz) w (hsubset hw)
-  letI uniformAdd : IsUniformAddGroup
-      (skewAdjointMatricesLieSubalgebra
-        (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule :=
-    SeminormedAddCommGroup.to_isUniformAddGroup
-  letI : IsBoundedSMul ℚ_[p]
-      (skewAdjointMatricesLieSubalgebra
-        (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule :=
-    NormedSpace.toIsBoundedSMul
-  let scalarContinuous : ContinuousSMul ℚ_[p]
-      (skewAdjointMatricesLieSubalgebra
-        (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule :=
-    IsBoundedSMul.continuousSMul
-  let complete :
-      CompleteSpace
-        (skewAdjointMatricesLieSubalgebra
-          (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule :=
-    @FiniteDimensional.complete ℚ_[p]
-      (skewAdjointMatricesLieSubalgebra
-        (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule
-      _ _ _ _ _ uniformAdd _ scalarContinuous _
-  have htransport :=
-    @AddSubgroup.image_translatedCoset_eq_translatedCoset_apply_and_injOn
-      (skewAdjointMatricesLieSubalgebra
-        (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule _ _ complete
-      L y hL N q hq hcongr hnorm
-  refine ⟨hsubset, ?_, ?_⟩
-  · change N '' Matrix.skewAdjointPadicTranslatedUniformCoordinateBall F p l y =
-      Matrix.skewAdjointPadicTranslatedUniformCoordinateBall F p l (N y)
-    rw [hball,
-      skewAdjointPadicTranslatedUniformCoordinateBall_eq_translatedCoset
-        F p l (N y)]
-    exact htransport.1
-  · change
-      Set.InjOn N
-        (Matrix.skewAdjointPadicTranslatedUniformCoordinateBall F p l y)
-    rw [hball]
-    exact htransport.2
+  refine ⟨hsubset, skewAdjointPadicTranslatedUniformCoordinateBall_image_eq_and_injOn
+    F p l y N hq ?_ (fun z hz w hw ↦ hNnorm z (hsubset hz) w (hsubset hw))⟩
+  intro z hz w hw
+  have hzw := Matrix.sub_mem_skewAdjointPadicUniformCoordinateBall_of_mem_translated
+    F p l y z w hz hw
+  have herrNorm :=
+    (hNnorm z (hsubset hz) w (hsubset hw)).trans
+      (mul_le_mul_of_nonneg_right hq_le_q₀ (norm_nonneg (z - w)))
+  have herr := habsorb l (z - w) (N z - N w - (z - w)) hzw herrNorm
+  rwa [← Matrix.skewAdjointPadicUniformCoordinateBallAddSubgroup_coe] at herr
 
 end PositiveDefiniteIntegralLattice

@@ -158,22 +158,6 @@ theorem natCard_localPadicLatticeStabilizerDeterminant_range_eq_one_of_neg_one_n
         (L.localPadicLatticeStabilizerDeterminantRangeEquivUnit p hneg)
     _ = 1 := by simp
 
-/-- The intrinsic determinant image has cardinality at most two. -/
-theorem natCard_localPadicLatticeStabilizerDeterminant_range_le_two
-    (L : PositiveDefiniteIntegralLattice n) (p : ℕ) [Fact (Nat.Prime p)] :
-    Nat.card (L.localPadicLatticeStabilizerDeterminant p).range ≤ 2 := by
-  classical
-  by_cases hneg :
-      (-1 : ℤ_[p]ˣ) ∈
-        (L.localPadicLatticeStabilizerDeterminant p).range
-  · rw [
-      L.natCard_localPadicLatticeStabilizerDeterminant_range_eq_two_of_neg_one_mem
-        p hneg]
-  · rw [
-      L.natCard_localPadicLatticeStabilizerDeterminant_range_eq_one_of_neg_one_not_mem
-        p hneg]
-    omega
-
 /-- The intrinsic determinant image has cardinality two exactly when it
 contains the negative sign. -/
 theorem natCard_localPadicLatticeStabilizerDeterminant_range_eq_two_iff

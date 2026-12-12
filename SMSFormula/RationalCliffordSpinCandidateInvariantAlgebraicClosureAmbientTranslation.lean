@@ -33,6 +33,11 @@ private abbrev Qbar := AlgebraicClosure ℚ
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
+-- `restrictScalars ℚ` needs `IsScalarTower ℚ Qbar (V.C ⊗[ℚ] Qbar)`.  The search returns
+-- `Algebra.TensorProduct.right_isScalarTower`; trying it first skips a slow failing
+-- `IsScalarTower.rat` branch.  The found instance terms are unchanged.
+attribute [local instance 2000] Algebra.TensorProduct.right_isScalarTower
+
 /-- Pullback by left translation on the base-changed `SO` coordinate ring. -/
 def specialOrthogonalAlgebraicClosureLeftTranslationAlgEquiv
     (φ : V.A ⊗[ℚ] Qbar →ₐ[Qbar] Qbar) :
@@ -47,17 +52,6 @@ def negOneInvariantAlgebraicClosureLeftTranslationAlgEquiv
     V.C ⊗[ℚ] Qbar ≃ₐ[Qbar] V.C ⊗[ℚ] Qbar :=
   V.negOneInvariantAffinePointGroupData.rightTensorLeftTranslationAlgEquiv
     (algebraicClosureRightTensorPointCoordinateAlgHom φ)
-
-@[simp]
-theorem specialOrthogonalAlgebraicClosureLeftTranslationAlgEquiv_tmul
-    (φ : V.A ⊗[ℚ] Qbar →ₐ[Qbar] Qbar) (a : V.A) (k : Qbar) :
-    V.specialOrthogonalAlgebraicClosureLeftTranslationAlgEquiv φ
-        (a ⊗ₜ[ℚ] k) =
-      V.specialOrthogonalAffinePointGroupData.rightTensorLeftTranslatedPoint
-          (algebraicClosureRightTensorPointCoordinateAlgHom φ) a *
-        Algebra.TensorProduct.includeRight k :=
-  V.specialOrthogonalAffinePointGroupData.rightTensorLeftTranslationAlgHom_tmul
-    (algebraicClosureRightTensorPointCoordinateAlgHom φ) a k
 
 @[simp]
 theorem negOneInvariantAlgebraicClosureLeftTranslationAlgEquiv_tmul

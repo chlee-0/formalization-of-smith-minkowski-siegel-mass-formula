@@ -34,15 +34,6 @@ def concreteFullAdelicProperTransversalPieceSource
   Set.univ ×ˢ
     L.concreteProperLocalRightStabilizerEmbeddingRealSlice (Quot.out C)
 
-/-- The source subset of every proper piece is measurable. -/
-theorem concreteFullAdelicProperTransversalPieceSource_measurableSet
-    (L : PositiveDefiniteIntegralLattice n) [Nonempty (Fin n)]
-    (C : L.ConcreteProperRationalDoubleCosetSet) :
-    MeasurableSet (L.concreteFullAdelicProperTransversalPieceSource C) :=
-  MeasurableSet.univ.prod
-    (L.concreteProperLocalRightStabilizerEmbeddingRealSlice_measurableSet
-      (Quot.out C))
-
 /-- The literal product measure of a proper-piece source is the real total
 mass times the finite differential selector mass. -/
 theorem realFiniteDifferentialStabilizerProductMeasure_properPieceSource

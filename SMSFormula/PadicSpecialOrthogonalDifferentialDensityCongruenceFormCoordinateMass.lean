@@ -367,12 +367,16 @@ theorem
     rw [L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueCenter_reduction
       p a]
 
-/-- The form-coordinate comparison mass of the odd-prime density source is
-the number of attained residues times the explicit mass of one level-`r`
-fiber. -/
+/-- If the attained-residue balls cover the density source, its form-coordinate
+comparison mass is the number of attained residues times the explicit mass of
+one level-`r` fiber.  The odd and dyadic covers both use this. -/
 theorem
-    skewAdjointFormElementaryPadicCoordinateMeasure_densityCongruenceSourceAmbientSet_eq_residueImage_ncard_mul
-    (L : PositiveDefiniteIntegralLattice n) (p : ℕ) [Fact (Nat.Prime p)] (hp2 : p ≠ 2) :
+    skewAdjointFormElementaryPadicCoordinateMeasure_densityCongruenceSourceAmbientSet_eq_residueImage_ncard_mul_of_iUnion_eq
+    (L : PositiveDefiniteIntegralLattice n) (p : ℕ) [Fact (Nat.Prime p)]
+    (hU :
+      (⋃ a : L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueIndex p,
+        L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueBall p a) =
+        L.localPadicSpecialOrthogonalDifferentialDensityCongruenceSourceAmbientSet p) :
     skewAdjointFormElementaryPadicCoordinateMeasure
         p L.rationalFormMatrix (L.form_symm.map _)
           L.rationalFormMatrix_det_ne_zero
@@ -391,9 +395,7 @@ theorem
         p) :=
     (L.finite_localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueImage
       p).fintype
-  rw [←
-    L.iUnion_localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueBall_eq_ambientSet
-      p hp2]
+  rw [← hU]
   calc
     skewAdjointFormElementaryPadicCoordinateMeasure
         p L.rationalFormMatrix (L.form_symm.map _)
@@ -464,5 +466,27 @@ theorem
         simp
       simp only [Finset.sum_const, nsmul_eq_mul]
       rw [Finset.card_univ, hcard]
+
+/-- The form-coordinate comparison mass of the odd-prime density source is
+the number of attained residues times the explicit mass of one level-`r`
+fiber. -/
+theorem
+    skewAdjointFormElementaryPadicCoordinateMeasure_densityCongruenceSourceAmbientSet_eq_residueImage_ncard_mul
+    (L : PositiveDefiniteIntegralLattice n) (p : ℕ) [Fact (Nat.Prime p)] (hp2 : p ≠ 2) :
+    skewAdjointFormElementaryPadicCoordinateMeasure
+        p L.rationalFormMatrix (L.form_symm.map _)
+          L.rationalFormMatrix_det_ne_zero
+        (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceSourceAmbientSet
+          p) =
+      (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueImage
+          p).ncard *
+        ((p : ℝ≥0∞) ^
+          (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueLevel
+              p *
+            Module.finrank ℚ
+              (skewAdjointMatricesLieSubalgebra
+                L.rationalFormMatrix)))⁻¹ :=
+  L.skewAdjointFormElementaryPadicCoordinateMeasure_densityCongruenceSourceAmbientSet_eq_residueImage_ncard_mul_of_iUnion_eq p
+    (L.iUnion_localPadicSpecialOrthogonalDifferentialDensityCongruenceFormCoordinateResidueBall_eq_ambientSet p hp2)
 
 end PositiveDefiniteIntegralLattice

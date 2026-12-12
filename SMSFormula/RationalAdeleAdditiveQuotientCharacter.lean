@@ -82,15 +82,6 @@ theorem continuous_rationalAdeleModRationalFourierChar (t : ℚ) :
     rationalAdeleRationalDiagonalAddSubgroup).continuous_iff]
   exact continuous_rationalAdeleScaledFourierChar t
 
-private theorem rationalAdele_algebraMap_fst_quotientCharacter (q : ℚ) :
-    (algebraMap ℚ RationalAdele q).1 =
-      algebraMap ℚ RationalInfiniteAdele q := by
-  exact DFunLike.congr_fun
-    (RingHom.ext_rat
-      ((RingHom.fst RationalInfiniteAdele RationalFiniteAdele).comp
-        (algebraMap ℚ RationalAdele))
-      (algebraMap ℚ RationalInfiniteAdele)) q
-
 /-- A purely archimedean adele on which frequency `t ≠ 0` has phase `1/2`
 modulo `1`. -/
 noncomputable def rationalAdeleHalfFrequencyWitness (t : ℚ) : RationalAdele :=
@@ -112,7 +103,7 @@ theorem rationalAdeleScaledFourierChar_halfFrequencyWitness_ne_one
       rationalInfiniteAdeleContinuousAddEquivReal
           ((algebraMap ℚ RationalAdele t *
             rationalAdeleHalfFrequencyWitness t).1) = (1 / 2 : ℝ) := by
-    rw [Prod.fst_mul, rationalAdele_algebraMap_fst_quotientCharacter]
+    rw [Prod.fst_mul, rationalAdele_algebraMap_fst]
     change rationalInfiniteAdeleRingEquivReal
         (algebraMap ℚ RationalInfiniteAdele t *
           rationalInfiniteAdeleContinuousAddEquivReal.symm

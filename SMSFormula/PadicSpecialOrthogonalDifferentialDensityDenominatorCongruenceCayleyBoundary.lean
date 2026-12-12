@@ -24,76 +24,17 @@ namespace Matrix
 
 variable {ι R : Type*} [Fintype ι] [DecidableEq ι] [CommRing R]
 
-/-- The inverse Cayley matrix of a form-preserving matrix in its integral
-inverse domain is skew-adjoint.  This ring-level version does not require a
-determinant-one hypothesis. -/
-theorem skewAdjointOperator_cayleyRingInverseMatrix_eq_zero_of_formPreserving
-    (F G : Matrix ι ι R) (hG : IsUnit (G + 1))
-    (hform : Gᵀ * F * G = F) :
-    skewAdjointOperator F (cayleyRingInverseMatrix G) = 0 := by
-  let C : Matrix ι ι R := G + 1
-  let D : Matrix ι ι R := G - 1
-  let X : Matrix ι ι R := cayleyRingInverseMatrix G
-  have hCdet : IsUnit C.det := (Matrix.isUnit_iff_isUnit_det C).mp hG
-  have hCtdet : IsUnit Cᵀ.det := by
-    rw [Matrix.det_transpose]
-    exact hCdet
-  have hcross : C * X = D := cayleyRingInverseMatrix_cross G hG
-  have hcrossR : X * C = D := by
-    change (C⁻¹ * D) * C = D
-    calc
-      (C⁻¹ * D) * C = C⁻¹ * (D * C) := by rw [Matrix.mul_assoc]
-      _ = C⁻¹ * (C * D) := by
-        congr 1
-        dsimp [C, D]
-        noncomm_ring
-      _ = (C⁻¹ * C) * D := by rw [Matrix.mul_assoc]
-      _ = D := by rw [Matrix.nonsing_inv_mul C hCdet, one_mul]
-  have hcrossT : Cᵀ * Xᵀ = Dᵀ := by
-    simpa only [Matrix.transpose_mul] using congrArg Matrix.transpose hcrossR
-  have hcleared : Cᵀ * (Xᵀ * F + F * X) * C = 0 := by
-    calc
-      Cᵀ * (Xᵀ * F + F * X) * C =
-          (Cᵀ * Xᵀ) * F * C + Cᵀ * F * (X * C) := by
-        noncomm_ring
-      _ = Dᵀ * F * C + Cᵀ * F * D := by rw [hcrossT, hcrossR]
-      _ = 0 := by
-        dsimp [C, D]
-        rw [Matrix.transpose_add, Matrix.transpose_sub]
-        simp only [Matrix.transpose_one]
-        calc
-          (Gᵀ - 1) * F * (G + 1) + (Gᵀ + 1) * F * (G - 1) =
-              (Gᵀ * F * G - F) + (Gᵀ * F * G - F) := by
-            noncomm_ring
-          _ = 0 := by rw [hform]; simp
-  change Xᵀ * F + F * X = 0
-  calc
-    Xᵀ * F + F * X =
-        ((Cᵀ)⁻¹ * Cᵀ) * (Xᵀ * F + F * X) * (C * C⁻¹) := by
-      rw [Matrix.nonsing_inv_mul Cᵀ hCtdet,
-        Matrix.mul_nonsing_inv C hCdet, one_mul, Matrix.mul_one]
-    _ = (Cᵀ)⁻¹ * (Cᵀ * (Xᵀ * F + F * X) * C) * C⁻¹ := by
-      noncomm_ring
-    _ = 0 := by rw [hcleared, Matrix.mul_zero, Matrix.zero_mul]
-
 /-- The inverse Cayley formula commutes with its denominator. -/
 theorem cayleyRingInverseMatrix_eq_sub_mul_nonsing_inv
     (G : Matrix ι ι R) (hG : IsUnit (G + 1)) :
     cayleyRingInverseMatrix G = (G - 1) * (G + 1)⁻¹ := by
-  let C : Matrix ι ι R := G + 1
-  let D : Matrix ι ι R := G - 1
-  have hCdet : IsUnit C.det := (Matrix.isUnit_iff_isUnit_det C).mp hG
-  change C⁻¹ * D = D * C⁻¹
+  have hdet := (Matrix.isUnit_iff_isUnit_det _).mp hG
   calc
-    C⁻¹ * D = (C⁻¹ * D) * (C * C⁻¹) := by
-      rw [Matrix.mul_nonsing_inv C hCdet, Matrix.mul_one]
-    _ = C⁻¹ * (D * C) * C⁻¹ := by noncomm_ring
-    _ = C⁻¹ * (C * D) * C⁻¹ := by
-      congr 2
-      dsimp [C, D]
-      noncomm_ring
-    _ = D * C⁻¹ := by
-      rw [← Matrix.mul_assoc, Matrix.nonsing_inv_mul C hCdet, one_mul]
+    cayleyRingInverseMatrix G =
+        cayleyRingInverseMatrix G * ((G + 1) * (G + 1)⁻¹) := by
+      rw [Matrix.mul_nonsing_inv _ hdet, Matrix.mul_one]
+    _ = (G - 1) * (G + 1)⁻¹ := by
+      rw [← Matrix.mul_assoc, cayleyRingInverseMatrix_cross_right G hG]
 
 end Matrix
 
@@ -247,6 +188,25 @@ def
         (L.localPadicLatticeStabilizerIntegralGL p g.1).1 :=
   rfl
 
+/-- The odd-prime integral inverse coordinate is in the forward domain, and
+its forward Cayley transform recovers the original integral matrix. -/
+theorem denominatorCongruenceInverseCayleyIntegral_source_and_forward
+    (L : PositiveDefiniteIntegralLattice n) (p : ℕ) [Fact (Nat.Prime p)] (hp2 : p ≠ 2)
+    (g : L.localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceSubgroup p) :
+    let X : Matrix (Fin n) (Fin n) ℤ_[p] :=
+      L.localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceInverseCayleyIntegral
+        p hp2 g
+    X ∈ Matrix.cayleyRingSource ∧ Matrix.cayleyRingForwardMatrix X =
+      (L.localPadicLatticeStabilizerIntegralGL p g.1).1 := by
+  dsimp only
+  rw [L.coe_localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceInverseCayleyIntegral]
+  have h2 := two_isUnit_padicInt_of_ne_two p hp2
+  have hdom :=
+    L.isUnit_localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceIntegralGL_add_one
+      p hp2 g
+  exact ⟨Matrix.cayleyRingInverseMatrix_mem_source h2 _ hdom,
+    Matrix.cayleyRingForwardMatrix_inverse h2 _ hdom⟩
+
 /-- Every column of the integral inverse-Cayley matrix remains in the
 selected local-dual denominator. -/
 theorem
@@ -275,21 +235,8 @@ theorem
         (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p) := by
     intro j
     simpa only [D, Matrix.sub_apply] using g.2 j
-  intro j
   rw [hformula]
-  have hsum :
-      (∑ l : Fin n, B l j • (fun i ↦ D i l)) ∈
-        localDualPadicDenominator L p
-          (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p) := by
-    exact (localDualPadicDenominator L p
-      (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p)).sum_mem
-        fun l _ ↦
-          (localDualPadicDenominator L p
-            (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p)).smul_mem
-              (B l j) (hD l)
-  convert hsum using 1
-  funext i
-  simp [Matrix.mul_apply, Pi.smul_apply, mul_comm]
+  exact Matrix.mul_col_mem_submodule (R := ℤ_[p]) _ D B hD
 
 /-- The integral inverse-Cayley matrix, transported to the rational p-adic
 skew-adjoint coordinate space. -/
@@ -360,16 +307,9 @@ theorem
     rw [Matrix.map_add _ (fun a b ↦ map_add PadicInt.Coe.ringHom a b),
       Matrix.map_one PadicInt.Coe.ringHom
         (map_zero PadicInt.Coe.ringHom) (map_one PadicInt.Coe.ringHom)]
-  have hAinvmap :
-      A⁻¹.map PadicInt.Coe.ringHom =
-        (G.map PadicInt.Coe.ringHom + 1)⁻¹ := by
-    rw [show A⁻¹ = (hA.unit⁻¹).1 by
-      rw [Matrix.coe_units_inv, hA.unit_spec]]
-    change
-      (Matrix.GeneralLinearGroup.map PadicInt.Coe.ringHom hA.unit⁻¹).1 =
-        (G.map PadicInt.Coe.ringHom + 1)⁻¹
-    rw [map_inv, Matrix.coe_units_inv]
-    congr 1
+  have hAinvmap : A⁻¹.map PadicInt.Coe.ringHom =
+      (G.map PadicInt.Coe.ringHom + 1)⁻¹ := by
+    rw [Matrix.map_nonsing_inv_of_isUnit _ _ hA, hAmap]
   rw [L.coe_localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceInverseCayley,
     L.coe_localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceInverseCayleyIntegral]
   change

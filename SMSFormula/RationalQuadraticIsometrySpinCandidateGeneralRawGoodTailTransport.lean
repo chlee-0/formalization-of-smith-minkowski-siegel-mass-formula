@@ -213,32 +213,13 @@ theorem rationalIsometrySpinCandidateRawGoodTail_measurePreserving
       S ⟨v.1,
         spinCandidateRawGoodPlace_not_mem_admissibleExceptionalPlaces Z hZ v⟩
   refine ⟨fiber.measurable, ?_⟩
-  change Measure.map
-      (fun g v ↦
-        rationalIsometrySpinCandidateIntegralPrincipalLocalContinuousMulEquiv
-          W Z e hS v.1 v.2
-            (spinCandidateRawGoodPlace_not_mem_admissibleExceptionalPlaces W hW v)
-            (spinCandidateRawGoodPlace_not_mem_admissibleExceptionalPlaces Z hZ v)
-          (g v))
-      (Measure.infinitePi μ) = Measure.infinitePi ν
-  rw [Measure.infinitePi_map_pi
-    (μ := μ)
-    (f := fun v g ↦
-      rationalIsometrySpinCandidateIntegralPrincipalLocalContinuousMulEquiv
-        W Z e hS v.1 v.2
-          (spinCandidateRawGoodPlace_not_mem_admissibleExceptionalPlaces W hW v)
-          (spinCandidateRawGoodPlace_not_mem_admissibleExceptionalPlaces Z hZ v) g)
-    (fun v ↦
-      (rationalIsometrySpinCandidateIntegralPrincipalLocalContinuousMulEquiv
-        W Z e hS v.1 v.2
-          (spinCandidateRawGoodPlace_not_mem_admissibleExceptionalPlaces W hW v)
-          (spinCandidateRawGoodPlace_not_mem_admissibleExceptionalPlaces Z hZ v)).measurable)]
-  congr 1
-  funext v
-  exact (rationalIsometrySpinCandidateIntegralPrincipalLocal_measurePreserving
-    W Z e hS v.1 v.2
+  have hLocal (v : SpinCandidateRawGoodPlace S) :=
+    rationalIsometrySpinCandidateIntegralPrincipalLocal_measurePreserving
+      W Z e hS v.1 v.2
       (spinCandidateRawGoodPlace_not_mem_admissibleExceptionalPlaces W hW v)
-      (spinCandidateRawGoodPlace_not_mem_admissibleExceptionalPlaces Z hZ v)).map_eq
+      (spinCandidateRawGoodPlace_not_mem_admissibleExceptionalPlaces Z hZ v)
+  exact Measure.infinitePi_map_pi_eq μ ν
+    (fun v ↦ (hLocal v).measurable) (fun v ↦ (hLocal v).map_eq)
 
 /-- The complete native normalized tails are compared by the canonical raw
 middle product, avoiding a direct cross-matrix dependent-index equivalence. -/

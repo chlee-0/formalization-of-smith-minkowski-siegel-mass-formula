@@ -290,17 +290,6 @@ theorem measurable_fullAdelicDifferentialCentralFiberMeasureAtSO
   letI : T1Space V.FullAdelicSpecialOrthogonalGroup := T2Space.t1Space
   letI : CountablyGenerated V.FullAdelicSpecialOrthogonalGroup :=
     BorelSpace.countablyGenerated
-  letI : SeparatesPoints V.FullAdelicSpecialOrthogonalGroup := by
-    constructor
-    intro x y hxy
-    by_contra hne
-    have hmeas : MeasurableSet ({y}ᶜ :
-        Set V.FullAdelicSpecialOrthogonalGroup) :=
-      (isClosed_singleton : IsClosed ({y} :
-        Set V.FullAdelicSpecialOrthogonalGroup)).isOpen_compl.measurableSet
-    have hx : x ∈ ({y}ᶜ : Set V.FullAdelicSpecialOrthogonalGroup) := by
-      simpa only [Set.mem_compl_iff, Set.mem_singleton_iff] using hne
-    exact (hxy _ hmeas hx) (by simp)
   letI : CountablySeparated V.FullAdelicSpecialOrthogonalGroup :=
     countablySeparated_of_separatesPoints
   have hf : Measurable f :=

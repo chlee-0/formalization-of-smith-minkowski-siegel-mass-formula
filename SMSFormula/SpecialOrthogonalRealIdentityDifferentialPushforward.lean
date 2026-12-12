@@ -54,34 +54,4 @@ theorem identitySpecialOrthogonalDifferentialMeasure_eq_univ_smul_probabilityHaa
       identitySpecialOrthogonalProbabilityHaarMeasure_univ] using hmass.symm
   simpa [hc] using hhaar
 
-/-- The last-column pushforward of canonical differential Haar is its source
-total mass times normalized Euclidean sphere measure. This is only a global
-pushforward normalization; no fiber disintegration is asserted. -/
-theorem identitySpecialOrthogonalLastColumnDifferentialMeasure_eq_univ_smul_normalizedSphere
-    (n : ℕ) (hn : 0 < n) :
-    identitySpecialOrthogonalLastColumnDifferentialMeasure n =
-      identitySpecialOrthogonalDifferentialMeasure n Set.univ •
-        identitySpecialOrthogonalNormalizedSphereMeasure n := by
-  calc
-    identitySpecialOrthogonalLastColumnDifferentialMeasure n =
-        Measure.map (identitySpecialOrthogonalLastColumn n)
-          (identitySpecialOrthogonalDifferentialMeasure n) := rfl
-    _ = Measure.map (identitySpecialOrthogonalLastColumn n)
-        (identitySpecialOrthogonalDifferentialMeasure n Set.univ •
-          identitySpecialOrthogonalProbabilityHaarMeasure n) := by
-      exact congrArg
-        (Measure.map (identitySpecialOrthogonalLastColumn n))
-        (identitySpecialOrthogonalDifferentialMeasure_eq_univ_smul_probabilityHaar n)
-    _ = identitySpecialOrthogonalDifferentialMeasure n Set.univ •
-        Measure.map (identitySpecialOrthogonalLastColumn n)
-          (identitySpecialOrthogonalProbabilityHaarMeasure n) := by
-      rw [Measure.map_smul]
-    _ = identitySpecialOrthogonalDifferentialMeasure n Set.univ •
-        identitySpecialOrthogonalLastColumnProbabilityMeasure n := rfl
-    _ = identitySpecialOrthogonalDifferentialMeasure n Set.univ •
-        identitySpecialOrthogonalNormalizedSphereMeasure n := by
-      rw [
-        identitySpecialOrthogonalLastColumnProbabilityMeasure_eq_normalizedSphereMeasure
-          n hn]
-
 end PositiveDefiniteIntegralLattice

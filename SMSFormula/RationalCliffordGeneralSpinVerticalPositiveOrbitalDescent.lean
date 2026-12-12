@@ -309,20 +309,6 @@ theorem measurable_positiveSpinOrbitalMeasure
   letI : CountablyGenerated
       RationalQuadraticSpaceMatrix.positiveRationalAdeleUnitsSubgroup :=
     BorelSpace.countablyGenerated
-  letI : SeparatesPoints
-      RationalQuadraticSpaceMatrix.positiveRationalAdeleUnitsSubgroup := by
-    constructor
-    intro x y hxy
-    by_contra hne
-    have hmeas : MeasurableSet ({y}ᶜ : Set
-        RationalQuadraticSpaceMatrix.positiveRationalAdeleUnitsSubgroup) :=
-      (isClosed_singleton : IsClosed ({y} : Set
-        RationalQuadraticSpaceMatrix.positiveRationalAdeleUnitsSubgroup))
-        |>.isOpen_compl.measurableSet
-    have hx : x ∈ ({y}ᶜ : Set
-        RationalQuadraticSpaceMatrix.positiveRationalAdeleUnitsSubgroup) := by
-      simpa only [Set.mem_compl_iff, Set.mem_singleton_iff] using hne
-    exact (hxy _ hmeas hx) (by simp)
   letI : CountablySeparated
       RationalQuadraticSpaceMatrix.positiveRationalAdeleUnitsSubgroup :=
     countablySeparated_of_separatesPoints

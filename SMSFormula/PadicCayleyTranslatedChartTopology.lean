@@ -1,5 +1,7 @@
-import SMSFormula.AdelicProperFinitePresentation
-import SMSFormula.PadicCayleyTargetChartCoordinateTopology
+import SMSFormula.SpecialOrthogonalMatrixSubgroup
+import SMSFormula.PadicCayleyHomeomorph
+import Mathlib.NumberTheory.Padics.ProperSpace
+import Mathlib.Topology.Algebra.Group.Pointwise
 
 /-!
 # Translated p-adic Cayley chart topology
@@ -17,7 +19,8 @@ chart gluing is introduced.
 
 noncomputable section
 
-open scoped Matrix
+open scoped Matrix Matrix.Norms.Operator
+open Topology
 
 namespace PositiveDefiniteIntegralLattice
 
@@ -250,5 +253,31 @@ theorem coe_skewAdjointPadicCayleyTranslatedHomeomorph_symm_apply
         (((c⁻¹ * g.1).1.1.1 :
           Matrix (Fin n) (Fin n) ℚ_[p]) - 1)) :=
   rfl
+
+/-- The p-adic special-orthogonal group is locally compact. This is obtained
+from one exact translated Cayley chart and does not use a measure. -/
+theorem padicCayleySpecialOrthogonalGroup_locallyCompact
+    (p : ℕ) [Fact (Nat.Prime p)] (n : ℕ)
+    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.det ≠ 0) :
+    LocallyCompactSpace
+      (specialFormPreservingMatrixSubgroup
+        (F.map (algebraMap ℚ ℚ_[p]))) := by
+  let G := specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℚ_[p]))
+  let g : G := 1
+  let e := skewAdjointPadicCayleyTranslatedHomeomorph F p hF g
+  letI : ProperSpace
+      (skewAdjointMatricesLieSubalgebra (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule :=
+    FiniteDimensional.proper ℚ_[p] _
+  letI : LocallyCompactSpace (Matrix.skewAdjointPadicCayleySource F p) :=
+    @IsOpen.locallyCompactSpace _ _ locallyCompact_of_proper _
+      (Matrix.isOpen_skewAdjointPadicCayleySource F p)
+  let j : Matrix.skewAdjointPadicCayleySource F p → G := Subtype.val ∘ e
+  have hj : IsOpenEmbedding j :=
+    (isOpen_padicCayleySpecialOrthogonalTranslatedTarget F p g).isOpenEmbedding_subtypeVal.comp
+      e.isOpenEmbedding
+  obtain ⟨K, hK, hxK⟩ := exists_compact_mem_nhds
+    (e.symm ⟨g, self_mem_padicCayleySpecialOrthogonalTranslatedTarget F p g⟩)
+  exact (hK.image hj.continuous).locallyCompactSpace_of_mem_nhds_of_group
+    (hj.image_mem_nhds.mpr hxK)
 
 end PositiveDefiniteIntegralLattice

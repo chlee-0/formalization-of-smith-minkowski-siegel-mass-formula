@@ -196,6 +196,114 @@ def rationalPadicNormNNRealAtPrime (q : ℚ)
   letI : Fact (Nat.Prime p.1) := ⟨p.2⟩
   ‖algebraMap ℚ ℚ_[p.1] q‖₊
 
+/-- On a finite set of places containing the support of a nonzero rational
+`d`, the product of the reciprocal local norms of `d` is the product of its
+reciprocal norms over the prime support. -/
+theorem coe_prod_inv_nnnorm_eq_prod_inv_padicNormENNRealAtPrime
+    {d : ℚ} (hd : d ≠ 0) {S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)}
+    (hsupp : rationalPadicNormSupportPlaces d ⊆ S) :
+    ((∏ v : {v // v ∈ S},
+        ‖algebraMap ℚ ℚ_[(Rat.HeightOneSpectrum.primesEquiv v.1).1] d‖₊⁻¹ :
+          ℝ≥0) : ℝ≥0∞) =
+      ∏ q ∈ Rat.padicNormPrimeSupport d,
+        (Rat.padicNormENNRealAtPrime d q)⁻¹ := by
+  let f : IsDedekindDomain.HeightOneSpectrum ℤ → ℝ≥0 := fun v ↦
+    ‖algebraMap ℚ ℚ_[(Rat.HeightOneSpectrum.primesEquiv v).1] d‖₊⁻¹
+  have hf_out (v : IsDedekindDomain.HeightOneSpectrum ℤ)
+      (hv : v ∉ rationalPadicNormSupportPlaces d) : f v = 1 := by
+    have hp : Rat.HeightOneSpectrum.primesEquiv v ∉
+        Rat.padicNormPrimeSupport d := by
+      intro hp
+      apply hv
+      exact Finset.mem_map.mpr
+        ⟨Rat.HeightOneSpectrum.primesEquiv v, hp,
+          Rat.HeightOneSpectrum.primesEquiv.symm_apply_apply v⟩
+    have hnorm := Rat.nnnorm_ratCast_eq_one_of_not_mem_padicNormPrimeSupport
+      hd (Rat.HeightOneSpectrum.primesEquiv v) hp
+    simpa [f] using congrArg Inv.inv hnorm
+  have hprod_places :
+      ∏ v ∈ rationalPadicNormSupportPlaces d, f v = ∏ v ∈ S, f v :=
+    Finset.prod_subset hsupp (fun v _ hv ↦ hf_out v hv)
+  have hprod_primes :
+      ∏ v ∈ rationalPadicNormSupportPlaces d, f v =
+        ∏ q ∈ Rat.padicNormPrimeSupport d,
+          (rationalPadicNormNNRealAtPrime d q)⁻¹ := by
+    unfold rationalPadicNormSupportPlaces
+    rw [Finset.prod_map]
+    apply Finset.prod_congr rfl
+    intro q hq
+    letI : Fact (Nat.Prime q.1) := ⟨q.2⟩
+    have hpv : Rat.HeightOneSpectrum.primesEquiv (R := ℤ)
+        ((Rat.HeightOneSpectrum.primesEquiv (R := ℤ)).symm q) = q :=
+      (Rat.HeightOneSpectrum.primesEquiv (R := ℤ)).apply_symm_apply q
+    change
+      (rationalPadicNormNNRealAtPrime d
+        (Rat.HeightOneSpectrum.primesEquiv
+          ((Rat.HeightOneSpectrum.primesEquiv (R := ℤ)).symm q)))⁻¹ =
+        (rationalPadicNormNNRealAtPrime d q)⁻¹
+    exact congrArg
+      (fun r ↦ (rationalPadicNormNNRealAtPrime d r)⁻¹) hpv
+  have hnn : (∏ v : {v // v ∈ S},
+        ‖algebraMap ℚ ℚ_[(Rat.HeightOneSpectrum.primesEquiv v.1).1] d‖₊⁻¹) =
+      ∏ q ∈ Rat.padicNormPrimeSupport d,
+        (rationalPadicNormNNRealAtPrime d q)⁻¹ := by
+    rw [← Finset.prod_subtype S (fun _ ↦ Iff.rfl) f]
+    exact hprod_places.symm.trans hprod_primes
+  rw [hnn, ENNReal.coe_finset_prod]
+  apply Finset.prod_congr rfl
+  intro q hq
+  have hnorm : rationalPadicNormNNRealAtPrime d q ≠ 0 := by
+    letI : Fact (Nat.Prime q.1) := ⟨q.2⟩
+    rw [rationalPadicNormNNRealAtPrime, nnnorm_ne_zero_iff]
+    exact (map_ne_zero (algebraMap ℚ ℚ_[q.1])).mpr hd
+  rw [ENNReal.coe_inv hnorm]
+  rfl
+
+/-- By the product formula, the same product is the archimedean absolute
+value of `d`. -/
+theorem coe_prod_inv_nnnorm_eq_ofReal_abs
+    {d : ℚ} (hd : d ≠ 0) {S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)}
+    (hsupp : rationalPadicNormSupportPlaces d ⊆ S) :
+    ((∏ v : {v // v ∈ S},
+        ‖algebraMap ℚ ℚ_[(Rat.HeightOneSpectrum.primesEquiv v.1).1] d‖₊⁻¹ :
+          ℝ≥0) : ℝ≥0∞) =
+      ENNReal.ofReal |(d : ℝ)| := by
+  let A : ℝ≥0∞ := ENNReal.ofReal |(d : ℝ)|
+  let N : ℝ≥0∞ :=
+    ∏ q ∈ Rat.padicNormPrimeSupport d,
+      Rat.padicNormENNRealAtPrime d q
+  let Q : ℝ≥0∞ :=
+    ∏ q ∈ Rat.padicNormPrimeSupport d,
+      (Rat.padicNormENNRealAtPrime d q)⁻¹
+  have hterm0 (q : {p : ℕ // Nat.Prime p}) :
+      Rat.padicNormENNRealAtPrime d q ≠ 0 := by
+    letI : Fact (Nat.Prime q.1) := ⟨q.2⟩
+    rw [Rat.padicNormENNRealAtPrime, ENNReal.coe_ne_zero,
+      nnnorm_ne_zero_iff]
+    exact (map_ne_zero (algebraMap ℚ ℚ_[q.1])).mpr hd
+  have htermTop (q : {p : ℕ // Nat.Prime p}) :
+      Rat.padicNormENNRealAtPrime d q ≠ ⊤ := by
+    letI : Fact (Nat.Prime q.1) := ⟨q.2⟩
+    exact ENNReal.coe_ne_top
+  have hN0 : N ≠ 0 := by
+    dsimp only [N]
+    exact Finset.prod_ne_zero_iff.mpr fun q _ ↦ hterm0 q
+  have hNTop : N ≠ ⊤ := by
+    dsimp only [N]
+    exact ENNReal.prod_ne_top fun q _ ↦ htermTop q
+  have hformula : A * N = 1 :=
+    Rat.ofReal_abs_mul_prod_padicNormENNRealAtPrime_eq_one d hd
+  have hQN : Q * N = 1 := by
+    dsimp only [Q, N]
+    rw [← Finset.prod_mul_distrib]
+    apply Finset.prod_eq_one
+    intro q hq
+    exact ENNReal.inv_mul_cancel (hterm0 q) (htermTop q)
+  rw [coe_prod_inv_nnnorm_eq_prod_inv_padicNormENNRealAtPrime hd hsupp]
+  change Q = A
+  apply (ENNReal.mul_right_inj hN0 hNTop).mp
+  simpa only [mul_comm] using hQN.trans hformula.symm
+
 theorem nnnorm_finiteAdelicUnitHeightOneComponent_rationalUnitDiagonal
     (q : ℚˣ) (v : IsDedekindDomain.HeightOneSpectrum ℤ) :
     ‖(finiteAdelicUnitHeightOneComponentHom v

@@ -1,6 +1,7 @@
 import SMSFormula.PadicCayleyTranslatedChartOverlapAmbient
 import SMSFormula.SkewAdjointPadicCoordinateBallBasis
 import Mathlib.Topology.LocallyConstant.Basic
+import Mathlib.Analysis.Normed.Group.Ultra
 
 /-!
 # Local constancy of the translated p-adic overlap Jacobian

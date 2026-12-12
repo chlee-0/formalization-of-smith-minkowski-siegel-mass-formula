@@ -605,12 +605,12 @@ theorem
     hmap.aemeasurable
     (V.map_finiteAdelicCliffordSpinCandidateAdmissibleIntegralLocalFactorMeasure_eq_haarScalar_smul_imageMeasure
       S v)
-  rw [
-    V.finiteAdelicCliffordSpinCandidateAdmissibleIntegralLocalFactorMeasure_univ
-      S v,
-    V.heightOnePadicCliffordSpinCandidateIntegralImageMeasure_univ S v]
-    at hvolume
-  exact hvolume
+  exact
+    (V.finiteAdelicCliffordSpinCandidateAdmissibleIntegralLocalFactorMeasure_univ S v).symm.trans
+      (hvolume.trans
+        (congrArg
+          (fun t => (V.heightOnePadicCliffordSpinCandidateIntegralPointMapHaarScalar S v : ℝ≥0∞) * t)
+          (V.heightOnePadicCliffordSpinCandidateIntegralImageMeasure_univ S v)))
 
 /-- Finite-index Haar algebra compares the actual image mass with the full
 integral special-orthogonal volume. -/

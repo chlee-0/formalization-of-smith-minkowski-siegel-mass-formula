@@ -30,27 +30,6 @@ private local instance specialOrthogonalMatrixPointTopologicalSpace
     TopologicalSpace (U.specialOrthogonalMatrixPoint A) :=
   TopologicalSpace.induced Subtype.val inferInstance
 
-private theorem continuous_conjugatedMatrixCoordinate
-    {r s : ℕ} {A X : Type*}
-    [CommRing A] [TopologicalSpace A] [IsTopologicalRing A]
-    [TopologicalSpace X]
-    (E : (Fin r → A) ≃ₗ[A] (Fin s → A))
-    (hE : Continuous E)
-    (M : X → Matrix (Fin r) (Fin r) A)
-    (hM : ∀ i j, Continuous (fun z ↦ M z i j))
-    (i j : Fin s) :
-    Continuous (fun z ↦
-      E (Matrix.mulVec (M z) (E.symm (Pi.single j 1))) i) := by
-  apply (continuous_apply i).comp
-  apply hE.comp
-  apply continuous_pi
-  intro k
-  change Continuous (fun z ↦
-    ∑ l, M z k l * E.symm (Pi.single j 1) l)
-  apply continuous_finset_sum
-  intro l _
-  exact (hM k l).mul continuous_const
-
 private theorem continuous_specialOrthogonalMatrixPointToGroup
     {r : ℕ} (U : RationalQuadraticSpaceMatrix r)
     (A : Type*) [CommRing A] [Algebra ℚ A]

@@ -44,19 +44,6 @@ def specialFormPreservingRealFormCongruenceFiniteCommonOverlapSet
     specialFormPreservingRealFormCongruenceFiniteCommonSet
       F F' hF hdet hF' hdet' c
 
-/-- The selected common-overlap subtype set is measurable. -/
-theorem measurableSet_specialFormPreservingRealFormCongruenceFiniteCommonOverlapSet
-    (F F' : Matrix (Fin n) (Fin n) ℚ)
-    (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hF' : F'.IsSymm) (hdet' : F'.det ≠ 0)
-    (c : SpecialOrthogonalRealFormCongruenceData F F') :
-    MeasurableSet
-      (specialFormPreservingRealFormCongruenceFiniteCommonOverlapSet
-        F F' hF hdet hF' hdet' c) :=
-  (measurableSet_specialFormPreservingRealFormCongruenceFiniteCommonSet
-    F F' hF hdet hF' hdet' c).preimage
-      continuous_subtype_val.measurable
-
 /-- The standard induced overlap mass of the selected common set. -/
 def specialFormPreservingRealFormCongruenceFiniteStandardOverlapMass
     (F F' : Matrix (Fin n) (Fin n) ℚ)

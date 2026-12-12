@@ -183,18 +183,6 @@ theorem scaleByTwo_halveOfEven
   simp only [halfFormMatrix]
   rw [mul_comm, Int.ediv_mul_cancel (even_iff_two_dvd.mp (hEven i j))]
 
-/-- Halving a twice-scaled lattice recovers the original lattice. -/
-theorem halveOfEven_scaleByTwo (L : PositiveDefiniteIntegralLattice n) :
-    L.scaleByTwo.halveOfEven
-        (fun i j => by
-          change Even (2 * L.pairingMatrix i j)
-          exact even_two_mul _) = L := by
-  apply PositiveDefiniteIntegralLattice.ext_pairingMatrix
-  ext i j
-  change (L.scaleByTwo.pairingMatrix i j) / 2 = L.pairingMatrix i j
-  simp only [scaleByTwo, Matrix.smul_apply, smul_eq_mul]
-  exact Int.mul_ediv_cancel_left _ (by norm_num)
-
 /-! ## Isometry and genus transport under scaling -/
 
 /-- Scaling commutes with extension to the `p`-adic integers. -/

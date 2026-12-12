@@ -71,14 +71,4 @@ theorem measurableSet_specialFormPreservingSmoothRealCongruenceAmbientSourceOver
   (isOpen_specialFormPreservingSmoothRealCongruenceAmbientSourceOverlapSet
     F hF hdet W).measurableSet
 
-/-- The exact ambient target overlap is measurable. -/
-theorem measurableSet_specialFormPreservingSmoothRealCongruenceAmbientTargetOverlapSet
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (W : GL (Fin n) ℚ) :
-    MeasurableSet
-      (specialFormPreservingSmoothRealCongruenceAmbientTargetOverlapSet
-        F hF hdet W) :=
-  (isOpen_specialFormPreservingSmoothRealCongruenceAmbientTargetOverlapSet
-    F hF hdet W).measurableSet
-
 end PositiveDefiniteIntegralLattice

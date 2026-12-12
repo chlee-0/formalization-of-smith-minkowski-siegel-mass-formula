@@ -54,15 +54,6 @@ theorem measurableSet_identitySpecialOrthogonalNorthPoleHemisphere (n : ℕ) :
     MeasurableSet (identitySpecialOrthogonalNorthPoleHemisphere n) :=
   (isOpen_identitySpecialOrthogonalNorthPoleHemisphere n).measurableSet
 
-theorem isOpen_identitySpecialOrthogonalNorthPoleCoordinateBall (n : ℕ) :
-    IsOpen (Metric.ball (0 : EuclideanSpace ℝ (Fin n)) 1) :=
-  Metric.isOpen_ball
-
-theorem measurableSet_identitySpecialOrthogonalNorthPoleCoordinateBall
-    (n : ℕ) :
-    MeasurableSet (Metric.ball (0 : EuclideanSpace ℝ (Fin n)) 1) :=
-  (isOpen_identitySpecialOrthogonalNorthPoleCoordinateBall n).measurableSet
-
 /-- The north-pole coordinate projection on the unit sphere. -/
 def identitySpecialOrthogonalNorthPoleCoordinate
     (n : ℕ) (x : identitySpecialOrthogonalLastColumnSphere n) :
@@ -79,12 +70,6 @@ theorem continuous_identitySpecialOrthogonalNorthPoleCoordinate (n : ℕ) :
     Continuous (identitySpecialOrthogonalNorthPoleCoordinate n) :=
   (identitySpecialOrthogonalNorthPoleCoordinateContinuousLinearMap n).continuous.comp
     continuous_subtype_val
-
-theorem contDiff_identitySpecialOrthogonalNorthPoleCoordinateLinearMap
-    (n : ℕ) :
-    ContDiff ℝ ∞
-      (identitySpecialOrthogonalNorthPoleCoordinateContinuousLinearMap n) :=
-  (identitySpecialOrthogonalNorthPoleCoordinateContinuousLinearMap n).contDiff
 
 theorem identitySpecialOrthogonalLastColumnSphere_norm_sq
     (n : ℕ) (x : identitySpecialOrthogonalLastColumnSphere n) :
@@ -312,35 +297,6 @@ theorem identitySpecialOrthogonalNorthPoleCoordinate_northPole (n : ℕ) :
     identitySpecialOrthogonalLastColumnVector, Matrix.one_apply,
     Fin.castSucc_ne_last]
 
-/-- The ambient north-pole coordinate map has its defining continuous linear
-map as derivative at every point. -/
-theorem hasFDerivAt_identitySpecialOrthogonalNorthPoleCoordinateLinearMap
-    (n : ℕ) (x : EuclideanSpace ℝ (Fin (n + 1))) :
-    HasFDerivAt
-      (identitySpecialOrthogonalNorthPoleCoordinateContinuousLinearMap n)
-      (identitySpecialOrthogonalNorthPoleCoordinateContinuousLinearMap n) x :=
-  (identitySpecialOrthogonalNorthPoleCoordinateContinuousLinearMap n).hasFDerivAt
-
-/-- At the north pole, the coordinate derivative is the nonfinal-coordinate
-projection. -/
-theorem fderiv_identitySpecialOrthogonalNorthPoleCoordinateLinearMap_northPole
-    (n : ℕ) :
-    fderiv ℝ
-        (identitySpecialOrthogonalNorthPoleCoordinateContinuousLinearMap n)
-        (identitySpecialOrthogonalNorthPole n).1 =
-      identitySpecialOrthogonalNorthPoleCoordinateContinuousLinearMap n :=
-  (hasFDerivAt_identitySpecialOrthogonalNorthPoleCoordinateLinearMap n
-    (identitySpecialOrthogonalNorthPole n).1).fderiv
-
-/-- Forgetting the Euclidean `L2` structure after the north-pole coordinate
-projection gives the standard plain `Fin n -> ℝ` coordinate map. -/
-theorem identitySpecialOrthogonalNorthPoleCoordinate_plain
-    (n : ℕ) (x : EuclideanSpace ℝ (Fin (n + 1))) :
-    PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin n => ℝ)
-        (identitySpecialOrthogonalNorthPoleCoordinateContinuousLinearMap n x) =
-      fun i => x i.castSucc :=
-  rfl
-
 /-- The plain-function version of the nonfinal-coordinate projection used by
 the tangent decomposition. -/
 noncomputable def
@@ -370,16 +326,6 @@ theorem
         (identitySpecialOrthogonalNorthPole n).1 =
       identitySpecialOrthogonalNorthPolePlainCoordinateContinuousLinearMap n :=
   (identitySpecialOrthogonalNorthPolePlainCoordinateContinuousLinearMap n).hasFDerivAt.fderiv
-
-/-- North-pole coordinates of the last-column map are exactly its
-nonfinal matrix entries. -/
-theorem identitySpecialOrthogonalNorthPoleCoordinate_lastColumn
-    (n : ℕ) (g : identitySpecialOrthogonalGroup n) :
-    PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin n => ℝ)
-        (identitySpecialOrthogonalNorthPoleCoordinate n
-          (identitySpecialOrthogonalLastColumn n g)) =
-      fun i => g.1.1.1 i.castSucc (Fin.last n) :=
-  rfl
 
 /-- Positive-hemisphere coordinates as a homeomorphism with the open
 Euclidean unit ball. -/

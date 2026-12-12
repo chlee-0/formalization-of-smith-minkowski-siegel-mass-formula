@@ -149,4 +149,25 @@ theorem
     L.localPadicSpecialOrthogonalDifferentialStabilizerInverseVolumeProductTendsTo_inv_localCorrectionFiniteProduct_mul_ENNReal_ofReal_of_massLocalInverseProductTendsTo
       hP
 
+/-- The cutoff limit is the local-correction product times the named finite
+inverse volume.  Cancellation uses only the proved nonzero finite correction
+product. -/
+theorem ENNReal_ofReal_eq_localCorrectionFiniteProduct_mul_finiteStabilizerInverseVolume
+    (L : PositiveDefiniteIntegralLattice n) (P : ℝ) :
+    ENNReal.ofReal P =
+      L.localPadicSpecialOrthogonalDifferentialLocalCorrectionFiniteProduct *
+        L.localPadicSpecialOrthogonalDifferentialFiniteStabilizerInverseVolume
+          P := by
+  let C : ℝ≥0∞ :=
+    L.localPadicSpecialOrthogonalDifferentialLocalCorrectionFiniteProduct
+  let p : ℝ≥0∞ := ENNReal.ofReal P
+  change p = C * (C⁻¹ * p)
+  calc
+    p = 1 * p := by rw [one_mul]
+    _ = (C * C⁻¹) * p := by
+      rw [ENNReal.mul_inv_cancel
+        L.localPadicSpecialOrthogonalDifferentialLocalCorrectionFiniteProduct_ne_zero
+        L.localPadicSpecialOrthogonalDifferentialLocalCorrectionFiniteProduct_ne_top]
+    _ = C * (C⁻¹ * p) := by rw [mul_assoc]
+
 end PositiveDefiniteIntegralLattice

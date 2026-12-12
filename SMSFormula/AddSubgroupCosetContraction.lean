@@ -240,28 +240,6 @@ theorem image_translatedCoset_eq
       exists_mem_translatedCoset_map_eq L x hL N hNx hq hcongr hnorm hw
     exact ⟨y, hy, hyw⟩
 
-/-- The preceding hypotheses package `N` as a bijection of the closed coset
-onto itself. -/
-theorem image_translatedCoset_eq_and_injOn
-    [IsTopologicalAddGroup E] [CompleteSpace E]
-    (L : AddSubgroup E) (x : E)
-    (hL : IsClosed (L : Set E))
-    (N : E → E) (hNx : N x = x)
-    {q : ℝ≥0} (hq : q < 1)
-    (hcongr :
-      ∀ y ∈ L.translatedCoset x,
-        ∀ z ∈ L.translatedCoset x,
-          N y - N z - (y - z) ∈ L)
-    (hnorm :
-      ∀ y ∈ L.translatedCoset x,
-        ∀ z ∈ L.translatedCoset x,
-          ‖N y - N z - (y - z)‖ ≤
-            (q : ℝ) * ‖y - z‖) :
-    N '' L.translatedCoset x = L.translatedCoset x ∧
-      Set.InjOn N (L.translatedCoset x) :=
-  ⟨image_translatedCoset_eq L x hL N hNx hq hcongr hnorm,
-    injOn_of_norm_sub_sub_le L x N hq hnorm⟩
-
 /-- Without assuming that `N` fixes the center, the same two-point hypotheses
 make `N` carry the source coset exactly onto the coset centered at `N x`.
 

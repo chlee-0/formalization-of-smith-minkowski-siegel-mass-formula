@@ -22,18 +22,6 @@ namespace RationalQuadraticSpaceMatrix
 
 variable {n : ℕ}
 
-theorem measurableSet_integralFiniteAdeleVectors (d : ℕ) :
-    MeasurableSet (integralFiniteAdeleVectors d) := by
-  have heq :
-      integralFiniteAdeleVectors d =
-        Set.univ.pi fun _ : Fin d =>
-          (integralFiniteAdeleSubring : Set RationalFiniteAdele) := by
-    ext x
-    simp [integralFiniteAdeleVectors]
-  rw [heq]
-  exact MeasurableSet.univ_pi fun _ =>
-    isOpen_integralFiniteAdeleSubring.measurableSet
-
 /-- Coordinatewise inclusion of the integral finite adeles into the ambient
 finite adeles. -/
 def integralFiniteAdeleCoordinateCoe (d : ℕ) :
@@ -75,7 +63,8 @@ theorem measurePreserving_integralFiniteAdeleCoordinateCoe (d : ℕ) :
   rw [hset, Measure.restrict_pi_pi]
   exact hpi.map_eq
 
-private theorem finiteAdelicQuadraticFormValue_nsmul
+/-- Scaling a finite-adelic vector by `m : ℕ` scales its quadratic value by `m ^ 2`. -/
+theorem finiteAdelicQuadraticFormValue_nsmul
     (V : RationalQuadraticSpaceMatrix n) (m : ℕ)
     (x : Fin n → RationalFiniteAdele) :
     V.finiteAdelicQuadraticFormValue (m • x) =
@@ -84,7 +73,8 @@ private theorem finiteAdelicQuadraticFormValue_nsmul
     Pi.smul_apply, nsmul_eq_mul, Finset.mul_sum]
   ring_nf
 
-private theorem rational_den_coefficient_mem_integral
+/-- A rational number times its denominator is an integral finite adele. -/
+theorem rational_den_coefficient_mem_integral
     (t : ℚ) :
     algebraMap ℚ RationalFiniteAdele t * (t.den : RationalFiniteAdele) ∈
       integralFiniteAdeleSubring := by
@@ -97,7 +87,8 @@ private theorem rational_den_coefficient_mem_integral
   rw [hcoeff]
   exact integer_mem_integralFiniteAdeleSubring t.num
 
-private theorem rational_den_sq_coefficient_mem_integral
+/-- A rational number times its squared denominator is an integral finite adele. -/
+theorem rational_den_sq_coefficient_mem_integral
     (t : ℚ) :
     algebraMap ℚ RationalFiniteAdele t * (t.den : RationalFiniteAdele) ^ 2 ∈
       integralFiniteAdeleSubring := by
@@ -122,7 +113,8 @@ private theorem finiteAdelicPolarPairing_mem_integral
     (by norm_num)
     (L.finiteAdelicBilinearFormValue_mem_integralFiniteAdeleSubring x y hx hy)
 
-private theorem dotProduct_scaledFiniteAdelicPolarFrequency_nsmul
+/-- Pull a natural scalar out of the scaled polar frequency. -/
+theorem dotProduct_scaledFiniteAdelicPolarFrequency_nsmul
     (V : RationalQuadraticSpaceMatrix n) (t : ℚ) (m : ℕ)
     (x y : Fin n → RationalFiniteAdele) :
     dotProduct x (V.scaledFiniteAdelicPolarFrequency t (m • y)) =

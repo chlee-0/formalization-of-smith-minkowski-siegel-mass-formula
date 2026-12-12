@@ -4,3 +4,6 @@ import SMSFormula.Applications.Examples.A2Intrinsic
 import SMSFormula.Applications.Examples.TernaryMass
 import SMSFormula.Applications.Examples.A4Mass
 import SMSFormula.StatementsExamples
+import SMSFormula.SpecialOrthogonalRealCongruenceHaarScalarCancellation
+import SMSFormula.AdelicProperFinitePresentationContDiff
+import SMSFormula.ProductPrincipalPrefix

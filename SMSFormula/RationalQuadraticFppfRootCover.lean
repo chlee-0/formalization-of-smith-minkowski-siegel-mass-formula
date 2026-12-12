@@ -54,13 +54,6 @@ def quadraticRootPowerBasis (a : A) :
     (quadraticRootPowerBasis A a).dim = 2 := by
   exact quadraticRootPolynomial_natDegree A a
 
-/-- The square-root algebra is finite free over its base ring. -/
-theorem quadraticRootAlgebra_finite_free (a : A) :
-    Module.Finite A (QuadraticRootAlgebra A a) ∧
-      Module.Free A (QuadraticRootAlgebra A a) := by
-  exact ⟨(quadraticRootPolynomial_monic A a).finite_adjoinRoot,
-    (quadraticRootPolynomial_monic A a).free_adjoinRoot⟩
-
 set_option backward.isDefEq.respectTransparency false in
 /-- The distinguished element of the quadratic root algebra squares to `a`. -/
 theorem quadraticRootAlgebra_root_sq (a : A) :

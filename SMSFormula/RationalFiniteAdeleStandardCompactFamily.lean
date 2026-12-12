@@ -118,10 +118,6 @@ theorem integralFiniteAdeleVectors_subset_standardDividedLattice (c : ℕ) :
     integralFiniteAdeleVectors n ⊆ standardDividedLattice n c := fun _ hx =>
   nsmul_mem_integralFiniteAdeleVectors hx
 
-theorem rationalFiniteAdeleQuadraticGaussFourierCarrier_eq (t : ℚ) :
-    rationalFiniteAdeleQuadraticGaussFourierCarrier n t =
-      standardDividedLattice n t.den := rfl
-
 /-- The `d`-dilated standard lattice. -/
 def standardDilatedLattice (n d : ℕ) : Set (Fin n → RationalFiniteAdele) :=
   (fun u : Fin n → RationalFiniteAdele => d • u) '' integralFiniteAdeleVectors n
@@ -250,49 +246,9 @@ theorem nsmul_dotProduct_eq (m : ℕ) (x y : Fin n → RationalFiniteAdele) :
   simp only [dotProduct, Pi.smul_apply, nsmul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => by ring
 
-private theorem standardFamily_quadraticFormValue_nsmul
-    (V : RationalQuadraticSpaceMatrix n) (m : ℕ)
-    (x : Fin n → RationalFiniteAdele) :
-    V.finiteAdelicQuadraticFormValue (m • x) =
-      (m : RationalFiniteAdele) ^ 2 * V.finiteAdelicQuadraticFormValue x := by
-  simp only [finiteAdelicQuadraticFormValue, Matrix.mulVec, dotProduct,
-    Pi.smul_apply, nsmul_eq_mul, Finset.mul_sum]
-  ring_nf
-
 private theorem standardFamily_natCast_mem (m : ℕ) :
     (m : RationalFiniteAdele) ∈ integralFiniteAdeleSubring := by
   exact_mod_cast integer_mem_integralFiniteAdeleSubring (m : ℤ)
-
-private theorem standardFamily_den_coefficient_mem (t : ℚ) :
-    algebraMap ℚ RationalFiniteAdele t * (t.den : RationalFiniteAdele) ∈
-      integralFiniteAdeleSubring := by
-  have hcoeff :
-      algebraMap ℚ RationalFiniteAdele t * (t.den : RationalFiniteAdele) =
-        algebraMap ℚ RationalFiniteAdele (t.num : ℚ) := by
-    rw [show (t.den : RationalFiniteAdele) =
-      algebraMap ℚ RationalFiniteAdele (t.den : ℚ) by norm_num]
-    rw [← map_mul, Rat.mul_den_eq_num]
-  rw [hcoeff]
-  exact integer_mem_integralFiniteAdeleSubring t.num
-
-private theorem standardFamily_den_sq_coefficient_mem (t : ℚ) :
-    algebraMap ℚ RationalFiniteAdele t * (t.den : RationalFiniteAdele) ^ 2 ∈
-      integralFiniteAdeleSubring := by
-  rw [pow_two, ← mul_assoc]
-  exact integralFiniteAdeleSubring.mul_mem (standardFamily_den_coefficient_mem t)
-    (standardFamily_natCast_mem t.den)
-
-private theorem standardFamily_polarPairing_mem (L : PositiveDefiniteIntegralLattice n)
-    {x y : Fin n → RationalFiniteAdele}
-    (hx : x ∈ integralFiniteAdeleVectors n)
-    (hy : y ∈ integralFiniteAdeleVectors n) :
-    dotProduct x
-        (L.rationalQuadraticSpaceMatrix.finiteAdelicPolarMatrix.mulVec y) ∈
-      integralFiniteAdeleSubring := by
-  rw [L.rationalQuadraticSpaceMatrix.finiteAdelicPolarMatrix_eq_two_smul,
-    Matrix.smul_mulVec, dotProduct_smul]
-  exact integralFiniteAdeleSubring.mul_mem (by norm_num)
-    (L.finiteAdelicBilinearFormValue_mem_integralFiniteAdeleSubring x y hx hy)
 
 private theorem standardFamily_quadraticValue_mem (L : PositiveDefiniteIntegralLattice n)
     {u : Fin n → RationalFiniteAdele} (hu : u ∈ integralFiniteAdeleVectors n) :
@@ -300,18 +256,6 @@ private theorem standardFamily_quadraticValue_mem (L : PositiveDefiniteIntegralL
       integralFiniteAdeleSubring := by
   simpa [finiteAdelicQuadraticFormValue] using
     L.finiteAdelicBilinearFormValue_mem_integralFiniteAdeleSubring u u hu hu
-
-private theorem standardFamily_dotProduct_scaled_nsmul
-    (V : RationalQuadraticSpaceMatrix n) (t : ℚ) (m : ℕ)
-    (x y : Fin n → RationalFiniteAdele) :
-    dotProduct x (V.scaledFiniteAdelicPolarFrequency t (m • y)) =
-      (algebraMap ℚ RationalFiniteAdele t * (m : RationalFiniteAdele)) *
-        dotProduct x (V.finiteAdelicPolarMatrix.mulVec y) := by
-  simp only [scaledFiniteAdelicPolarFrequency, Matrix.mulVec, dotProduct,
-    Pi.smul_apply, nsmul_eq_mul, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  refine Finset.sum_congr rfl fun j _ => ?_
-  ring
 
 /-! ## Closure under the standard quadratic phase -/
 
@@ -350,7 +294,7 @@ theorem isStandardPeriodic_quadraticPhase_mul
     have h1 : L.rationalQuadraticSpaceMatrix.rationalFiniteAdeleQuadraticPhase t (m • u) = 1 := by
       unfold rationalFiniteAdeleQuadraticPhase
       apply rationalFiniteAdeleFourierChar_eq_one_of_mem_integral
-      rw [standardFamily_quadraticFormValue_nsmul]
+      rw [finiteAdelicQuadraticFormValue_nsmul]
       have hrw : algebraMap ℚ RationalFiniteAdele t * ((m : RationalFiniteAdele) ^ 2 *
           L.rationalQuadraticSpaceMatrix.finiteAdelicQuadraticFormValue u) =
           (algebraMap ℚ RationalFiniteAdele t * (t.den : RationalFiniteAdele) ^ 2) *
@@ -359,7 +303,7 @@ theorem isStandardPeriodic_quadraticPhase_mul
         rw [hmcast]; ring
       rw [hrw]
       refine integralFiniteAdeleSubring.mul_mem
-        (standardFamily_den_sq_coefficient_mem t) (integralFiniteAdeleSubring.mul_mem ?_ ?_)
+        (rational_den_sq_coefficient_mem_integral t) (integralFiniteAdeleSubring.mul_mem ?_ ?_)
       · exact integralFiniteAdeleSubring.pow_mem
           (integralFiniteAdeleSubring.mul_mem (standardFamily_natCast_mem c)
             (standardFamily_natCast_mem d)) 2
@@ -368,12 +312,12 @@ theorem isStandardPeriodic_quadraticPhase_mul
         (L.rationalQuadraticSpaceMatrix.scaledFiniteAdelicPolarFrequency t (m • u)) = 1 := by
       unfold rationalFiniteAdeleVectorPairingChar
       apply rationalFiniteAdeleFourierChar_eq_one_of_mem_integral
-      rw [standardFamily_dotProduct_scaled_nsmul]
+      rw [dotProduct_scaledFiniteAdelicPolarFrequency_nsmul]
       have hpair : (c : RationalFiniteAdele) *
           dotProduct x (L.rationalQuadraticSpaceMatrix.finiteAdelicPolarMatrix.mulVec u) ∈
           integralFiniteAdeleSubring := by
         rw [← nsmul_dotProduct_eq]
-        exact standardFamily_polarPairing_mem L hcx hu
+        exact gaussFourier_polarPairing_mem L hcx hu
       have hrw : algebraMap ℚ RationalFiniteAdele t * (m : RationalFiniteAdele) *
           dotProduct x (L.rationalQuadraticSpaceMatrix.finiteAdelicPolarMatrix.mulVec u) =
           ((algebraMap ℚ RationalFiniteAdele t * (t.den : RationalFiniteAdele)) *
@@ -383,7 +327,7 @@ theorem isStandardPeriodic_quadraticPhase_mul
         rw [hmcast]; ring
       rw [hrw]
       exact integralFiniteAdeleSubring.mul_mem
-        (integralFiniteAdeleSubring.mul_mem (standardFamily_den_coefficient_mem t)
+        (integralFiniteAdeleSubring.mul_mem (rational_den_coefficient_mem_integral t)
           (standardFamily_natCast_mem d)) hpair
     show (L.rationalQuadraticSpaceMatrix.rationalFiniteAdeleQuadraticPhase t (x + m • u) : ℂ) *
       f (x + m • u) =

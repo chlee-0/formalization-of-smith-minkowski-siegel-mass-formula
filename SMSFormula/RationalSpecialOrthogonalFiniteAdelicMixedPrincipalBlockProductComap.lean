@@ -1,5 +1,6 @@
 import SMSFormula.RationalSpecialOrthogonalFiniteAdelicMixedPrincipalBlockEmbedding
 import Mathlib.MeasureTheory.Measure.WithDensity
+import SMSFormula.MeasurePiComap
 
 /-!
 # Finite product comap for mixed principal-block transitions
@@ -161,35 +162,13 @@ theorem
       SigmaFinite
         (V.heightOnePadicSpecialOrthogonalIntegralMeasure v.1) :=
     IsFiniteMeasure.toSigmaFinite _
-  rw [finiteAdelicSpecialOrthogonalNewIntegralProductMeasure]
-  symm
-  apply Measure.pi_eq
-  intro s hs
-  rw [
-    (V.finiteAdelicSpecialOrthogonalNewIntegralExceptionalInclusion_measurableEmbedding
-      S T).comap_apply]
-  change
-    V.finiteAdelicSpecialOrthogonalNewExceptionalProductMeasure S T
-        (Pi.map
-          (fun v
-            (g : V.HeightOnePadicSpecialOrthogonalIntegralGroup v.1) =>
-              (g : V.HeightOnePadicSpecialOrthogonalGroup v.1)) ''
-          Set.pi Set.univ s) =
-      _
-  rw [Set.piMap_image_univ_pi]
-  unfold finiteAdelicSpecialOrthogonalNewExceptionalProductMeasure
-  rw [Measure.pi_pi]
-  congr 1
-  funext v
-  unfold
-    heightOnePadicInvariantDifferentialGroupMeasure
-    heightOnePadicSpecialOrthogonalIntegralMeasure
-  exact
-    (((V.isOpen_heightOnePadicSpecialOrthogonalIntegralSubgroup v.1)
-      |>.isOpenEmbedding_subtypeVal.measurableEmbedding).comap_apply
-        (V.padicInvariantDifferentialGroupMeasure
-          (Rat.HeightOneSpectrum.primesEquiv v.1).1)
-        (s v)).symm
+  rw [finiteAdelicSpecialOrthogonalNewExceptionalProductMeasure,
+    finiteAdelicSpecialOrthogonalNewIntegralProductMeasure]
+  let f := fun (v : {v // v ∈ T \ S})
+    (g : V.HeightOnePadicSpecialOrthogonalIntegralGroup v.1) ↦ g.1
+  refine Measure.comap_piMap (f := f) (fun i ↦ ?_)
+    (V.finiteAdelicSpecialOrthogonalNewIntegralExceptionalInclusion_measurableEmbedding S T) _ _ (fun _ ↦ rfl)
+  exact (V.isOpen_heightOnePadicSpecialOrthogonalIntegralSubgroup i.1).isOpenEmbedding_subtypeVal.measurableEmbedding
 
 /-! ## Exact nested source-product comparison -/
 

@@ -150,21 +150,10 @@ theorem
       L.localPadicSpecialOrthogonalDifferentialFiniteStabilizerVolume P := by
   let e :=
     L.localPadicSpecialOrthogonalDifferentialAllPrimeFiniteAdelicStabilizerContinuousMulEquiv
-  let μ :=
-    L.localPadicSpecialOrthogonalDifferentialAllPrimeStabilizerProductMeasure P
-  have he : AEMeasurable (fun x => e x) μ :=
-    e.continuous.measurable.aemeasurable
-  calc
-    L.finiteAdelicSpecialOrthogonalDifferentialStabilizerMeasure P Set.univ =
-        (Measure.map (fun x => e x) μ) Set.univ := by
-      rfl
-    _ = μ ((fun x => e x) ⁻¹' Set.univ) :=
-      Measure.map_apply_of_aemeasurable he MeasurableSet.univ
-    _ = μ Set.univ := by rw [Set.preimage_univ]
-    _ =
-        L.localPadicSpecialOrthogonalDifferentialFiniteStabilizerVolume P :=
-      L.localPadicSpecialOrthogonalDifferentialAllPrimeStabilizerProductMeasure_univ
-        P
+  unfold finiteAdelicSpecialOrthogonalDifferentialStabilizerMeasure
+  rw [Measure.map_apply (f := fun x ↦ e x) e.continuous.measurable MeasurableSet.univ,
+    Set.preimage_univ]
+  exact L.localPadicSpecialOrthogonalDifferentialAllPrimeStabilizerProductMeasure_univ P
 
 /-- The transported finite-adelic differential measure has nonzero total
 mass. -/

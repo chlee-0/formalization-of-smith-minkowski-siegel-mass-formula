@@ -125,20 +125,9 @@ theorem norm_integralMatrix_mul_dyadicIntegralCayleyInverse_le_pow_pred
     by_cases hij : i = j <;> simp [Matrix.one_apply, hij]
   have hA : IsUnit A :=
     padicIntMatrix_isUnit_of_toZMod_eq_one A hAmod
-  let U : GL (Fin n) ℤ_[2] := hA.unit
-  let B : Matrix (Fin n) (Fin n) ℤ_[2] := (U⁻¹).1
-  have hU : U.1 = A := hA.unit_spec
-  have hBmap :
-      B.map PadicInt.Coe.ringHom =
-        (A.map PadicInt.Coe.ringHom)⁻¹ := by
-    change
-      (Matrix.GeneralLinearGroup.map PadicInt.Coe.ringHom U⁻¹).1 =
-        (A.map PadicInt.Coe.ringHom)⁻¹
-    rw [map_inv, Matrix.coe_units_inv]
-    change
-      (U.1.map PadicInt.Coe.ringHom)⁻¹ =
-        (A.map PadicInt.Coe.ringHom)⁻¹
-    rw [hU]
+  let B : Matrix (Fin n) (Fin n) ℤ_[2] := A⁻¹
+  have hBmap : B.map PadicInt.Coe.ringHom = (A.map PadicInt.Coe.ringHom)⁻¹ :=
+    Matrix.map_nonsing_inv_of_isUnit PadicInt.Coe.ringHom A hA
   have hDmap :
       D.map PadicInt.Coe.ringHom =
         G.1.map PadicInt.Coe.ringHom - 1 := by
@@ -171,9 +160,7 @@ theorem norm_integralMatrix_mul_dyadicIntegralCayleyInverse_le_pow_pred
       _ = (2 : ℚ_[2]) •
             (1 + E.map PadicInt.Coe.ringHom) := by module
   have hAq : IsUnit (A.map PadicInt.Coe.ringHom) := by
-    rw [← hU]
-    exact
-      (Matrix.GeneralLinearGroup.map PadicInt.Coe.ringHom U).isUnit
+    exact hA.map (RingHom.mapMatrix PadicInt.Coe.ringHom)
   have hGplusUnit :
       IsUnit (G.1.map PadicInt.Coe.ringHom + 1) := by
     rw [hGplus, smul_eq_diagonal_mul]

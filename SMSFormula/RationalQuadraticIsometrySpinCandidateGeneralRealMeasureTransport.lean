@@ -1,3 +1,4 @@
+import SMSFormula.RationalQuadraticIsometrySpinCandidateGeneralTopology
 import SMSFormula.RationalQuadraticIsometrySpinCandidateGeneralRealGroupHaar
 import SMSFormula.RationalCliffordSpinCandidateLocalPointMapRestriction
 

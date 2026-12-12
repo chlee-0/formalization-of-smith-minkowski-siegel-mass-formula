@@ -1,6 +1,6 @@
 import SMSFormula.AdelicGaussianRankFourDensityUnitLaws
 import SMSFormula.RationalAdeleDilatedLatticeTubeLimit
-import SMSFormula.AdelicGaussianIntegralRepresentativeShells
+import SMSFormula.AdelicGaussianIntegralRepresentativeShellsBasics
 import SMSFormula.RationalAdeleRankOneEisensteinPoisson
 
 /-!

@@ -49,13 +49,6 @@ noncomputable def reflectionPairCliffordUnit (p : ReflectionPair Q) :
     (CliffordAlgebra Q)ˣ :=
   anisotropicCliffordUnit Q p.2 * anisotropicCliffordUnit Q p.1
 
-omit [CharZero K] [FiniteDimensional K M] in
-@[simp]
-theorem coe_reflectionPairCliffordUnit (p : ReflectionPair Q) :
-    (reflectionPairCliffordUnit Q p : CliffordAlgebra Q) =
-      CliffordAlgebra.ι Q p.2 * CliffordAlgebra.ι Q p.1 := by
-  simp [reflectionPairCliffordUnit]
-
 noncomputable def reflectionPairsCliffordUnit :
     List (ReflectionPair Q) → (CliffordAlgebra Q)ˣ
   | [] => 1

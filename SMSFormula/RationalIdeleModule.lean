@@ -79,13 +79,6 @@ theorem rationalIdeleModuleNNReal_rationalUnitDiagonal (q : ℚˣ) :
   rw [hnorm]
   exact rationalUnitDiagonal_finiteIdeleModule_productFormula q
 
-/-- The idele module turns squaring into literal squaring of the positive
-module. -/
-theorem rationalIdeleModuleNNReal_sq (a : RationalAdeleˣ) :
-    rationalIdeleModuleNNReal (a ^ 2) =
-      rationalIdeleModuleNNReal a ^ 2 := by
-  rw [pow_two, rationalIdeleModuleNNReal_mul, pow_two]
-
 /-- The logarithmic idele module used by compact cutoffs. -/
 def rationalIdeleLogModule (a : RationalAdeleˣ) : ℝ :=
   Real.log (rationalIdeleModuleNNReal a : ℝ)
@@ -98,12 +91,6 @@ theorem rationalIdeleLogModule_mul (a b : RationalAdeleˣ) :
   exact Real.log_mul
     (NNReal.coe_ne_zero.mpr (rationalIdeleModuleNNReal_ne_zero a))
     (NNReal.coe_ne_zero.mpr (rationalIdeleModuleNNReal_ne_zero b))
-
-theorem rationalIdeleLogModule_rationalUnitDiagonal (q : ℚˣ) :
-    rationalIdeleLogModule (rationalUnitFullAdelicDiagonalHom q) = 0 := by
-  rw [rationalIdeleLogModule,
-    rationalIdeleModuleNNReal_rationalUnitDiagonal, NNReal.coe_one,
-    Real.log_one]
 
 /-- The literal scalar squaring map doubles the logarithmic module. -/
 theorem rationalIdeleLogModule_sq (a : RationalAdeleˣ) :

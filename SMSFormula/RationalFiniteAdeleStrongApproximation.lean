@@ -57,12 +57,6 @@ private def finiteAdeleDenominatorPlace
   Rat.HeightOneSpectrum.primesEquiv.symm
     ⟨p, Nat.prime_of_mem_primeFactors p.property⟩
 
-private instance finiteAdeleDenominatorPrimeFact
-    (a : RationalFiniteAdele)
-    (p : (finiteAdelePositiveDenominator a).primeFactors) :
-    Fact (Nat.Prime (p : ℕ)) :=
-  ⟨Nat.prime_of_mem_primeFactors p.property⟩
-
 private instance heightOneSpectrumPrimeFact
     (v : IsDedekindDomain.HeightOneSpectrum ℤ) :
     Fact (Nat.Prime (Rat.HeightOneSpectrum.primesEquiv v : ℕ)) :=
@@ -161,60 +155,6 @@ private theorem finiteAdeleApproximationNumerator_residue
         (finiteAdeleScaledPadicIntAt a
           (finiteAdeleDenominatorPlace a p)) := by
       rfl
-
-set_option maxHeartbeats 200000 in
-private theorem finiteAdelePositiveDenominator_padic_norm
-    (a : RationalFiniteAdele)
-    (p : (finiteAdelePositiveDenominator a).primeFactors) :
-    ‖(finiteAdelePositiveDenominator a : ℚ_[p])‖ =
-      (p : ℝ) ^
-        (-((finiteAdelePositiveDenominator a).factorization p : ℤ)) := by
-  rw [Padic.norm_eq_zpow_neg_valuation]
-  · rw [Padic.valuation_natCast,
-      ← Nat.factorization_def _ (Nat.prime_of_mem_primeFactors p.property)]
-  · exact_mod_cast finiteAdelePositiveDenominator_ne_zero a
-
-set_option maxHeartbeats 200000 in
-private theorem finiteAdeleScaledPadicInt_sub_numerator_norm_le
-    (a : RationalFiniteAdele)
-    (p : (finiteAdelePositiveDenominator a).primeFactors) :
-    ‖finiteAdeleScaledPadicIntAt a (finiteAdeleDenominatorPlace a p) -
-        (finiteAdeleApproximationNumerator a :
-          ℤ_[Rat.HeightOneSpectrum.primesEquiv
-            (finiteAdeleDenominatorPlace a p)])‖ ≤
-      (p : ℝ) ^
-        (-((finiteAdelePositiveDenominator a).factorization p : ℤ)) := by
-  have hker :
-      finiteAdeleScaledPadicIntAt a (finiteAdeleDenominatorPlace a p) -
-          (finiteAdeleApproximationNumerator a :
-            ℤ_[Rat.HeightOneSpectrum.primesEquiv
-              (finiteAdeleDenominatorPlace a p)]) ∈
-        RingHom.ker (PadicInt.toZModPow
-          ((finiteAdelePositiveDenominator a).factorization p)) := by
-    rw [RingHom.mem_ker, map_sub, sub_eq_zero]
-    exact (finiteAdeleApproximationNumerator_residue a p).symm
-  have hspan :
-      finiteAdeleScaledPadicIntAt a (finiteAdeleDenominatorPlace a p) -
-          (finiteAdeleApproximationNumerator a :
-            ℤ_[Rat.HeightOneSpectrum.primesEquiv
-              (finiteAdeleDenominatorPlace a p)]) ∈
-        (Ideal.span {((Rat.HeightOneSpectrum.primesEquiv
-          (finiteAdeleDenominatorPlace a p) : ℕ) :
-            ℤ_[Rat.HeightOneSpectrum.primesEquiv
-              (finiteAdeleDenominatorPlace a p)]) ^
-          (finiteAdelePositiveDenominator a).factorization p} :
-            Ideal ℤ_[Rat.HeightOneSpectrum.primesEquiv
-              (finiteAdeleDenominatorPlace a p)]) := by
-    rw [← PadicInt.ker_toZModPow]
-    exact hker
-  have hnorm := (PadicInt.norm_le_pow_iff_mem_span_pow _ _).2 hspan
-  have hpNat :
-      (Rat.HeightOneSpectrum.primesEquiv
-        (finiteAdeleDenominatorPlace a p) : ℕ) = (p : ℕ) := by
-    exact congrArg Subtype.val
-      (Rat.HeightOneSpectrum.primesEquiv.apply_symm_apply
-        ⟨p, Nat.prime_of_mem_primeFactors p.property⟩)
-  simpa only [hpNat] using hnorm
 
 set_option maxHeartbeats 200000 in
 private theorem finiteAdeleScaledPadicIntAt_coe

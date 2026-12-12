@@ -67,26 +67,6 @@ theorem
   simp only [Set.mem_add, Set.mem_singleton_iff, Set.mem_smul_set]
   exact ⟨0, rfl, (p : ℚ_[p]) ^ k • z, ⟨z, hz, rfl⟩, by simp⟩
 
-/-- The uniform zero-centered coordinate balls form a `Nat`-indexed
-neighborhood basis at zero. -/
-theorem nhds_zero_hasBasis_skewAdjointPadicUniformCoordinateBall
-    (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)] :
-    (𝓝 (0 : (skewAdjointMatricesLieSubalgebra
-      (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule)).HasBasis
-      (fun _ : ℕ => True)
-      (fun k => skewAdjointPadicUniformCoordinateBall F p k) := by
-  refine ⟨fun s => ?_⟩
-  constructor
-  · intro hs
-    obtain ⟨k, hk⟩ :=
-      exists_skewAdjointPadicUniformCoordinateBall_subset_of_mem_nhds_zero
-        F p hs
-    exact ⟨k, trivial, hk⟩
-  · rintro ⟨k, -, hk⟩
-    exact Filter.mem_of_superset
-      ((isClopen_skewAdjointPadicUniformCoordinateBall F p k).2.mem_nhds
-        (zero_mem_skewAdjointPadicUniformCoordinateBall F p k)) hk
-
 /-- Every neighborhood of `x` contains a translated uniform coordinate ball
 centered at `x`. -/
 theorem
@@ -111,24 +91,5 @@ theorem
     ((mem_skewAdjointPadicTranslatedUniformCoordinateBall_iff F p k x y).1 hy)
   change x + (y - x) ∈ s at hy0
   simpa using hy0
-
-/-- The translated uniform coordinate balls are an explicit countable
-neighborhood basis at every point. -/
-theorem nhds_hasBasis_skewAdjointPadicTranslatedUniformCoordinateBall
-    (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)]
-    (x : (skewAdjointMatricesLieSubalgebra
-      (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule) :
-    (𝓝 x).HasBasis (fun _ : ℕ => True)
-      (fun k => skewAdjointPadicTranslatedUniformCoordinateBall F p k x) := by
-  refine ⟨fun s => ?_⟩
-  constructor
-  · intro hs
-    obtain ⟨k, hk⟩ :=
-      exists_skewAdjointPadicTranslatedUniformCoordinateBall_subset_of_mem_nhds
-        F p x hs
-    exact ⟨k, trivial, hk⟩
-  · rintro ⟨k, -, hk⟩
-    exact Filter.mem_of_superset
-      (skewAdjointPadicTranslatedUniformCoordinateBall_mem_nhds F p k x) hk
 
 end Matrix

@@ -1,4 +1,4 @@
-import SMSFormula.SkewAdjointPadicMeasureDilation
+import SMSFormula.SkewAdjointPadicMeasure
 import Mathlib.Topology.Clopen
 
 /-!
@@ -140,35 +140,10 @@ def skewAdjointPadicUniformCoordinateBall
 theorem isClopen_skewAdjointPadicUniformCoordinateBall
     (F : Matrix ι ι ℚ) (p k : ℕ) [Fact (Nat.Prime p)] :
     IsClopen (skewAdjointPadicUniformCoordinateBall F p k) := by
-  rw [skewAdjointPadicUniformCoordinateBall]
-  constructor
-  · have himage :
-        (skewAdjointPadicUniformCoordinateDilation F p k) ''
-            (skewAdjointPadicCoordinateLattice F p : Set _) =
-          (skewAdjointPadicUniformCoordinateDilation F p k).symm ⁻¹'
-            (skewAdjointPadicCoordinateLattice F p : Set _) := by
-        ext y
-        constructor
-        · rintro ⟨x, hx, rfl⟩
-          change
-            (skewAdjointPadicUniformCoordinateDilation F p k).symm
-                (skewAdjointPadicUniformCoordinateDilation F p k x) ∈
-              (skewAdjointPadicCoordinateLattice F p : Set _)
-          rw [(skewAdjointPadicUniformCoordinateDilation F p k).symm_apply_apply]
-          exact hx
-        · intro hy
-          exact
-            ⟨(skewAdjointPadicUniformCoordinateDilation F p k).symm y,
-              hy,
-              (skewAdjointPadicUniformCoordinateDilation F p k).apply_symm_apply y⟩
-    rw [himage]
-    exact
-      (IsClopen.preimage
-        (isClopen_skewAdjointPadicCoordinateLattice F p)
-        (skewAdjointPadicUniformCoordinateDilation F p k).toHomeomorph.symm.continuous).1
-  · exact
-      (skewAdjointPadicUniformCoordinateDilation F p k).toHomeomorph.isOpenMap _
-        (isClopen_skewAdjointPadicCoordinateLattice F p).2
+  let e := (skewAdjointPadicUniformCoordinateDilation F p k).toHomeomorph
+  change IsClopen (e '' (skewAdjointPadicCoordinateLattice F p : Set _))
+  rw [e.image_eq_preimage_symm]
+  exact (isClopen_skewAdjointPadicCoordinateLattice F p).preimage e.symm.continuous
 
 /-- Zero belongs to every zero-centered uniform coordinate ball. -/
 theorem zero_mem_skewAdjointPadicUniformCoordinateBall
@@ -223,5 +198,34 @@ theorem skewAdjointPadicTranslatedUniformCoordinateBall_mem_nhds
     skewAdjointPadicTranslatedUniformCoordinateBall F p k x ∈ 𝓝 x :=
   (isClopen_skewAdjointPadicTranslatedUniformCoordinateBall F p k x).2.mem_nhds
     (mem_skewAdjointPadicTranslatedUniformCoordinateBall_self F p k x)
+
+/-- Every translated uniform coordinate ball has the same coordinate-Haar
+mass as the corresponding zero-centered ball. -/
+theorem skewAdjointPadicCoordinateMeasure_translatedUniformCoordinateBall
+    (F : Matrix ι ι ℚ) (p k : ℕ) [Fact (Nat.Prime p)]
+    (x : (skewAdjointMatricesLieSubalgebra
+      (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule) :
+    skewAdjointPadicCoordinateMeasure F p
+        (skewAdjointPadicTranslatedUniformCoordinateBall F p k x) =
+      skewAdjointPadicCoordinateMeasure F p
+        (skewAdjointPadicUniformCoordinateBall F p k) := by
+  let μ := skewAdjointPadicCoordinateMeasure F p
+  letI : Measure.IsAddHaarMeasure μ :=
+    skewAdjointPadicCoordinateMeasure_isAddHaarMeasure F p
+  change μ ((fun y ↦ -x + y) ⁻¹' skewAdjointPadicUniformCoordinateBall F p k) = _
+  exact measure_preimage_add μ (-x) _
+
+/-- Same-level translated coordinate balls have equal coordinate-Haar mass. -/
+theorem skewAdjointPadicCoordinateMeasure_translatedUniformCoordinateBall_eq
+    (F : Matrix ι ι ℚ) (p k : ℕ) [Fact (Nat.Prime p)]
+    (x y : (skewAdjointMatricesLieSubalgebra
+      (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule) :
+    skewAdjointPadicCoordinateMeasure F p
+        (skewAdjointPadicTranslatedUniformCoordinateBall F p k x) =
+      skewAdjointPadicCoordinateMeasure F p
+        (skewAdjointPadicTranslatedUniformCoordinateBall F p k y) := by
+  rw [
+    skewAdjointPadicCoordinateMeasure_translatedUniformCoordinateBall F p k x,
+    skewAdjointPadicCoordinateMeasure_translatedUniformCoordinateBall F p k y]
 
 end Matrix

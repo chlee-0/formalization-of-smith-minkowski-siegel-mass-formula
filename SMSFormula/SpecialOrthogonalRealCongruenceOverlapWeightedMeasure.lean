@@ -1,3 +1,4 @@
+import SMSFormula.MeasureMapTransport
 import SMSFormula.SpecialOrthogonalRealCongruenceOverlapAmbientCocycle
 
 /-!
@@ -31,50 +32,6 @@ local instance realCongruenceOverlapWeightedBorelSpace
       (skewAdjointMatricesLieSubalgebra
         (F.map (algebraMap ℚ ℝ))).toSubmodule :=
   ⟨rfl⟩
-
-/-- Mapping a measure with a pulled-back measurable density commutes with
-adding that density after the map. -/
-theorem map_withDensity_comp_of_measurable
-    {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
-    (f : α → β) (μ : Measure α) (g : β → ENNReal)
-    (hf : Measurable f) (hg : Measurable g) :
-    Measure.map f (μ.withDensity (g ∘ f)) =
-      (Measure.map f μ).withDensity g := by
-  ext s hs
-  rw [Measure.map_apply hf hs, withDensity_apply _ (hf hs),
-    withDensity_apply _ hs,
-    setLIntegral_map hs hg hf]
-  rfl
-
-/-- A baseline Jacobian pushforward and an almost-everywhere density cocycle
-give the corresponding weighted pushforward. -/
-theorem map_withDensity_of_ae_density_cocycle
-    {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
-    (f : α → β) (μ : Measure α) (ν : Measure β)
-    (J source : α → ENNReal) (target : β → ENNReal)
-    (hf : Measurable f) (hJ : AEMeasurable J μ)
-    (htarget : Measurable target)
-    (hmap : Measure.map f (μ.withDensity J) = ν)
-    (hcocycle : source =ᵐ[μ] (target ∘ f) * J) :
-    Measure.map f (μ.withDensity source) =
-      ν.withDensity target := by
-  have htargetf : AEMeasurable (target ∘ f) μ :=
-    (htarget.comp hf).aemeasurable
-  calc
-    Measure.map f (μ.withDensity source) =
-        Measure.map f (μ.withDensity ((target ∘ f) * J)) := by
-      exact congrArg (Measure.map f) (withDensity_congr_ae hcocycle)
-    _ = Measure.map f (μ.withDensity (J * (target ∘ f))) := by
-      apply congrArg (Measure.map f)
-      apply withDensity_congr_ae
-      filter_upwards [] with x
-      exact mul_comm _ _
-    _ = Measure.map f ((μ.withDensity J).withDensity (target ∘ f)) := by
-      rw [withDensity_mul₀ hJ htargetf]
-    _ = (Measure.map f (μ.withDensity J)).withDensity target :=
-      map_withDensity_comp_of_measurable
-        f (μ.withDensity J) target hf htarget
-    _ = ν.withDensity target := by rw [hmap]
 
 /-- A globally measurable extension of `Psi_W` from the exact open ambient
 source. -/

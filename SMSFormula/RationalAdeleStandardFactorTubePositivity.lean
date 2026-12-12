@@ -99,30 +99,8 @@ theorem re_nonneg_of_tendsto_finiteTubeMass_of_fiber_nonneg (L : PositiveDefinit
       rw [div_mul_eq_mul_div, eq_div_iff (pow_ne_zero 2 hcC), hdil]
     rw [hT]
     congr 1
-    unfold finiteTubeMass
-    have hdecomp : ∀ x, gt x = ∑ ρ, gt (residueFiniteAdeleLift _ ρ) *
-        residueRestrictedIndicator (n + 1) (localRestrictionLevel P e) {ρ} x :=
-      eq_sum_residueRestrictedIndicator hcar1 hper'
-    have hint : (fun x ↦ gt x * rationalFiniteAdeleIntegralIndicator
-        (algebraMap ℚ RationalFiniteAdele (((c ^ 2 * Nat.factorial k : ℕ) : ℚ))⁻¹ *
-          (L.rationalQuadraticSpaceMatrix.finiteAdelicQuadraticFormValue x -
-            algebraMap ℚ RationalFiniteAdele ((((c : ℤ) ^ 2 * M : ℤ)) : ℚ)))) =
-        fun x ↦ ∑ ρ, gt (residueFiniteAdeleLift _ ρ) *
-          residueRestrictedIndicator (n + 1) (localRestrictionLevel P e) {ρ} x *
-            rationalFiniteAdeleIntegralIndicator
-              (algebraMap ℚ RationalFiniteAdele (((c ^ 2 * Nat.factorial k : ℕ) : ℚ))⁻¹ *
-                (L.rationalQuadraticSpaceMatrix.finiteAdelicQuadraticFormValue x -
-                  algebraMap ℚ RationalFiniteAdele ((((c : ℤ) ^ 2 * M : ℤ)) : ℚ))) := by
-      funext x
-      rw [hdecomp x, Finset.sum_mul]
-    rw [hint, integral_finset_sum _ fun ρ _ ↦ ?_]
-    · rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun ρ _ ↦ ?_
-      simp_rw [mul_assoc]
-      rw [integral_const_mul]
-      ring
-    · simp_rw [mul_assoc]
-      exact (L.integrable_residueRestrictedIndicator_mul_tube _ _ _ _).const_mul _
+    exact (L.finiteTubeMass_eq_sum_residue
+      (c ^ 2 * Nat.factorial k) ((c : ℤ) ^ 2 * M) hcar1 hper').symm
   have hDeq := tendsto_nhds_unique hD hlim'
   -- each class limit is a nonnegative real, and vanishes unless the class meets the fiber
   have hclass : ∀ ρ : Fin (n + 1) → ZMod (localRestrictionLevel P e),

@@ -1,3 +1,4 @@
+import SMSFormula.ModuleBasisDeterminantTransport
 import SMSFormula.SpecialOrthogonalRealIdentityElementaryTangentSplit
 
 /-!
@@ -115,54 +116,6 @@ private theorem basis_det_prod
       simp [Module.Basis.toMatrix_apply]
   rw [hmatrix, Matrix.det_fromBlocks_zero₂₁]
 
-private theorem basis_det_reindex_both
-    {ι ι' M : Type*} [Fintype ι] [DecidableEq ι]
-    [Fintype ι'] [DecidableEq ι']
-    [AddCommGroup M] [Module ℝ M]
-    (b b' : Module.Basis ι ℝ M) (e : ι ≃ ι') :
-    (b.reindex e).det (b'.reindex e) = b.det b' := by
-  rw [Module.Basis.det_apply, Module.Basis.det_apply]
-  have hmatrix :
-      (b.reindex e).toMatrix (b'.reindex e) =
-        Matrix.reindex e e (b.toMatrix b') := by
-    ext i j
-    simp [Module.Basis.toMatrix_apply, Matrix.reindex_apply]
-  rw [hmatrix, Matrix.det_reindex_self]
-
-private theorem basis_det_map_both
-    {ι M M' : Type*} [Fintype ι] [DecidableEq ι]
-    [AddCommGroup M] [Module ℝ M]
-    [AddCommGroup M'] [Module ℝ M']
-    (b b' : Module.Basis ι ℝ M) (e : M ≃ₗ[ℝ] M') :
-    (b.map e).det (b'.map e) = b.det b' := by
-  rw [Module.Basis.det_map]
-  congr 1
-  ext i
-  simp
-
-private theorem basis_abs_det_reindex_reindex
-    {ι ι' M : Type*} [Fintype ι] [DecidableEq ι]
-    [Fintype ι'] [DecidableEq ι']
-    [AddCommGroup M] [Module ℝ M]
-    (b : Module.Basis ι ℝ M) (e e' : ι ≃ ι') :
-    |(b.reindex e).det (b.reindex e')| = 1 := by
-  rw [Module.Basis.det_apply]
-  have hmatrix :
-      (b.reindex e).toMatrix (b.reindex e') =
-        (b.toMatrix b).submatrix e.symm e'.symm := by
-    ext i j
-    simp [Module.Basis.toMatrix_apply]
-    by_cases h : i = e (e'.symm j)
-    · subst i
-      simp [Matrix.one_apply]
-    · have h' : e.symm i ≠ e'.symm j := by
-        intro hij
-        apply h
-        rw [← hij, e.apply_symm_apply]
-      simp [h, h']
-  rw [hmatrix, Matrix.abs_det_submatrix_equiv_equiv,
-    Module.Basis.toMatrix_self, Matrix.det_one, abs_one]
-
 /-- The elementary product basis, reindexed by the higher-rank fixed
 tangent index. -/
 def identitySpecialOrthogonalElementaryDirectTangentProductBasis (n : ℕ) :
@@ -249,7 +202,7 @@ theorem identitySpecialOrthogonalElementaryDirectSplit_abs_det_eq_one
     identitySpecialOrthogonalElementaryDirectTangentProductBasis_eq_reindex,
     identitySpecialOrthogonalElementaryDirectTangentSplitTransportedBasis_eq_reindex,
     identitySpecialOrthogonalElementaryTangentSplitTransportedBasis_eq_product]
-  exact basis_abs_det_reindex_reindex
+  exact Module.Basis.abs_det_reindex_reindex
     (identitySpecialOrthogonalElementaryTangentProductBasis n)
     (identitySpecialOrthogonalElementaryProductFinIndexEquiv n)
     (identitySpecialOrthogonalElementarySplitFinIndexEquiv n)
@@ -261,7 +214,7 @@ theorem identitySpecialOrthogonalTangentProductBasis_det_elementaryDirect
       (identitySpecialOrthogonalFixedElementaryDetScalar n : ℝ) := by
   rw [identitySpecialOrthogonalTangentProductBasis,
     identitySpecialOrthogonalElementaryDirectTangentProductBasis,
-    basis_det_reindex_both, basis_det_prod,
+    Module.Basis.det_reindex_reindex, basis_det_prod,
     identitySpecialOrthogonalFixedTangentBasis_det_elementaryDirect,
     Module.Basis.det_self, mul_one]
 
@@ -273,7 +226,7 @@ theorem
       (identitySpecialOrthogonalFixedElementaryDetScalar (n + 1) : ℝ) := by
   rw [identitySpecialOrthogonalTangentSplitTransportedBasis,
     identitySpecialOrthogonalElementaryDirectTangentSplitTransportedBasis,
-    basis_det_map_both,
+    Module.Basis.det_map_map,
     identitySpecialOrthogonalFixedTangentBasis_det_elementaryDirect]
 
 /-- The absolute fixed-basis split determinant is the ratio of consecutive

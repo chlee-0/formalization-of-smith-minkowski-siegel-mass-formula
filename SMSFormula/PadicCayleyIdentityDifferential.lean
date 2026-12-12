@@ -5,8 +5,9 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 # Identity and differential of the p-adic Cayley map
 
 The explicit transported skew-adjoint source contains zero, and the
-special-orthogonal inverse domain contains the matrix identity. At zero, the
-ambient p-adic Cayley forward map has derivative `H ↦ 2 • H`.
+special-orthogonal inverse domain contains the matrix identity. The ambient
+p-adic Cayley forward map has a two-sided inverse denominator derivative.
+At zero, this derivative is `H ↦ 2 • H`.
 
 No top-form or measure transport, chart gluing, or stabilizer-volume
 calculation is introduced.
@@ -37,18 +38,58 @@ theorem zero_mem_skewAdjointPadicCayleySource
         skewAdjointPadicCayleySource F p := by
   exact zero_mem_padicCayleySource p
 
-/-- The special-orthogonal matrix identity lies in the explicit p-adic
-Cayley inverse domain. -/
+/-- The explicit ambient derivative of the p-adic Cayley map at `X`. -/
+def padicCayleyForwardDerivative
+    (p : ℕ) [Fact (Nat.Prime p)] (X : Matrix ι ι ℚ_[p]) :
+    Matrix ι ι ℚ_[p] →L[ℚ_[p]] Matrix ι ι ℚ_[p] :=
+  (2 : ℚ_[p]) •
+    ContinuousLinearMap.mulLeftRight ℚ_[p] (Matrix ι ι ℚ_[p])
+      (1 - X)⁻¹ (1 - X)⁻¹
+
 @[simp]
-theorem specialOrthogonalMatrixIdentity_mem_padicCayleyInverseDomain
-    (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)] :
-    specialOrthogonalMatrixIdentity (F.map (algebraMap ℚ ℚ_[p])) ∈
-      padicCayleySpecialOrthogonalInverseDomain F p := by
-  change IsUnit ((1 : Matrix ι ι ℚ_[p]) + 1)
-  rw [← two_smul ℚ_[p] (1 : Matrix ι ι ℚ_[p]),
-    smul_eq_diagonal_mul, Matrix.mul_one]
-  exact (isUnit_iff_ne_zero.mpr (by norm_num : (2 : ℚ_[p]) ≠ 0)).map
-    (Matrix.scalar ι)
+theorem padicCayleyForwardDerivative_apply
+    (p : ℕ) [Fact (Nat.Prime p)] (X H : Matrix ι ι ℚ_[p]) :
+    padicCayleyForwardDerivative p X H =
+      2 • ((1 - X)⁻¹ * H * (1 - X)⁻¹) := by
+  rfl
+
+/-- The derivative of nonsingular inversion at a p-adic matrix unit. -/
+theorem hasFDerivAt_padicMatrixInv
+    (p : ℕ) [Fact (Nat.Prime p)] (A : Matrix ι ι ℚ_[p]) (hA : IsUnit A) :
+    HasFDerivAt
+      (fun B : Matrix ι ι ℚ_[p] ↦ B⁻¹)
+      (-ContinuousLinearMap.mulLeftRight ℚ_[p] (Matrix ι ι ℚ_[p]) A⁻¹ A⁻¹)
+      A := by
+  letI : CompleteSpace (Matrix ι ι ℚ_[p]) := FiniteDimensional.complete ℚ_[p] _
+  rw [show (fun B : Matrix ι ι ℚ_[p] ↦ B⁻¹) = Ring.inverse from
+    funext fun B ↦ Matrix.nonsing_inv_eq_ringInverse B]
+  have hInv : (↑hA.unit⁻¹ : Matrix ι ι ℚ_[p]) = A⁻¹ := by
+    rw [Matrix.coe_units_inv, hA.unit_spec]
+  simpa only [hA.unit_spec, hInv] using
+    (hasFDerivAt_ringInverse (𝕜 := ℚ_[p]) hA.unit)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The ambient p-adic Cayley map has the explicit two-sided inverse
+denominator derivative at every point of its source. -/
+theorem hasFDerivAt_padicCayleyForwardMatrix
+    (p : ℕ) [Fact (Nat.Prime p)] (X : Matrix ι ι ℚ_[p])
+    (hX : X ∈ padicCayleySource p) :
+    HasFDerivAt
+      (padicCayleyForwardMatrix (ι := ι) p)
+      (padicCayleyForwardDerivative p X)
+      X := by
+  have hden := (hasFDerivAt_id (𝕜 := ℚ_[p]) X).const_sub
+    (1 : Matrix ι ι ℚ_[p])
+  have hinv := (hasFDerivAt_padicMatrixInv p (1 - X) hX).comp X hden
+  have hscaled := (hinv.const_smul (2 : ℚ_[p])).sub_const (1 : Matrix ι ι ℚ_[p])
+  refine (hscaled.congr_fderiv ?_).congr_of_eventuallyEq ?_
+  · ext H i j
+    simp [padicCayleyForwardDerivative, ContinuousLinearMap.mulLeftRight_apply]
+  · filter_upwards [(isOpen_padicCayleySource p).mem_nhds hX] with Y hY
+    apply eq_sub_of_add_eq
+    rw [padicCayleyForwardMatrix_add_one p Y hY, padicCayleyTwoMatrix,
+      Matrix.scalar_apply, ← Matrix.smul_eq_diagonal_mul]
+    rfl
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The derivative of the ambient p-adic Cayley forward map at zero is
@@ -60,58 +101,9 @@ theorem hasFDerivAt_padicCayleyForwardMatrix_zero
       ((2 : ℚ_[p]) •
         ContinuousLinearMap.id ℚ_[p] (Matrix ι ι ℚ_[p]))
       0 := by
-  letI : CompleteSpace (Matrix ι ι ℚ_[p]) :=
-    FiniteDimensional.complete ℚ_[p] _
-  change HasFDerivAt
-    (fun X : Matrix ι ι ℚ_[p] ↦ (1 + X) * (1 - X)⁻¹)
-    ((2 : ℚ_[p]) •
-      ContinuousLinearMap.id ℚ_[p] (Matrix ι ι ℚ_[p]))
-    0
-  simp_rw [nonsing_inv_eq_ringInverse]
-  let I := ContinuousLinearMap.id ℚ_[p] (Matrix ι ι ℚ_[p])
-  have hnum :
-      HasFDerivAt
-        (fun X : Matrix ι ι ℚ_[p] ↦ 1 + X) I 0 := by
-    simpa [I] using
-      (hasFDerivAt_id (𝕜 := ℚ_[p])
-        (0 : Matrix ι ι ℚ_[p])).const_add
-          (1 : Matrix ι ι ℚ_[p])
-  have hden :
-      HasFDerivAt
-        (fun X : Matrix ι ι ℚ_[p] ↦ 1 - X) (-I) 0 := by
-    simpa [I] using
-      (hasFDerivAt_id (𝕜 := ℚ_[p])
-        (0 : Matrix ι ι ℚ_[p])).const_sub
-          (1 : Matrix ι ι ℚ_[p])
-  have hinverseOne :
-      HasFDerivAt
-        (Ring.inverse :
-          Matrix ι ι ℚ_[p] → Matrix ι ι ℚ_[p])
-        (-ContinuousLinearMap.mulLeftRight ℚ_[p]
-          (Matrix ι ι ℚ_[p]) 1 1)
-        1 := by
-    simpa using
-      (hasFDerivAt_ringInverse
-        (𝕜 := ℚ_[p]) (1 : (Matrix ι ι ℚ_[p])ˣ))
-  have hinverse :
-      HasFDerivAt
-        (fun X : Matrix ι ι ℚ_[p] ↦ Ring.inverse (1 - X))
-        ((-ContinuousLinearMap.mulLeftRight ℚ_[p]
-          (Matrix ι ι ℚ_[p]) 1 1).comp (-I))
-        0 := by
-    have hinverseAtDenominator :
-        HasFDerivAt
-          (Ring.inverse :
-            Matrix ι ι ℚ_[p] → Matrix ι ι ℚ_[p])
-          (-ContinuousLinearMap.mulLeftRight ℚ_[p]
-            (Matrix ι ι ℚ_[p]) 1 1)
-          (1 - (0 : Matrix ι ι ℚ_[p])) := by
-      simpa using hinverseOne
-    simpa only [Function.comp_apply] using
-      hinverseAtDenominator.comp 0 hden
-  convert hnum.mul' hinverse using 1
+  convert hasFDerivAt_padicCayleyForwardMatrix p (0 : Matrix ι ι ℚ_[p])
+    (zero_mem_padicCayleySource p) using 1
   ext H i j
-  simp [I, two_mul, ContinuousLinearMap.add_apply, ContinuousLinearMap.id_apply,
-    ContinuousLinearMap.mulLeftRight_apply]
+  simp [padicCayleyForwardDerivative, ContinuousLinearMap.mulLeftRight_apply]
 
 end Matrix

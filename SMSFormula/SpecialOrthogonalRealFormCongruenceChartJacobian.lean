@@ -57,25 +57,6 @@ theorem specialFormPreservingRealFormCongruenceMatrixContinuousLinearMap_comp_su
   rw [← Matrix.GeneralLinearGroup.coe_inv] at h
   exact h
 
-/-- The globally smooth explicit real-congruence formula fixes zero. -/
-@[simp]
-theorem specialFormPreservingSmoothRealFormCongruenceTransitionFormula_zero
-    (F F' : Matrix (Fin n) (Fin n) ℚ)
-    (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hF' : F'.IsSymm) (hdet' : F'.det ≠ 0)
-    (c : SpecialOrthogonalRealFormCongruenceData F F') :
-    specialFormPreservingSmoothRealFormCongruenceTransitionFormula
-      F F' hF hdet hF' hdet' c 0 = 0 := by
-  rw [specialFormPreservingSmoothRealFormCongruenceTransitionFormula,
-    specialFormPreservingSmoothRealInverseCoordinateMatrix_zero,
-    specialFormPreservingRealFormCongruenceMatrixContinuousLinearMap_one]
-  have hzero :=
-    specialFormPreservingSmoothRealForwardCoordinate_one_add
-      F' hF' hdet'
-      (0 : (skewAdjointMatricesLieSubalgebra
-        (F'.map (algebraMap ℚ ℝ))).toSubmodule)
-  simpa using congrArg c.tangentEquiv.symm hzero
-
 /-- The complete fixed-source derivative of an explicit real-congruence
 transition is the identity at zero. -/
 @[simp]
@@ -152,56 +133,6 @@ theorem zero_mem_specialFormPreservingSmoothRealFormCongruenceAmbientSourceOverl
         (zero_mem_specialFormPreservingSmoothRealIdentityChart_target
           F' hF' hdet')
 
-/-- The explicit real-congruence transition fixes zero. -/
-@[simp]
-theorem specialFormPreservingSmoothRealFormCongruenceAmbientTransition_zero
-    (F F' : Matrix (Fin n) (Fin n) ℚ)
-    (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hF' : F'.IsSymm) (hdet' : F'.det ≠ 0)
-    (c : SpecialOrthogonalRealFormCongruenceData F F') :
-    specialFormPreservingSmoothRealFormCongruenceAmbientTransition
-      F F' hF hdet hF' hdet' c 0 = 0 := by
-  rw [specialFormPreservingSmoothRealFormCongruenceAmbientTransition_eq_formula
-    F F' hF hdet hF' hdet' c 0
-      (zero_mem_specialFormPreservingSmoothRealFormCongruenceAmbientSourceOverlapSet
-        F F' hF hdet hF' hdet' c)]
-  exact specialFormPreservingSmoothRealFormCongruenceTransitionFormula_zero
-    F F' hF hdet hF' hdet' c
-
-/-- The Frechet derivative of the transition is the identity
-at zero. -/
-@[simp]
-theorem fderiv_specialFormPreservingSmoothRealFormCongruenceAmbientTransition_zero
-    (F F' : Matrix (Fin n) (Fin n) ℚ)
-    (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hF' : F'.IsSymm) (hdet' : F'.det ≠ 0)
-    (c : SpecialOrthogonalRealFormCongruenceData F F') :
-    fderiv ℝ
-      (specialFormPreservingSmoothRealFormCongruenceAmbientTransition
-        F F' hF hdet hF' hdet' c) 0 =
-      ContinuousLinearMap.id ℝ
-        ((skewAdjointMatricesLieSubalgebra
-          (F.map (algebraMap ℚ ℝ))).toSubmodule) := by
-  rw [fderiv_specialFormPreservingSmoothRealFormCongruenceAmbientTransition
-      F F' hF hdet hF' hdet' c 0
-      (zero_mem_specialFormPreservingSmoothRealFormCongruenceAmbientSourceOverlapSet
-        F F' hF hdet hF' hdet' c),
-    specialFormPreservingSmoothRealFormCongruenceTransitionDerivative_zero]
-
-/-- The complete explicit real-congruence transition determinant is one at
-zero. -/
-@[simp]
-theorem specialFormPreservingSmoothRealFormCongruenceTransitionDeterminant_zero
-    (F F' : Matrix (Fin n) (Fin n) ℚ)
-    (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hF' : F'.IsSymm) (hdet' : F'.det ≠ 0)
-    (c : SpecialOrthogonalRealFormCongruenceData F F') :
-    specialFormPreservingSmoothRealFormCongruenceTransitionDeterminant
-      F F' hF hdet hF' hdet' c 0 = 1 := by
-  rw [specialFormPreservingSmoothRealFormCongruenceTransitionDeterminant,
-    specialFormPreservingSmoothRealFormCongruenceTransitionDerivative_zero]
-  exact LinearMap.det_id
-
 /-- Absolute Jacobian of the complete explicit real-congruence transition
 derivative. -/
 def specialFormPreservingSmoothRealFormCongruenceTransitionJacobian
@@ -213,33 +144,5 @@ def specialFormPreservingSmoothRealFormCongruenceTransitionJacobian
       (F.map (algebraMap ℚ ℝ))).toSubmodule) : ℝ :=
   |specialFormPreservingSmoothRealFormCongruenceTransitionDeterminant
     F F' hF hdet hF' hdet' c x|
-
-/-- The absolute Jacobian is one at zero. -/
-@[simp]
-theorem specialFormPreservingSmoothRealFormCongruenceTransitionJacobian_zero
-    (F F' : Matrix (Fin n) (Fin n) ℚ)
-    (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hF' : F'.IsSymm) (hdet' : F'.det ≠ 0)
-    (c : SpecialOrthogonalRealFormCongruenceData F F') :
-    specialFormPreservingSmoothRealFormCongruenceTransitionJacobian
-      F F' hF hdet hF' hdet' c 0 = 1 := by
-  rw [specialFormPreservingSmoothRealFormCongruenceTransitionJacobian,
-    specialFormPreservingSmoothRealFormCongruenceTransitionDeterminant_zero,
-    abs_one]
-
-/-- The positive-diagonal transition derivative is the identity at zero. -/
-@[simp]
-theorem positiveDiagonalSmoothRealFormCongruenceTransitionDerivative_zero
-    (d : Fin n → ℚ) (hd : ∀ i, 0 < d i) :
-    positiveDiagonalSmoothRealFormCongruenceTransitionDerivative d hd 0 =
-      ContinuousLinearMap.id ℝ
-        ((skewAdjointMatricesLieSubalgebra
-          ((Matrix.diagonal d).map (algebraMap ℚ ℝ))).toSubmodule) :=
-  specialFormPreservingSmoothRealFormCongruenceTransitionDerivative_zero
-    (Matrix.diagonal d) 1
-    (positiveDiagonalForm_isSymm d)
-    (positiveDiagonalForm_det_ne_zero d hd)
-    identityRationalForm_isSymm identityRationalForm_det_ne_zero
-    (positiveDiagonalRealFormCongruenceData d hd)
 
 end PositiveDefiniteIntegralLattice

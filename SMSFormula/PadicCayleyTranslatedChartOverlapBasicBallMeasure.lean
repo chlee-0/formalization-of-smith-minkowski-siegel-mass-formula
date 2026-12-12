@@ -23,79 +23,6 @@ noncomputable section
 open MeasureTheory
 open scoped Matrix Matrix.Norms.Operator Topology NNReal ENNReal
 
-namespace Matrix
-
-variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-local instance padicBasicBallMeasureMeasurableSpace
-    (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)] :
-    MeasurableSpace
-      (skewAdjointMatricesLieSubalgebra
-        (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule :=
-  borel _
-
-local instance padicBasicBallMeasureBorelSpace
-    (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)] :
-    BorelSpace
-      (skewAdjointMatricesLieSubalgebra
-        (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule :=
-  ⟨rfl⟩
-
-/-- Every translated uniform coordinate ball has the same coordinate-Haar
-mass as the corresponding zero-centered ball. -/
-theorem skewAdjointPadicCoordinateMeasure_translatedUniformCoordinateBall
-    (F : Matrix ι ι ℚ) (p k : ℕ) [Fact (Nat.Prime p)]
-    (x : (skewAdjointMatricesLieSubalgebra
-      (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule) :
-    skewAdjointPadicCoordinateMeasure F p
-        (skewAdjointPadicTranslatedUniformCoordinateBall F p k x) =
-      skewAdjointPadicCoordinateMeasure F p
-        (skewAdjointPadicUniformCoordinateBall F p k) := by
-  let μ := skewAdjointPadicCoordinateMeasure F p
-  let translation :
-      (skewAdjointMatricesLieSubalgebra
-        (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule →
-      (skewAdjointMatricesLieSubalgebra
-        (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule :=
-    fun y => -x + y
-  letI : Measure.IsAddHaarMeasure μ :=
-    skewAdjointPadicCoordinateMeasure_isAddHaarMeasure F p
-  have htranslation : Measurable translation :=
-    (continuous_const.add continuous_id).measurable
-  have hmap : Measure.map translation μ = μ :=
-    Measure.IsAddLeftInvariant.map_add_left_eq_self (-x)
-  have happly :=
-    congrArg
-      (fun ν : Measure
-        (skewAdjointMatricesLieSubalgebra
-          (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule =>
-        ν (skewAdjointPadicUniformCoordinateBall F p k))
-      hmap
-  change
-    (Measure.map translation μ)
-        (skewAdjointPadicUniformCoordinateBall F p k) =
-      μ (skewAdjointPadicUniformCoordinateBall F p k) at happly
-  rw [Measure.map_apply htranslation
-    (isClopen_skewAdjointPadicUniformCoordinateBall F p k).2.measurableSet]
-    at happly
-  simpa [μ, translation, skewAdjointPadicTranslatedUniformCoordinateBall]
-    using happly
-
-/-- Same-level translated coordinate balls have equal coordinate-Haar mass. -/
-theorem skewAdjointPadicCoordinateMeasure_translatedUniformCoordinateBall_eq
-    (F : Matrix ι ι ℚ) (p k : ℕ) [Fact (Nat.Prime p)]
-    (x y : (skewAdjointMatricesLieSubalgebra
-      (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule) :
-    skewAdjointPadicCoordinateMeasure F p
-        (skewAdjointPadicTranslatedUniformCoordinateBall F p k x) =
-      skewAdjointPadicCoordinateMeasure F p
-        (skewAdjointPadicTranslatedUniformCoordinateBall F p k y) := by
-  rw [
-    skewAdjointPadicCoordinateMeasure_translatedUniformCoordinateBall F p k x,
-    skewAdjointPadicCoordinateMeasure_translatedUniformCoordinateBall F p k y]
-
-end Matrix
-
 namespace PositiveDefiniteIntegralLattice
 
 open Matrix
@@ -254,19 +181,8 @@ theorem
     Matrix.skewAdjointPadicTranslatedUniformCoordinateBall F p l (N y)
   change N '' C = D at himage
   have hpre : B ∩ N ⁻¹' D = C := by
-    apply Set.Subset.antisymm
-    · rintro z ⟨hzB, hzD⟩
-      change N z ∈ D at hzD
-      rw [← himage] at hzD
-      obtain ⟨w, hwC, hwz⟩ := hzD
-      have hwB : w ∈ B := hsourceSubset hwC
-      have hwz' : w = z := hinj hwB hzB hwz
-      rwa [← hwz']
-    · intro z hzC
-      refine ⟨hsourceSubset hzC, ?_⟩
-      change N z ∈ D
-      rw [← himage]
-      exact ⟨z, hzC, rfl⟩
+    rw [← himage, Set.inter_comm]
+    exact hinj.preimage_image_inter hsourceSubset
   have hmass : μ C = μ D := by
     exact
       Matrix.skewAdjointPadicCoordinateMeasure_translatedUniformCoordinateBall_eq

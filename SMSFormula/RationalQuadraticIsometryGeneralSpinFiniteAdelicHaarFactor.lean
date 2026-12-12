@@ -28,11 +28,6 @@ local instance finiteHaarFactorDecidableEq :
     DecidableEq (IsDedekindDomain.HeightOneSpectrum ℤ) :=
   Classical.decEq _
 
-local instance finiteHaarFactorPrimeFact
-    (v : IsDedekindDomain.HeightOneSpectrum ℤ) :
-    Fact (Nat.Prime (Rat.HeightOneSpectrum.primesEquiv v).1) :=
-  ⟨(Rat.HeightOneSpectrum.primesEquiv v).2⟩
-
 /-- The exact residual ratio between the two independently fixed
 baseline-relative coherent weights. -/
 def finiteAdelicPresentationBaselineWeightRatio
@@ -52,60 +47,9 @@ theorem finiteExceptionalPadicPresentationModulus_coe_eq_supported_prod_inv
       ∏ q ∈ Rat.padicNormPrimeSupport
           (P.blockToAmbientSkewAdjointDetScalar hx),
         (Rat.padicNormENNRealAtPrime
-          (P.blockToAmbientSkewAdjointDetScalar hx) q)⁻¹ := by
-  let d := P.blockToAmbientSkewAdjointDetScalar hx
-  let f : IsDedekindDomain.HeightOneSpectrum ℤ → ℝ≥0 := fun v ↦
-    ‖algebraMap ℚ ℚ_[(Rat.HeightOneSpectrum.primesEquiv v).1] d‖₊⁻¹
-  have hd : d ≠ 0 := P.blockToAmbientSkewAdjointDetScalar_ne_zero hx
-  have hf_out (v : IsDedekindDomain.HeightOneSpectrum ℤ)
-      (hv : v ∉ rationalPadicNormSupportPlaces d) : f v = 1 := by
-    have hp : Rat.HeightOneSpectrum.primesEquiv v ∉
-        Rat.padicNormPrimeSupport d := by
-      intro hp
-      apply hv
-      exact Finset.mem_map.mpr
-        ⟨Rat.HeightOneSpectrum.primesEquiv v, hp,
-          Rat.HeightOneSpectrum.primesEquiv.symm_apply_apply v⟩
-    have hnorm := Rat.nnnorm_ratCast_eq_one_of_not_mem_padicNormPrimeSupport
-      hd (Rat.HeightOneSpectrum.primesEquiv v) hp
-    simpa [f] using congrArg Inv.inv hnorm
-  have hprod_places :
-      ∏ v ∈ rationalPadicNormSupportPlaces d, f v = ∏ v ∈ S, f v :=
-    Finset.prod_subset hsupp (fun v _ hv ↦ hf_out v hv)
-  have hprod_primes :
-      ∏ v ∈ rationalPadicNormSupportPlaces d, f v =
-        ∏ q ∈ Rat.padicNormPrimeSupport d,
-          (rationalPadicNormNNRealAtPrime d q)⁻¹ := by
-    unfold rationalPadicNormSupportPlaces
-    rw [Finset.prod_map]
-    apply Finset.prod_congr rfl
-    intro q hq
-    letI : Fact (Nat.Prime q.1) := ⟨q.2⟩
-    have hpv : Rat.HeightOneSpectrum.primesEquiv (R := ℤ)
-        ((Rat.HeightOneSpectrum.primesEquiv (R := ℤ)).symm q) = q :=
-      (Rat.HeightOneSpectrum.primesEquiv (R := ℤ)).apply_symm_apply q
-    change
-      (rationalPadicNormNNRealAtPrime d
-        (Rat.HeightOneSpectrum.primesEquiv
-          ((Rat.HeightOneSpectrum.primesEquiv (R := ℤ)).symm q)))⁻¹ =
-        (rationalPadicNormNNRealAtPrime d q)⁻¹
-    exact congrArg
-      (fun r ↦ (rationalPadicNormNNRealAtPrime d r)⁻¹) hpv
-  have hnn : P.finiteExceptionalPadicPresentationModulus S hx =
-      ∏ q ∈ Rat.padicNormPrimeSupport d,
-        (rationalPadicNormNNRealAtPrime d q)⁻¹ := by
-    unfold finiteExceptionalPadicPresentationModulus
-    rw [← Finset.prod_subtype S (fun _ ↦ Iff.rfl) f]
-    exact hprod_places.symm.trans hprod_primes
-  rw [hnn, ENNReal.coe_finset_prod]
-  apply Finset.prod_congr rfl
-  intro q hq
-  have hnorm : rationalPadicNormNNRealAtPrime d q ≠ 0 := by
-    letI : Fact (Nat.Prime q.1) := ⟨q.2⟩
-    rw [rationalPadicNormNNRealAtPrime, nnnorm_ne_zero_iff]
-    exact (map_ne_zero (algebraMap ℚ ℚ_[q.1])).mpr hd
-  rw [ENNReal.coe_inv hnorm]
-  rfl
+          (P.blockToAmbientSkewAdjointDetScalar hx) q)⁻¹ :=
+  coe_prod_inv_nnnorm_eq_prod_inv_padicNormENNRealAtPrime
+    (P.blockToAmbientSkewAdjointDetScalar_ne_zero hx) hsupp
 
 /-- The finite exceptional modulus itself equals the archimedean absolute
 value of the rational tangent determinant. -/
@@ -116,46 +60,9 @@ theorem finiteExceptionalPadicPresentationModulus_coe_eq_ofReal_abs
       (P.blockToAmbientSkewAdjointDetScalar hx) ⊆ S) :
     (P.finiteExceptionalPadicPresentationModulus S hx : ℝ≥0∞) =
       ENNReal.ofReal
-        |((P.blockToAmbientSkewAdjointDetScalar hx : ℚ) : ℝ)| := by
-  let d := P.blockToAmbientSkewAdjointDetScalar hx
-  let A : ℝ≥0∞ := ENNReal.ofReal |((d : ℚ) : ℝ)|
-  let N : ℝ≥0∞ :=
-    ∏ q ∈ Rat.padicNormPrimeSupport d,
-      Rat.padicNormENNRealAtPrime d q
-  let Q : ℝ≥0∞ :=
-    ∏ q ∈ Rat.padicNormPrimeSupport d,
-      (Rat.padicNormENNRealAtPrime d q)⁻¹
-  have hd : d ≠ 0 := P.blockToAmbientSkewAdjointDetScalar_ne_zero hx
-  have hterm0 (q : {p : ℕ // Nat.Prime p}) :
-      Rat.padicNormENNRealAtPrime d q ≠ 0 := by
-    letI : Fact (Nat.Prime q.1) := ⟨q.2⟩
-    rw [Rat.padicNormENNRealAtPrime, ENNReal.coe_ne_zero,
-      nnnorm_ne_zero_iff]
-    exact (map_ne_zero (algebraMap ℚ ℚ_[q.1])).mpr hd
-  have htermTop (q : {p : ℕ // Nat.Prime p}) :
-      Rat.padicNormENNRealAtPrime d q ≠ ⊤ := by
-    letI : Fact (Nat.Prime q.1) := ⟨q.2⟩
-    exact ENNReal.coe_ne_top
-  have hN0 : N ≠ 0 := by
-    dsimp only [N]
-    exact Finset.prod_ne_zero_iff.mpr fun q _ ↦ hterm0 q
-  have hNTop : N ≠ ⊤ := by
-    dsimp only [N]
-    exact ENNReal.prod_ne_top fun q _ ↦ htermTop q
-  have hformula : A * N = 1 := by
-    dsimp only [A, N, d]
-    exact P.blockToAmbientSkewAdjointDetScalar_product_formula hx
-  have hQN : Q * N = 1 := by
-    dsimp only [Q, N]
-    rw [← Finset.prod_mul_distrib]
-    apply Finset.prod_eq_one
-    intro q hq
-    exact ENNReal.inv_mul_cancel (hterm0 q) (htermTop q)
-  rw [P.finiteExceptionalPadicPresentationModulus_coe_eq_supported_prod_inv
-    hx hsupp]
-  change Q = A
-  apply (ENNReal.mul_right_inj hN0 hNTop).mp
-  simpa only [mul_comm] using hQN.trans hformula.symm
+        |((P.blockToAmbientSkewAdjointDetScalar hx : ℚ) : ℝ)| :=
+  coe_prod_inv_nnnorm_eq_ofReal_abs
+    (P.blockToAmbientSkewAdjointDetScalar_ne_zero hx) hsupp
 
 /-- Solving the coherent cylinder equation evaluates the finite Haar scalar
 as the local determinant modulus times the residual baseline-weight ratio. -/

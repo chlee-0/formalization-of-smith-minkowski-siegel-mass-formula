@@ -1,5 +1,6 @@
 import SMSFormula.RationalCliffordGeneralSpinVerticalPositiveWeilBind
 import SMSFormula.RationalCliffordGeneralSpinVerticalPositiveIdeleQuotient
+import SMSFormula.AdelicCrossedPeriodization
 
 /-!
 # Spin Weil reduction inside the positive-idele vertical periodization
@@ -34,57 +35,14 @@ local instance verticalPositiveSpinWeilDiagonalImageNormal
   infer_instance
 
 /-- An explicit quotient-by-subgroup decomposition whose inverse is literally
-`(xi, h) |-> Quotient.out xi * h`.  This avoids exposing the proof casts in
-the generic noncanonical equivalence when the Spin Weil integrand is formed. -/
+`(xi, h) |-> Quotient.out xi * h` (`Subgroup.equivQuotientOutMul`). -/
 def rationalGeneralSpinDiagonalEquivQuotientSpinImageExplicit
     (L : PositiveDefiniteIntegralLattice n) :
     L.rationalQuadraticSpaceMatrix.rationalCliffordGeneralSpinFullAdelicDiagonalSubgroup ≃
       (L.rationalQuadraticSpaceMatrix.rationalCliffordGeneralSpinFullAdelicDiagonalSubgroup ⧸
           L.rationalQuadraticSpaceMatrix.rationalCliffordSpinCandidateDiagonalImageInGeneralSpin) ×
-        L.rationalQuadraticSpaceMatrix.rationalCliffordSpinCandidateDiagonalImageInGeneralSpin where
-  toFun gamma :=
-    let V := L.rationalQuadraticSpaceMatrix
-    let H := V.rationalCliffordSpinCandidateDiagonalImageInGeneralSpin
-    let xi := QuotientGroup.mk' H gamma
-    (xi, ⟨(Quotient.out xi)⁻¹ * gamma, by
-      apply QuotientGroup.eq.mp
-      change QuotientGroup.mk (Quotient.out xi) = QuotientGroup.mk gamma
-      rw [QuotientGroup.out_eq']
-      rfl⟩)
-  invFun p := Quotient.out p.1 * p.2
-  left_inv gamma := by
-    simp
-  right_inv p := by
-    rcases p with ⟨xi, h⟩
-    let V := L.rationalQuadraticSpaceMatrix
-    let H := V.rationalCliffordSpinCandidateDiagonalImageInGeneralSpin
-    have hfirst : QuotientGroup.mk' H (Quotient.out xi * (h :
-        V.rationalCliffordGeneralSpinFullAdelicDiagonalSubgroup)) = xi := by
-      change QuotientGroup.mk (Quotient.out xi * (h :
-        V.rationalCliffordGeneralSpinFullAdelicDiagonalSubgroup)) = xi
-      rw [QuotientGroup.mk_mul_of_mem _ h.2, QuotientGroup.out_eq']
-    apply Prod.ext
-    · exact hfirst
-    · apply Subtype.ext
-      change (Quotient.out
-          (QuotientGroup.mk' H (Quotient.out xi * (h :
-            V.rationalCliffordGeneralSpinFullAdelicDiagonalSubgroup))))⁻¹ *
-          (Quotient.out xi * h) = h
-      rw [hfirst]
-      simp
-
-/-- The rational `GSpin` diagonal is explicitly equivalent to positive
-rational idèle diagonal times rational Spin diagonal.  The inverse has the
-literal product form needed by Spin periodization. -/
-def rationalGeneralSpinDiagonalEquivPositiveIdeleSpinExplicit
-    (L : PositiveDefiniteIntegralLattice n) (hn : 3 ≤ n) :
-    L.rationalQuadraticSpaceMatrix.rationalCliffordGeneralSpinFullAdelicDiagonalSubgroup ≃
-      positiveRationalIdeleDiagonalSubgroup ×
-        L.rationalQuadraticSpaceMatrix.rationalCliffordSpinCandidateFullAdelicDiagonalSubgroup :=
-  (rationalGeneralSpinDiagonalEquivQuotientSpinImageExplicit L).trans
-    (Equiv.prodCongr
-      (rationalGeneralSpinDiagonalQuotientEquivPositiveRationalIdeleDiagonal L hn)
-      L.rationalQuadraticSpaceMatrix.rationalCliffordSpinCandidateDiagonalEquivImageInGeneralSpin.symm)
+        L.rationalQuadraticSpaceMatrix.rationalCliffordSpinCandidateDiagonalImageInGeneralSpin :=
+  Subgroup.equivQuotientOutMul _
 
 /-- The rational `GSpin` diagonal representative selected for a positive
 rational idèle diagonal point. -/
@@ -96,20 +54,8 @@ def rationalCliffordGeneralSpinDiagonalRepresentativeOfPositiveIdele
     ((rationalGeneralSpinDiagonalQuotientEquivPositiveRationalIdeleDiagonal
         L hn).symm eta)
 
-/-- The inverse of the explicit positive-idèle/Spin diagonal equivalence is
-the selected coset representative followed by the embedded Spin point. -/
-theorem rationalGeneralSpinDiagonalEquivPositiveIdeleSpinExplicit_symm_apply
-    (L : PositiveDefiniteIntegralLattice n) (hn : 3 ≤ n)
-    (eta : positiveRationalIdeleDiagonalSubgroup)
-    (sigma : L.rationalQuadraticSpaceMatrix.rationalCliffordSpinCandidateFullAdelicDiagonalSubgroup) :
-    let V := L.rationalQuadraticSpaceMatrix
-    (rationalGeneralSpinDiagonalEquivPositiveIdeleSpinExplicit L hn).symm
-        (eta, sigma) =
-      rationalCliffordGeneralSpinDiagonalRepresentativeOfPositiveIdele L hn eta *
-        V.rationalCliffordSpinCandidateDiagonalToGeneralSpin sigma := rfl
-
-/-- Reindex every rational `GSpin` sum by the explicit positive-idèle/Spin
-equivalence. -/
+/-- Reindex every rational `GSpin` sum by positive-idèle cosets and the rational
+Spin diagonal. -/
 theorem tsum_rationalCliffordGeneralSpinDiagonal_eq_positiveIdele_spin_explicit
     (L : PositiveDefiniteIntegralLattice n) (hn : 3 ≤ n)
     (F : L.rationalQuadraticSpaceMatrix.rationalCliffordGeneralSpinFullAdelicDiagonalSubgroup →
@@ -122,17 +68,11 @@ theorem tsum_rationalCliffordGeneralSpinDiagonal_eq_positiveIdele_spin_explicit
               L hn eta *
             V.rationalCliffordSpinCandidateDiagonalToGeneralSpin sigma) := by
   let V := L.rationalQuadraticSpaceMatrix
-  let e := rationalGeneralSpinDiagonalEquivPositiveIdeleSpinExplicit L hn
-  calc
-    (∑' gamma, F gamma) = ∑' p, F (e.symm p) := (e.symm.tsum_eq F).symm
-    _ = ∑' eta, ∑' sigma, F (e.symm (eta, sigma)) := by
-      rw [ENNReal.tsum_prod']
-    _ = _ := by
-      apply tsum_congr
-      intro eta
-      apply tsum_congr
-      intro sigma
-      rw [rationalGeneralSpinDiagonalEquivPositiveIdeleSpinExplicit_symm_apply]
+  rw [V.rationalCliffordSpinCandidateDiagonalImageInGeneralSpin.tsum_eq_tsum_quotient_out_mul,
+    ← ((rationalGeneralSpinDiagonalQuotientEquivPositiveRationalIdeleDiagonal
+      L hn).symm.toEquiv.tsum_eq _)]
+  exact tsum_congr fun eta =>
+    (V.rationalCliffordSpinCandidateDiagonalEquivImageInGeneralSpin.tsum_eq _).symm
 
 /-! ## Pointwise Spin periodization -/
 
@@ -185,29 +125,15 @@ theorem leftPeriodize_GSpin_rightMul_spinQuotient_eq_tsum_positiveIdele_spin
   let V := L.rationalQuadraticSpaceMatrix
   induction q using Quot.inductionOn with
   | _ y =>
-    change
-      (∑' gamma : V.rationalCliffordGeneralSpinFullAdelicDiagonalSubgroup,
-        f ((gamma : V.FullAdelicCliffordGeneralSpinGroup) *
-          (V.fullAdelicCliffordSpinCandidateToGeneralSpinHom y * g))) =
-        ∑' eta : positiveRationalIdeleDiagonalSubgroup,
-          ∑' sigma : V.rationalCliffordSpinCandidateFullAdelicDiagonalSubgroup,
-            verticalPositiveSpinWeilIntegrand L hn eta g f
-              ((sigma : V.FullAdelicCliffordSpinCandidateGroup) * y)
-    rw [tsum_rationalCliffordGeneralSpinDiagonal_eq_positiveIdele_spin_explicit
-      L hn]
-    apply tsum_congr
-    intro eta
-    apply tsum_congr
-    intro sigma
-    unfold verticalPositiveSpinWeilIntegrand
-    rw [map_mul]
-    change
-      f ((rationalCliffordGeneralSpinDiagonalRepresentativeOfPositiveIdele
-            L hn eta : V.FullAdelicCliffordGeneralSpinGroup) *
-          V.fullAdelicCliffordSpinCandidateToGeneralSpinHom sigma *
-          (V.fullAdelicCliffordSpinCandidateToGeneralSpinHom y * g)) = _
-    simp only [mul_assoc]
-    rfl
+    change leftPreperiodize V.rationalCliffordGeneralSpinFullAdelicDiagonalSubgroup f
+        (V.fullAdelicCliffordSpinCandidateToGeneralSpinHom y * g) =
+      ∑' eta : positiveRationalIdeleDiagonalSubgroup,
+        leftPreperiodize V.rationalCliffordSpinCandidateFullAdelicDiagonalSubgroup
+          (verticalPositiveSpinWeilIntegrand L hn eta g f) y
+    rw [leftPreperiodize_map_mul_eq_tsum_quotient _ _ _ _
+      V.rationalCliffordSpinCandidateDiagonalEquivImageInGeneralSpin (fun _ => rfl)]
+    exact ((rationalGeneralSpinDiagonalQuotientEquivPositiveRationalIdeleDiagonal
+      L hn).symm.toEquiv.tsum_eq _).symm
 
 /-! ## The inner Spin Weil identity -/
 

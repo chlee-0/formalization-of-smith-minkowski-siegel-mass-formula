@@ -38,17 +38,6 @@ theorem coe_inrBlock (U : GL n R) :
       Matrix.fromBlocks 1 0 0 (U : Matrix n n R) :=
   rfl
 
-/-- The lower-right block lift remembers the supplied general-linear
-factor. -/
-theorem inrBlock_injective : Function.Injective (inrBlock : GL n R → GL (Unit ⊕ n) R) := by
-  intro U V h
-  apply Units.ext
-  ext i j
-  have hij := congrArg
-    (fun W : GL (Unit ⊕ n) R =>
-      (W : Matrix (Unit ⊕ n) (Unit ⊕ n) R) (Sum.inr i) (Sum.inr j)) h
-  simpa [inrBlock, Matrix.fromBlocks] using hij
-
 /-- Ring-homomorphism transport commutes with the lower-right block lift. -/
 @[simp]
 theorem map_inrBlock (f : R →+* S) (U : GL n R) :
@@ -63,14 +52,6 @@ theorem map_inrBlock (f : R →+* S) (U : GL n R) :
   · cases j
     simp [inrBlock, Matrix.fromBlocks]
   · simp [map_apply, inrBlock, Matrix.fromBlocks]
-
-/-- The scalar extension of an integral lower-block lift has the expected
-block-diagonal matrix. -/
-theorem coe_map_inrBlock (f : R →+* S) (U : GL n R) :
-    (map f (inrBlock U) : Matrix (Unit ⊕ n) (Unit ⊕ n) S) =
-      Matrix.fromBlocks 1 0 0
-        (map f U : Matrix n n S) := by
-  rw [map_inrBlock, coe_inrBlock]
 
 /-- Left multiplication by a lower-block lift preserves the upper-left
 pivot block. -/
@@ -98,37 +79,5 @@ namespace Matrix.PadicPivot
 
 variable {d p : ℕ} [Fact p.Prime]
   {A : Matrix (Fin (d + 1)) (Fin (d + 1)) ℚ_[p]}
-
-/-- An integral lower-block factor acts on the left of the extracted p-adic
-block without changing its normalized pivot. -/
-theorem map_inrBlock_mul_firstRowEliminatedReindexedMatrix
-    (P : PadicPivot p A) (U : GL (Fin d) ℤ_[p]) :
-    (GeneralLinearGroup.map PadicInt.Coe.ringHom
-          (GeneralLinearGroup.inrBlock U) :
-        Matrix (Unit ⊕ Fin d) (Unit ⊕ Fin d) ℚ_[p]) *
-        P.firstRowEliminatedReindexedMatrix =
-      Matrix.fromBlocks P.firstRowEliminatedPivotBlock 0 0
-        ((GeneralLinearGroup.map PadicInt.Coe.ringHom U :
-            Matrix (Fin d) (Fin d) ℚ_[p]) *
-          P.firstRowEliminatedLowerRightBlock) := by
-  rw [P.firstRowEliminatedReindexedMatrix_eq_fromBlocks,
-    GeneralLinearGroup.map_inrBlock,
-    GeneralLinearGroup.coe_inrBlock_mul_fromBlocks]
-
-/-- An integral lower-block factor acts on the right of the extracted p-adic
-block without changing its normalized pivot. -/
-theorem firstRowEliminatedReindexedMatrix_mul_map_inrBlock
-    (P : PadicPivot p A) (U : GL (Fin d) ℤ_[p]) :
-    P.firstRowEliminatedReindexedMatrix *
-        (GeneralLinearGroup.map PadicInt.Coe.ringHom
-            (GeneralLinearGroup.inrBlock U) :
-          Matrix (Unit ⊕ Fin d) (Unit ⊕ Fin d) ℚ_[p]) =
-      Matrix.fromBlocks P.firstRowEliminatedPivotBlock 0 0
-        (P.firstRowEliminatedLowerRightBlock *
-          (GeneralLinearGroup.map PadicInt.Coe.ringHom U :
-            Matrix (Fin d) (Fin d) ℚ_[p])) := by
-  rw [P.firstRowEliminatedReindexedMatrix_eq_fromBlocks,
-    GeneralLinearGroup.map_inrBlock,
-    GeneralLinearGroup.fromBlocks_mul_coe_inrBlock]
 
 end Matrix.PadicPivot

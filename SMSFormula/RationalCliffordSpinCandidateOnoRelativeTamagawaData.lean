@@ -1,5 +1,6 @@
 import SMSFormula.RationalCliffordSpinCandidateOnoRelativeTamagawaPrecursor
 import SMSFormula.RationalCliffordSpinCandidateRawDifferentialVolumeProductConvergence
+import SMSFormula.RationalSpecialOrthogonalRawInvariantDifferentialMeasurableWeilMeasureData
 
 /-!
 # Raw data for Ono's relative Spin--SO comparison

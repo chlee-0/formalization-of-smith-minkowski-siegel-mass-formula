@@ -341,7 +341,7 @@ private def sourceOverlapRightHomeomorph (e : OpenPartialHomeomorph G H)
   continuous_invFun :=
     (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _
 
-private theorem measurableEmbedding_sourceOverlapToLeft
+theorem measurableEmbedding_sourceOverlapToLeft
     (e : OpenPartialHomeomorph G H) (g h : G) :
     MeasurableEmbedding (sourceOverlapToLeft e g h) := by
   let E := sourceOverlapLeftHomeomorph e g h
@@ -354,7 +354,7 @@ private theorem measurableEmbedding_sourceOverlapToLeft
   simpa [E, Function.comp_def, sourceOverlapLeftHomeomorph,
     sourceOverlapToLeft] using hi.comp hE
 
-private theorem measurableEmbedding_sourceOverlapToRight
+theorem measurableEmbedding_sourceOverlapToRight
     (e : OpenPartialHomeomorph G H) (g h : G) :
     MeasurableEmbedding (sourceOverlapToRight e g h) := by
   let E := sourceOverlapRightHomeomorph e g h
@@ -443,47 +443,12 @@ abbrev RealCliffordSpinCandidateTranslatedChartSource
     (g : V.RealCliffordSpinCandidateGroup) :=
   source V.realCliffordSpinCandidateIdentityChart g
 
-abbrev RealCliffordSpinCandidateTranslatedChartTarget
-    (g : V.RealCliffordSpinCandidateGroup) :=
-  target V.realCliffordSpinCandidateToSpecialOrthogonalHom
-    V.realCliffordSpinCandidateIdentityChart g
-
-noncomputable def realCliffordSpinCandidateTranslatedChart
-    (g : V.RealCliffordSpinCandidateGroup) :
-    V.RealCliffordSpinCandidateTranslatedChartSource g ≃ₜ
-      V.RealCliffordSpinCandidateTranslatedChartTarget g :=
-  chart V.realCliffordSpinCandidateToSpecialOrthogonalHom
-    V.realCliffordSpinCandidateIdentityChart g
-
-theorem realCliffordSpinCandidateTranslatedChart_apply
-    (g : V.RealCliffordSpinCandidateGroup)
-    (x : V.RealCliffordSpinCandidateTranslatedChartSource g) :
-    (V.realCliffordSpinCandidateTranslatedChart g x).1 =
-      V.realCliffordSpinCandidateToSpecialOrthogonalHom x.1 :=
-  chart_apply V.realCliffordSpinCandidateToSpecialOrthogonalHom
-    V.realCliffordSpinCandidateIdentityChart
-    V.realCliffordSpinCandidateIdentityChart_coe g x
-
-noncomputable def realCliffordSpinCandidateTranslatedChartTargetMeasure
-    (g : V.RealCliffordSpinCandidateGroup) :
-    Measure (V.RealCliffordSpinCandidateTranslatedChartTarget g) :=
-  targetMeasure V.realCliffordSpinCandidateToSpecialOrthogonalHom
-    V.realCliffordSpinCandidateIdentityChart g
-    V.realInvariantDifferentialGroupMeasure
-
 noncomputable def realCliffordSpinCandidateTranslatedChartSourceMeasure
     (g : V.RealCliffordSpinCandidateGroup) :
     Measure (V.RealCliffordSpinCandidateTranslatedChartSource g) :=
   sourceMeasure V.realCliffordSpinCandidateToSpecialOrthogonalHom
     V.realCliffordSpinCandidateIdentityChart g
     V.realInvariantDifferentialGroupMeasure
-
-@[simp]
-theorem self_mem_realCliffordSpinCandidateTranslatedChartSource
-    (g : V.RealCliffordSpinCandidateGroup) :
-    g ∈ source V.realCliffordSpinCandidateIdentityChart g :=
-  self_mem_source V.realCliffordSpinCandidateIdentityChart
-    V.one_mem_realCliffordSpinCandidateIdentityChart_source g
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Left translation transports the chosen identity source measure exactly to
@@ -501,27 +466,6 @@ theorem map_realCliffordSpinCandidateIdentityChartSourceMeasure_left
     realCliffordSpinCandidateTranslatedChartSourceMeasure,
     identitySourceMeasure, identityTargetMeasure] using
     (map_identitySourceMeasure_sourceLeftHomeomorph
-      (G := V.RealCliffordSpinCandidateGroup) (H := V.RealSpecialOrthogonalGroup)
-      V.realCliffordSpinCandidateToSpecialOrthogonalHom
-      V.realCliffordSpinCandidateIdentityChart g
-      V.realInvariantDifferentialGroupMeasure)
-
-set_option backward.isDefEq.respectTransparency false in
-/-- The analogous exact target-side translation statement. -/
-theorem map_realCliffordSpinCandidateIdentityChartTargetMeasure_left
-    (g : V.RealCliffordSpinCandidateGroup) :
-    Measure.map
-        (targetLeftHomeomorph
-          V.realCliffordSpinCandidateToSpecialOrthogonalHom
-          V.realCliffordSpinCandidateIdentityChart g)
-        V.realCliffordSpinCandidateIdentityChartTargetMeasure =
-      V.realCliffordSpinCandidateTranslatedChartTargetMeasure g := by
-  letI : Measure.IsHaarMeasure V.realInvariantDifferentialGroupMeasure :=
-    V.realInvariantDifferentialGroupMeasure_isHaarMeasure
-  simpa [realCliffordSpinCandidateIdentityChartTargetMeasure,
-    realCliffordSpinCandidateTranslatedChartTargetMeasure,
-    identityTargetMeasure] using
-    (map_identityTargetMeasure_targetLeftHomeomorph
       (G := V.RealCliffordSpinCandidateGroup) (H := V.RealSpecialOrthogonalGroup)
       V.realCliffordSpinCandidateToSpecialOrthogonalHom
       V.realCliffordSpinCandidateIdentityChart g
@@ -566,47 +510,12 @@ abbrev PadicCliffordSpinCandidateTranslatedChartSource
     (p : ℕ) [Fact (Nat.Prime p)] (g : V.PadicCliffordSpinCandidateGroup p) :=
   source (V.padicCliffordSpinCandidateIdentityChart p) g
 
-abbrev PadicCliffordSpinCandidateTranslatedChartTarget
-    (p : ℕ) [Fact (Nat.Prime p)] (g : V.PadicCliffordSpinCandidateGroup p) :=
-  target (V.cliffordSpinCandidateGroupToSpecialOrthogonal ℚ_[p])
-    (V.padicCliffordSpinCandidateIdentityChart p) g
-
-noncomputable def padicCliffordSpinCandidateTranslatedChart
-    (p : ℕ) [Fact (Nat.Prime p)] (g : V.PadicCliffordSpinCandidateGroup p) :
-    V.PadicCliffordSpinCandidateTranslatedChartSource p g ≃ₜ
-      V.PadicCliffordSpinCandidateTranslatedChartTarget p g :=
-  chart (V.cliffordSpinCandidateGroupToSpecialOrthogonal ℚ_[p])
-    (V.padicCliffordSpinCandidateIdentityChart p) g
-
-theorem padicCliffordSpinCandidateTranslatedChart_apply
-    (p : ℕ) [Fact (Nat.Prime p)] (g : V.PadicCliffordSpinCandidateGroup p)
-    (x : V.PadicCliffordSpinCandidateTranslatedChartSource p g) :
-    (V.padicCliffordSpinCandidateTranslatedChart p g x).1 =
-      V.cliffordSpinCandidateGroupToSpecialOrthogonal ℚ_[p] x.1 :=
-  chart_apply (V.cliffordSpinCandidateGroupToSpecialOrthogonal ℚ_[p])
-    (V.padicCliffordSpinCandidateIdentityChart p)
-    (V.padicCliffordSpinCandidateIdentityChart_coe p) g x
-
-noncomputable def padicCliffordSpinCandidateTranslatedChartTargetMeasure
-    (p : ℕ) [Fact (Nat.Prime p)] (g : V.PadicCliffordSpinCandidateGroup p) :
-    Measure (V.PadicCliffordSpinCandidateTranslatedChartTarget p g) :=
-  targetMeasure (V.cliffordSpinCandidateGroupToSpecialOrthogonal ℚ_[p])
-    (V.padicCliffordSpinCandidateIdentityChart p) g
-    (V.padicInvariantDifferentialGroupMeasure p)
-
 noncomputable def padicCliffordSpinCandidateTranslatedChartSourceMeasure
     (p : ℕ) [Fact (Nat.Prime p)] (g : V.PadicCliffordSpinCandidateGroup p) :
     Measure (V.PadicCliffordSpinCandidateTranslatedChartSource p g) :=
   sourceMeasure (V.cliffordSpinCandidateGroupToSpecialOrthogonal ℚ_[p])
     (V.padicCliffordSpinCandidateIdentityChart p) g
     (V.padicInvariantDifferentialGroupMeasure p)
-
-@[simp]
-theorem self_mem_padicCliffordSpinCandidateTranslatedChartSource
-    (p : ℕ) [Fact (Nat.Prime p)] (g : V.PadicCliffordSpinCandidateGroup p) :
-    g ∈ source (V.padicCliffordSpinCandidateIdentityChart p) g :=
-  self_mem_source (V.padicCliffordSpinCandidateIdentityChart p)
-    (V.one_mem_padicCliffordSpinCandidateIdentityChart_source p) g
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Left translation transports the chosen p-adic identity source measure
@@ -626,29 +535,6 @@ theorem map_padicCliffordSpinCandidateIdentityChartSourceMeasure_left
     padicCliffordSpinCandidateTranslatedChartSourceMeasure,
     identitySourceMeasure, identityTargetMeasure] using
     (map_identitySourceMeasure_sourceLeftHomeomorph
-      (G := V.PadicCliffordSpinCandidateGroup p)
-      (H := V.specialOrthogonalMatrixGroup ℚ_[p])
-      (V.cliffordSpinCandidateGroupToSpecialOrthogonal ℚ_[p])
-      (V.padicCliffordSpinCandidateIdentityChart p) g
-      (V.padicInvariantDifferentialGroupMeasure p))
-
-set_option backward.isDefEq.respectTransparency false in
-/-- The analogous exact p-adic target-side translation statement. -/
-theorem map_padicCliffordSpinCandidateIdentityChartTargetMeasure_left
-    (p : ℕ) [Fact (Nat.Prime p)] (g : V.PadicCliffordSpinCandidateGroup p) :
-    Measure.map
-        (targetLeftHomeomorph
-          (V.cliffordSpinCandidateGroupToSpecialOrthogonal ℚ_[p])
-          (V.padicCliffordSpinCandidateIdentityChart p) g)
-        (V.padicCliffordSpinCandidateIdentityChartTargetMeasure p) =
-      V.padicCliffordSpinCandidateTranslatedChartTargetMeasure p g := by
-  letI : Measure.IsHaarMeasure
-      (V.padicInvariantDifferentialGroupMeasure p) :=
-    V.padicInvariantDifferentialGroupMeasure_isHaarMeasure p
-  simpa [padicCliffordSpinCandidateIdentityChartTargetMeasure,
-    padicCliffordSpinCandidateTranslatedChartTargetMeasure,
-    identityTargetMeasure] using
-    (map_identityTargetMeasure_targetLeftHomeomorph
       (G := V.PadicCliffordSpinCandidateGroup p)
       (H := V.specialOrthogonalMatrixGroup ℚ_[p])
       (V.cliffordSpinCandidateGroupToSpecialOrthogonal ℚ_[p])

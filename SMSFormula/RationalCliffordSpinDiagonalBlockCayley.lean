@@ -174,26 +174,6 @@ theorem diagonalBlockConjMatrix_cayley_mul {u v : Fin 3 → K} (hu : 1 + blockPu
   rw [hconj]
   exact BlockConjugationCoordinates.conjMatrix_cayleyCoords_mul _ _ _ h0 h1 h2 hu hv huv
 
-/-- A matrix Cayley identity determines the inverse Cayley value. -/
-theorem cayleyInverse_eq_of_mul {m : ℕ} {M X : Matrix (Fin m) (Fin m) K} (h : M * (1 - X) = 1 + X)
-    (hX : IsUnit (1 - X).det) : (M + 1)⁻¹ * (M - 1) = X := by
-  have hM : M = (1 + X) * (1 - X)⁻¹ := by
-    rw [← h, Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hX, Matrix.mul_one]
-  have hM1 : M + 1 = ((1 + X) + (1 - X)) * (1 - X)⁻¹ := by
-    rw [Matrix.add_mul, Matrix.mul_nonsing_inv _ hX, ← hM]
-  have h2 : (1 + X) + (1 - X) = (2 : K) • (1 : Matrix (Fin m) (Fin m) K) := by
-    rw [two_smul]; abel
-  rw [h2, Matrix.smul_mul, Matrix.one_mul] at hM1
-  have hMX : M - 1 = (M + 1) * X := by
-    calc M - 1 = M * (1 - X) + M * X - 1 := by rw [Matrix.mul_sub, Matrix.mul_one]; abel
-      _ = (1 + X) + M * X - 1 := by rw [h]
-      _ = (M + 1) * X := by rw [Matrix.add_mul, Matrix.one_mul]; abel
-  have hu : IsUnit (M + 1).det := by
-    rw [hM1, Matrix.det_smul]
-    refine (IsUnit.mul (IsUnit.pow _ ?_) (Matrix.isUnit_nonsing_inv_det _ hX))
-    exact isUnit_iff_ne_zero.2 (two_ne_zero' K)
-  rw [hMX, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hu, Matrix.one_mul]
-
 /-- A matrix Cayley identity determines the inverse Cayley value when `M + 1` is invertible. -/
 theorem cayleyInverse_eq_of_mul' {m : ℕ} {M X : Matrix (Fin m) (Fin m) K} (h : M * (1 - X) = 1 + X)
     (hM : IsUnit (M + 1).det) : (M + 1)⁻¹ * (M - 1) = X := by

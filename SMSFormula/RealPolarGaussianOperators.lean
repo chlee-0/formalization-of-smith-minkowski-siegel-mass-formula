@@ -41,9 +41,6 @@ def polarRealHalfRankOperator (parameter : ℝ) (weight : (Fin rank → ℝ) →
 def realGaussianFourierCoefficient (dimension : ℕ) (width : ℂ) : ℂ :=
   (1 / width ^ (1 / 2 : ℂ)) ^ dimension
 
-theorem polarRealFourierMass_pos : 0 < lattice.polarRealFourierMass :=
-  inv_pos.mpr (by exact_mod_cast lattice.polarRealDeterminantScale_pos)
-
 theorem polarRealRawFourier_const_mul (coefficient : ℂ) (weight : (Fin rank → ℝ) → ℂ) :
     lattice.polarRealRawFourier (fun x ↦ coefficient * weight x) =
       fun x ↦ coefficient * lattice.polarRealRawFourier weight x := by

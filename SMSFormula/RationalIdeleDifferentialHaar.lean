@@ -179,13 +179,6 @@ noncomputable def rationalIdeleDifferentialToReferenceHaarScalar : ℝ≥0 := by
   exact Measure.haarScalarFactor rationalIdeleDifferentialHaarMeasure
     rationalIdeleReferenceHaarMeasure
 
-theorem rationalIdeleDifferentialToReferenceHaarScalar_pos :
-    0 < rationalIdeleDifferentialToReferenceHaarScalar := by
-  letI : Measure.IsHaarMeasure rationalIdeleDifferentialHaarMeasure :=
-    rationalIdeleDifferentialHaarMeasure_isHaarMeasure
-  unfold rationalIdeleDifferentialToReferenceHaarScalar
-  exact Measure.haarScalarFactor_pos_of_isHaarMeasure _ _
-
 /-- Haar uniqueness records the exact ambient conversion scalar. -/
 theorem rationalIdeleDifferentialHaarMeasure_eq_smul_referenceHaar :
     rationalIdeleDifferentialHaarMeasure =

@@ -1,4 +1,5 @@
 import SMSFormula.RationalQuadraticIsometryGeneralSpinPadicCayleyTargetMeasureTransport
+import SMSFormula.RationalQuadraticIsometryGeneralSpinPadicCayleySourceMeasureTransport
 
 /-!
 # P-adic Cayley target differential transport
@@ -13,34 +14,6 @@ noncomputable section
 
 open MeasureTheory PositiveDefiniteIntegralLattice Matrix
 open scoped Matrix Matrix.Norms.Operator NNReal ENNReal TensorProduct
-
-namespace MeasureTheory.Measure
-
-/-- A pointwise commuting measurable square transports a scalar pushforward.
-The pointwise interface avoids materializing a potentially large dependent
-function equality. -/
-theorem map_map_eq_smul_map_of_forall_commutes
-    {A B C D : Type*}
-    [MeasurableSpace A] [MeasurableSpace B]
-    [MeasurableSpace C] [MeasurableSpace D]
-    (f : A → B) (g : B → D) (h : A → C) (k : C → D)
-    (hf : Measurable f) (hg : Measurable g)
-    (hh : Measurable h) (hk : Measurable k)
-    (mu : Measure A) (nu : Measure C) (c : ℝ≥0)
-    (hcomm : ∀ a, g (f a) = k (h a))
-    (hmap : Measure.map h mu = c • nu) :
-    Measure.map g (Measure.map f mu) = c • Measure.map k nu := by
-  calc
-    Measure.map g (Measure.map f mu) = Measure.map (g ∘ f) mu :=
-      Measure.map_map hg hf
-    _ = Measure.map (k ∘ h) mu :=
-      Measure.map_congr (Filter.Eventually.of_forall hcomm)
-    _ = Measure.map k (Measure.map h mu) :=
-      (Measure.map_map hk hh).symm
-    _ = Measure.map k (c • nu) := by rw [hmap]
-    _ = c • Measure.map k nu := Measure.map_smul c nu k
-
-end MeasureTheory.Measure
 
 namespace RationalQuadraticSpaceMatrix
 namespace AnisotropicComplementPresentation

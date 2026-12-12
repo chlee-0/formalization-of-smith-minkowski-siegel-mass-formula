@@ -69,16 +69,6 @@ theorem cliffordCoordinateBaseChangeMap_tmul
   simp [cliffordCoordinateBaseChangeMap]
 
 @[simp]
-theorem cliffordCoordinateBaseChangeMap_basis
-    (f : A →ₐ[ℚ] B) (s : Finset (Fin n)) :
-    V.cliffordCoordinateBaseChangeMap f
-        (V.cliffordCoordinateBaseChangeBasis A s) =
-      V.cliffordCoordinateBaseChangeBasis B s := by
-  rw [V.cliffordCoordinateBaseChangeBasis_apply,
-    V.cliffordCoordinateBaseChangeBasis_apply]
-  simp
-
-@[simp]
 theorem cliffordCoordinateBaseChangeMap_vector
     (f : A →ₐ[ℚ] B) (i : Fin n) :
     V.cliffordCoordinateBaseChangeMap f

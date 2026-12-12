@@ -125,18 +125,6 @@ def
       localPadicSpecialOrthogonalDifferentialDensityDyadicScaledDifferenceResidue,
       hh, hg, zero_sub] using hm
 
-/-- Membership in the newly packaged subgroup is definitionally membership in
-the literal doubled attained residue set. -/
-theorem mem_dyadicDoubledAttainedResidueAddSubgroup_iff
-    (L : PositiveDefiniteIntegralLattice n)
-    (t :
-      L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDyadicDeterminantLossResidue) :
-    t ∈
-        L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDyadicDoubledAttainedResidueAddSubgroup ↔
-      t ∈
-        L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDyadicDoubledAttainedResidueSet :=
-  Iff.rfl
-
 /-- The additive subgroup carrier is explicitly equivalent to the original
 doubled attained image subtype. -/
 def

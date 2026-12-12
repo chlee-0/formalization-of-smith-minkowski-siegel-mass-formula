@@ -113,11 +113,6 @@ theorem carrierTraceDensity_nonneg (c : ℕ) (g : (gaussianCarrierTrace L b a c)
     exact h
   · rw [localizeGaussianCore_off L b c f hK]
 
-theorem carrierTraceDensity_unit {c : ℕ} (hc : c ≠ 0) :
-    D.carrierTraceDensity c (gaussianCarrierTraceUnit L b a hc) =
-      D.toLinearMap (gaussianCarrierUnit L b a hc) := by
-  rw [gaussianCarrierTraceUnit, carrierTraceDensity_apply, localizeGaussianCore_unit]
-
 /-- The positive continuous extension to all continuous functions on the compact piece. -/
 def carrierExtension (c : ℕ) [NeZero c] : C(adelicFiberCarrier L a c, ℝ) →L[ℝ] ℝ :=
   SMSFormula.ShellLocalBound.extendToAll (D.carrierTraceDensity c)
@@ -308,39 +303,6 @@ theorem lintegral_fiberMeasure_core (hb : 0 < b) (f : realGaussianCore L b)
     (D.integrable_fiberMeasure_core hb f) (Filter.Eventually.of_forall fun y ↦ hf y.val)]
 
 /-! ## Determination by core integrals -/
-
-private def carrierIntegral (a : RationalAdele) (c : ℕ) [NeZero c]
-    (μ : Measure (adelicValueFiber L a)) [μ.Regular] : C(adelicFiberCarrier L a c, ℝ) →L[ℝ] ℝ := by
-  let ν := μ.comap (gaussianCarrierToFiber L a c)
-  have hi (f : C(adelicFiberCarrier L a c, ℝ)) : Integrable f ν :=
-    f.continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace f)
-  let I : C(adelicFiberCarrier L a c, ℝ) →ₗ[ℝ] ℝ := {
-    toFun := fun f ↦ ∫ x, f x ∂ν
-    map_add' := fun f g ↦ integral_add (hi f) (hi g)
-    map_smul' := fun r f ↦ integral_smul r f }
-  exact I.mkContinuous (ν.real Set.univ) fun f ↦ by
-    simpa only [mul_comm] using
-      (norm_integral_le_of_norm_le_const (μ := ν) (Filter.Eventually.of_forall f.norm_coe_le_norm))
-
-private theorem carrierIntegral_apply (a : RationalAdele) (c : ℕ) [NeZero c]
-    (μ : Measure (adelicValueFiber L a)) [μ.Regular] (f : C(adelicFiberCarrier L a c, ℝ)) :
-    carrierIntegral (L := L) a c μ f = ∫ x, f x ∂μ.comap (gaussianCarrierToFiber L a c) := rfl
-
-private theorem carrierIntegral_trace (c : ℕ) [NeZero c] (μ : Measure (adelicValueFiber L a))
-    [μ.Regular] (f : realGaussianCore L b) :
-    carrierIntegral (L := L) a c μ (gaussianCarrierTrace L b a c f) =
-      ∫ x, (localizeGaussianCore L b c f).val x.val ∂μ := by
-  rw [carrierIntegral_apply, ← fiberCarrierRestriction_trace,
-    integral_comap_gaussianCarrierToFiber, ← integral_indicator
-      (isCompact_fiberDividedCarrier L a (NeZero.ne c)).isClosed.measurableSet]
-  apply integral_congr_ae
-  apply Filter.Eventually.of_forall
-  intro x
-  dsimp only
-  by_cases hx : x ∈ fiberDividedCarrier L a c
-  · rw [Set.indicator_of_mem hx, localizeGaussianCore_on L b c f hx]
-    rfl
-  · rw [Set.indicator_of_notMem hx, localizeGaussianCore_off L b c f hx]
 
 /-- Recovery of `D` on the core by a regular measure implies recovery on all `C_c` tests. -/
 theorem integral_eq_fiberFunctional_of_core (hb : 0 < b) (μ : Measure (adelicValueFiber L a))

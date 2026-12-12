@@ -1,3 +1,4 @@
+import SMSFormula.RationalQuadraticIsometrySpinCandidateGeneralEquivalence
 import SMSFormula.RationalQuadraticIsometrySpinCandidateGeneralRealTangentHaar
 import SMSFormula.SpecialOrthogonalRealFormCongruenceHaarScalarCancellation
 

@@ -68,34 +68,6 @@ theorem isOpen_fullAdelicRealFiniteLatticeStabilizerSubgroup
       Set L.ConcreteFullAdelicSpecialOrthogonalGroup)
   exact L.fullAdelicRealFiniteLatticeStabilizerOpenSubgroup.isOpen
 
-/-- The natural stabilizer is also closed, as every open subgroup of a
-topological group is closed. -/
-theorem isClosed_fullAdelicRealFiniteLatticeStabilizerSubgroup
-    (L : PositiveDefiniteIntegralLattice n) :
-    IsClosed
-      (L.fullAdelicRealFiniteLatticeStabilizerSubgroup :
-        Set L.ConcreteFullAdelicSpecialOrthogonalGroup) := by
-  rw [← L.fullAdelicRealFiniteLatticeStabilizerOpenSubgroup_toSubgroup]
-  exact L.fullAdelicRealFiniteLatticeStabilizerOpenSubgroup.isClosed
-
-/-- The subtype inclusion of the open stabilizer is an open embedding. -/
-theorem fullAdelicRealFiniteLatticeStabilizerSubtype_isOpenEmbedding
-    (L : PositiveDefiniteIntegralLattice n) :
-    Topology.IsOpenEmbedding
-      ((↑) :
-        L.fullAdelicRealFiniteLatticeStabilizerSubgroup →
-          L.ConcreteFullAdelicSpecialOrthogonalGroup) :=
-  L.isOpen_fullAdelicRealFiniteLatticeStabilizerSubgroup.isOpenEmbedding_subtypeVal
-
-/-- The subtype inclusion of the open stabilizer is an open map. -/
-theorem fullAdelicRealFiniteLatticeStabilizerSubtype_isOpenMap
-    (L : PositiveDefiniteIntegralLattice n) :
-    IsOpenMap
-      ((↑) :
-        L.fullAdelicRealFiniteLatticeStabilizerSubgroup →
-          L.ConcreteFullAdelicSpecialOrthogonalGroup) :=
-  L.isOpen_fullAdelicRealFiniteLatticeStabilizerSubgroup.isOpenMap_subtype_val
-
 /-- Every left coset of the natural stabilizer is open. -/
 theorem isOpen_fullAdelicRealFiniteLatticeStabilizer_leftCoset
     (L : PositiveDefiniteIntegralLattice n)
@@ -108,16 +80,6 @@ theorem isOpen_fullAdelicRealFiniteLatticeStabilizer_leftCoset
   exact
     L.isOpen_fullAdelicRealFiniteLatticeStabilizerSubgroup.preimage
       (continuous_const.mul continuous_id)
-
-/-- Every left coset of the natural stabilizer is measurable. -/
-theorem measurableSet_fullAdelicRealFiniteLatticeStabilizer_leftCoset
-    (L : PositiveDefiniteIntegralLattice n)
-    (g : L.ConcreteFullAdelicSpecialOrthogonalGroup) :
-    MeasurableSet
-      ((fun h : L.ConcreteFullAdelicSpecialOrthogonalGroup => g * h) ''
-        (L.fullAdelicRealFiniteLatticeStabilizerSubgroup :
-          Set L.ConcreteFullAdelicSpecialOrthogonalGroup)) :=
-  (L.isOpen_fullAdelicRealFiniteLatticeStabilizer_leftCoset g).measurableSet
 
 /-- The discrete right-quotient index for the ambient partition into left
 cosets of the open stabilizer. -/

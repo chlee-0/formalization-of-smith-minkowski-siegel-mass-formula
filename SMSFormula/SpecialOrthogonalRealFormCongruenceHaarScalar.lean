@@ -165,27 +165,6 @@ abbrev positiveDiagonalRealFormCongruenceHaarScalar
     identityRationalForm_isSymm identityRationalForm_det_ne_zero
     (positiveDiagonalRealFormCongruenceData d hd)
 
-/-- Haar uniqueness for inverse-square-root scaling from a positive rational
-diagonal form to the identity model. -/
-theorem map_positiveDiagonalSmoothRealDifferentialMeasure_eq_smul
-    (d : Fin n → ℚ) (hd : ∀ i, 0 < d i) :
-    Measure.map
-        (positiveDiagonalRealFormCongruenceData d hd).groupEquiv.toHomeomorph
-        (specialFormPreservingSmoothRealDifferentialMeasure
-          (Matrix.diagonal d)
-          (positiveDiagonalForm_isSymm d)
-          (positiveDiagonalForm_det_ne_zero d hd)) =
-      positiveDiagonalRealFormCongruenceHaarScalar d hd •
-        specialFormPreservingSmoothRealDifferentialMeasure
-          1 identityRationalForm_isSymm
-          identityRationalForm_det_ne_zero :=
-  map_specialFormPreservingSmoothRealDifferentialMeasure_formCongruence_eq_smul
-    (Matrix.diagonal d) 1
-    (positiveDiagonalForm_isSymm d)
-    (positiveDiagonalForm_det_ne_zero d hd)
-    identityRationalForm_isSymm identityRationalForm_det_ne_zero
-    (positiveDiagonalRealFormCongruenceData d hd)
-
 /-- The positive-diagonal differential total mass is the Haar-uniqueness
 scalar times the identity-model differential total mass. -/
 theorem positiveDiagonalSmoothRealDifferentialMeasure_univ

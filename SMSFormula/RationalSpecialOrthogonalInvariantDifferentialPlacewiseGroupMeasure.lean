@@ -1,4 +1,3 @@
-import SMSFormula.SpecialOrthogonalAdelicAmbientDifferentialNormalization
 import SMSFormula.RationalSpecialOrthogonalDifferentialNormalization
 import SMSFormula.SpecialOrthogonalRealChartMeasure
 import SMSFormula.PadicCayleyHomeomorph

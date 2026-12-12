@@ -73,21 +73,6 @@ def specialFormPreservingSmoothRealFormCongruenceStandardTargetOverlapSet
     (specialFormPreservingSmoothRealIdentityChart F' hF' hdet')
     c.groupEquiv.toHomeomorph
 
-/-- The common group overlap is definitionally the intersection of the
-transported chart source and the target identity-chart source. -/
-theorem specialFormPreservingSmoothRealFormCongruenceGroupOverlapSet_eq
-    (F F' : Matrix (Fin n) (Fin n) ℚ)
-    (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hF' : F'.IsSymm) (hdet' : F'.det ≠ 0)
-    (c : SpecialOrthogonalRealFormCongruenceData F F') :
-    specialFormPreservingSmoothRealFormCongruenceGroupOverlapSet
-        F F' hF hdet hF' hdet' c =
-      specialFormPreservingSmoothRealFormCongruenceChartSourceSet
-          F F' hF hdet c ∩
-        (specialFormPreservingSmoothRealIdentityChart
-          F' hF' hdet').source :=
-  rfl
-
 theorem isOpen_specialFormPreservingSmoothRealFormCongruenceAmbientSourceOverlapSet
     (F F' : Matrix (Fin n) (Fin n) ℚ)
     (hF : F.IsSymm) (hdet : F.det ≠ 0)
@@ -97,16 +82,6 @@ theorem isOpen_specialFormPreservingSmoothRealFormCongruenceAmbientSourceOverlap
       (specialFormPreservingSmoothRealFormCongruenceAmbientSourceOverlapSet
         F F' hF hdet hF' hdet' c) :=
   isOpen_realCrossChartAmbientSource _ _ _
-
-theorem isOpen_specialFormPreservingSmoothRealFormCongruenceAmbientTargetOverlapSet
-    (F F' : Matrix (Fin n) (Fin n) ℚ)
-    (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hF' : F'.IsSymm) (hdet' : F'.det ≠ 0)
-    (c : SpecialOrthogonalRealFormCongruenceData F F') :
-    IsOpen
-      (specialFormPreservingSmoothRealFormCongruenceAmbientTargetOverlapSet
-        F F' hF hdet hF' hdet' c) :=
-  isOpen_realCrossChartAmbientTarget _ _ _ _
 
 theorem isOpen_specialFormPreservingSmoothRealFormCongruenceGroupOverlapSet
     (F F' : Matrix (Fin n) (Fin n) ℚ)
@@ -143,21 +118,6 @@ def specialFormPreservingSmoothRealFormCongruenceAmbientTransition
     (specialFormPreservingSmoothRealIdentityChart F' hF' hdet')
     c.groupEquiv.toHomeomorph c.tangentEquiv
 
-/-- The pointwise inverse of the fixed-source coordinate transition. -/
-def specialFormPreservingSmoothRealFormCongruenceAmbientTransitionInv
-    (F F' : Matrix (Fin n) (Fin n) ℚ)
-    (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hF' : F'.IsSymm) (hdet' : F'.det ≠ 0)
-    (c : SpecialOrthogonalRealFormCongruenceData F F') :
-    (skewAdjointMatricesLieSubalgebra
-        (F.map (algebraMap ℚ ℝ))).toSubmodule →
-      (skewAdjointMatricesLieSubalgebra
-        (F.map (algebraMap ℚ ℝ))).toSubmodule :=
-  realCrossChartAmbientTransitionInv
-    (specialFormPreservingSmoothRealIdentityChart F hF hdet)
-    (specialFormPreservingSmoothRealIdentityChart F' hF' hdet')
-    c.groupEquiv.toHomeomorph c.tangentEquiv
-
 /-- Pointwise formula for the explicit real-congruence transition. -/
 theorem specialFormPreservingSmoothRealFormCongruenceAmbientTransition_apply
     (F F' : Matrix (Fin n) (Fin n) ℚ)
@@ -188,48 +148,6 @@ theorem mapsTo_specialFormPreservingSmoothRealFormCongruenceAmbientTransition
       (specialFormPreservingSmoothRealFormCongruenceAmbientTargetOverlapSet
         F F' hF hdet hF' hdet' c) :=
   mapsTo_realCrossChartAmbientTransition _ _ _ _
-
-theorem mapsTo_specialFormPreservingSmoothRealFormCongruenceAmbientTransitionInv
-    (F F' : Matrix (Fin n) (Fin n) ℚ)
-    (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hF' : F'.IsSymm) (hdet' : F'.det ≠ 0)
-    (c : SpecialOrthogonalRealFormCongruenceData F F') :
-    Set.MapsTo
-      (specialFormPreservingSmoothRealFormCongruenceAmbientTransitionInv
-        F F' hF hdet hF' hdet' c)
-      (specialFormPreservingSmoothRealFormCongruenceAmbientTargetOverlapSet
-        F F' hF hdet hF' hdet' c)
-      (specialFormPreservingSmoothRealFormCongruenceAmbientSourceOverlapSet
-        F F' hF hdet hF' hdet' c) :=
-  mapsTo_realCrossChartAmbientTransitionInv _ _ _ _
-
-theorem leftInverseOn_specialFormPreservingSmoothRealFormCongruenceAmbientTransition
-    (F F' : Matrix (Fin n) (Fin n) ℚ)
-    (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hF' : F'.IsSymm) (hdet' : F'.det ≠ 0)
-    (c : SpecialOrthogonalRealFormCongruenceData F F') :
-    Set.LeftInvOn
-      (specialFormPreservingSmoothRealFormCongruenceAmbientTransitionInv
-        F F' hF hdet hF' hdet' c)
-      (specialFormPreservingSmoothRealFormCongruenceAmbientTransition
-        F F' hF hdet hF' hdet' c)
-      (specialFormPreservingSmoothRealFormCongruenceAmbientSourceOverlapSet
-        F F' hF hdet hF' hdet' c) :=
-  leftInverseOn_realCrossChartAmbientTransition _ _ _ _
-
-theorem rightInverseOn_specialFormPreservingSmoothRealFormCongruenceAmbientTransition
-    (F F' : Matrix (Fin n) (Fin n) ℚ)
-    (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hF' : F'.IsSymm) (hdet' : F'.det ≠ 0)
-    (c : SpecialOrthogonalRealFormCongruenceData F F') :
-    Set.RightInvOn
-      (specialFormPreservingSmoothRealFormCongruenceAmbientTransitionInv
-        F F' hF hdet hF' hdet' c)
-      (specialFormPreservingSmoothRealFormCongruenceAmbientTransition
-        F F' hF hdet hF' hdet' c)
-      (specialFormPreservingSmoothRealFormCongruenceAmbientTargetOverlapSet
-        F F' hF hdet hF' hdet' c) :=
-  rightInverseOn_realCrossChartAmbientTransition _ _ _ _
 
 theorem injOn_specialFormPreservingSmoothRealFormCongruenceAmbientTransition
     (F F' : Matrix (Fin n) (Fin n) ℚ)
@@ -298,25 +216,6 @@ theorem coe_specialFormPreservingSmoothRealFormCongruenceSourceToStandardTarget
           F F' hF hdet hF' hdet' c x.1) :=
   coe_realCrossChartAmbientSourceToTargetRange _ _ _ _ x
 
-/-- Both explicit overlap coordinate systems represent the same target-group
-point. -/
-theorem specialFormPreservingSmoothRealFormCongruence_samePoint
-    (F F' : Matrix (Fin n) (Fin n) ℚ)
-    (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hF' : F'.IsSymm) (hdet' : F'.det ≠ 0)
-    (c : SpecialOrthogonalRealFormCongruenceData F F')
-    (x : specialFormPreservingSmoothRealFormCongruenceAmbientSourceOverlapSet
-      F F' hF hdet hF' hdet' c) :
-    specialFormPreservingSmoothRealFormCongruenceStandardTargetToGroup
-        F F' hF hdet hF' hdet' c
-        (realCrossChartAmbientSourceToTargetRange
-          (specialFormPreservingSmoothRealIdentityChart F hF hdet)
-          (specialFormPreservingSmoothRealIdentityChart F' hF' hdet')
-          c.groupEquiv.toHomeomorph x) =
-      specialFormPreservingSmoothRealFormCongruenceAmbientSourceToGroup
-        F F' hF hdet hF' hdet' c x :=
-  realCrossChartAmbientTargetRangeToGroup_sourceToTargetRange _ _ _ x
-
 /-- The rational identity form is symmetric. -/
 theorem identityRationalForm_isSymm :
     (1 : Matrix (Fin n) (Fin n) ℚ).IsSymm := by
@@ -326,91 +225,5 @@ theorem identityRationalForm_isSymm :
 theorem identityRationalForm_det_ne_zero :
     (1 : Matrix (Fin n) (Fin n) ℚ).det ≠ 0 := by
   simp
-
-/-- The positive-diagonal source overlap for inverse-square-root scaling. -/
-abbrev positiveDiagonalSmoothRealFormCongruenceAmbientSourceOverlapSet
-    (d : Fin n → ℚ) (hd : ∀ i, 0 < d i) :=
-  specialFormPreservingSmoothRealFormCongruenceAmbientSourceOverlapSet
-    (Matrix.diagonal d) 1
-    (positiveDiagonalForm_isSymm d)
-    (positiveDiagonalForm_det_ne_zero d hd)
-    identityRationalForm_isSymm identityRationalForm_det_ne_zero
-    (positiveDiagonalRealFormCongruenceData d hd)
-
-/-- The positive-diagonal pulled-back target overlap. -/
-abbrev positiveDiagonalSmoothRealFormCongruenceAmbientTargetOverlapSet
-    (d : Fin n → ℚ) (hd : ∀ i, 0 < d i) :=
-  specialFormPreservingSmoothRealFormCongruenceAmbientTargetOverlapSet
-    (Matrix.diagonal d) 1
-    (positiveDiagonalForm_isSymm d)
-    (positiveDiagonalForm_det_ne_zero d hd)
-    identityRationalForm_isSymm identityRationalForm_det_ne_zero
-    (positiveDiagonalRealFormCongruenceData d hd)
-
-/-- The positive-diagonal exact common group overlap. -/
-abbrev positiveDiagonalSmoothRealFormCongruenceGroupOverlapSet
-    (d : Fin n → ℚ) (hd : ∀ i, 0 < d i) :=
-  specialFormPreservingSmoothRealFormCongruenceGroupOverlapSet
-    (Matrix.diagonal d) 1
-    (positiveDiagonalForm_isSymm d)
-    (positiveDiagonalForm_det_ne_zero d hd)
-    identityRationalForm_isSymm identityRationalForm_det_ne_zero
-    (positiveDiagonalRealFormCongruenceData d hd)
-
-/-- The positive-diagonal standard identity-coordinate overlap. -/
-abbrev positiveDiagonalSmoothRealFormCongruenceStandardTargetOverlapSet
-    (d : Fin n → ℚ) (hd : ∀ i, 0 < d i) :=
-  specialFormPreservingSmoothRealFormCongruenceStandardTargetOverlapSet
-    (Matrix.diagonal d) 1
-    (positiveDiagonalForm_isSymm d)
-    (positiveDiagonalForm_det_ne_zero d hd)
-    identityRationalForm_isSymm identityRationalForm_det_ne_zero
-    (positiveDiagonalRealFormCongruenceData d hd)
-
-/-- The positive-diagonal fixed-source coordinate transition. -/
-abbrev positiveDiagonalSmoothRealFormCongruenceAmbientTransition
-    (d : Fin n → ℚ) (hd : ∀ i, 0 < d i) :=
-  specialFormPreservingSmoothRealFormCongruenceAmbientTransition
-    (Matrix.diagonal d) 1
-    (positiveDiagonalForm_isSymm d)
-    (positiveDiagonalForm_det_ne_zero d hd)
-    identityRationalForm_isSymm identityRationalForm_det_ne_zero
-    (positiveDiagonalRealFormCongruenceData d hd)
-
-theorem isOpen_positiveDiagonalSmoothRealFormCongruenceAmbientSourceOverlapSet
-    (d : Fin n → ℚ) (hd : ∀ i, 0 < d i) :
-    IsOpen
-      (positiveDiagonalSmoothRealFormCongruenceAmbientSourceOverlapSet d hd) :=
-  isOpen_specialFormPreservingSmoothRealFormCongruenceAmbientSourceOverlapSet
-    _ _ _ _ _ _ _
-
-theorem isOpen_positiveDiagonalSmoothRealFormCongruenceAmbientTargetOverlapSet
-    (d : Fin n → ℚ) (hd : ∀ i, 0 < d i) :
-    IsOpen
-      (positiveDiagonalSmoothRealFormCongruenceAmbientTargetOverlapSet d hd) :=
-  isOpen_specialFormPreservingSmoothRealFormCongruenceAmbientTargetOverlapSet
-    _ _ _ _ _ _ _
-
-theorem isOpen_positiveDiagonalSmoothRealFormCongruenceGroupOverlapSet
-    (d : Fin n → ℚ) (hd : ∀ i, 0 < d i) :
-    IsOpen
-      (positiveDiagonalSmoothRealFormCongruenceGroupOverlapSet d hd) :=
-  isOpen_specialFormPreservingSmoothRealFormCongruenceGroupOverlapSet
-    _ _ _ _ _ _ _
-
-theorem isOpen_positiveDiagonalSmoothRealFormCongruenceStandardTargetOverlapSet
-    (d : Fin n → ℚ) (hd : ∀ i, 0 < d i) :
-    IsOpen
-      (positiveDiagonalSmoothRealFormCongruenceStandardTargetOverlapSet d hd) :=
-  isOpen_specialFormPreservingSmoothRealFormCongruenceStandardTargetOverlapSet
-    _ _ _ _ _ _ _
-
-theorem image_positiveDiagonalSmoothRealFormCongruenceAmbientSourceOverlapSet
-    (d : Fin n → ℚ) (hd : ∀ i, 0 < d i) :
-    positiveDiagonalSmoothRealFormCongruenceAmbientTransition d hd ''
-        positiveDiagonalSmoothRealFormCongruenceAmbientSourceOverlapSet d hd =
-      positiveDiagonalSmoothRealFormCongruenceAmbientTargetOverlapSet d hd :=
-  image_specialFormPreservingSmoothRealFormCongruenceAmbientSourceOverlapSet
-    _ _ _ _ _ _ _
 
 end PositiveDefiniteIntegralLattice

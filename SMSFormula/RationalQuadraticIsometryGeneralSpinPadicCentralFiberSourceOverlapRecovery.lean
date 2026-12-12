@@ -71,13 +71,6 @@ def ambientPadicCentralFiberSourceOverlapToIdentitySource
       (V.padicCliffordGeneralSpinCentralFiberIdentityChart p).source :=
   fun g => ⟨g.1, g.2.2⟩
 
-theorem measurableSet_ambientPadicCentralFiberSourceOverlapWithinIdentitySource
-    (hx : V.nativeRationalQuadraticForm x ≠ 0) :
-    MeasurableSet
-      (P.ambientPadicCentralFiberSourceOverlapWithinIdentitySource p hx) :=
-  (P.blockToAmbientTransportedPadicCentralFiberIdentityChart hx p).open_source.measurableSet.preimage
-    continuous_subtype_val.measurable
-
 theorem preimage_ambientPadicCentralFiberSourceOverlapWithinIdentitySource
     (hx : V.nativeRationalQuadraticForm x ≠ 0) :
     (Subtype.val :

@@ -499,34 +499,13 @@ instance
     (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
     Measure.IsMulLeftInvariant
       (V.finiteAdelicSpecialOrthogonalNormalizedIntegralTailMeasure S) := by
-  letI (v : {v // v ∉ S}) :
-      IsProbabilityMeasure
-        (V.heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure v.1) :=
-    heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure_isProbability
-      V v.1
-  letI (v : {v // v ∉ S}) :
-      Measure.IsMulLeftInvariant
-        (V.heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure v.1) :=
-    heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure_isMulLeftInvariant
-      V v.1
+  let μ (v : {v // v ∉ S}) := V.heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure v.1
+  letI (v : {v // v ∉ S}) : IsProbabilityMeasure (μ v) :=
+    heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure_isProbability V v.1
+  letI (v : {v // v ∉ S}) : Measure.IsMulLeftInvariant (μ v) :=
+    heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure_isMulLeftInvariant V v.1
   refine ⟨fun g ↦ ?_⟩
-  unfold finiteAdelicSpecialOrthogonalNormalizedIntegralTailMeasure
-  change
-    Measure.map (fun x v ↦ g v * x v)
-        (Measure.infinitePi fun v : {v // v ∉ S} ↦
-          V.heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure v.1) =
-      Measure.infinitePi fun v : {v // v ∉ S} ↦
-        V.heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure v.1
-  rw [
-    Measure.infinitePi_map_pi
-      (μ := fun v : {v // v ∉ S} ↦
-        V.heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure v.1)
-      (f := fun v x ↦ g v * x)
-      (fun v ↦ measurable_const_mul (g v))]
-  congr 1
-  funext v
-  exact map_mul_left_eq_self
-    (V.heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure v.1)
-    (g v)
+  simpa only [map_mul_left_eq_self] using
+    (Measure.infinitePi_map_pi μ (fun v ↦ measurable_const_mul (g v)))
 
 end RationalQuadraticSpaceMatrix

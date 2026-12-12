@@ -190,27 +190,6 @@ theorem
     (continuous_identitySpecialOrthogonalNorthPoleProductTransitionOnSource
       n).measurable
 
-theorem identitySpecialOrthogonalNorthPoleProductSourceDensity_pos
-    (n : ℕ)
-    (p : identitySpecialOrthogonalNorthPoleProductHigherChartSourceSet n) :
-    0 < identitySpecialOrthogonalNorthPoleProductSourceDensity n p := by
-  apply bot_lt_iff_ne_bot.mpr
-  exact mul_ne_zero
-    (specialFormPreservingSmoothRealChartCoordinateDensityENNReal_pos
-      (1 : Matrix (Fin n) (Fin n) ℚ)
-      identityRationalForm_isSymm identityRationalForm_det_ne_zero 1 _).ne'
-    (identitySpecialOrthogonalNorthPoleCoordinateDensity_pos
-      ((identitySpecialOrthogonalNorthPoleProductHigherChartSourceSet_subset
-        n p.2).2)).ne'
-
-theorem identitySpecialOrthogonalNorthPoleProductTargetDensity_pos
-    (n : ℕ)
-    (y : identitySpecialOrthogonalNorthPoleProductTransitionTargetSet n) :
-    0 < identitySpecialOrthogonalNorthPoleProductTargetDensity n y :=
-  specialFormPreservingSmoothRealChartCoordinateDensityENNReal_pos
-    (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℚ)
-    identityRationalForm_isSymm identityRationalForm_det_ne_zero 1 _
-
 /-- The origin in the exact product-transition source. -/
 def identitySpecialOrthogonalNorthPoleProductSourceZero
     (n : ℕ) :

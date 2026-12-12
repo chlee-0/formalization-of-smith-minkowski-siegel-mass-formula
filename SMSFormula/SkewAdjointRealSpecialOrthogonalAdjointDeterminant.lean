@@ -44,16 +44,8 @@ local instance realAdjointGroupBorelSpace
 private theorem realForm_det_map_algebraMap_ne_zero
     (F : Matrix (Fin n) (Fin n) ℚ) (hdet : F.det ≠ 0) :
     (F.map (algebraMap ℚ ℝ)).det ≠ 0 := by
-  have hmap : algebraMap ℚ ℝ F.det ≠ 0 := by
-    intro hz
-    apply hdet
-    apply (algebraMap ℚ ℝ).injective
-    simpa using hz
-  have heq :
-      (F.map (algebraMap ℚ ℝ)).det = algebraMap ℚ ℝ F.det := by
-    simpa [RingHom.mapMatrix_apply] using
-      ((algebraMap ℚ ℝ).map_det F).symm
-  rwa [heq]
+  rw [← RingHom.mapMatrix_apply, ← RingHom.map_det]
+  exact (map_ne_zero _).2 hdet
 
 /-- Left multiplication by the real form sends skew-adjoint matrices to
 skew-symmetric matrices. -/

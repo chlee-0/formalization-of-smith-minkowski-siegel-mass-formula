@@ -26,18 +26,6 @@ lemma det_mul_det_mul_det_eq_of_congr_finSuccGramBlock
   simpa only [Matrix.det_mul, Matrix.det_transpose, finSuccGramBlock_det]
     using hdet
 
-/-- Square-oriented form of the prescribed-head determinant identity.  It is
-obtained only by reassociation and commutation, without cancelling `c`. -/
-lemma mul_det_eq_det_sq_mul_det_of_congr_finSuccGramBlock
-    {K : Type*} [Field K]
-    (A : Matrix (Fin (n + 1)) (Fin (n + 1)) K)
-    (C : Matrix (Fin n) (Fin n) K)
-    (P : Matrix (Fin (n + 1)) (Fin (n + 1)) K) (c : K)
-    (hP : Matrix.transpose P * A * P = finSuccGramBlock c C) :
-    c * C.det = P.det ^ 2 * A.det := by
-  rw [← det_mul_det_mul_det_eq_of_congr_finSuccGramBlock A C P c hP]
-  ring
-
 /-- The general prescribed-head split, strengthened by its exact determinant
 identity. -/
 theorem exists_gramMatrix_congr_finSuccBlock_with_det_of_rank_add_two

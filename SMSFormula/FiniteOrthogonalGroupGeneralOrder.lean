@@ -34,15 +34,6 @@ theorem exists_sq_eq_neg_iff_of_eq_sq_mul
     rw [mul_pow, ht, hd]
     ring
 
-/-- Multiplication by an explicit nonzero square also preserves literal
-nonsquareness of the negative field element. -/
-theorem forall_sq_ne_neg_iff_of_eq_sq_mul
-    {K : Type*} [Field K] (c d a : K) (ha : a ≠ 0)
-    (hd : d = a ^ 2 * c) :
-    (∀ t : K, t ^ 2 ≠ -d) ↔ ∀ t : K, t ^ 2 ≠ -c := by
-  simpa only [not_exists] using
-    not_congr (exists_sq_eq_neg_iff_of_eq_sq_mul c d a ha hd)
-
 /-! ### Odd-dimensional forms -/
 
 /-- Every nonsingular symmetric form of positive odd dimension has the
@@ -68,6 +59,31 @@ theorem natCard_oddFiniteGramOrthogonalGroup_eq_closedExpression
 
 /-! ### Even-dimensional forms: square `-1` -/
 
+/-- Every positive even-dimensional nonsingular symmetric form has the orthogonal-group order
+of a head-weighted identity model whose coefficient `d` has the negative square class of the
+determinant.  The six even-dimensional order theorems below share this transport: each gives
+the order of the model for the appropriate square class. -/
+theorem natCard_evenFiniteGramOrthogonalGroup_eq_of_weightedIdentity
+    {K : Type*} [Field K] [Fintype K]
+    (hchar : ringChar K ≠ 2) (s : ℕ) (hs : 0 < s)
+    (A : Matrix (Fin (2 * s)) (Fin (2 * s)) K)
+    (hA_symm : A.IsSymm) (hA_det : A.det ≠ 0) (E : ℕ)
+    (hmodel : ∀ d : K, d ≠ 0 →
+      ((∃ t : K, t ^ 2 = -A.det) ↔ ∃ t : K, t ^ 2 = -d) →
+      Nat.card (finiteGramOrthogonalGroup
+        (finSuccIdentityGramMatrix (n := 2 * s - 1) d)) = E) :
+    Nat.card (finiteGramOrthogonalGroup A) = E := by
+  have hdim : 2 * s = (2 * s - 1) + 1 := by omega
+  generalize hN : 2 * s = N at A hA_symm hA_det hmodel ⊢
+  have hN_eq : N = (2 * s - 1) + 1 := hN.symm.trans hdim
+  clear hN
+  subst N
+  obtain ⟨d, a, R, hd, ha, hda, hR, hcard⟩ :=
+    exists_natCard_finiteGramOrthogonalGroup_eq_finSuccIdentity_with_det_square
+      (2 * s - 1) hchar A hA_symm hA_det
+  exact hcard.trans
+    (hmodel d hd (exists_sq_eq_neg_iff_of_eq_sq_mul A.det d a ha hda).symm)
+
 /-- If `-1` and the negative determinant are square, every positive even
 form has the split order. -/
 theorem natCard_evenFiniteGramOrthogonalGroup_eq_split_of_neg_one_square
@@ -80,23 +96,11 @@ theorem natCard_evenFiniteGramOrthogonalGroup_eq_split_of_neg_one_square
     (t : K) (ht : t ^ 2 = -A.det) :
     Nat.card (finiteGramOrthogonalGroup A) =
       splitEvenIdentityOrthogonalOrderExpression (Nat.card K) s := by
-  have hdim : 2 * s = (2 * s - 1) + 1 := by omega
-  generalize hN : 2 * s = N at A hA_symm hA_det ht ⊢
-  have hN_eq : N = (2 * s - 1) + 1 := hN.symm.trans hdim
-  clear hN
-  subst N
-  obtain ⟨d, a, R, hd, ha, hda, hR, hcard⟩ :=
-    exists_natCard_finiteGramOrthogonalGroup_eq_finSuccIdentity_with_det_square
-      (2 * s - 1) hchar A hA_symm hA_det
-  obtain ⟨td, htd⟩ :=
-    (exists_sq_eq_neg_iff_of_eq_sq_mul A.det d a ha hda).2 ⟨t, ht⟩
-  calc
-    Nat.card (finiteGramOrthogonalGroup A) =
-        Nat.card (finiteGramOrthogonalGroup
-          (finSuccIdentityGramMatrix (n := 2 * s - 1) d)) := hcard
-    _ = splitEvenIdentityOrthogonalOrderExpression (Nat.card K) s :=
-      natCard_evenWeightedIdentityOrthogonalGroup_eq_split_of_neg_one_square
-        hchar hq u hu s hs d hd td htd
+  refine natCard_evenFiniteGramOrthogonalGroup_eq_of_weightedIdentity hchar s hs A
+    hA_symm hA_det _ fun d hd hiff => ?_
+  obtain ⟨td, htd⟩ := hiff.mp ⟨t, ht⟩
+  exact natCard_evenWeightedIdentityOrthogonalGroup_eq_split_of_neg_one_square
+    hchar hq u hu s hs d hd td htd
 
 /-- If `-1` is square and the negative determinant is nonsquare, every
 positive even form has the nonsplit order. -/
@@ -110,25 +114,13 @@ theorem natCard_evenFiniteGramOrthogonalGroup_eq_nonsplit_of_neg_one_square
     (hneg : ∀ t : K, t ^ 2 ≠ -A.det) :
     Nat.card (finiteGramOrthogonalGroup A) =
       nonsplitEvenIdentityOrthogonalOrderExpression (Nat.card K) s := by
-  have hdim : 2 * s = (2 * s - 1) + 1 := by omega
-  generalize hN : 2 * s = N at A hA_symm hA_det hneg ⊢
-  have hN_eq : N = (2 * s - 1) + 1 := hN.symm.trans hdim
-  clear hN
-  subst N
-  obtain ⟨d, a, R, hd, ha, hda, hR, hcard⟩ :=
-    exists_natCard_finiteGramOrthogonalGroup_eq_finSuccIdentity_with_det_square
-      (2 * s - 1) hchar A hA_symm hA_det
-  have hnegd : ∀ t : K, t ^ 2 ≠ -d :=
-    (forall_sq_ne_neg_iff_of_eq_sq_mul A.det d a ha hda).2 hneg
-  calc
-    Nat.card (finiteGramOrthogonalGroup A) =
-        Nat.card (finiteGramOrthogonalGroup
-          (finSuccIdentityGramMatrix (n := 2 * s - 1) d)) := hcard
-    _ = nonsplitEvenIdentityOrthogonalOrderExpression (Nat.card K) s :=
-      natCard_evenWeightedIdentityOrthogonalGroup_eq_nonsplit_of_neg_one_square
-        hchar hq u hu s hs d hd hnegd
-
-/-! ### Even-dimensional forms: nonsquare `-1`, odd half-rank -/
+  refine natCard_evenFiniteGramOrthogonalGroup_eq_of_weightedIdentity hchar s hs A
+    hA_symm hA_det _ fun d hd hiff => ?_
+  have hnegd : ∀ t : K, t ^ 2 ≠ -d := fun t ht => by
+    obtain ⟨t', ht'⟩ := hiff.mpr ⟨t, ht⟩
+    exact hneg t' ht'
+  exact natCard_evenWeightedIdentityOrthogonalGroup_eq_nonsplit_of_neg_one_square
+    hchar hq u hu s hs d hd hnegd
 
 /-- If `-1` is nonsquare, an odd half-rank and square negative determinant
 give the split order. -/
@@ -142,24 +134,11 @@ theorem natCard_evenFiniteGramOrthogonalGroup_eq_split_of_neg_one_nonsquare_of_o
     (t : K) (ht : t ^ 2 = -A.det) :
     Nat.card (finiteGramOrthogonalGroup A) =
       splitEvenIdentityOrthogonalOrderExpression (Nat.card K) s := by
-  have hspos : 0 < s := Odd.pos hs
-  have hdim : 2 * s = (2 * s - 1) + 1 := by omega
-  generalize hN : 2 * s = N at A hA_symm hA_det ht ⊢
-  have hN_eq : N = (2 * s - 1) + 1 := hN.symm.trans hdim
-  clear hN
-  subst N
-  obtain ⟨d, a, R, hd, ha, hda, hR, hcard⟩ :=
-    exists_natCard_finiteGramOrthogonalGroup_eq_finSuccIdentity_with_det_square
-      (2 * s - 1) hchar A hA_symm hA_det
-  obtain ⟨td, htd⟩ :=
-    (exists_sq_eq_neg_iff_of_eq_sq_mul A.det d a ha hda).2 ⟨t, ht⟩
-  calc
-    Nat.card (finiteGramOrthogonalGroup A) =
-        Nat.card (finiteGramOrthogonalGroup
-          (finSuccIdentityGramMatrix (n := 2 * s - 1) d)) := hcard
-    _ = splitEvenIdentityOrthogonalOrderExpression (Nat.card K) s :=
-      natCard_evenWeightedIdentityOrthogonalGroup_eq_split_of_neg_one_nonsquare_of_odd
-        hchar hq hminus s hs d hd td htd
+  refine natCard_evenFiniteGramOrthogonalGroup_eq_of_weightedIdentity hchar s (Odd.pos hs) A
+    hA_symm hA_det _ fun d hd hiff => ?_
+  obtain ⟨td, htd⟩ := hiff.mp ⟨t, ht⟩
+  exact natCard_evenWeightedIdentityOrthogonalGroup_eq_split_of_neg_one_nonsquare_of_odd
+    hchar hq hminus s hs d hd td htd
 
 /-- If `-1` and the negative determinant are nonsquare and the half-rank is
 odd, the order is nonsplit. -/
@@ -173,26 +152,13 @@ theorem natCard_evenFiniteGramOrthogonalGroup_eq_nonsplit_of_neg_one_nonsquare_o
     (hneg : ∀ t : K, t ^ 2 ≠ -A.det) :
     Nat.card (finiteGramOrthogonalGroup A) =
       nonsplitEvenIdentityOrthogonalOrderExpression (Nat.card K) s := by
-  have hspos : 0 < s := Odd.pos hs
-  have hdim : 2 * s = (2 * s - 1) + 1 := by omega
-  generalize hN : 2 * s = N at A hA_symm hA_det hneg ⊢
-  have hN_eq : N = (2 * s - 1) + 1 := hN.symm.trans hdim
-  clear hN
-  subst N
-  obtain ⟨d, a, R, hd, ha, hda, hR, hcard⟩ :=
-    exists_natCard_finiteGramOrthogonalGroup_eq_finSuccIdentity_with_det_square
-      (2 * s - 1) hchar A hA_symm hA_det
-  have hnegd : ∀ t : K, t ^ 2 ≠ -d :=
-    (forall_sq_ne_neg_iff_of_eq_sq_mul A.det d a ha hda).2 hneg
-  calc
-    Nat.card (finiteGramOrthogonalGroup A) =
-        Nat.card (finiteGramOrthogonalGroup
-          (finSuccIdentityGramMatrix (n := 2 * s - 1) d)) := hcard
-    _ = nonsplitEvenIdentityOrthogonalOrderExpression (Nat.card K) s :=
-      natCard_evenWeightedIdentityOrthogonalGroup_eq_nonsplit_of_neg_one_nonsquare_of_odd
-        hchar hq hminus s hs d hd hnegd
-
-/-! ### Even-dimensional forms: nonsquare `-1`, even half-rank -/
+  refine natCard_evenFiniteGramOrthogonalGroup_eq_of_weightedIdentity hchar s (Odd.pos hs) A
+    hA_symm hA_det _ fun d hd hiff => ?_
+  have hnegd : ∀ t : K, t ^ 2 ≠ -d := fun t ht => by
+    obtain ⟨t', ht'⟩ := hiff.mpr ⟨t, ht⟩
+    exact hneg t' ht'
+  exact natCard_evenWeightedIdentityOrthogonalGroup_eq_nonsplit_of_neg_one_nonsquare_of_odd
+    hchar hq hminus s hs d hd hnegd
 
 /-- If `-1` is nonsquare, a positive even half-rank and square negative
 determinant give the nonsplit order. -/
@@ -206,23 +172,11 @@ theorem natCard_evenFiniteGramOrthogonalGroup_eq_nonsplit_of_neg_one_nonsquare_o
     (t : K) (ht : t ^ 2 = -A.det) :
     Nat.card (finiteGramOrthogonalGroup A) =
       nonsplitEvenIdentityOrthogonalOrderExpression (Nat.card K) s := by
-  have hdim : 2 * s = (2 * s - 1) + 1 := by omega
-  generalize hN : 2 * s = N at A hA_symm hA_det ht ⊢
-  have hN_eq : N = (2 * s - 1) + 1 := hN.symm.trans hdim
-  clear hN
-  subst N
-  obtain ⟨d, a, R, hd, ha, hda, hR, hcard⟩ :=
-    exists_natCard_finiteGramOrthogonalGroup_eq_finSuccIdentity_with_det_square
-      (2 * s - 1) hchar A hA_symm hA_det
-  obtain ⟨td, htd⟩ :=
-    (exists_sq_eq_neg_iff_of_eq_sq_mul A.det d a ha hda).2 ⟨t, ht⟩
-  calc
-    Nat.card (finiteGramOrthogonalGroup A) =
-        Nat.card (finiteGramOrthogonalGroup
-          (finSuccIdentityGramMatrix (n := 2 * s - 1) d)) := hcard
-    _ = nonsplitEvenIdentityOrthogonalOrderExpression (Nat.card K) s :=
-      natCard_evenWeightedIdentityOrthogonalGroup_eq_nonsplit_of_neg_one_nonsquare_of_even
-        hchar hq hminus s hspos hs d hd td htd
+  refine natCard_evenFiniteGramOrthogonalGroup_eq_of_weightedIdentity hchar s hspos A
+    hA_symm hA_det _ fun d hd hiff => ?_
+  obtain ⟨td, htd⟩ := hiff.mp ⟨t, ht⟩
+  exact natCard_evenWeightedIdentityOrthogonalGroup_eq_nonsplit_of_neg_one_nonsquare_of_even
+    hchar hq hminus s hspos hs d hd td htd
 
 /-- If `-1` is nonsquare, a positive even half-rank and nonsquare negative
 determinant give the split order. -/
@@ -236,22 +190,12 @@ theorem natCard_evenFiniteGramOrthogonalGroup_eq_split_of_neg_one_nonsquare_of_e
     (hneg : ∀ t : K, t ^ 2 ≠ -A.det) :
     Nat.card (finiteGramOrthogonalGroup A) =
       splitEvenIdentityOrthogonalOrderExpression (Nat.card K) s := by
-  have hdim : 2 * s = (2 * s - 1) + 1 := by omega
-  generalize hN : 2 * s = N at A hA_symm hA_det hneg ⊢
-  have hN_eq : N = (2 * s - 1) + 1 := hN.symm.trans hdim
-  clear hN
-  subst N
-  obtain ⟨d, a, R, hd, ha, hda, hR, hcard⟩ :=
-    exists_natCard_finiteGramOrthogonalGroup_eq_finSuccIdentity_with_det_square
-      (2 * s - 1) hchar A hA_symm hA_det
-  have hnegd : ∀ t : K, t ^ 2 ≠ -d :=
-    (forall_sq_ne_neg_iff_of_eq_sq_mul A.det d a ha hda).2 hneg
-  calc
-    Nat.card (finiteGramOrthogonalGroup A) =
-        Nat.card (finiteGramOrthogonalGroup
-          (finSuccIdentityGramMatrix (n := 2 * s - 1) d)) := hcard
-    _ = splitEvenIdentityOrthogonalOrderExpression (Nat.card K) s :=
-      natCard_evenWeightedIdentityOrthogonalGroup_eq_split_of_neg_one_nonsquare_of_even
-        hchar hq hminus s hspos hs d hd hnegd
+  refine natCard_evenFiniteGramOrthogonalGroup_eq_of_weightedIdentity hchar s hspos A
+    hA_symm hA_det _ fun d hd hiff => ?_
+  have hnegd : ∀ t : K, t ^ 2 ≠ -d := fun t ht => by
+    obtain ⟨t', ht'⟩ := hiff.mpr ⟨t, ht⟩
+    exact hneg t' ht'
+  exact natCard_evenWeightedIdentityOrthogonalGroup_eq_split_of_neg_one_nonsquare_of_even
+    hchar hq hminus s hspos hs d hd hnegd
 
 end PositiveDefiniteIntegralLattice

@@ -20,25 +20,24 @@ namespace Matrix
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
+private theorem isOpen_padicMatrixUnits (p : ℕ) [Fact (Nat.Prime p)] :
+    IsOpen {A : Matrix ι ι ℚ_[p] | IsUnit A} := by
+  simp_rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
+  exact isClosed_singleton.isOpen_compl.preimage continuous_id.matrix_det
+
 /-- The ambient p-adic Cayley source is open in the matrix space. -/
 theorem isOpen_padicCayleySource
     (p : ℕ) [Fact (Nat.Prime p)] :
     IsOpen (padicCayleySource (ι := ι) p) := by
-  change IsOpen {X : Matrix ι ι ℚ_[p] | IsUnit (1 - X)}
-  have hcontinuous :
-      Continuous (fun X : Matrix ι ι ℚ_[p] ↦ 1 - X) := by fun_prop
-  simp_rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
-  exact isClosed_singleton.isOpen_compl.preimage hcontinuous.matrix_det
+  exact (isOpen_padicMatrixUnits p).preimage
+    (continuous_const.sub continuous_id : Continuous (fun X : Matrix ι ι ℚ_[p] ↦ 1 - X))
 
 /-- The ambient p-adic Cayley inverse domain is open in the matrix space. -/
 theorem isOpen_padicCayleyInverseDomain
     (p : ℕ) [Fact (Nat.Prime p)] :
     IsOpen (padicCayleyInverseDomain (ι := ι) p) := by
-  change IsOpen {g : Matrix ι ι ℚ_[p] | IsUnit (g + 1)}
-  have hcontinuous :
-      Continuous (fun g : Matrix ι ι ℚ_[p] ↦ g + 1) := by fun_prop
-  simp_rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
-  exact isClosed_singleton.isOpen_compl.preimage hcontinuous.matrix_det
+  exact (isOpen_padicMatrixUnits p).preimage
+    (continuous_id.add continuous_const : Continuous (fun g : Matrix ι ι ℚ_[p] ↦ g + 1))
 
 /-- The explicit transported skew-adjoint Cayley source is open in the
 transported skew-adjoint model. -/

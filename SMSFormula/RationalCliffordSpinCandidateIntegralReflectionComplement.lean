@@ -140,20 +140,6 @@ theorem LocalPadicIntegralUnimodularForm.decompositionEquiv_apply
     U.decompositionEquiv x hx (y, z) = y + z :=
   rfl
 
-theorem LocalPadicIntegralUnimodularForm.orthogonal_moduleFinite
-    {p : ℕ} [Fact p.Prime]
-    (U : LocalPadicIntegralUnimodularForm p)
-    (x : Fin U.rank → ℤ_[p]) :
-    Module.Finite ℤ_[p] (U.orthogonal x) := by
-  infer_instance
-
-theorem LocalPadicIntegralUnimodularForm.orthogonal_moduleFree
-    {p : ℕ} [Fact p.Prime]
-    (U : LocalPadicIntegralUnimodularForm p)
-    (x : Fin U.rank → ℤ_[p]) :
-    Module.Free ℤ_[p] (U.orthogonal x) := by
-  infer_instance
-
 /-- Splitting a unit line lowers finite rank by exactly one. -/
 theorem LocalPadicIntegralUnimodularForm.finrank_orthogonal_add_one
     {p : ℕ} [Fact p.Prime]

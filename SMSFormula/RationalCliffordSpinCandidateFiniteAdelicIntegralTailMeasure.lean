@@ -1,6 +1,6 @@
 import SMSFormula.RationalCliffordSpinCandidateFiniteAdelicAdmissiblePrincipalBlockTopology
 import SMSFormula.RationalCliffordSpinCandidateIntegralLocalFactorNormalization
-import Mathlib.Probability.ProductMeasure
+import SMSFormula.InfinitePiSubtypeProdPartition
 
 /-!
 # Exceptional and integral-tail splitting for Clifford--Spin blocks
@@ -524,31 +524,13 @@ instance
           S v) :=
     V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure_isMulLeftInvariant
       S v
-  refine ⟨fun g => ?_⟩
-  unfold
-    finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
-  change
-    Measure.map (fun x v => g v * x v)
-        (Measure.infinitePi fun
-          v : V.CliffordSpinCandidateAdmissibleIntegralPlace S =>
-          V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-            S v) =
-      Measure.infinitePi fun
-        v : V.CliffordSpinCandidateAdmissibleIntegralPlace S =>
-        V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-          S v
-  rw [Measure.infinitePi_map_pi
-    (μ := fun v : V.CliffordSpinCandidateAdmissibleIntegralPlace S =>
-      V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-        S v)
-    (f := fun v x => g v * x)
-    (fun v => measurable_const_mul (g v))]
-  congr 1
-  funext v
-  exact map_mul_left_eq_self
-    (V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-      S v)
-    (g v)
+  refine ⟨fun g ↦ ?_⟩
+  unfold finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
+  exact Measure.infinitePi_map_pi_eq
+    (fun v : V.CliffordSpinCandidateAdmissibleIntegralPlace S ↦
+      V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure S v) _
+    (f := fun v x ↦ g v * x) (fun v ↦ measurable_const_mul (g v))
+    (fun v ↦ map_mul_left_eq_self _ (g v))
 
 /-! ## Inclusion into the unrestricted good-place product -/
 
@@ -610,32 +592,13 @@ theorem
           S v) :=
     V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure_isProbability
       S v
-  unfold
-    finiteAdelicCliffordSpinCandidateAdmissibleIntegralTailInclusion
+  unfold finiteAdelicCliffordSpinCandidateAdmissibleIntegralTailInclusion
     finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralTailMeasure
-  change
-    Measure.map (fun x v => (x v).1)
-        (Measure.infinitePi fun
-          v : V.CliffordSpinCandidateAdmissibleIntegralPlace S =>
-          V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-            S v) =
-      Measure.infinitePi fun
-          v : V.CliffordSpinCandidateAdmissibleIntegralPlace S =>
-        (V.heightOnePadicCliffordSpinCandidateChartGluedIntegralVolume v.1)⁻¹ •
-          (V.padicCliffordSpinCandidateChartGluedMeasure
-            (Rat.HeightOneSpectrum.primesEquiv v.1).1).restrict
-              {g | V.HeightOnePadicCliffordSpinCandidateIsIntegral v.1 g}
-  rw [Measure.infinitePi_map_pi
-    (μ := fun v : V.CliffordSpinCandidateAdmissibleIntegralPlace S =>
-      V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-        S v)
-    (f := fun _ x => (x.1 :
-      V.HeightOnePadicCliffordSpinCandidateGroup _))
-    (fun _ => continuous_subtype_val.measurable)]
-  congr 1
-  funext v
-  exact
-    V.map_finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure
-      S v
+  exact Measure.infinitePi_map_pi_eq
+    (fun v : V.CliffordSpinCandidateAdmissibleIntegralPlace S ↦
+      V.finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure S v) _
+    (f := fun _ x ↦ (x.1 : V.HeightOnePadicCliffordSpinCandidateGroup _))
+    (fun _ ↦ continuous_subtype_val.measurable)
+    (fun v ↦ V.map_finiteAdelicCliffordSpinCandidateAdmissibleNormalizedIntegralLocalFactorMeasure S v)
 
 end RationalQuadraticSpaceMatrix

@@ -1,6 +1,5 @@
-import SMSFormula.SkewAdjointBaseChange
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.NumberTheory.Padics.PadicIntegers
+import SMSFormula.CayleyRingAlgebra
+import Mathlib.NumberTheory.Padics.PadicNumbers
 
 /-!
 # Algebraic p-adic Cayley coordinates
@@ -73,110 +72,30 @@ def padicCayleyTwoMatrix (p : ℕ) [Fact (Nat.Prime p)] :
   Matrix.scalar ι 2
 
 private theorem padicCayley_two_isUnit (p : ℕ) [Fact (Nat.Prime p)] :
-    IsUnit (padicCayleyTwoMatrix (ι := ι) p) := by
-  have htwo : IsUnit (2 : ℚ_[p]) :=
-    isUnit_iff_ne_zero.mpr (by norm_num)
-  exact htwo.map (Matrix.scalar ι)
-
-private theorem padicCayley_nonsing_inv_commute
-    (p : ℕ) [Fact (Nat.Prime p)] (X : Matrix ι ι ℚ_[p])
-    (hX : X ∈ padicCayleySource p) :
-    (1 - X)⁻¹ * X = X * (1 - X)⁻¹ := by
-  let A : Matrix ι ι ℚ_[p] := 1 - X
-  have hAdet : IsUnit A.det :=
-    (Matrix.isUnit_iff_isUnit_det A).mp hX
-  apply hX.mul_left_cancel
-  calc
-    A * (A⁻¹ * X) = X := by
-      rw [← Matrix.mul_assoc, Matrix.mul_nonsing_inv A hAdet, one_mul]
-    _ = A * (X * A⁻¹) := by
-      rw [← Matrix.mul_assoc]
-      have hcomm : A * X = X * A := by
-        dsimp [A]
-        noncomm_ring
-      rw [hcomm, Matrix.mul_assoc, Matrix.mul_nonsing_inv A hAdet, mul_one]
+    IsUnit (2 : ℚ_[p]) :=
+  isUnit_iff_ne_zero.mpr (by norm_num)
 
 /-- The forward inverse-domain matrix is twice the inverse source matrix. -/
 theorem padicCayleyForwardMatrix_add_one
     (p : ℕ) [Fact (Nat.Prime p)] (X : Matrix ι ι ℚ_[p])
     (hX : X ∈ padicCayleySource p) :
     padicCayleyForwardMatrix p X + 1 =
-      padicCayleyTwoMatrix (ι := ι) p * (1 - X)⁻¹ := by
-  let A : Matrix ι ι ℚ_[p] := 1 - X
-  let B : Matrix ι ι ℚ_[p] := 1 + X
-  have hAdet : IsUnit A.det :=
-    (Matrix.isUnit_iff_isUnit_det A).mp hX
-  change B * A⁻¹ + 1 = padicCayleyTwoMatrix p * A⁻¹
-  have hBA : B + A = padicCayleyTwoMatrix (ι := ι) p := by
-    calc
-      B + A = (2 : ℚ_[p]) • (1 : Matrix ι ι ℚ_[p]) := by
-        dsimp [A, B]
-        module
-      _ = padicCayleyTwoMatrix (ι := ι) p := by
-        rw [smul_eq_diagonal_mul, Matrix.mul_one]
-        rfl
-  calc
-    B * A⁻¹ + 1 = B * A⁻¹ + A * A⁻¹ := by
-      rw [Matrix.mul_nonsing_inv A hAdet]
-    _ = (B + A) * A⁻¹ := (add_mul B A A⁻¹).symm
-    _ = padicCayleyTwoMatrix p * A⁻¹ := by rw [hBA]
-
-/-- The corresponding numerator identity for the forward map. -/
-theorem padicCayleyForwardMatrix_sub_one
-    (p : ℕ) [Fact (Nat.Prime p)] (X : Matrix ι ι ℚ_[p])
-    (hX : X ∈ padicCayleySource p) :
-    padicCayleyForwardMatrix p X - 1 =
-      padicCayleyTwoMatrix (ι := ι) p * X * (1 - X)⁻¹ := by
-  let A : Matrix ι ι ℚ_[p] := 1 - X
-  let B : Matrix ι ι ℚ_[p] := 1 + X
-  have hAdet : IsUnit A.det :=
-    (Matrix.isUnit_iff_isUnit_det A).mp hX
-  change B * A⁻¹ - 1 = padicCayleyTwoMatrix p * X * A⁻¹
-  have hBA : B - A = padicCayleyTwoMatrix (ι := ι) p * X := by
-    calc
-      B - A = (2 : ℚ_[p]) • X := by
-        dsimp [A, B]
-        module
-      _ = padicCayleyTwoMatrix (ι := ι) p * X := by
-        rw [smul_eq_diagonal_mul]
-        rfl
-  calc
-    B * A⁻¹ - 1 = B * A⁻¹ - A * A⁻¹ := by
-      rw [Matrix.mul_nonsing_inv A hAdet]
-    _ = (B - A) * A⁻¹ := (sub_mul B A A⁻¹).symm
-    _ = padicCayleyTwoMatrix p * X * A⁻¹ := by rw [hBA]
-
-/-- The forward image satisfies the cross-multiplied inverse identity. -/
-theorem padicCayleyForwardMatrix_cross
-    (p : ℕ) [Fact (Nat.Prime p)] (X : Matrix ι ι ℚ_[p])
-    (hX : X ∈ padicCayleySource p) :
-    (padicCayleyForwardMatrix p X + 1) * X =
-      padicCayleyForwardMatrix p X - 1 := by
-  rw [padicCayleyForwardMatrix_add_one p X hX,
-    padicCayleyForwardMatrix_sub_one p X hX]
-  rw [Matrix.mul_assoc, padicCayley_nonsing_inv_commute p X hX,
-    ← Matrix.mul_assoc]
+      padicCayleyTwoMatrix (ι := ι) p * (1 - X)⁻¹ :=
+  cayleyRingForwardMatrix_add_one X hX
 
 /-- The forward map carries its source into the inverse domain. -/
 theorem padicCayleyForwardMatrix_mem_inverseDomain
     (p : ℕ) [Fact (Nat.Prime p)] (X : Matrix ι ι ℚ_[p])
     (hX : X ∈ padicCayleySource p) :
-    padicCayleyForwardMatrix p X ∈ padicCayleyInverseDomain p := by
-  change IsUnit (padicCayleyForwardMatrix p X + 1)
-  rw [padicCayleyForwardMatrix_add_one p X hX]
-  exact (padicCayley_two_isUnit p).mul
-    (Matrix.isUnit_nonsing_inv_iff.mpr hX)
+    padicCayleyForwardMatrix p X ∈ padicCayleyInverseDomain p :=
+  cayleyRingForwardMatrix_mem_inverseDomain (padicCayley_two_isUnit p) X hX
 
 /-- Applying the inverse formula after the forward formula recovers `X`. -/
 theorem padicCayleyInverseMatrix_forward
     (p : ℕ) [Fact (Nat.Prime p)] (X : Matrix ι ι ℚ_[p])
     (hX : X ∈ padicCayleySource p) :
-    padicCayleyInverseMatrix p (padicCayleyForwardMatrix p X) = X := by
-  have hC := padicCayleyForwardMatrix_mem_inverseDomain p X hX
-  have hCdet : IsUnit (padicCayleyForwardMatrix p X + 1).det :=
-    (Matrix.isUnit_iff_isUnit_det _).mp hC
-  rw [padicCayleyInverseMatrix, ← padicCayleyForwardMatrix_cross p X hX,
-    ← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hCdet, one_mul]
+    padicCayleyInverseMatrix p (padicCayleyForwardMatrix p X) = X :=
+  cayleyRingInverseMatrix_forward (padicCayley_two_isUnit p) X hX
 
 /-- The inverse formula's source matrix is the inverse target matrix times
 the scalar matrix `2`. -/
@@ -185,69 +104,22 @@ theorem one_sub_padicCayleyInverseMatrix
     (hg : g ∈ padicCayleyInverseDomain p) :
     1 - padicCayleyInverseMatrix p g =
       (g + 1)⁻¹ * padicCayleyTwoMatrix (ι := ι) p := by
-  have hCdet : IsUnit (g + 1).det :=
-    (Matrix.isUnit_iff_isUnit_det _).mp hg
   rw [padicCayleyInverseMatrix]
-  calc
-    1 - (g + 1)⁻¹ * (g - 1) =
-        (g + 1)⁻¹ * (g + 1) - (g + 1)⁻¹ * (g - 1) := by
-      rw [Matrix.nonsing_inv_mul _ hCdet]
-    _ = (g + 1)⁻¹ * ((g + 1) - (g - 1)) :=
-      (mul_sub (g + 1)⁻¹ (g + 1) (g - 1)).symm
-    _ = (g + 1)⁻¹ * padicCayleyTwoMatrix p := by
-      congr 1
-      calc
-        (g + 1) - (g - 1) =
-            (2 : ℚ_[p]) • (1 : Matrix ι ι ℚ_[p]) := by module
-        _ = padicCayleyTwoMatrix (ι := ι) p := by
-          rw [smul_eq_diagonal_mul, Matrix.mul_one]
-          rfl
+  exact one_sub_cayleyRingInverseMatrix g hg
 
 /-- The inverse formula carries the inverse domain back into the source. -/
 theorem padicCayleyInverseMatrix_mem_source
     (p : ℕ) [Fact (Nat.Prime p)] (g : Matrix ι ι ℚ_[p])
     (hg : g ∈ padicCayleyInverseDomain p) :
-    padicCayleyInverseMatrix p g ∈ padicCayleySource p := by
-  change IsUnit (1 - padicCayleyInverseMatrix p g)
-  rw [one_sub_padicCayleyInverseMatrix p g hg]
-  exact (Matrix.isUnit_nonsing_inv_iff.mpr hg).mul
-    (padicCayley_two_isUnit p)
-
-/-- The inverse formula satisfies the cross-multiplied forward identity. -/
-theorem padicCayleyInverseMatrix_cross
-    (p : ℕ) [Fact (Nat.Prime p)] (g : Matrix ι ι ℚ_[p])
-    (hg : g ∈ padicCayleyInverseDomain p) :
-    (g + 1) * padicCayleyInverseMatrix p g = g - 1 := by
-  have hCdet : IsUnit (g + 1).det :=
-    (Matrix.isUnit_iff_isUnit_det _).mp hg
-  rw [padicCayleyInverseMatrix, ← Matrix.mul_assoc,
-    Matrix.mul_nonsing_inv _ hCdet, one_mul]
+    padicCayleyInverseMatrix p g ∈ padicCayleySource p :=
+  cayleyRingInverseMatrix_mem_source (padicCayley_two_isUnit p) g hg
 
 /-- Applying the forward formula after the inverse formula recovers `g`. -/
 theorem padicCayleyForwardMatrix_inverse
     (p : ℕ) [Fact (Nat.Prime p)] (g : Matrix ι ι ℚ_[p])
     (hg : g ∈ padicCayleyInverseDomain p) :
-    padicCayleyForwardMatrix p (padicCayleyInverseMatrix p g) = g := by
-  let X := padicCayleyInverseMatrix p g
-  let A : Matrix ι ι ℚ_[p] := 1 - X
-  let B : Matrix ι ι ℚ_[p] := 1 + X
-  have hX : X ∈ padicCayleySource p :=
-    padicCayleyInverseMatrix_mem_source p g hg
-  have hAdet : IsUnit A.det :=
-    (Matrix.isUnit_iff_isUnit_det A).mp hX
-  have hcross : (g + 1) * X = g - 1 :=
-    padicCayleyInverseMatrix_cross p g hg
-  have hgX : g * X = g - 1 - X := by
-    calc
-      g * X = (g + 1) * X - X := by noncomm_ring
-      _ = g - 1 - X := by rw [hcross]
-  have hrel : g * A = B := by
-    dsimp [A, B]
-    rw [mul_sub, mul_one, hgX]
-    noncomm_ring
-  change B * A⁻¹ = g
-  rw [← hrel]
-  exact Matrix.mul_nonsing_inv_cancel_right A g hAdet
+    padicCayleyForwardMatrix p (padicCayleyInverseMatrix p g) = g :=
+  cayleyRingForwardMatrix_inverse (padicCayley_two_isUnit p) g hg
 
 @[simp]
 theorem skewAdjointPadicCayleyForwardMatrix_apply
@@ -257,5 +129,93 @@ theorem skewAdjointPadicCayleyForwardMatrix_apply
     skewAdjointPadicCayleyForwardMatrix F p X =
       padicCayleyForwardMatrix p (X : Matrix ι ι ℚ_[p]) :=
   rfl
+
+theorem isUnit_one_sub_cayleyConjugate_iff
+    {R : Type*} [CommRing R]
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (M N X : Matrix ι ι R) (hMN : M * N = 1) (hNM : N * M = 1) :
+    IsUnit (1 - M * X * N) ↔ IsUnit (1 - X) := by
+  have hM : IsUnit M := isUnit_iff_exists_inv.mpr ⟨N, hMN⟩
+  have hN : IsUnit N := isUnit_iff_exists_inv.mpr ⟨M, hNM⟩
+  constructor
+  · intro h
+    have hprod : IsUnit (N * (1 - M * X * N) * M) :=
+      by simpa only [Matrix.mul_assoc] using hN.mul (h.mul hM)
+    have heq : N * (1 - M * X * N) * M = 1 - X := by
+      calc
+        N * (1 - M * X * N) * M =
+            N * M - N * M * X * N * M := by noncomm_ring
+        _ = 1 - X := by
+          rw [hNM, Matrix.one_mul, Matrix.mul_assoc X N M, hNM,
+            Matrix.mul_one]
+    rw [heq] at hprod
+    exact hprod
+  · intro h
+    have hprod : IsUnit (M * (1 - X) * N) :=
+      by simpa only [Matrix.mul_assoc] using hM.mul (h.mul hN)
+    have heq : M * (1 - X) * N = 1 - M * X * N := by
+      calc
+        M * (1 - X) * N = M * N - M * X * N := by noncomm_ring
+        _ = 1 - M * X * N := by rw [hMN]
+    rw [heq] at hprod
+    exact hprod
+
+private theorem nonsing_inv_one_sub_cayleyConjugate
+    {R : Type*} [Field R]
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (M N X : Matrix ι ι R) (hMN : M * N = 1) (hNM : N * M = 1)
+    (hX : IsUnit (1 - X)) :
+    (1 - M * X * N)⁻¹ = M * (1 - X)⁻¹ * N := by
+  let B := 1 - M * X * N
+  have hB : IsUnit B :=
+    (isUnit_one_sub_cayleyConjugate_iff M N X hMN hNM).2 hX
+  have hBdet : IsUnit B.det := (Matrix.isUnit_iff_isUnit_det B).mp hB
+  have hXdet : IsUnit (1 - X).det :=
+    (Matrix.isUnit_iff_isUnit_det (1 - X)).mp hX
+  apply hB.mul_left_cancel
+  change B * B⁻¹ = B * (M * (1 - X)⁻¹ * N)
+  rw [Matrix.mul_nonsing_inv B hBdet]
+  change 1 = (1 - M * X * N) * (M * (1 - X)⁻¹ * N)
+  symm
+  calc
+    (1 - M * X * N) * (M * (1 - X)⁻¹ * N) =
+        M * (1 - X)⁻¹ * N - M * X * N * M * (1 - X)⁻¹ * N := by
+      noncomm_ring
+    _ = M * (1 - X)⁻¹ * N - M * X * (1 - X)⁻¹ * N := by
+      rw [show M * X * N * M * (1 - X)⁻¹ * N =
+          M * X * (N * M) * (1 - X)⁻¹ * N by
+        simp only [Matrix.mul_assoc]]
+      rw [hNM, Matrix.mul_one]
+    _ = M * ((1 - X) * (1 - X)⁻¹) * N := by noncomm_ring
+    _ = M * N := by rw [Matrix.mul_nonsing_inv (1 - X) hXdet]; simp
+    _ = 1 := hMN
+
+theorem padicCayleyForwardMatrix_cayleyConjugate
+    (p : ℕ) [Fact (Nat.Prime p)]
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (M N X : Matrix ι ι ℚ_[p]) (hMN : M * N = 1) (hNM : N * M = 1)
+    (hX : X ∈ Matrix.padicCayleySource p) :
+    Matrix.padicCayleyForwardMatrix p (M * X * N) =
+      M * Matrix.padicCayleyForwardMatrix p X * N := by
+  rw [Matrix.padicCayleyForwardMatrix, Matrix.padicCayleyForwardMatrix]
+  rw [nonsing_inv_one_sub_cayleyConjugate M N X hMN hNM hX]
+  calc
+    (1 + M * X * N) * (M * (1 - X)⁻¹ * N) =
+        M * (1 - X)⁻¹ * N + M * X * N * M * (1 - X)⁻¹ * N := by
+      noncomm_ring
+    _ = M * (1 - X)⁻¹ * N + M * X * (1 - X)⁻¹ * N := by
+      rw [show M * X * N * M * (1 - X)⁻¹ * N =
+          M * X * (N * M) * (1 - X)⁻¹ * N by
+        simp only [Matrix.mul_assoc]]
+      rw [hNM, Matrix.mul_one]
+    _ = M * ((1 + X) * (1 - X)⁻¹) * N := by noncomm_ring
+
+theorem isUnit_one_add_cayleyConjugate_iff
+    {R : Type*} [CommRing R]
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (M N X : Matrix ι ι R) (hMN : M * N = 1) (hNM : N * M = 1) :
+    IsUnit (M * X * N + 1) ↔ IsUnit (X + 1) := by
+  simpa [sub_eq_add_neg, add_comm] using
+    (isUnit_one_sub_cayleyConjugate_iff M N (-X) hMN hNM)
 
 end Matrix

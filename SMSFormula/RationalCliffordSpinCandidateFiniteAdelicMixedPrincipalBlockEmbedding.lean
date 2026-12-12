@@ -1,3 +1,4 @@
+import SMSFormula.MeasureProdComap
 import SMSFormula.RationalCliffordSpinCandidateFiniteAdelicMixedPrincipalBlockTransition
 import Mathlib.Topology.Defs.Induced
 
@@ -14,11 +15,8 @@ coordinate formula: the old exceptional coordinates and common tail are
 unchanged, while each new finite coordinate is included from its integral
 subgroup into the full local group.
 
-The module also proves reusable binary and nested product-comap lemmas for
-measurable embeddings and sigma-finite measures.  These are the precise
-measure-theoretic input needed for the subsequent cylinder transition
-formula.  No measure is transported through the restricted-family block
-equivalence and no global finite-adelic measure is constructed.
+The cylinder transition uses the shared product pullback lemmas for
+measurable embeddings and sigma-finite measures.
 -/
 
 open MeasureTheory
@@ -38,40 +36,7 @@ theorem comap_prodMap_cliffordSpinCandidate
     [SigmaFinite μ] [SigmaFinite ν]
     [SigmaFinite (μ.comap f)] [SigmaFinite (ν.comap g)] :
     (μ.prod ν).comap (Prod.map f g) =
-      (μ.comap f).prod (ν.comap g) := by
-  symm
-  apply prod_eq
-  intro s t hs ht
-  rw [(hf.prodMap hg).comap_apply, Set.prodMap_image_prod,
-    prod_prod, hf.comap_apply, hg.comap_apply]
-
-/-- Nested specialization of `comap_prodMap`: the old and common-tail
-coordinates are unchanged, and only the middle coordinate is embedded. -/
-theorem comap_id_prodMap_id_cliffordSpinCandidate
-    {ε ζ : Type*} [MeasurableSpace ε] [MeasurableSpace ζ]
-    {f : γ → δ} (hf : MeasurableEmbedding f)
-    (μ : Measure ε) (ν : Measure δ) (κ : Measure ζ)
-    [SigmaFinite μ] [SigmaFinite ν] [SigmaFinite κ]
-    [SigmaFinite (ν.comap f)] :
-    (μ.prod (ν.prod κ)).comap
-        (Prod.map (fun x => x) (Prod.map f (fun x => x))) =
-      μ.prod ((ν.comap f).prod κ) := by
-  have hμ : MeasurableEmbedding (fun x : ε => x) :=
-    MeasurableEmbedding.id
-  have hκ : MeasurableEmbedding (fun x : ζ => x) :=
-    MeasurableEmbedding.id
-  letI : SigmaFinite (κ.comap (fun x => x)) := by
-    rw [comap_id]
-    infer_instance
-  letI : SigmaFinite (μ.comap (fun x => x)) := by
-    rw [comap_id]
-    infer_instance
-  letI : SigmaFinite
-      ((ν.prod κ).comap (Prod.map f (fun x => x))) := by
-    rw [comap_prodMap_cliffordSpinCandidate hf hκ, comap_id]
-    infer_instance
-  rw [comap_prodMap_cliffordSpinCandidate hμ (hf.prodMap hκ)]
-  rw [comap_id, comap_prodMap_cliffordSpinCandidate hf hκ, comap_id]
+      (μ.comap f).prod (ν.comap g) := comap_prodMap hf hg μ ν
 
 end MeasureTheory.Measure
 
@@ -163,103 +128,6 @@ local instance cliffordSpinCandidateMixedPrincipalBlockEmbeddingMixedBorelSpace
     BorelSpace
       (V.FiniteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlock S) :=
   Pi.borelSpace
-
-local instance cliffordSpinCandidateMixedPrincipalBlockEmbeddingNewExceptionalSecondCountable
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    SecondCountableTopology
-      (V.FiniteAdelicCliffordSpinCandidateAdmissibleNewExceptionalProduct S T) :=
-  TopologicalSpace.instSecondCountableTopologyForallOfCountable
-
-local instance cliffordSpinCandidateMixedPrincipalBlockEmbeddingNewExceptionalBorelSpace
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    BorelSpace
-      (V.FiniteAdelicCliffordSpinCandidateAdmissibleNewExceptionalProduct S T) :=
-  Pi.borelSpace
-
-local instance cliffordSpinCandidateMixedPrincipalBlockEmbeddingNewIntegralSecondCountable
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    SecondCountableTopology
-      (V.FiniteAdelicCliffordSpinCandidateAdmissibleNewIntegralProduct S T) :=
-  TopologicalSpace.instSecondCountableTopologyForallOfCountable
-
-local instance cliffordSpinCandidateMixedPrincipalBlockEmbeddingNewIntegralBorelSpace
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    BorelSpace
-      (V.FiniteAdelicCliffordSpinCandidateAdmissibleNewIntegralProduct S T) :=
-  Pi.borelSpace
-
-/-! ## Inclusion of the new integral coordinates -/
-
-/-- Componentwise inclusion of the new integral coordinates into the new
-unrestricted exceptional coordinates. -/
-def finiteAdelicCliffordSpinCandidateAdmissibleNewIntegralExceptionalInclusionHom
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    V.FiniteAdelicCliffordSpinCandidateAdmissibleNewIntegralProduct S T →*
-      V.FiniteAdelicCliffordSpinCandidateAdmissibleNewExceptionalProduct S T where
-  toFun g v := (g v).1
-  map_one' := by
-    funext v
-    rfl
-  map_mul' := by
-    intro g h
-    funext v
-    rfl
-
-/-- The new-coordinate inclusion is literal componentwise subtype coercion. -/
-@[simp]
-theorem finiteAdelicCliffordSpinCandidateAdmissibleNewIntegralExceptionalInclusionHom_apply
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (g : V.FiniteAdelicCliffordSpinCandidateAdmissibleNewIntegralProduct S T)
-    (v : {v // v ∈
-      (V.cliffordSpinCandidateAdmissibleExceptionalPlaces T) \
-        (V.cliffordSpinCandidateAdmissibleExceptionalPlaces S)}) :
-    V.finiteAdelicCliffordSpinCandidateAdmissibleNewIntegralExceptionalInclusionHom S T g v =
-      (g v).1 :=
-  rfl
-
-/-- The componentwise inclusion of the finitely many new integral factors is
-continuous. -/
-theorem
-    continuous_finiteAdelicCliffordSpinCandidateAdmissibleNewIntegralExceptionalInclusionHom
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    Continuous
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleNewIntegralExceptionalInclusionHom
-        S T) := by
-  apply continuous_pi
-  intro v
-  exact continuous_subtype_val.comp (continuous_apply v)
-
-/-- The finite product of open integral-subgroup inclusions is a measurable
-embedding. -/
-theorem
-    finiteAdelicCliffordSpinCandidateAdmissibleNewIntegralExceptionalInclusion_measurableEmbedding
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    MeasurableEmbedding
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleNewIntegralExceptionalInclusionHom
-        S T) := by
-  have hlocal :
-      ∀ v : {v // v ∈
-          (V.cliffordSpinCandidateAdmissibleExceptionalPlaces T) \
-            (V.cliffordSpinCandidateAdmissibleExceptionalPlaces S)},
-        Topology.IsOpenEmbedding
-          (fun g :
-              V.FiniteAdelicCliffordSpinCandidateAdmissibleIntegralLocalFactor
-                S ⟨v.1, (Finset.mem_sdiff.mp v.2).2⟩ =>
-            (g : V.HeightOnePadicCliffordSpinCandidateGroup v.1)) := by
-    intro v
-    exact
-      (V.isOpen_finiteAdelicCliffordSpinCandidateAdmissiblePrincipalBlockLocalFactor
-        S v.1 (Finset.mem_sdiff.mp v.2).2)
-        |>.isOpenEmbedding_subtypeVal
-  exact (Topology.IsOpenEmbedding.piMap hlocal).measurableEmbedding
 
 /-! ## The direct mixed-block embedding -/
 
@@ -389,8 +257,22 @@ def finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionRang
       continuous_subtype_val.comp
         ((continuous_apply v).comp continuous_subtype_val)
 
-/-- The direct block transition is a measurable embedding, obtained from its
+/-- The direct block transition is an open embedding, obtained from its
 explicit homeomorphism onto the literal open transition range. -/
+theorem
+    finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionEmbedding_isOpenEmbedding
+    (V : RationalQuadraticSpaceMatrix n)
+    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
+    (hST : S ⊆ T) :
+    Topology.IsOpenEmbedding
+      (V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionEmbeddingHom
+        S T hST) :=
+  (V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionRange_isOpen
+      S T).isOpenEmbedding_subtypeVal.comp
+    (V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionRangeHomeomorph
+      S T hST).isOpenEmbedding
+
+/-- The direct block transition is a measurable embedding. -/
 theorem
     finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionEmbedding_measurableEmbedding
     (V : RationalQuadraticSpaceMatrix n)
@@ -399,138 +281,8 @@ theorem
     MeasurableEmbedding
       (V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionEmbeddingHom
         S T hST) :=
-  ((V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionRange_isOpen
-      S T).isOpenEmbedding_subtypeVal.comp
-    (V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionRangeHomeomorph
-      S T hST).isOpenEmbedding
-  ).measurableEmbedding
-
-/-- The set-theoretic range of the transition embedding is exactly the
-literal new-coordinate integrality subcarrier. -/
-theorem finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionEmbedding_range
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (hST : S ⊆ T) :
-    Set.range
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionEmbeddingHom
-          S T hST) =
-      V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionRange S T := by
-  ext g
-  constructor
-  · rintro ⟨a, rfl⟩
-    intro v
-    exact (a v.1).2 (Finset.mem_sdiff.mp v.2).2
-  · intro hg
-    let y :
-        V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionRange S T :=
-      ⟨g, hg⟩
-    refine
-      ⟨(V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionRangeHomeomorph
-        S T hST).symm y, ?_⟩
-    exact congrArg Subtype.val
-      ((V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionRangeHomeomorph
-        S T hST).apply_symm_apply y)
-
-/-- Conjugation of the direct mixed-block embedding by the direct
-exceptional/tail product splittings. -/
-def finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionCoordinateHom
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (hST : S ⊆ T) :
-    (V.FiniteAdelicCliffordSpinCandidateAdmissibleExceptionalProduct S ×
-        V.FiniteAdelicCliffordSpinCandidateAdmissibleIntegralTail S) →*
-      (V.FiniteAdelicCliffordSpinCandidateAdmissibleExceptionalProduct T ×
-        V.FiniteAdelicCliffordSpinCandidateAdmissibleIntegralTail T) :=
-  (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailMixedMulEquiv T).symm.toMonoidHom.comp
-    ((V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionEmbeddingHom
-      S T hST).comp
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailMixedMulEquiv S).toMonoidHom)
-
-/-- Exact product-coordinate formula for the conjugated embedding: old
-exceptional coordinates and the common tail are fixed, while new integral
-coordinates are included into the new unrestricted exceptional product. -/
-theorem finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionCoordinate_exact
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (hST : S ⊆ T)
-    (g :
-      V.FiniteAdelicCliffordSpinCandidateAdmissibleExceptionalProduct S ×
-        V.FiniteAdelicCliffordSpinCandidateAdmissibleIntegralTail S) :
-    (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTransitionMulEquiv S T hST
-        ((V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionCoordinateHom
-          S T hST g).1),
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionCoordinateHom
-        S T hST g).2) =
-      ((g.1, fun v =>
-          V.finiteAdelicCliffordSpinCandidateAdmissibleNewIntegralExceptionalInclusionHom
-            S T
-            (V.finiteAdelicCliffordSpinCandidateAdmissibleIntegralTailTransitionMulEquiv
-              S T hST g.2).1 v),
-        (V.finiteAdelicCliffordSpinCandidateAdmissibleIntegralTailTransitionMulEquiv
-          S T hST g.2).2) := by
-  apply Prod.ext
-  · apply Prod.ext
-    · funext v
-      simp [
-        finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionCoordinateHom,
-        finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionEmbeddingHom,
-        finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTransitionMulEquiv,
-        finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTransitionSplit,
-        finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailMixedMulEquiv,
-        finiteAdelicCliffordSpinCandidateAdmissibleMixedToExceptionalTailHom,
-        finiteAdelicCliffordSpinCandidateAdmissibleMixedToExceptionalTail,
-        finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailToMixedHom,
-        finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailToMixed]
-    · funext v
-      have hvS :
-          v.1 ∉ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S :=
-        (Finset.mem_sdiff.mp v.2).2
-      simp [
-        finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionCoordinateHom,
-        finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionEmbeddingHom,
-        finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTransitionMulEquiv,
-        finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTransitionSplit,
-        finiteAdelicCliffordSpinCandidateAdmissibleIntegralTailTransitionMulEquiv,
-        finiteAdelicCliffordSpinCandidateAdmissibleIntegralTailTransitionSplit,
-        finiteAdelicCliffordSpinCandidateAdmissibleNewIntegralExceptionalInclusionHom,
-        finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailMixedMulEquiv,
-        finiteAdelicCliffordSpinCandidateAdmissibleMixedToExceptionalTailHom,
-        finiteAdelicCliffordSpinCandidateAdmissibleMixedToExceptionalTail,
-        finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailToMixedHom,
-        finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailToMixed,
-        hvS]
-  · funext v
-    apply Subtype.ext
-    have hvS :
-        v.1 ∉ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S :=
-      fun hv =>
-        v.2
-          (V.cliffordSpinCandidateAdmissibleExceptionalPlaces_mono hST hv)
-    simp [
-      finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionCoordinateHom,
-      finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionEmbeddingHom,
-      finiteAdelicCliffordSpinCandidateAdmissibleIntegralTailTransitionMulEquiv,
-      finiteAdelicCliffordSpinCandidateAdmissibleIntegralTailTransitionSplit,
-      finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailMixedMulEquiv,
-      finiteAdelicCliffordSpinCandidateAdmissibleMixedToExceptionalTailHom,
-      finiteAdelicCliffordSpinCandidateAdmissibleMixedToExceptionalTail,
-      finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailToMixedHom,
-      finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailToMixed,
-      hvS]
-
-/-- The conjugated exceptional/tail coordinate embedding is continuous. -/
-theorem
-    continuous_finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionCoordinateHom
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (hST : S ⊆ T) :
-    Continuous
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionCoordinateHom
-        S T hST) :=
-  (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailMixedContinuousMulEquiv T).symm.continuous.comp
-    ((V.continuous_finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionEmbeddingHom
-      S T hST).comp
-      (V.finiteAdelicCliffordSpinCandidateAdmissibleExceptionalTailMixedContinuousMulEquiv S).continuous)
+  (V.finiteAdelicCliffordSpinCandidateAdmissibleMixedPrincipalBlockTransitionEmbedding_isOpenEmbedding
+    S T hST).measurableEmbedding
 
 end
 

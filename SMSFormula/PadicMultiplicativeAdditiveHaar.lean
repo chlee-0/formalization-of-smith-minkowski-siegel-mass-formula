@@ -1,6 +1,6 @@
 import SMSFormula.PadicScalarAdditiveHaar
-import SMSFormula.RationalCliffordGeneralSpinPadicIntegralCoordinates
-import SMSFormula.SpecialOrthogonalRealCongruenceOverlapWeightedMeasure
+import SMSFormula.PadicIntegralUnitsSubgroup
+import SMSFormula.MeasureMapTransport
 import Mathlib.Topology.Algebra.IsOpenUnits
 
 noncomputable section

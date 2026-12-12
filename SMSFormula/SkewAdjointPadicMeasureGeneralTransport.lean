@@ -28,14 +28,6 @@ def padicCoordinateAutomorphism (p : ℕ) [Fact (Nat.Prime p)]
     (Fin d → ℚ_[p]) ≃L[ℚ_[p]] (Fin d → ℚ_[p]) :=
   ((GeneralLinearGroup.toLin W).toLinearEquiv).toContinuousLinearEquiv
 
-@[simp]
-theorem padicCoordinateAutomorphism_apply
-    (p : ℕ) [Fact (Nat.Prime p)]
-    (W : GL (Fin d) ℚ_[p]) (x : Fin d → ℚ_[p]) :
-    padicCoordinateAutomorphism p W x =
-      (W : Matrix (Fin d) (Fin d) ℚ_[p]).mulVec x := by
-  simp [padicCoordinateAutomorphism]
-
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 local instance skewAdjointPadicGeneralTransportMeasurableSpace
@@ -110,45 +102,16 @@ theorem skewAdjointPadicCoordinateAutomorphism_eq_of_factorization
   apply ContinuousLinearEquiv.ext
   funext x
   apply (skewAdjointPadicCoordinateEquiv F p).injective
-  funext j
   rw [skewAdjointPadicCoordinateAutomorphism_coordinate_apply]
-  let c := skewAdjointPadicCoordinateEquiv F p x
-  calc
-    ((W : Matrix _ _ ℚ_[p]).mulVec c) j =
-        (((GeneralLinearGroup.map PadicInt.Coe.ringHom D.left :
-            Matrix _ _ ℚ_[p]) *
-          padicSignedPrimePowerDiagonalMatrix p D.exponents *
-          (GeneralLinearGroup.map PadicInt.Coe.ringHom D.right :
-            Matrix _ _ ℚ_[p])).mulVec c) j := by
-      exact congrArg (fun y => y j)
-        (congrArg (fun M : Matrix _ _ ℚ_[p] => M.mulVec c) D.matrix_eq)
-    _ =
-        skewAdjointPadicCoordinateEquiv F p
-          (skewAdjointPadicIntegralDiagonalIntegralCoordinateAutomorphism
-            F p D.right D.exponents D.left x) j := by
-      rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-      rw [skewAdjointPadicIntegralDiagonalIntegralCoordinateAutomorphism]
-      change _ =
-        skewAdjointPadicCoordinateEquiv F p
-          (skewAdjointPadicIntegralCoordinateAutomorphism F p D.left
-            (skewAdjointPadicSignedDiagonalDilation F p D.exponents
-              (skewAdjointPadicIntegralCoordinateAutomorphism
-                F p D.right x))) j
-      rw [skewAdjointPadicIntegralCoordinateAutomorphism_coordinate_apply]
-      have hdiag :
-          skewAdjointPadicCoordinateEquiv F p
-              (skewAdjointPadicSignedDiagonalDilation F p D.exponents
-                (skewAdjointPadicIntegralCoordinateAutomorphism
-                  F p D.right x)) =
-            (padicSignedPrimePowerDiagonalMatrix p D.exponents).mulVec
-              ((GeneralLinearGroup.map PadicInt.Coe.ringHom D.right :
-                Matrix _ _ ℚ_[p]).mulVec c) := by
-        funext k
-        rw [skewAdjointPadicSignedDiagonalDilation_coordinate_apply,
-          skewAdjointPadicIntegralCoordinateAutomorphism_coordinate_apply]
-        simp [c, padicSignedPrimePowerDiagonalMatrix,
-          Matrix.mulVec_diagonal]
-      rw [hdiag]
+  conv_lhs => rw [D.matrix_eq, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+  simp only [skewAdjointPadicIntegralDiagonalIntegralCoordinateAutomorphism,
+    ContinuousLinearEquiv.trans_apply,
+    skewAdjointPadicIntegralCoordinateAutomorphism_coordinate_apply]
+  congr 1
+  funext j
+  rw [skewAdjointPadicSignedDiagonalDilation_coordinate_apply,
+    skewAdjointPadicIntegralCoordinateAutomorphism_coordinate_apply]
+  simp [padicSignedPrimePowerDiagonalMatrix, Matrix.mulVec_diagonal]
 
 /-- Arbitrary transported p-adic skew-adjoint coordinate changes scale the
 normalized coordinate Haar measure by the inverse determinant norm. -/
@@ -161,18 +124,9 @@ theorem map_skewAdjointPadicCoordinateMeasure_coordinateAutomorphism_det
       ‖LinearMap.det
         (skewAdjointPadicCoordinateAutomorphism F p W).toLinearMap‖₊⁻¹ •
         skewAdjointPadicCoordinateMeasure F p := by
-  have hW :
-      IsUnit (W : Matrix
-        (Fin (Module.finrank ℚ (skewAdjointMatricesLieSubalgebra F)))
-        (Fin (Module.finrank ℚ (skewAdjointMatricesLieSubalgebra F))) ℚ_[p]) :=
-    Units.isUnit W
-  obtain ⟨D⟩ :=
-    PadicIntegralDiagonalIntegralFactorization.nonempty_of_isUnit
-      (d := Module.finrank ℚ (skewAdjointMatricesLieSubalgebra F)) p
-      (W : Matrix
-        (Fin (Module.finrank ℚ (skewAdjointMatricesLieSubalgebra F)))
-        (Fin (Module.finrank ℚ (skewAdjointMatricesLieSubalgebra F))) ℚ_[p])
-      hW
+  obtain ⟨D⟩ := PadicIntegralDiagonalIntegralFactorization.nonempty_of_isUnit
+    (d := Module.finrank ℚ (skewAdjointMatricesLieSubalgebra F)) p
+    (W : Matrix _ _ ℚ_[p]) (Units.isUnit W)
   rw [skewAdjointPadicCoordinateAutomorphism_eq_of_factorization F p W D]
   exact
     map_skewAdjointPadicCoordinateMeasure_integralDiagonalIntegralCoordinateAutomorphism_det
@@ -222,5 +176,51 @@ theorem map_skewAdjointPadicCoordinateMeasure_continuousLinearEquiv_det
       F p W
   rw [hauto] at hmap
   exact hmap
+
+variable {κ : Type*} [Fintype κ] [DecidableEq κ]
+
+local instance skewAdjointPadicGeneralTransportSecondCountableTopology
+    (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)] :
+    SecondCountableTopology
+      (skewAdjointMatricesLieSubalgebra
+        (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule := by
+  letI : SecondCountableTopology (ι → ℚ_[p]) :=
+    TopologicalSpace.instSecondCountableTopologyForallOfCountable
+  letI : SecondCountableTopology (Matrix ι ι ℚ_[p]) :=
+    TopologicalSpace.instSecondCountableTopologyForallOfCountable
+  exact TopologicalSpace.secondCountableTopology_induced _ _
+    ((↑) : (skewAdjointMatricesLieSubalgebra
+      (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule → Matrix ι ι ℚ_[p])
+
+set_option synthInstance.maxHeartbeats 200000 in
+theorem map_skewAdjointPadicCoordinateMeasure_of_image_lattice
+    (F : Matrix ι ι ℚ) (G : Matrix κ κ ℚ) (p : ℕ) [Fact (Nat.Prime p)]
+    (e : (skewAdjointMatricesLieSubalgebra (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule
+          ≃L[ℚ_[p]]
+          (skewAdjointMatricesLieSubalgebra (G.map (algebraMap ℚ ℚ_[p]))).toSubmodule)
+    (himage : e '' (skewAdjointPadicCoordinateLattice F p : Set _) =
+      (skewAdjointPadicCoordinateLattice G p : Set _)) :
+    Measure.map e (skewAdjointPadicCoordinateMeasure F p) =
+      skewAdjointPadicCoordinateMeasure G p := by
+  let C := skewAdjointPadicCoordinateLattice F p
+  let D := skewAdjointPadicCoordinateLattice G p
+  let μ := skewAdjointPadicCoordinateMeasure F p
+  have hpre : e ⁻¹' (D : Set _) = (C : Set _) := by
+    rw [← himage]
+    exact e.toEquiv.preimage_image _
+  letI : Measure.IsAddHaarMeasure μ := skewAdjointPadicCoordinateMeasure_isAddHaarMeasure F p
+  letI : Measure.IsAddHaarMeasure (Measure.map e μ) := e.isAddHaarMeasure_map μ
+  letI : LocallyCompactSpace
+      (skewAdjointMatricesLieSubalgebra (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule :=
+    (skewAdjointPadicCoordinateEquiv F p).toHomeomorph.isClosedEmbedding.locallyCompactSpace
+  letI : SigmaFinite μ := by
+    dsimp [μ]
+    unfold skewAdjointPadicCoordinateMeasure
+    exact Measure.sigmaFinite_addHaarMeasure (K₀ := C)
+  letI : SigmaFinite (Measure.map e μ) := e.toHomeomorph.toMeasurableEquiv.sigmaFinite_map
+  have hnormalized : Measure.map e μ D = 1 := by
+    rw [Measure.map_apply e.continuous.measurable D.isCompact.measurableSet, hpre]
+    exact skewAdjointPadicCoordinateMeasure_lattice F p
+  exact ((Measure.addHaarMeasure_eq_iff D (Measure.map e μ)).2 hnormalized).symm
 
 end Matrix

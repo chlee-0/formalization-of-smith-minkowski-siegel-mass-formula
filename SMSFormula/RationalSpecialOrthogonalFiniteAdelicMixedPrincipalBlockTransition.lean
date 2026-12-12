@@ -1,4 +1,5 @@
 import SMSFormula.RationalSpecialOrthogonalFiniteAdelicMixedPrincipalBlockCylinderMeasure
+import SMSFormula.MeasurePiScale
 
 /-!
 # Transition coordinates and scalars for mixed finite-adelic principal blocks
@@ -239,29 +240,6 @@ def finiteAdelicSpecialOrthogonalExceptionalTransitionHomeomorph
     continuous_finiteAdelicSpecialOrthogonalExceptionalTransitionAssemble
       V S T hST
 
-/-- The strongest direct exceptional-coordinate transition equivalence. -/
-def finiteAdelicSpecialOrthogonalExceptionalTransitionContinuousMulEquiv
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (hST : S ⊆ T) :
-    V.FiniteAdelicSpecialOrthogonalExceptionalProduct T ≃ₜ*
-      V.FiniteAdelicSpecialOrthogonalExceptionalProduct S ×
-        V.FiniteAdelicSpecialOrthogonalNewExceptionalProduct S T :=
-  ContinuousMulEquiv.mk'
-    (V.finiteAdelicSpecialOrthogonalExceptionalTransitionHomeomorph S T hST)
-    (by
-      intro g k
-      change
-        V.finiteAdelicSpecialOrthogonalExceptionalTransitionSplit S T hST
-            (g * k) =
-          V.finiteAdelicSpecialOrthogonalExceptionalTransitionSplit S T hST
-              g *
-            V.finiteAdelicSpecialOrthogonalExceptionalTransitionSplit S T hST
-              k
-      exact
-        (V.finiteAdelicSpecialOrthogonalExceptionalTransitionMulEquiv
-          S T hST).map_mul g k)
-
 /-! ## The integral-tail transition -/
 
 /-- Split the `S`-integral tail into the new integral coordinates in `T \ S`
@@ -435,29 +413,6 @@ def finiteAdelicSpecialOrthogonalIntegralTailTransitionHomeomorph
     continuous_finiteAdelicSpecialOrthogonalIntegralTailTransitionAssemble
       V S T hST
 
-/-- The strongest direct integral-tail transition equivalence. -/
-def finiteAdelicSpecialOrthogonalIntegralTailTransitionContinuousMulEquiv
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (hST : S ⊆ T) :
-    V.FiniteAdelicSpecialOrthogonalIntegralTail S ≃ₜ*
-      V.FiniteAdelicSpecialOrthogonalNewIntegralProduct S T ×
-        V.FiniteAdelicSpecialOrthogonalIntegralTail T :=
-  ContinuousMulEquiv.mk'
-    (V.finiteAdelicSpecialOrthogonalIntegralTailTransitionHomeomorph S T hST)
-    (by
-      intro g k
-      change
-        V.finiteAdelicSpecialOrthogonalIntegralTailTransitionSplit S T hST
-            (g * k) =
-          V.finiteAdelicSpecialOrthogonalIntegralTailTransitionSplit S T hST
-              g *
-            V.finiteAdelicSpecialOrthogonalIntegralTailTransitionSplit S T hST
-              k
-      exact
-        (V.finiteAdelicSpecialOrthogonalIntegralTailTransitionMulEquiv
-          S T hST).map_mul g k)
-
 /-! ## The exact new-coordinate transition scalar -/
 
 /-- The literal product of integral-factor volumes on the new coordinates
@@ -528,22 +483,7 @@ theorem
     finiteAdelicSpecialOrthogonalNewIntegralProductMeasure
     finiteAdelicSpecialOrthogonalNewNormalizedIntegralProductMeasure
     finiteAdelicSpecialOrthogonalTransitionVolume
-  letI (v : {v // v ∈ T \ S}) :
-      SigmaFinite
-        (V.heightOnePadicSpecialOrthogonalIntegralMeasure v.1) :=
-    IsFiniteMeasure.toSigmaFinite _
-  letI (v : {v // v ∈ T \ S}) :
-      SigmaFinite
-        (V.heightOnePadicSpecialOrthogonalNormalizedIntegralMeasure v.1) :=
-    IsFiniteMeasure.toSigmaFinite _
-  apply Measure.pi_eq
-  intro s hs
-  rw [Measure.smul_apply]
-  rw [Measure.pi_pi _ s]
-  simp only [smul_eq_mul]
-  simp_rw [
-    V.heightOnePadicSpecialOrthogonalIntegralMeasure_eq_volume_smul_normalized,
-    Measure.smul_apply, smul_eq_mul]
-  exact Finset.prod_mul_distrib.symm
+  exact Measure.pi_eq_prod_smul _ _ _ fun v ↦
+    V.heightOnePadicSpecialOrthogonalIntegralMeasure_eq_volume_smul_normalized v.1
 
 end RationalQuadraticSpaceMatrix

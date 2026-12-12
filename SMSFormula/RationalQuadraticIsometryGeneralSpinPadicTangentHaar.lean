@@ -1,4 +1,5 @@
 import SMSFormula.RationalQuadraticIsometryGeneralSpinHaarModulus
+import SMSFormula.SkewAdjointScalarExtensionTransport
 import SMSFormula.SkewAdjointPadicMeasureGeneralTransport
 
 /-!
@@ -70,35 +71,6 @@ local instance ambientPadicSkewAdjointBorelSpace
       (skewAdjointMatricesLieSubalgebra
         (V.pairingMatrix.map (algebraMap ℚ ℚ_[p]))).toSubmodule :=
   ⟨rfl⟩
-
-local instance blockPadicSkewAdjointSecondCountableTopology
-    (hx : V.nativeRationalQuadraticForm x ≠ 0)
-    (p : ℕ) [Fact (Nat.Prime p)] :
-    SecondCountableTopology
-      (skewAdjointMatricesLieSubalgebra
-        ((P.blockSpace hx).pairingMatrix.map (algebraMap ℚ ℚ_[p]))).toSubmodule := by
-  letI : SecondCountableTopology (Fin (m + 1) → ℚ_[p]) :=
-    TopologicalSpace.instSecondCountableTopologyForallOfCountable
-  letI : SecondCountableTopology (Matrix (Fin (m + 1)) (Fin (m + 1)) ℚ_[p]) :=
-    TopologicalSpace.instSecondCountableTopologyForallOfCountable
-  exact TopologicalSpace.secondCountableTopology_induced _ _
-    ((↑) : (skewAdjointMatricesLieSubalgebra
-      ((P.blockSpace hx).pairingMatrix.map (algebraMap ℚ ℚ_[p]))).toSubmodule →
-        Matrix (Fin (m + 1)) (Fin (m + 1)) ℚ_[p])
-
-local instance ambientPadicSkewAdjointSecondCountableTopology
-    (p : ℕ) [Fact (Nat.Prime p)] :
-    SecondCountableTopology
-      (skewAdjointMatricesLieSubalgebra
-        (V.pairingMatrix.map (algebraMap ℚ ℚ_[p]))).toSubmodule := by
-  letI : SecondCountableTopology (Fin n → ℚ_[p]) :=
-    TopologicalSpace.instSecondCountableTopologyForallOfCountable
-  letI : SecondCountableTopology (Matrix (Fin n) (Fin n) ℚ_[p]) :=
-    TopologicalSpace.instSecondCountableTopologyForallOfCountable
-  exact TopologicalSpace.secondCountableTopology_induced _ _
-    ((↑) : (skewAdjointMatricesLieSubalgebra
-      (V.pairingMatrix.map (algebraMap ℚ ℚ_[p]))).toSubmodule →
-        Matrix (Fin n) (Fin n) ℚ_[p])
 
 /-- Scalar extension of the rational presentation tangent equivalence to a
 native p-adic skew-adjoint carrier. -/
@@ -173,50 +145,11 @@ theorem blockToAmbientPadicSkewAdjointSourceBasis_map
         (P.blockToAmbientPadicSkewAdjointLinearEquiv hx p) =
       skewAdjointScalarExtensionBasis (K := ℚ_[p]) V.pairingMatrix
         (P.blockToAmbientSkewAdjointTransportedFinBasis hx) := by
-  apply DFunLike.ext _ _
-  intro i
-  have hsource :
-      P.blockToAmbientPadicSkewAdjointSourceBasis hx p i =
-        skewAdjointScalarExtensionEquiv (K := ℚ_[p])
-          (P.blockSpace hx).pairingMatrix
-          (1 ⊗ₜ[ℚ] Matrix.skewAdjointFinBasis
-            (P.blockSpace hx).pairingMatrix
-            ((Fin.castOrderIso
-              (P.blockToAmbientSkewAdjointLinearEquiv hx).finrank_eq).symm i)) := by
-    calc
-      P.blockToAmbientPadicSkewAdjointSourceBasis hx p i =
-          skewAdjointScalarExtensionFinBasis (K := ℚ_[p])
-            (P.blockSpace hx).pairingMatrix
-            ((Fin.castOrderIso
-              (P.blockToAmbientSkewAdjointLinearEquiv hx).finrank_eq).symm i) :=
-        Module.Basis.reindex_apply _ _ _
-      _ = _ := by
-        apply Subtype.ext
-        rw [skewAdjointScalarExtensionFinBasis,
-          coe_skewAdjointScalarExtensionBasis_apply,
-          coe_skewAdjointScalarExtensionEquiv_tmul]
-        simp
-  rw [Module.Basis.map_apply, hsource,
-    P.blockToAmbientPadicSkewAdjointLinearEquiv_scalarExtension hx p]
-  calc
-    skewAdjointScalarExtensionEquiv (K := ℚ_[p]) V.pairingMatrix
-        (1 ⊗ₜ[ℚ]
-          P.blockToAmbientSkewAdjointLinearEquiv hx
-            (Matrix.skewAdjointFinBasis (P.blockSpace hx).pairingMatrix
-              ((Fin.castOrderIso
-                (P.blockToAmbientSkewAdjointLinearEquiv hx).finrank_eq).symm i))) =
-      skewAdjointScalarExtensionEquiv (K := ℚ_[p]) V.pairingMatrix
-        (1 ⊗ₜ[ℚ] P.blockToAmbientSkewAdjointTransportedFinBasis hx i) := by
-          congr 2
-          simp only [blockToAmbientSkewAdjointTransportedFinBasis,
-            Module.Basis.reindex_apply, Module.Basis.map_apply]
-          congr 1
-    _ = skewAdjointScalarExtensionBasis (K := ℚ_[p]) V.pairingMatrix
-        (P.blockToAmbientSkewAdjointTransportedFinBasis hx) i := by
-          apply Subtype.ext
-          rw [coe_skewAdjointScalarExtensionEquiv_tmul,
-            coe_skewAdjointScalarExtensionBasis_apply]
-          simp
+  exact skewAdjointScalarExtensionFinBasis_reindex_map (K := ℚ_[p])
+    (P.blockSpace hx).pairingMatrix V.pairingMatrix
+    (P.blockToAmbientSkewAdjointLinearEquiv hx)
+    (P.blockToAmbientPadicSkewAdjointLinearEquiv hx p)
+    (fun X ↦ P.blockToAmbientPadicSkewAdjointLinearEquiv_scalarExtension hx p 1 X)
 
 /-- The p-adic determinant in the fixed scalar-extended bases is the literal
 p-adic image of the rational presentation modulus. -/
@@ -227,33 +160,9 @@ theorem blockToAmbientPadicSkewAdjointDet_apply
         ((P.blockToAmbientPadicSkewAdjointSourceBasis hx p).map
           (P.blockToAmbientPadicSkewAdjointLinearEquiv hx p)) =
       algebraMap ℚ ℚ_[p] (P.blockToAmbientSkewAdjointDetScalar hx) := by
-  rw [P.blockToAmbientPadicSkewAdjointSourceBasis_map hx p]
-  rw [blockToAmbientSkewAdjointDetScalar]
-  have hpoint (j : Fin (Module.finrank ℚ
-      (skewAdjointMatricesLieSubalgebra V.pairingMatrix))) :
-      skewAdjointScalarExtensionBasis (K := ℚ_[p]) V.pairingMatrix
-          (P.blockToAmbientSkewAdjointTransportedFinBasis hx) j =
-        skewAdjointScalarExtensionEquiv (K := ℚ_[p]) V.pairingMatrix
-          (1 ⊗ₜ[ℚ] P.blockToAmbientSkewAdjointTransportedFinBasis hx j) := by
-    apply Subtype.ext
-    rw [coe_skewAdjointScalarExtensionBasis_apply (Q := ℚ) (K := ℚ_[p]),
-      coe_skewAdjointScalarExtensionEquiv_tmul (Q := ℚ) (K := ℚ_[p])]
-    simp
-  have hdet := skewAdjointScalarExtensionBasis_det_apply (Q := ℚ) (K := ℚ_[p])
-      V.pairingMatrix
-      (Matrix.skewAdjointFinBasis V.pairingMatrix)
-      (P.blockToAmbientSkewAdjointTransportedFinBasis hx)
-  change (skewAdjointScalarExtensionFinBasis (K := ℚ_[p]) V.pairingMatrix).det
-      (fun j => skewAdjointScalarExtensionBasis (K := ℚ_[p]) V.pairingMatrix
-        (P.blockToAmbientSkewAdjointTransportedFinBasis hx) j) = _
-  rw [show
-    (fun j => skewAdjointScalarExtensionBasis (K := ℚ_[p]) V.pairingMatrix
-      (P.blockToAmbientSkewAdjointTransportedFinBasis hx) j) =
-    (fun j => skewAdjointScalarExtensionEquiv (K := ℚ_[p]) V.pairingMatrix
-      (1 ⊗ₜ[ℚ] P.blockToAmbientSkewAdjointTransportedFinBasis hx j)) by
-      funext j
-      exact hpoint j]
-  exact hdet
+  rw [P.blockToAmbientPadicSkewAdjointSourceBasis_map hx p,
+    blockToAmbientSkewAdjointDetScalar]
+  exact skewAdjointScalarExtensionBasis_det_basis (K := ℚ_[p]) _ _ _
 
 /-- The auxiliary p-adic presentation equivalence which preserves the fixed
 coordinate function literally.  It uses only the already forced reindexing
@@ -370,56 +279,10 @@ theorem map_blockToAmbientPadicFixedCoordinateMeasure
     Measure.map (P.blockToAmbientPadicFixedCoordinateEquiv hx p)
         (skewAdjointPadicCoordinateMeasure (P.blockSpace hx).pairingMatrix p) =
       skewAdjointPadicCoordinateMeasure V.pairingMatrix p := by
-  let e := P.blockToAmbientPadicFixedCoordinateEquiv hx p
-  let C := skewAdjointPadicCoordinateLattice (P.blockSpace hx).pairingMatrix p
-  let D := skewAdjointPadicCoordinateLattice V.pairingMatrix p
-  let μ := skewAdjointPadicCoordinateMeasure (P.blockSpace hx).pairingMatrix p
-  have himage : e '' (C : Set _) = (D : Set _) :=
-    P.blockToAmbientPadicFixedCoordinateEquiv_image_coordinateLattice hx p
-  have hpre : e ⁻¹' (D : Set _) = (C : Set _) := by
-    calc
-      e ⁻¹' (D : Set _) = e ⁻¹' (e '' (C : Set _)) :=
-        congrArg (fun s : Set _ ↦ e ⁻¹' s) himage.symm
-      _ = C := e.toEquiv.preimage_image _
-  letI : MeasurableSpace
-      (skewAdjointMatricesLieSubalgebra
-        ((P.blockSpace hx).pairingMatrix.map (algebraMap ℚ ℚ_[p]))).toSubmodule :=
-    borel _
-  letI : BorelSpace
-      (skewAdjointMatricesLieSubalgebra
-        ((P.blockSpace hx).pairingMatrix.map (algebraMap ℚ ℚ_[p]))).toSubmodule :=
-    ⟨rfl⟩
-  letI : Measure.IsAddHaarMeasure μ :=
-    skewAdjointPadicCoordinateMeasure_isAddHaarMeasure
-      (P.blockSpace hx).pairingMatrix p
-  letI : Measure.IsAddHaarMeasure (Measure.map e μ) :=
-    e.isAddHaarMeasure_map μ
-  letI : LocallyCompactSpace
-      (skewAdjointMatricesLieSubalgebra
-        ((P.blockSpace hx).pairingMatrix.map (algebraMap ℚ ℚ_[p]))).toSubmodule :=
-    (skewAdjointPadicCoordinateEquiv
-      (P.blockSpace hx).pairingMatrix p).toHomeomorph.isClosedEmbedding.locallyCompactSpace
-  letI : SigmaCompactSpace
-      (skewAdjointMatricesLieSubalgebra
-        ((P.blockSpace hx).pairingMatrix.map (algebraMap ℚ ℚ_[p]))).toSubmodule := by
-    infer_instance
-  letI : SigmaFinite μ := by
-    dsimp [μ]
-    unfold skewAdjointPadicCoordinateMeasure
-    exact Measure.sigmaFinite_addHaarMeasure
-      (K₀ := skewAdjointPadicCoordinateLattice (P.blockSpace hx).pairingMatrix p)
-  letI : SigmaFinite (Measure.map e μ) :=
-    e.toHomeomorph.toMeasurableEquiv.sigmaFinite_map
-  have hnormalized : Measure.map e μ D = 1 := by
-    rw [Measure.map_apply e.continuous.measurable D.isCompact.measurableSet]
-    rw [hpre]
-    exact skewAdjointPadicCoordinateMeasure_lattice
-      (P.blockSpace hx).pairingMatrix p
-  have hunique : Measure.addHaarMeasure D = Measure.map e μ :=
-    (Measure.addHaarMeasure_eq_iff D (Measure.map e μ)).2 hnormalized
-  change Measure.map e μ = skewAdjointPadicCoordinateMeasure V.pairingMatrix p
-  unfold skewAdjointPadicCoordinateMeasure
-  exact hunique.symm
+  exact Matrix.map_skewAdjointPadicCoordinateMeasure_of_image_lattice
+    (P.blockSpace hx).pairingMatrix V.pairingMatrix p
+    (P.blockToAmbientPadicFixedCoordinateEquiv hx p)
+    (P.blockToAmbientPadicFixedCoordinateEquiv_image_coordinateLattice hx p)
 
 /-- The auxiliary equivalence sends each forced-reindexed block basis vector
 to the same-index ambient fixed basis vector. -/

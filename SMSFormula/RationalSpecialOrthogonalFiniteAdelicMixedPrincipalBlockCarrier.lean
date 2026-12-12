@@ -35,73 +35,11 @@ variable {n : ℕ}
 set_option synthInstance.maxHeartbeats 200000
 set_option maxHeartbeats 800000
 
-local instance finiteAdelicMixedPrincipalBlockPrimeFact
-    (v : IsDedekindDomain.HeightOneSpectrum ℤ) :
-    Fact (Nat.Prime (Rat.HeightOneSpectrum.primesEquiv v).1) :=
-  ⟨(Rat.HeightOneSpectrum.primesEquiv v).2⟩
-
 local instance finiteAdelicMixedPrincipalBlockDecidableEq :
     DecidableEq (IsDedekindDomain.HeightOneSpectrum ℤ) :=
   Classical.decEq _
 
 /-! ## Integral local special-orthogonal subgroup -/
-
-private theorem heightOnePadicSpecialOrthogonalIsIntegral_one_of_mixedBlock
-    (V : RationalQuadraticSpaceMatrix n)
-    (v : IsDedekindDomain.HeightOneSpectrum ℤ) :
-    V.HeightOnePadicSpecialOrthogonalIsIntegral v 1 := by
-  let e := Rat.HeightOneSpectrum.adicCompletion.padicEquiv v
-  constructor
-  · intro i j
-    change e.symm ((1 : Matrix (Fin n) (Fin n)
-      ℚ_[(Rat.HeightOneSpectrum.primesEquiv v).1]) i j) ∈
-        v.adicCompletionIntegers ℚ
-    by_cases h : i = j
-    · subst j
-      simp
-    · simp [h]
-  · intro i j
-    change e.symm ((1 : Matrix (Fin n) (Fin n)
-      ℚ_[(Rat.HeightOneSpectrum.primesEquiv v).1]) i j) ∈
-        v.adicCompletionIntegers ℚ
-    by_cases h : i = j
-    · subst j
-      simp
-    · simp [h]
-
-private theorem heightOnePadicSpecialOrthogonalIsIntegral_mul_of_mixedBlock
-    (V : RationalQuadraticSpaceMatrix n)
-    (v : IsDedekindDomain.HeightOneSpectrum ℤ)
-    {g h : V.HeightOnePadicSpecialOrthogonalGroup v}
-    (hg : V.HeightOnePadicSpecialOrthogonalIsIntegral v g)
-    (hh : V.HeightOnePadicSpecialOrthogonalIsIntegral v h) :
-    V.HeightOnePadicSpecialOrthogonalIsIntegral v (g * h) := by
-  let e := Rat.HeightOneSpectrum.adicCompletion.padicEquiv v
-  constructor
-  · intro i j
-    change e.symm ((g.1.1.1 * h.1.1.1) i j) ∈
-      v.adicCompletionIntegers ℚ
-    rw [Matrix.mul_apply, map_sum]
-    exact Subring.sum_mem _ fun k _ => by
-      rw [map_mul]
-      exact Subring.mul_mem _ (hg.1 i k) (hh.1 k j)
-  · intro i j
-    change e.symm (((h.1.1⁻¹).1 * (g.1.1⁻¹).1) i j) ∈
-      v.adicCompletionIntegers ℚ
-    rw [Matrix.mul_apply, map_sum]
-    exact Subring.sum_mem _ fun k _ => by
-      rw [map_mul]
-      exact Subring.mul_mem _ (hh.2 i k) (hg.2 k j)
-
-private theorem heightOnePadicSpecialOrthogonalIsIntegral_inv_of_mixedBlock
-    (V : RationalQuadraticSpaceMatrix n)
-    (v : IsDedekindDomain.HeightOneSpectrum ℤ)
-    {g : V.HeightOnePadicSpecialOrthogonalGroup v}
-    (hg : V.HeightOnePadicSpecialOrthogonalIsIntegral v g) :
-    V.HeightOnePadicSpecialOrthogonalIsIntegral v g⁻¹ := by
-  constructor
-  · exact hg.2
-  · simpa using hg.1
 
 /-- The local p-adic special-orthogonal subgroup whose matrix and inverse
 matrix are integral after transport to the height-one completion field. -/
@@ -112,16 +50,16 @@ def heightOnePadicSpecialOrthogonalIntegralSubgroup
   carrier :=
     {g | V.HeightOnePadicSpecialOrthogonalIsIntegral v g}
   one_mem' :=
-    heightOnePadicSpecialOrthogonalIsIntegral_one_of_mixedBlock V v
+    heightOnePadicSpecialOrthogonalIsIntegral_one V v
   mul_mem' := by
     intro g h hg hh
     exact
-      heightOnePadicSpecialOrthogonalIsIntegral_mul_of_mixedBlock
+      heightOnePadicSpecialOrthogonalIsIntegral_mul
         V v hg hh
   inv_mem' := by
     intro g hg
     exact
-      heightOnePadicSpecialOrthogonalIsIntegral_inv_of_mixedBlock V v hg
+      heightOnePadicSpecialOrthogonalIsIntegral_inv V v hg
 
 @[simp]
 theorem mem_heightOnePadicSpecialOrthogonalIntegralSubgroup_iff
@@ -151,16 +89,16 @@ def finiteAdelicSpecialOrthogonalPrincipalBlockLocalFactorSubgroup
     {g | v ∉ S →
       V.HeightOnePadicSpecialOrthogonalIsIntegral v g}
   one_mem' := fun _hv =>
-    heightOnePadicSpecialOrthogonalIsIntegral_one_of_mixedBlock V v
+    heightOnePadicSpecialOrthogonalIsIntegral_one V v
   mul_mem' := by
     intro g h hg hh hv
     exact
-      heightOnePadicSpecialOrthogonalIsIntegral_mul_of_mixedBlock
+      heightOnePadicSpecialOrthogonalIsIntegral_mul
         V v (hg hv) (hh hv)
   inv_mem' := by
     intro g hg hv
     exact
-      heightOnePadicSpecialOrthogonalIsIntegral_inv_of_mixedBlock
+      heightOnePadicSpecialOrthogonalIsIntegral_inv
         V v (hg hv)
 
 @[simp]
@@ -173,18 +111,6 @@ theorem mem_finiteAdelicSpecialOrthogonalPrincipalBlockLocalFactorSubgroup_iff
       (v ∉ S →
         V.HeightOnePadicSpecialOrthogonalIsIntegral v g) :=
   Iff.rfl
-
-/-- At an exceptional place, the principal-block local factor is the full
-local special-orthogonal group. -/
-theorem finiteAdelicSpecialOrthogonalPrincipalBlockLocalFactorSubgroup_eq_top
-    (V : RationalQuadraticSpaceMatrix n)
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ))
-    (v : IsDedekindDomain.HeightOneSpectrum ℤ)
-    (hv : v ∈ S) :
-    V.finiteAdelicSpecialOrthogonalPrincipalBlockLocalFactorSubgroup S v =
-      ⊤ := by
-  ext g
-  simp [hv]
 
 /-- Away from the exceptional set, the principal-block local factor is
 exactly the integral local special-orthogonal subgroup. -/
@@ -240,39 +166,6 @@ theorem finiteAdelicSpecialOrthogonalMixedPrincipalBlockFamilyHom_apply
       (g v).1 :=
   rfl
 
-/-- Componentwise inclusion of the explicit mixed carrier into the
-unrestricted local product is continuous for the product topology inherited
-from the displayed local factors. -/
-theorem continuous_finiteAdelicSpecialOrthogonalMixedPrincipalBlockFamilyHom
-    (V : RationalQuadraticSpaceMatrix n)
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    Continuous
-      (V.finiteAdelicSpecialOrthogonalMixedPrincipalBlockFamilyHom S) :=
-  continuous_pi fun v =>
-    continuous_subtype_val.comp (continuous_apply v)
-
-/-- The image of the mixed product in the unrestricted local product is
-exactly the family-level outside-`S` integrality predicate. -/
-theorem range_finiteAdelicSpecialOrthogonalMixedPrincipalBlockFamilyHom
-    (V : RationalQuadraticSpaceMatrix n)
-    (S : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    Set.range
-        (V.finiteAdelicSpecialOrthogonalMixedPrincipalBlockFamilyHom S) =
-      {g : V.HeightOnePadicSpecialOrthogonalGroupProduct |
-        ∀ v, v ∉ S →
-          V.HeightOnePadicSpecialOrthogonalIsIntegral v (g v)} := by
-  ext g
-  constructor
-  · rintro ⟨x, rfl⟩
-    intro v hv
-    exact (x v).2 hv
-  · intro hg
-    let x : V.FiniteAdelicSpecialOrthogonalMixedPrincipalBlock S :=
-      fun v => ⟨g v, hg v⟩
-    refine ⟨x, ?_⟩
-    funext v
-    rfl
-
 /-! ## Principal-block subgroup and algebraic equivalence -/
 
 /-- The `S` principal block as a subgroup of the restricted-family carrier. -/
@@ -284,16 +177,16 @@ def finiteAdelicSpecialOrthogonalRestrictedFamilyPrincipalBlockSubgroup
     V.finiteAdelicSpecialOrthogonalRestrictedFamilyPrincipalBlock S
   one_mem' := by
     intro v _hv
-    exact heightOnePadicSpecialOrthogonalIsIntegral_one_of_mixedBlock V v
+    exact heightOnePadicSpecialOrthogonalIsIntegral_one V v
   mul_mem' := by
     intro g h hg hh v hv
     exact
-      heightOnePadicSpecialOrthogonalIsIntegral_mul_of_mixedBlock
+      heightOnePadicSpecialOrthogonalIsIntegral_mul
         V v (hg v hv) (hh v hv)
   inv_mem' := by
     intro g hg v hv
     exact
-      heightOnePadicSpecialOrthogonalIsIntegral_inv_of_mixedBlock
+      heightOnePadicSpecialOrthogonalIsIntegral_inv
         V v (hg v hv)
 
 @[simp]

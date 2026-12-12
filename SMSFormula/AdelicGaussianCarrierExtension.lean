@@ -65,38 +65,6 @@ theorem gaussianCarrierExtension_one (L : PositiveDefiniteIntegralLattice n) (hn
     exact gaussianCarrierUnit_on L b a (NeZero.ne c) x.property
   rw [← hu, gaussianCarrierExtension_trace, localizeGaussianCore_unit]
 
-/-- Positivity supplies the order bound on all continuous tests, with the
-same explicit unit value as on the core. -/
-theorem abs_gaussianCarrierExtension_le (L : PositiveDefiniteIntegralLattice n) (hn : 4 < n)
-    {b : ℝ} (hb : 0 < b) (a : RationalAdele) (c : ℕ) [NeZero c]
-    (f : C(adelicFiberCarrier L a c, ℝ)) :
-    |gaussianCarrierExtension L hn hb a c f| ≤ ‖f‖ *
-      L.rationalQuadraticSpaceMatrix.realValueDensity
-        (gaussianCarrierUnit L b a (NeZero.ne c)).val a := by
-  let Λ := gaussianCarrierExtension L hn hb a c
-  have hplus : 0 ≤ Λ ((‖f‖ : ℝ) • (1 : C(adelicFiberCarrier L a c, ℝ)) + f) := by
-    apply gaussianCarrierExtension_nonneg
-    intro x
-    have hx := f.norm_coe_le_norm x
-    change 0 ≤ ‖f‖ * 1 + f x
-    rw [mul_one]
-    rw [Real.norm_eq_abs] at hx
-    linarith [(abs_le.mp hx).1]
-  have hminus : 0 ≤ Λ ((‖f‖ : ℝ) • (1 : C(adelicFiberCarrier L a c, ℝ)) - f) := by
-    apply gaussianCarrierExtension_nonneg
-    intro x
-    have hx := f.norm_coe_le_norm x
-    change 0 ≤ ‖f‖ * 1 - f x
-    rw [mul_one]
-    rw [Real.norm_eq_abs] at hx
-    linarith [(abs_le.mp hx).2]
-  rw [map_add, map_smul, smul_eq_mul] at hplus
-  rw [map_sub, map_smul, smul_eq_mul] at hminus
-  change 0 ≤ ‖f‖ * gaussianCarrierExtension L hn hb a c 1 + Λ f at hplus
-  change 0 ≤ ‖f‖ * gaussianCarrierExtension L hn hb a c 1 - Λ f at hminus
-  rw [gaussianCarrierExtension_one] at hplus hminus
-  exact abs_le.mpr ⟨by linarith, by linarith⟩
-
 /-- The extension is unique from continuity and its proved recovery on the core. -/
 theorem gaussianCarrierExtension_unique (L : PositiveDefiniteIntegralLattice n) (hn : 4 < n)
     {b : ℝ} (hb : 0 < b) (a : RationalAdele) (c : ℕ) [NeZero c]

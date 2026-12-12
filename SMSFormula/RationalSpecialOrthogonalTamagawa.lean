@@ -309,4 +309,26 @@ end SpecialOrthogonalAdelicWeilMeasureData
 
 end RationalQuadraticSpaceMatrix
 
+namespace PositiveDefiniteIntegralLattice
+
+variable {n : ℕ}
+
+/-- The rational quadratic-space presentation underlying an integral
+lattice. -/
+def rationalQuadraticSpaceMatrix
+    (L : PositiveDefiniteIntegralLattice n) :
+    RationalQuadraticSpaceMatrix n where
+  pairingMatrix := L.rationalFormMatrix
+  form_symm := L.form_symm.map (algebraMap ℤ ℚ)
+  form_det_ne_zero := L.rationalFormMatrix_det_ne_zero
+
+@[simp]
+theorem rationalQuadraticSpaceMatrix_pairingMatrix
+    (L : PositiveDefiniteIntegralLattice n) :
+    L.rationalQuadraticSpaceMatrix.pairingMatrix =
+      L.rationalFormMatrix :=
+  rfl
+
+end PositiveDefiniteIntegralLattice
+
 end

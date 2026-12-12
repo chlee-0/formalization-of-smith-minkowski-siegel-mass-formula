@@ -101,26 +101,6 @@ def finiteAdelicCliffordSpinCandidateAdmissibleBlockWeight
   ∏ v ∈ coherentNewPlaces V S,
     (V.heightOnePadicCliffordSpinCandidateChartGluedIntegralVolume v)⁻¹
 
-/-- Every transition volume is nonzero: its places are good for the smaller
-normalized block. -/
-theorem finiteAdelicCliffordSpinCandidateAdmissibleTransitionVolume_ne_zero
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    V.finiteAdelicCliffordSpinCandidateAdmissibleTransitionVolume S T ≠ 0 := by
-  rw [V.finiteAdelicCliffordSpinCandidateAdmissibleTransitionVolume_eq_prod_sdiff]
-  exact Finset.prod_ne_zero_iff.mpr fun v hv =>
-    V.heightOnePadicCliffordSpinCandidateChartGluedIntegralVolume_ne_zero
-      S ⟨v, (Finset.mem_sdiff.mp hv).2⟩
-
-/-- Every transition volume is finite. -/
-theorem finiteAdelicCliffordSpinCandidateAdmissibleTransitionVolume_ne_top
-    (V : RationalQuadraticSpaceMatrix n)
-    (S T : Finset (IsDedekindDomain.HeightOneSpectrum ℤ)) :
-    V.finiteAdelicCliffordSpinCandidateAdmissibleTransitionVolume S T ≠ ⊤ := by
-  rw [V.finiteAdelicCliffordSpinCandidateAdmissibleTransitionVolume_eq_prod_sdiff]
-  exact ENNReal.prod_ne_top fun v _ =>
-    V.heightOnePadicCliffordSpinCandidateChartGluedIntegralVolume_ne_top v
-
 /-- Every coherent block weight is nonzero. -/
 theorem finiteAdelicCliffordSpinCandidateAdmissibleBlockWeight_ne_zero
     (V : RationalQuadraticSpaceMatrix n)
@@ -154,35 +134,10 @@ private theorem prod_inv_integralVolume_mul_prod_integralVolume
       ∏ v ∈ U,
         V.heightOnePadicCliffordSpinCandidateChartGluedIntegralVolume v =
       1 := by
-  classical
-  induction U using Finset.induction_on with
-  | empty => simp
-  | @insert v U hv ih =>
-      have hvGood := hgood v (Finset.mem_insert_self v U)
-      have hUGood : ∀ w ∈ U,
-          w ∉ V.cliffordSpinCandidateAdmissibleExceptionalPlaces S :=
-        fun w hw => hgood w (Finset.mem_insert_of_mem hw)
-      simp only [Finset.prod_insert hv]
-      calc
-        ((V.heightOnePadicCliffordSpinCandidateChartGluedIntegralVolume v)⁻¹ *
-              ∏ w ∈ U,
-                (V.heightOnePadicCliffordSpinCandidateChartGluedIntegralVolume w)⁻¹) *
-            (V.heightOnePadicCliffordSpinCandidateChartGluedIntegralVolume v *
-              ∏ w ∈ U,
-                V.heightOnePadicCliffordSpinCandidateChartGluedIntegralVolume w) =
-          ((V.heightOnePadicCliffordSpinCandidateChartGluedIntegralVolume v)⁻¹ *
-              V.heightOnePadicCliffordSpinCandidateChartGluedIntegralVolume v) *
-            ((∏ w ∈ U,
-                (V.heightOnePadicCliffordSpinCandidateChartGluedIntegralVolume w)⁻¹) *
-              ∏ w ∈ U,
-                V.heightOnePadicCliffordSpinCandidateChartGluedIntegralVolume w) := by
-                  ac_rfl
-        _ = 1 := by
-          rw [ENNReal.inv_mul_cancel
-            (V.heightOnePadicCliffordSpinCandidateChartGluedIntegralVolume_ne_zero
-              S ⟨v, hvGood⟩)
-            (V.heightOnePadicCliffordSpinCandidateChartGluedIntegralVolume_ne_top v),
-            ih hUGood, one_mul]
+  rw [← Finset.prod_mul_distrib]
+  exact Finset.prod_eq_one fun v hv ↦ ENNReal.inv_mul_cancel
+    (V.heightOnePadicCliffordSpinCandidateChartGluedIntegralVolume_ne_zero S ⟨v, hgood v hv⟩)
+    (V.heightOnePadicCliffordSpinCandidateChartGluedIntegralVolume_ne_top v)
 
 /-- Enlarging the raw exceptional set enlarges the baseline-relative
 normalized exceptional set. -/

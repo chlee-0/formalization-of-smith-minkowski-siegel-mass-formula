@@ -191,32 +191,4 @@ theorem specialFormPreservingSmoothRealCongruenceChartDensityCocycle_source
   rw [ENNReal.ofReal_mul hnonneg] at h
   exact h
 
-/-- The transported chart density and the target-form identity-chart density
-satisfy the exact Jacobian cocycle on their full overlap. -/
-theorem specialFormPreservingSmoothRealCongruenceChartDensityCocycle
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (W : GL (Fin n) ℚ)
-    (y : specialFormPreservingSmoothRealCongruenceChartTarget F hF hdet W)
-    (hy : y ∈
-      specialFormPreservingSmoothRealCongruenceChartTransportedCoordinateOverlapSet
-        F hF hdet W) :
-    specialFormPreservingSmoothRealCongruenceChartTargetDensityENNReal
-          F hF hdet W y =
-        specialFormPreservingSmoothRealChartCoordinateDensityENNReal
-            (Matrix.skewAdjointCongruenceForm F W)
-            (skewAdjointCongruenceForm_isSymm F hF W)
-            (skewAdjointCongruenceForm_det_ne_zero F hdet W) 1
-            ⟨specialFormPreservingSmoothRealCongruenceChartAmbientTransition
-                F hF hdet W y,
-              specialFormPreservingSmoothRealCongruenceChartAmbientTransition_mem_target
-                F hF hdet W y hy⟩ *
-          ENNReal.ofReal
-            |specialFormPreservingSmoothRealCongruenceChartAmbientTransitionDeterminant
-              F hF hdet W y.1| := by
-  apply
-    (specialFormPreservingSmoothRealCongruenceChartDensityCocycle_iff_source
-      F hF hdet W y hy).2
-  exact specialFormPreservingSmoothRealCongruenceChartDensityCocycle_source
-    F hF hdet W y hy
-
 end PositiveDefiniteIntegralLattice

@@ -38,52 +38,26 @@ theorem rationalCliffordGeneralSpinDiagonalRepresentativeOfPositiveIdele_similit
     L.fullAdelicCliffordGeneralSpinPositiveSimilitudeHom hr
         (rationalCliffordGeneralSpinDiagonalRepresentativeOfPositiveIdele
           L (by omega) eta) = eta := by
-  apply Subtype.ext
-  change
-    L.rationalQuadraticSpaceMatrix.fullAdelicCliffordGeneralSpinSimilitudeHom
-        (rationalCliffordGeneralSpinDiagonalRepresentativeOfPositiveIdele
-          L (by omega) eta) = (eta : positiveRationalAdeleUnitsSubgroup)
-  let gamma := rationalCliffordGeneralSpinDiagonalRepresentativeOfPositiveIdele
-    L (by omega) eta
-  rcases gamma.2 with ⟨q, hq⟩
-  change L.rationalQuadraticSpaceMatrix.fullAdelicCliffordGeneralSpinSimilitudeHom
-      (gamma : L.rationalQuadraticSpaceMatrix.FullAdelicCliffordGeneralSpinGroup) = _
-  rw [show (gamma : L.rationalQuadraticSpaceMatrix.FullAdelicCliffordGeneralSpinGroup) =
-      L.rationalQuadraticSpaceMatrix.rationalCliffordGeneralSpinFullAdelicDiagonalHom q
-    from hq.symm]
-  rw [L.rationalQuadraticSpaceMatrix.rational_fullAdelic_diagonal_generalSpin_similitude]
-  let H := L.rationalQuadraticSpaceMatrix
-    |>.rationalCliffordSpinCandidateDiagonalImageInGeneralSpin
+  let V := L.rationalQuadraticSpaceMatrix
   let e := rationalGeneralSpinDiagonalQuotientEquivPositiveRationalIdeleDiagonal
     L (by omega)
-  have hcoset : QuotientGroup.mk' H gamma = e.symm eta := by
-    exact QuotientGroup.out_eq' _
-  have heta : e (QuotientGroup.mk' H gamma) = eta := by
-    rw [hcoset, e.apply_symm_apply]
-  unfold e rationalGeneralSpinDiagonalQuotientEquivPositiveRationalIdeleDiagonal
-    rationalGeneralSpinDiagonalQuotientEquivPositiveRationalUnits at heta
-  simp [rationalGeneralSpinDiagonalQuotientEquivSimilitudeRange,
-    positiveRationalUnitsEquivPositiveRationalIdeleDiagonal,
-    positiveRationalUnitFullAdelicDiagonalHom,
-    rationalCliffordGeneralSpinDiagonalSimilitudeHom] at heta
-  have hval := congrArg
-    (fun z : positiveRationalIdeleDiagonalSubgroup =>
-      ((z : positiveRationalAdeleUnitsSubgroup) : RationalAdeleˣ)) heta
-  change rationalUnitFullAdelicDiagonalHom
-      (L.rationalQuadraticSpaceMatrix.rationalCliffordGeneralSpinDiagonalSimilitudeHom
-        gamma) = ((eta : positiveRationalAdeleUnitsSubgroup) : RationalAdeleˣ) at hval
-  have hqgamma :
-      L.rationalQuadraticSpaceMatrix.rationalCliffordGeneralSpinGroupEquivDiagonal q =
-        gamma := by
-    apply Subtype.ext
-    exact hq
-  have hinv :
-      L.rationalQuadraticSpaceMatrix.rationalCliffordGeneralSpinGroupEquivDiagonal.symm
-          gamma = q := by
-    rw [← hqgamma,
-      L.rationalQuadraticSpaceMatrix.rationalCliffordGeneralSpinGroupEquivDiagonal.symm_apply_apply]
-  simpa [hinv,
-    rationalCliffordGeneralSpinDiagonalSimilitudeHom] using hval
+  let gamma := rationalCliffordGeneralSpinDiagonalRepresentativeOfPositiveIdele
+    L (by omega) eta
+  have hcoset : QuotientGroup.mk'
+      V.rationalCliffordSpinCandidateDiagonalImageInGeneralSpin gamma = e.symm eta :=
+    QuotientGroup.out_eq' _
+  have hval : rationalUnitFullAdelicDiagonalHom
+      (V.rationalCliffordGeneralSpinDiagonalSimilitudeHom gamma) =
+        ((eta : positiveRationalAdeleUnitsSubgroup) : RationalAdeleˣ) :=
+    congrArg (fun z : positiveRationalIdeleDiagonalSubgroup =>
+      ((z : positiveRationalAdeleUnitsSubgroup) : RationalAdeleˣ))
+      ((congrArg e hcoset).trans (e.apply_symm_apply eta))
+  apply Subtype.ext
+  change V.fullAdelicCliffordGeneralSpinSimilitudeHom
+    (gamma : V.FullAdelicCliffordGeneralSpinGroup) = _
+  rw [← congrArg Subtype.val
+    (V.rationalCliffordGeneralSpinGroupEquivDiagonal.apply_symm_apply gamma)]
+  exact hval
 
 /-- After the already proved rational conjugation normalization, each inner
 Spin integral is the descended ambient orbital measure through the translated
@@ -107,56 +81,37 @@ theorem CliffordSpinCandidateRawOnoTamagawaData.lintegral_verticalPositiveSpinWe
     L (by omega) eta
   let gamma : V.RationalCliffordGeneralSpinGroup :=
     V.rationalCliffordGeneralSpinGroupEquivDiagonal.symm rho
-  let conj := V.cliffordSpinCandidateGeneralSpinConjugation RationalAdele
-    (V.rationalCliffordGeneralSpinFullAdelicDiagonalHom gamma)
   have hrho :
       V.rationalCliffordGeneralSpinFullAdelicDiagonalHom gamma =
-        (rho : V.FullAdelicCliffordGeneralSpinGroup) := by
-    change
-      V.rationalCliffordGeneralSpinFullAdelicDiagonalHom
-          (V.rationalCliffordGeneralSpinGroupEquivDiagonal.symm rho) = _
-    exact congrArg Subtype.val
+        (rho : V.FullAdelicCliffordGeneralSpinGroup) :=
+    congrArg Subtype.val
       (V.rationalCliffordGeneralSpinGroupEquivDiagonal.apply_symm_apply rho)
-  have hconj : Measurable conj :=
-    (V.continuous_cliffordSpinCandidateGeneralSpinConjugation RationalAdele
-      (V.rationalCliffordGeneralSpinFullAdelicDiagonalHom gamma)).measurable
-  have hmap : Measure.map conj D.spinData.adelicMeasure = D.spinData.adelicMeasure :=
-    map_spin_adelicMeasure_rationalGeneralSpinConjugation (V := V) D gamma
+  have hcont := V.continuous_cliffordSpinCandidateToCliffordGeneralSpinHom RationalAdele
   rw [D.positiveSpinOrbitalKernelAtAmbient_apply]
   let orbit := fun y : V.FullAdelicCliffordSpinCandidateGroup =>
     V.fullAdelicCliffordSpinCandidateToGeneralSpinHom y *
       ((rho : V.FullAdelicCliffordGeneralSpinGroup) * g)
-  have horbit : Measurable orbit :=
-    (V.continuous_cliffordSpinCandidateToCliffordGeneralSpinHom
-      RationalAdele).mul continuous_const |>.measurable
+  have horbit : Measurable orbit := (hcont.mul continuous_const).measurable
   change (∫⁻ y, verticalPositiveSpinWeilIntegrand L (by omega) eta g f y
       ∂D.spinData.adelicMeasure) = ∫⁻ z, f z ∂Measure.map orbit D.spinData.adelicMeasure
   rw [lintegral_map' hf.aemeasurable horbit.aemeasurable]
-  calc
-    (∫⁻ y, verticalPositiveSpinWeilIntegrand L (by omega) eta g f y
-        ∂D.spinData.adelicMeasure) =
-        ∫⁻ y, verticalPositiveSpinWeilIntegrand L (by omega) eta g f y
-          ∂Measure.map conj D.spinData.adelicMeasure := by rw [hmap]
-    _ = ∫⁻ y, verticalPositiveSpinWeilIntegrand L (by omega) eta g f (conj y)
-          ∂D.spinData.adelicMeasure := by
-      rw [lintegral_map'
-        (measurable_verticalPositiveSpinWeilIntegrand
-          L (by omega) eta g hf).aemeasurable hconj.aemeasurable]
-    _ = ∫⁻ y, f (orbit y) ∂D.spinData.adelicMeasure := by
-      apply lintegral_congr
-      intro y
-      unfold verticalPositiveSpinWeilIntegrand conj orbit
-      change f ((rho : V.FullAdelicCliffordGeneralSpinGroup) *
-          (V.cliffordSpinCandidateToCliffordGeneralSpinHom RationalAdele
+  have h := lintegral_mul_map_eq_of_map_eq
+    V.fullAdelicCliffordSpinCandidateToGeneralSpinHom D.spinData.adelicMeasure _
+    (V.continuous_cliffordSpinCandidateGeneralSpinConjugation RationalAdele
+      (V.rationalCliffordGeneralSpinFullAdelicDiagonalHom gamma)).measurable
+    (map_spin_adelicMeasure_rationalGeneralSpinConjugation (V := V) D gamma)
+    (rho : V.FullAdelicCliffordGeneralSpinGroup)
+    (fun y => by
+      change (rho : V.FullAdelicCliffordGeneralSpinGroup) *
+          V.cliffordSpinCandidateToCliffordGeneralSpinHom RationalAdele
             (V.cliffordSpinCandidateGeneralSpinConjugation RationalAdele
-              (V.rationalCliffordGeneralSpinFullAdelicDiagonalHom gamma) y) * g)) =
-        f (V.cliffordSpinCandidateToCliffordGeneralSpinHom RationalAdele y *
-          ((rho : V.FullAdelicCliffordGeneralSpinGroup) * g))
-      rw [V.cliffordSpinCandidateToCliffordGeneralSpinHom_conjugation]
-      rw [hrho]
-      simp only [mul_assoc]
-      congr 1
-      group
+              (V.rationalCliffordGeneralSpinFullAdelicDiagonalHom gamma) y) =
+        V.cliffordSpinCandidateToCliffordGeneralSpinHom RationalAdele y * rho
+      rw [V.cliffordSpinCandidateToCliffordGeneralSpinHom_conjugation, hrho]
+      group)
+    (F := fun z => f (z * g))
+    (hf.comp ((continuous_const.mul hcont).mul continuous_const).measurable)
+  simpa only [verticalPositiveSpinWeilIntegrand, mul_assoc] using h
 
 /-- The translated rational branch projects to multiplication by its positive
 rational-idèle similitude on the descended orbital base. -/

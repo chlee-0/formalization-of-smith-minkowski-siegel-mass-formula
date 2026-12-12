@@ -49,24 +49,6 @@ def _root_.RationalQuadraticSpaceMatrix.rationalPolarDualVectors
     Set (Fin n → ℚ) :=
   {q | ∀ i, V.polarMatrix.mulVec q i ∈ Set.range (algebraMap ℤ ℚ)}
 
-private theorem rationalAdele_algebraMap_fst_vectorPoisson (q : ℚ) :
-    (algebraMap ℚ RationalAdele q).1 =
-      algebraMap ℚ RationalInfiniteAdele q := by
-  exact DFunLike.congr_fun
-    (RingHom.ext_rat
-      ((RingHom.fst RationalInfiniteAdele RationalFiniteAdele).comp
-        (algebraMap ℚ RationalAdele))
-      (algebraMap ℚ RationalInfiniteAdele)) q
-
-private theorem rationalAdele_algebraMap_snd_vectorPoisson (q : ℚ) :
-    (algebraMap ℚ RationalAdele q).2 =
-      algebraMap ℚ RationalFiniteAdele q := by
-  exact DFunLike.congr_fun
-    (RingHom.ext_rat
-      ((RingHom.snd RationalInfiniteAdele RationalFiniteAdele).comp
-        (algebraMap ℚ RationalAdele))
-      (algebraMap ℚ RationalFiniteAdele)) q
-
 @[simp]
 theorem rationalAdeleVectorRealPart_rationalDiagonal
     (d : ℕ) (q : Fin d → ℚ) :
@@ -75,7 +57,7 @@ theorem rationalAdeleVectorRealPart_rationalDiagonal
   funext i
   change rationalInfiniteAdeleContinuousAddEquivReal
       (algebraMap ℚ RationalAdele (q i)).1 = (q i : ℝ)
-  rw [rationalAdele_algebraMap_fst_vectorPoisson,
+  rw [rationalAdele_algebraMap_fst,
     rationalInfiniteAdeleContinuousAddEquivReal_algebraMap]
   exact map_ratCast (algebraMap ℚ ℝ) (q i)
 
@@ -85,7 +67,7 @@ theorem rationalAdeleVectorFinitePart_rationalDiagonal
     rationalAdeleVectorFinitePart d (rationalAdeleVectorDiagonal d q) =
       fun i => algebraMap ℚ RationalFiniteAdele (q i) := by
   funext i
-  exact rationalAdele_algebraMap_snd_vectorPoisson (q i)
+  exact rationalAdele_algebraMap_snd (q i)
 
 theorem rationalAdeleVectorFinitePart_rationalDiagonal_mem_iff
     (d : ℕ) (q : Fin d → ℚ) :

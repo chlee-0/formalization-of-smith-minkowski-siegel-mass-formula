@@ -211,6 +211,39 @@ theorem integrable_residueRestrictedIndicator_mul_tube (L : PositiveDefiniteInte
     · rw [Set.indicator_of_mem h]; simp
     · rw [Set.indicator_of_notMem h]; simp
 
+/-- Expand a carried periodic tube mass into its finite residue-class contributions. -/
+theorem finiteTubeMass_eq_sum_residue (L : PositiveDefiniteIntegralLattice n)
+    (w : ℕ) (M : ℤ) {N : ℕ} [NeZero N]
+    {g : (Fin n → RationalFiniteAdele) → ℂ}
+    (hcar : IsStandardCarried 1 g) (hper : IsStandardPeriodic N g) :
+    L.finiteTubeMass g w M =
+      ∑ ρ : Fin n → ZMod N, g (residueFiniteAdeleLift N ρ) *
+        L.finiteTubeMass (residueRestrictedIndicator n N {ρ}) w M := by
+  unfold finiteTubeMass
+  have hdecomp : ∀ x, g x = ∑ ρ, g (residueFiniteAdeleLift _ ρ) *
+      residueRestrictedIndicator n N {ρ} x :=
+    eq_sum_residueRestrictedIndicator hcar hper
+  have hint : (fun x ↦ g x * rationalFiniteAdeleIntegralIndicator
+      (algebraMap ℚ RationalFiniteAdele (w : ℚ)⁻¹ *
+        (L.rationalQuadraticSpaceMatrix.finiteAdelicQuadraticFormValue x -
+          algebraMap ℚ RationalFiniteAdele ((M : ℤ) : ℚ)))) =
+      fun x ↦ ∑ ρ, g (residueFiniteAdeleLift _ ρ) *
+        residueRestrictedIndicator n N {ρ} x *
+          rationalFiniteAdeleIntegralIndicator
+            (algebraMap ℚ RationalFiniteAdele (w : ℚ)⁻¹ *
+              (L.rationalQuadraticSpaceMatrix.finiteAdelicQuadraticFormValue x -
+                algebraMap ℚ RationalFiniteAdele ((M : ℤ) : ℚ))) := by
+    funext x
+    rw [hdecomp x, Finset.sum_mul]
+  rw [hint, integral_finset_sum _ fun ρ _ ↦ ?_]
+  · rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun ρ _ ↦ ?_
+    simp_rw [mul_assoc]
+    rw [integral_const_mul]
+    ring
+  · simp_rw [mul_assoc]
+    exact (L.integrable_residueRestrictedIndicator_mul_tube _ _ _ _).const_mul _
+
 set_option maxHeartbeats 4000000 in
 /-- The tube limit of every standard finite factor exists (rank at least four, `M ≠ 0`). -/
 theorem exists_tendsto_finiteTubeMass_factorial (L : PositiveDefiniteIntegralLattice (n + 1)) (hn : 3 ≤ n)
@@ -257,29 +290,49 @@ theorem exists_tendsto_finiteTubeMass_factorial (L : PositiveDefiniteIntegralLat
     rw [div_mul_eq_mul_div, eq_div_iff (pow_ne_zero 2 hcC), hdil]
   rw [hT]
   congr 1
-  unfold finiteTubeMass
-  have hdecomp : ∀ x, gt x = ∑ ρ, gt (residueFiniteAdeleLift _ ρ) *
-      residueRestrictedIndicator (n + 1) (localRestrictionLevel P e) {ρ} x :=
-    eq_sum_residueRestrictedIndicator hcar1 hper'
-  have hint : (fun x ↦ gt x * rationalFiniteAdeleIntegralIndicator
-      (algebraMap ℚ RationalFiniteAdele (((c ^ 2 * Nat.factorial k : ℕ) : ℚ))⁻¹ *
-        (L.rationalQuadraticSpaceMatrix.finiteAdelicQuadraticFormValue x -
-          algebraMap ℚ RationalFiniteAdele ((((c : ℤ) ^ 2 * M : ℤ)) : ℚ)))) =
-      fun x ↦ ∑ ρ, gt (residueFiniteAdeleLift _ ρ) *
-        residueRestrictedIndicator (n + 1) (localRestrictionLevel P e) {ρ} x *
-          rationalFiniteAdeleIntegralIndicator
-            (algebraMap ℚ RationalFiniteAdele (((c ^ 2 * Nat.factorial k : ℕ) : ℚ))⁻¹ *
-              (L.rationalQuadraticSpaceMatrix.finiteAdelicQuadraticFormValue x -
-                algebraMap ℚ RationalFiniteAdele ((((c : ℤ) ^ 2 * M : ℤ)) : ℚ))) := by
-    funext x
-    rw [hdecomp x, Finset.sum_mul]
-  rw [hint, integral_finset_sum _ fun ρ _ ↦ ?_]
-  · rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun ρ _ ↦ ?_
-    simp_rw [mul_assoc]
-    rw [integral_const_mul]
-    ring
-  · simp_rw [mul_assoc]
-    exact (L.integrable_residueRestrictedIndicator_mul_tube _ _ _ _).const_mul _
+  exact (L.finiteTubeMass_eq_sum_residue
+    (c ^ 2 * Nat.factorial k) ((c : ℤ) ^ 2 * M) hcar1 hper').symm
+
+set_option maxHeartbeats 2000000 in
+/-- Width independence for `Ẑⁿ`-carried periodic finite factors. -/
+theorem exists_forall_tendsto_finiteTubeMass_of_carried_one (L : PositiveDefiniteIntegralLattice (n + 1))
+    (hn : 3 ≤ n) {M : ℤ} (hM : M ≠ 0) {N : ℕ} (hN : N ≠ 0)
+    {g : (Fin (n + 1) → RationalFiniteAdele) → ℂ} (hcar : IsStandardCarried 1 g)
+    (hper : IsStandardPeriodic N g) :
+    ∃ D : ℂ, ∀ m : ℕ → ℕ, (∀ k, m k ≠ 0) → (∀ N' : ℕ, N' ≠ 0 → ∀ᶠ k in atTop, N' ∣ m k) →
+      Tendsto (fun k ↦ L.finiteTubeMass g (m k) M) atTop (𝓝 D) := by
+  classical
+  set P := N.primeFactors with hPdef
+  set e := N.factorization with hedef
+  have hP : ∀ p ∈ P, p.Prime ∧ 1 ≤ e p := fun p hp ↦
+    ⟨Nat.prime_of_mem_primeFactors hp,
+      (Nat.Prime.factorization_pos_of_dvd (Nat.prime_of_mem_primeFactors hp) hN
+        (Nat.dvd_of_mem_primeFactors hp))⟩
+  have hlevel : localRestrictionLevel P e = N := Nat.factorization_prod_pow_eq_self hN
+  haveI : NeZero (localRestrictionLevel P e) :=
+    ⟨localRestrictionLevel_ne_zero fun p hp ↦ (hP p hp).1⟩
+  have hper' : IsStandardPeriodic (localRestrictionLevel P e) g := by rw [hlevel]; exact hper
+  have hsing := fun ρ : Fin (n + 1) → ZMod (localRestrictionLevel P e) ↦
+    L.exists_forall_tendsto_mul_residueTube_of_eventually_dvd hn hM P e hP {ρ}
+  choose D hD using hsing
+  refine ⟨∑ ρ, g (residueFiniteAdeleLift _ ρ) * D ρ, fun m hm0 hmdvd ↦ ?_⟩
+  refine (tendsto_finset_sum Finset.univ fun ρ _ ↦ (hD ρ m hm0 hmdvd).const_mul
+    (g (residueFiniteAdeleLift _ ρ))).congr fun k ↦ ?_
+  exact (L.finiteTubeMass_eq_sum_residue (m k) M hcar hper').symm
+
+/-- The finite quadratic value of an integral vector is integral. -/
+theorem finiteAdelicQuadraticFormValue_mem_integral (L : PositiveDefiniteIntegralLattice n)
+    {x : Fin n → RationalFiniteAdele} (hx : x ∈ integralFiniteAdeleVectors n) :
+    L.rationalQuadraticSpaceMatrix.finiteAdelicQuadraticFormValue x ∈ integralFiniteAdeleSubring := by
+  unfold finiteAdelicQuadraticFormValue dotProduct Matrix.mulVec
+  refine Subring.sum_mem _ fun i _ ↦ Subring.mul_mem _ (hx i) (Subring.sum_mem _ fun j _ ↦ ?_)
+  refine Subring.mul_mem _ ?_ (hx j)
+  have h : L.rationalQuadraticSpaceMatrix.finiteAdelicFormMatrix i j =
+      algebraMap ℚ RationalFiniteAdele ((L.pairingMatrix i j : ℤ) : ℚ) := by
+    simp [RationalQuadraticSpaceMatrix.finiteAdelicFormMatrix, rationalQuadraticSpaceMatrix_pairingMatrix,
+      PositiveDefiniteIntegralLattice.rationalFormMatrix]
+  change L.rationalQuadraticSpaceMatrix.finiteAdelicFormMatrix i j ∈ _
+  rw [h]
+  exact (rational_mem_integralFiniteAdeleSubring_iff _).2 ⟨L.pairingMatrix i j, rfl⟩
 
 end PositiveDefiniteIntegralLattice

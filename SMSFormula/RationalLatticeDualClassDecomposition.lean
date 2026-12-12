@@ -1,5 +1,5 @@
 import SMSFormula.RationalLatticeCosetClassTube
-import SMSFormula.AdelicGaussianShellRationalDilation
+import SMSFormula.AdelicGaussianShellRationalDilationBasics
 import SMSFormula.RationalAdeleDilatedFactorTubeLimit
 
 /-!

@@ -99,24 +99,6 @@ theorem identitySpecialOrthogonalFixedElementaryDetScalar_one :
   rw [Module.Basis.det_apply]
   exact Matrix.det_isEmpty
 
-/-- The literal real special orthogonal group `SO(1)` has only its identity
-element. -/
-theorem identitySpecialOrthogonalGroup_zero_eq_one
-    (g : identitySpecialOrthogonalGroup 0) :
-    g = 1 := by
-  apply Subtype.ext
-  apply Subtype.ext
-  apply Units.ext
-  apply Matrix.ext
-  intro i j
-  fin_cases i
-  fin_cases j
-  have hdet :
-      g.1.1.1.det = 1 :=
-    (mem_specialFormPreservingMatrixSubgroup_iff
-      (1 : Matrix (Fin 1) (Fin 1) ℝ) g.1).mp g.2
-  simpa [Matrix.det_fin_one] using hdet
-
 /-- The rationally normalized coordinate determinant measure has total mass
 one in the zero-dimensional rank-one skew-adjoint tangent. -/
 theorem identitySpecialOrthogonalRankOneCoordinateDetMeasure_univ :

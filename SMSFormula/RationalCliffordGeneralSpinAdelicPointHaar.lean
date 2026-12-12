@@ -47,13 +47,6 @@ theorem measurePreserving_fullAdelicCliffordGeneralSpin_mulVec
   have h := V.measurePreserving_fullAdelicSpecialOrthogonal_mulVec g.matrixGroup
   simpa using h
 
-theorem map_rationalAdeleCoordinateAddHaarMeasure_fullAdelicCliffordGeneralSpin
-    (V : RationalQuadraticSpaceMatrix n) (g : V.FullAdelicCliffordGeneralSpinGroup) :
-    Measure.map (fun x : Fin n → RationalAdele ↦ g.matrixPoint.1.mulVec x)
-        (rationalAdeleCoordinateAddHaarMeasure n) =
-      rationalAdeleCoordinateAddHaarMeasure n :=
-  (V.measurePreserving_fullAdelicCliffordGeneralSpin_mulVec g).map_eq
-
 /-- Nonnegative integrals are unchanged by the full-adelic action. -/
 theorem lintegral_comp_fullAdelicCliffordGeneralSpin
     (V : RationalQuadraticSpaceMatrix n) (g : V.FullAdelicCliffordGeneralSpinGroup)

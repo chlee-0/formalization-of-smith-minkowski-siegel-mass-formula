@@ -1,6 +1,6 @@
 import SMSFormula.Applications.Unimodular.PadicLifting.ResidueLift
 import SMSFormula.Applications.Unimodular.GenusClosure.TypeIModEight
-import SMSFormula.Applications.Unimodular.DirectPeeling.TargetBridge
+import SMSFormula.Applications.Unimodular.DirectPeeling.TargetCertificate
 
 noncomputable section
 

@@ -54,6 +54,20 @@ def
   (L.isUnit_one_add_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference
     g).unit_spec
 
+private theorem unscaledInverseCayley_mul_residualUnit
+    (L : PositiveDefiniteIntegralLattice n)
+    (g : L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceSubgroup) :
+    L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceUnscaledInverseCayleyMatrix g *
+        (L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceResidualUnit g).1 =
+      L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference g := by
+  let E := L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference g
+  have hA :=
+    L.isUnit_one_add_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference g
+  rw [L.coe_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceResidualUnit]
+  change (E * (1 + E)⁻¹) * (1 + E) = E
+  rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).mp hA),
+    Matrix.mul_one]
+
 /-- The lower Cayley denominator is the inverse residual unit. -/
 theorem
     one_sub_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceUnscaledInverseCayleyMatrix
@@ -64,26 +78,13 @@ theorem
           g =
       (L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceResidualUnit
           g)⁻¹.1 := by
-  let E :=
-    L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference g
-  let A : Matrix (Fin n) (Fin n) ℤ_[2] := 1 + E
-  have hA : IsUnit A := by
-    simpa only [A, E] using
-      L.isUnit_one_add_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference
-        g
-  have hAdet : IsUnit A.det := (Matrix.isUnit_iff_isUnit_det A).mp hA
-  have hunit :
-      (L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceResidualUnit
-          g)⁻¹.1 = A⁻¹ := by
-    rw [Matrix.coe_units_inv]
-    congr 1
-  change 1 - E * A⁻¹ = _
-  rw [hunit]
-  apply hA.mul_right_cancel
-  rw [sub_mul, one_mul, Matrix.mul_assoc,
-    Matrix.nonsing_inv_mul A hAdet, Matrix.mul_one]
-  dsimp only [A]
-  noncomm_ring
+  let A := L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceResidualUnit g
+  change (1 - _) = (A⁻¹).1
+  have hinv : (A⁻¹).1 * A.1 = 1 := A.inv_val
+  apply A.isUnit.mul_right_cancel
+  rw [sub_mul, one_mul, L.unscaledInverseCayley_mul_residualUnit, hinv,
+    L.coe_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceResidualUnit,
+    add_sub_cancel_right]
 
 /-- The upper Cayley numerator is the stabilizer matrix times the inverse
 residual unit. -/
@@ -97,39 +98,20 @@ theorem
       (L.localPadicLatticeStabilizerIntegralGL 2 g.1 *
         (L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceResidualUnit
           g)⁻¹).1 := by
+  let A := L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceResidualUnit g
   let G := (L.localPadicLatticeStabilizerIntegralGL 2 g.1).1
-  let E :=
-    L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference g
-  let A : Matrix (Fin n) (Fin n) ℤ_[2] := 1 + E
-  have hA : IsUnit A := by
-    simpa only [A, E] using
-      L.isUnit_one_add_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference
-        g
-  have hAdet : IsUnit A.det := (Matrix.isUnit_iff_isUnit_det A).mp hA
-  have htwo : (2 : ℤ_[2]) • E = G - 1 := by
-    simpa only [E, G] using
-      L.two_smul_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference
-        g
-  have hunit :
-      (L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceResidualUnit
-          g)⁻¹.1 = A⁻¹ := by
-    rw [Matrix.coe_units_inv]
-    congr 1
-  change 1 + E * A⁻¹ = G * _
-  rw [hunit]
-  apply hA.mul_right_cancel
-  rw [add_mul, one_mul, Matrix.mul_assoc,
-    Matrix.nonsing_inv_mul A hAdet, Matrix.mul_one]
-  rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul A hAdet, Matrix.mul_one]
-  apply Matrix.ext
-  intro i j
-  have hij := congr_fun (congr_fun htwo i) j
-  simp only [A, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply,
-    smul_eq_mul] at hij ⊢
-  calc
-    (1 : Matrix (Fin n) (Fin n) ℤ_[2]) i j + E i j + E i j =
-        (1 : Matrix (Fin n) (Fin n) ℤ_[2]) i j + 2 * E i j := by ring
-    _ = G i j := by rw [hij]; ring
+  let E := L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference g
+  change 1 + _ = G * (A⁻¹).1
+  have hinv : (A⁻¹).1 * A.1 = 1 := A.inv_val
+  apply A.isUnit.mul_right_cancel
+  rw [add_mul, one_mul, L.unscaledInverseCayley_mul_residualUnit,
+    Matrix.mul_assoc, hinv, Matrix.mul_one,
+    L.coe_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceResidualUnit]
+  change (1 + E) + E = G
+  have htwo :=
+    L.two_smul_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference g
+  change (2 : ℤ_[2]) • E = G - 1 at htwo
+  rw [add_assoc, ← two_smul ℤ_[2] E, htwo, add_comm 1, sub_add_cancel]
 
 /-- The full dyadic inverse-Cayley denominator has the exact common scalar
 two and residual unit `A`. -/
@@ -141,26 +123,8 @@ theorem
       (2 : ℤ_[2]) •
         (L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceResidualUnit
           g).1 := by
-  let G := (L.localPadicLatticeStabilizerIntegralGL 2 g.1).1
-  let E :=
-    L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference g
-  have htwo : (2 : ℤ_[2]) • E = G - 1 := by
-    simpa only [E, G] using
-      L.two_smul_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference
-        g
   rw [L.coe_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceResidualUnit]
-  apply Matrix.ext
-  intro i j
-  have hij := congr_fun (congr_fun htwo i) j
-  simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply,
-    smul_eq_mul] at hij ⊢
-  calc
-    G i j + (1 : Matrix (Fin n) (Fin n) ℤ_[2]) i j =
-        (G i j - (1 : Matrix (Fin n) (Fin n) ℤ_[2]) i j) +
-          2 * (1 : Matrix (Fin n) (Fin n) ℤ_[2]) i j := by ring
-    _ = 2 * E i j +
-          2 * (1 : Matrix (Fin n) (Fin n) ℤ_[2]) i j := by rw [← hij]
-    _ = 2 * ((1 : Matrix (Fin n) (Fin n) ℤ_[2]) i j + E i j) := by ring
+  exact L.dyadicDenominatorCongruence_integralGL_add_one g
 
 /-- Multiplying the scaled coordinate by its residual unit recovers the
 complete matrix difference from one. -/
@@ -173,17 +137,9 @@ theorem
         (L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceResidualUnit
           g).1 =
       (L.localPadicLatticeStabilizerIntegralGL 2 g.1).1 - 1 := by
-  let G := (L.localPadicLatticeStabilizerIntegralGL 2 g.1).1
-  let E :=
-    L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference g
-  let A : Matrix (Fin n) (Fin n) ℤ_[2] := 1 + E
-  have hA : IsUnit A := by
-    simpa only [A, E] using
-      L.isUnit_one_add_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference
-        g
-  have hAdet : IsUnit A.det := (Matrix.isUnit_iff_isUnit_det A).mp hA
-  change ((G - 1) * A⁻¹) * A = G - 1
-  rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul A hAdet, Matrix.mul_one]
+  rw [← L.two_smul_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceUnscaledInverseCayleyMatrix,
+    Matrix.smul_mul, L.unscaledInverseCayley_mul_residualUnit,
+    L.two_smul_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceHalfDifference]
 
 /-- The relative scaled-coordinate difference is a literal left/right unit
 translate of the scaled coordinate of the relative stabilizer. -/

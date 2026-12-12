@@ -1,7 +1,7 @@
 import SMSFormula.RankOneProduct
 import SMSFormula.BinaryMassFormula
 import SMSFormula.RationalSpecialOrthogonalMassFormula
-import SMSFormula.RationalCliffordSpinCandidateRawDifferentialVolumeProductConvergence
+import SMSFormula.MassProductConvergence
 
 /-!
 # Ordinary full-O mass in every positive rank

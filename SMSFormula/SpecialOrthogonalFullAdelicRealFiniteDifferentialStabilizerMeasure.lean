@@ -74,23 +74,11 @@ theorem fullAdelicRealFiniteDifferentialStabilizerMeasure_univ
     L.fullAdelicRealFiniteDifferentialStabilizerMeasure P Set.univ =
       L.concreteRealSpecialOrthogonalDifferentialMeasure Set.univ *
         L.localPadicSpecialOrthogonalDifferentialFiniteStabilizerVolume P := by
-  let e :=
-    L.fullAdelicRealFiniteLatticeStabilizerContinuousMulEquiv
-  let μ :=
-    L.realFiniteDifferentialStabilizerProductMeasure P
-  have he : AEMeasurable (fun x => e x) μ :=
-    e.continuous.measurable.aemeasurable
-  calc
-    L.fullAdelicRealFiniteDifferentialStabilizerMeasure P Set.univ =
-        (Measure.map (fun x => e x) μ) Set.univ := by
-      rfl
-    _ = μ ((fun x => e x) ⁻¹' Set.univ) :=
-      Measure.map_apply_of_aemeasurable he MeasurableSet.univ
-    _ = μ Set.univ := by rw [Set.preimage_univ]
-    _ =
-        L.concreteRealSpecialOrthogonalDifferentialMeasure Set.univ *
-          L.localPadicSpecialOrthogonalDifferentialFiniteStabilizerVolume P :=
-      L.realFiniteDifferentialStabilizerProductMeasure_univ hP
+  let e := L.fullAdelicRealFiniteLatticeStabilizerContinuousMulEquiv
+  unfold fullAdelicRealFiniteDifferentialStabilizerMeasure
+  rw [Measure.map_apply (f := fun x ↦ e x) e.continuous.measurable MeasurableSet.univ,
+    Set.preimage_univ]
+  exact L.realFiniteDifferentialStabilizerProductMeasure_univ hP
 
 /-- The transported subgroup differential measure has nonzero total mass. -/
 theorem fullAdelicRealFiniteDifferentialStabilizerMeasure_univ_ne_zero
@@ -100,15 +88,6 @@ theorem fullAdelicRealFiniteDifferentialStabilizerMeasure_univ_ne_zero
   exact mul_ne_zero
     L.concreteRealSpecialOrthogonalDifferentialMeasure_univ_ne_zero
     (L.localPadicSpecialOrthogonalDifferentialFiniteStabilizerVolume_ne_zero P)
-
-/-- The transported subgroup differential measure itself is nonzero. -/
-theorem fullAdelicRealFiniteDifferentialStabilizerMeasure_ne_zero
-    (L : PositiveDefiniteIntegralLattice n) {P : ℝ} (hP : 0 < P) :
-    L.fullAdelicRealFiniteDifferentialStabilizerMeasure P ≠ 0 := by
-  intro hzero
-  apply L.fullAdelicRealFiniteDifferentialStabilizerMeasure_univ_ne_zero hP
-  rw [hzero]
-  rfl
 
 /-- A positive cutoff-product limit makes the transported subgroup
 differential measure finite. -/

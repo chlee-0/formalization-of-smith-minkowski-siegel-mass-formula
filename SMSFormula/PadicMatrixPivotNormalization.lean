@@ -35,12 +35,6 @@ def coordinateUnit (i : n) (u : Rˣ) : GL n R where
     congr with j
     by_cases h : j = i <;> simp [h]
 
-@[simp]
-theorem coordinateUnit_apply (i j k : n) (u : Rˣ) :
-    (coordinateUnit i u : Matrix n n R) j k =
-      if j = k then if j = i then (u : R) else 1 else 0 := by
-  by_cases h : j = k <;> simp [coordinateUnit, h]
-
 end Matrix.GeneralLinearGroup
 
 namespace Matrix.PadicPivot

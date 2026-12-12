@@ -195,31 +195,16 @@ theorem lastCayleyProduct_exists_forall_measure_subgroup :
     (hv := hv) (W := W) (a := a) (ha := ha) (hSO := hSO) (Y := Y) (hY := hY) (X := X) (hX := hX)
     (hproduct := hproduct) (hs := hs) hSs
   have hCM := W.lastCayleyProduct_eventually_chart_matrix a ha p S dS z hSs hSO Y hY X hX hproduct v
-  have hcontE : ContinuousAt eE.symm (eE (Y,0)) := eE.symm.continuous.continuousAt
-  have hCMc : {x | ∀ hq : ((W.lastCayleyProductFrameValue a ha p S z v (eE.symm x) : skewAdjointMatricesLieSubalgebra
-        ((W.nonisotropicLastExtension a ha).specialOrthogonalMappedFormMatrix ℚ_[p])) :
-        (skewAdjointMatricesLieSubalgebra
-          ((W.nonisotropicLastExtension a ha).pairingMatrix.map (algebraMap ℚ ℚ_[p]))).toSubmodule) ∈
-        skewAdjointPadicCayleySource (W.nonisotropicLastExtension a ha).pairingMatrix p,
-      ((skewAdjointPadicCayleyTranslatedHomeomorph (W.nonisotropicLastExtension a ha).pairingMatrix p
-          (W.nonisotropicLastExtension a ha).form_det_ne_zero 1 ⟨_, hq⟩).1.1.1.1 :
-          Matrix (Fin (n+1)) (Fin (n+1)) ℚ_[p]) =
-        S (z + ∑ i, (eE.symm x).2 i • v i) *
-          fixLastBlockMatrix (skewAdjointPadicCayleyForwardMatrix W.pairingMatrix p (eE.symm x).1)} ∈
-      𝓝 (eE (Y,0)) := by
-    rw [← eE.symm_apply_apply (Y,0)] at hCM
-    exact hcontE.preimage_mem_nhds hCM
+  have ht : Tendsto eE.symm (𝓝 (eE (Y, 0))) (𝓝 (Y, 0)) := by
+    simpa only [eE.symm_apply_apply] using eE.symm.continuous.tendsto (eE (Y, 0))
+  have hCMc := ht.eventually hCM
   have hsrcN : {q : skewAdjointMatricesLieSubalgebra (W.specialOrthogonalMappedFormMatrix ℚ_[p]) ×
       (Fin n → ℚ_[p]) | (q.1 : (skewAdjointMatricesLieSubalgebra
         (W.pairingMatrix.map (algebraMap ℚ ℚ_[p]))).toSubmodule) ∈
         skewAdjointPadicCayleySource W.pairingMatrix p} ∈ 𝓝 ((Y,0) : skewAdjointMatricesLieSubalgebra
       (W.specialOrthogonalMappedFormMatrix ℚ_[p]) × (Fin n → ℚ_[p])) :=
     continuousAt_fst.preimage_mem_nhds ((isOpen_skewAdjointPadicCayleySource _ p).mem_nhds hY)
-  have hsrcC : {x | ((eE.symm x).1 : (skewAdjointMatricesLieSubalgebra
-      (W.pairingMatrix.map (algebraMap ℚ ℚ_[p]))).toSubmodule) ∈
-        skewAdjointPadicCayleySource W.pairingMatrix p} ∈ 𝓝 (eE (Y,0)) := by
-    rw [← eE.symm_apply_apply (Y,0)] at hsrcN
-    exact hcontE.preimage_mem_nhds hsrcN
+  have hsrcC := ht.eventually hsrcN
   obtain ⟨ε, hε, hεsub⟩ := Metric.mem_nhds_iff.mp (Filter.inter_mem hCMc hsrcC)
   refine ⟨min (min (min δ1 δ2) (min δ4 δ5)) (min ε δ3),
     lt_min (lt_min (lt_min hδ1 hδ2) (lt_min hδ4 hδ5)) (lt_min hε hδ3),

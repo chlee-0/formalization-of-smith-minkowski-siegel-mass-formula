@@ -317,17 +317,6 @@ theorem skewAdjointPadicPowerCoordinateDilation_det_norm
   rw [hval']
   exact padicPowerCoordinateDilation_det_norm p k i
 
-theorem skewAdjointPadicPowerCoordinateDilation_inv_nnnorm_det
-    (F : Matrix ι ι ℚ) (p k : ℕ) [Fact (Nat.Prime p)]
-    (i : Fin (Module.finrank ℚ (skewAdjointMatricesLieSubalgebra F))) :
-    ‖LinearMap.det
-      (skewAdjointPadicPowerCoordinateDilation F p k i).toLinearMap‖₊⁻¹ =
-        (p ^ k : ℝ≥0) := by
-  apply NNReal.eq
-  rw [NNReal.coe_inv, coe_nnnorm,
-    skewAdjointPadicPowerCoordinateDilation_det_norm]
-  simp [zpow_neg, zpow_natCast]
-
 private theorem skewAdjointPadicPowerCoordinateDilation_comp_integralEmbedding
     (F : Matrix ι ι ℚ) (p k : ℕ) [Fact (Nat.Prime p)]
     (i : Fin (Module.finrank ℚ (skewAdjointMatricesLieSubalgebra F)))
@@ -400,55 +389,25 @@ theorem map_skewAdjointPadicCoordinateMeasure_powerCoordinateDilation
       (skewAdjointMatricesLieSubalgebra
         (F.map (algebraMap ℚ ℚ_[p]))).toSubmodule :=
     C.map e e.continuous e.isOpenMap
-  have hp0 : (p : ℝ≥0) ≠ 0 := by
+  have hp0 : (p : ℝ≥0∞) ≠ 0 := by
     exact_mod_cast (Fact.out : Nat.Prime p).ne_zero
-  have hpk0 : (p ^ k : ℝ≥0) ≠ 0 := pow_ne_zero k hp0
   letI : Measure.IsAddHaarMeasure μ :=
     skewAdjointPadicCoordinateMeasure_isAddHaarMeasure F p
-  letI : Measure.IsAddHaarMeasure (Measure.map e μ) :=
-    e.isAddHaarMeasure_map μ
-  letI : Measure.IsAddHaarMeasure ((p ^ k : ℝ≥0) • μ) :=
-    Measure.IsAddHaarMeasure.nnreal_smul μ hpk0
   letI : SigmaFinite μ := by
     dsimp [μ]
     unfold skewAdjointPadicCoordinateMeasure
     infer_instance
-  letI : SigmaFinite (Measure.map e μ) :=
-    e.toHomeomorph.toMeasurableEquiv.sigmaFinite_map
-  have hmap : Measure.addHaarMeasure D = Measure.map e μ := by
-    apply (Measure.addHaarMeasure_eq_iff D (Measure.map e μ)).2
-    change Measure.map e μ (e '' (C : Set _)) = 1
-    rw [Measure.map_apply e.continuous.measurable
-      ((C.isCompact.image e.continuous).measurableSet)]
-    have hpre : e ⁻¹' (e '' (C : Set _)) = (C : Set _) :=
-      Set.preimage_image_eq _ e.injective
-    rw [hpre]
-    exact skewAdjointPadicCoordinateMeasure_lattice F p
-  have hsmul :
-      Measure.addHaarMeasure D = (p ^ k : ℝ≥0) • μ := by
-    apply (Measure.addHaarMeasure_eq_iff D ((p ^ k : ℝ≥0) • μ)).2
-    change ((p ^ k : ℝ≥0) • μ) (e '' (C : Set _)) = 1
-    rw [Measure.smul_apply]
-    change (p ^ k : ℝ≥0∞) *
-      skewAdjointPadicCoordinateMeasure F p
-        (skewAdjointPadicPowerCoordinateDilation F p k i ''
-          (skewAdjointPadicCoordinateLattice F p : Set _)) = 1
-    rw [skewAdjointPadicCoordinateMeasure_powerDilation_image_lattice]
-    exact ENNReal.mul_inv_cancel
-      (by exact_mod_cast hpk0)
-      (by simp)
-  exact hmap.symm.trans hsmul
-
-theorem map_skewAdjointPadicCoordinateMeasure_powerCoordinateDilation_det
-    (F : Matrix ι ι ℚ) (p k : ℕ) [Fact (Nat.Prime p)]
-    (i : Fin (Module.finrank ℚ (skewAdjointMatricesLieSubalgebra F))) :
-    Measure.map (skewAdjointPadicPowerCoordinateDilation F p k i)
-        (skewAdjointPadicCoordinateMeasure F p) =
-      ‖LinearMap.det
-        (skewAdjointPadicPowerCoordinateDilation F p k i).toLinearMap‖₊⁻¹ •
-        skewAdjointPadicCoordinateMeasure F p := by
-  rw [skewAdjointPadicPowerCoordinateDilation_inv_nnnorm_det]
-  exact map_skewAdjointPadicCoordinateMeasure_powerCoordinateDilation F p k i
+  have hμD : μ D = (p ^ k : ℝ≥0∞)⁻¹ :=
+    skewAdjointPadicCoordinateMeasure_powerDilation_image_lattice F p k i
+  have hscale := Measure.addHaarMeasure_unique μ D
+  rw [hμD] at hscale
+  calc
+    Measure.map e μ = Measure.addHaarMeasure D :=
+      Measure.map_addHaarMeasure_of_image_eq C D e rfl
+    _ = (p ^ k : ℝ≥0) • μ := by
+      change Measure.addHaarMeasure D = ((p ^ k : ℝ≥0) : ℝ≥0∞) • μ
+      rw [ENNReal.coe_pow, ENNReal.coe_natCast, hscale, smul_smul,
+        ENNReal.mul_inv_cancel (pow_ne_zero k hp0) (by simp), one_smul]
 
 theorem map_skewAdjointPadicCoordinateMeasure_powerCoordinateDilation_symm
     (F : Matrix ι ι ℚ) (p k : ℕ) [Fact (Nat.Prime p)]
@@ -529,23 +488,14 @@ theorem skewAdjointPadicSignedPowerCoordinateDilation_coordinate_apply
       rw [hcoord]
       change e.symm y j =
         if j = i then (p : ℚ_[p]) ^ Int.negSucc k * y j else y j
-      by_cases hji : j = i
-      · subst j
-        rw [if_pos rfl, zpow_negSucc]
-        have hforward := congrArg (fun q => q i) (e.apply_symm_apply y)
-        change padicPowerCoordinateDilation p (k + 1) i (e.symm y) i =
-          y i at hforward
-        rw [padicPowerCoordinateDilation_apply] at hforward
-        simp only [if_pos] at hforward
-        rw [eq_inv_mul_iff_mul_eq₀ (pow_ne_zero _ (by
+      have hforward := congrFun (e.apply_symm_apply y) j
+      change padicPowerCoordinateDilation p (k + 1) i (e.symm y) j = y j at hforward
+      rw [padicPowerCoordinateDilation_apply] at hforward
+      split_ifs at hforward ⊢
+      · rw [zpow_negSucc, eq_inv_mul_iff_mul_eq₀ (pow_ne_zero _ (by
           exact_mod_cast (Fact.out : Nat.Prime p).ne_zero))]
         exact hforward
-      · rw [if_neg hji]
-        have hforward := congrArg (fun q => q j) (e.apply_symm_apply y)
-        change padicPowerCoordinateDilation p (k + 1) i (e.symm y) j =
-          y j at hforward
-        rw [padicPowerCoordinateDilation_apply, if_neg hji] at hforward
-        exact hforward
+      · exact hforward
 
 theorem skewAdjointPadicSignedPowerCoordinateDilation_det_norm
     (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)]
@@ -560,18 +510,6 @@ theorem skewAdjointPadicSignedPowerCoordinateDilation_det_norm
   | negSucc k =>
       simpa [skewAdjointPadicSignedPowerCoordinateDilation] using
         skewAdjointPadicPowerCoordinateDilation_symm_det_norm F p (k + 1) i
-
-theorem skewAdjointPadicSignedPowerCoordinateDilation_inv_nnnorm_det
-    (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)]
-    (i : Fin (Module.finrank ℚ (skewAdjointMatricesLieSubalgebra F)))
-    (z : ℤ) :
-    ‖LinearMap.det
-      (skewAdjointPadicSignedPowerCoordinateDilation F p i z).toLinearMap‖₊⁻¹ =
-      (p : ℝ≥0) ^ z := by
-  apply NNReal.eq
-  rw [NNReal.coe_inv, coe_nnnorm,
-    skewAdjointPadicSignedPowerCoordinateDilation_det_norm]
-  simp [zpow_neg]
 
 theorem map_skewAdjointPadicCoordinateMeasure_signedPowerCoordinateDilation
     (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)]
@@ -591,20 +529,6 @@ theorem map_skewAdjointPadicCoordinateMeasure_signedPowerCoordinateDilation
       exact
         map_skewAdjointPadicCoordinateMeasure_powerCoordinateDilation_symm
           F p (k + 1) i
-
-theorem map_skewAdjointPadicCoordinateMeasure_signedPowerCoordinateDilation_det
-    (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)]
-    (i : Fin (Module.finrank ℚ (skewAdjointMatricesLieSubalgebra F)))
-    (z : ℤ) :
-    Measure.map (skewAdjointPadicSignedPowerCoordinateDilation F p i z)
-        (skewAdjointPadicCoordinateMeasure F p) =
-      ‖LinearMap.det
-        (skewAdjointPadicSignedPowerCoordinateDilation F p i z).toLinearMap‖₊⁻¹ •
-        skewAdjointPadicCoordinateMeasure F p := by
-  rw [skewAdjointPadicSignedPowerCoordinateDilation_inv_nnnorm_det]
-  exact
-    map_skewAdjointPadicCoordinateMeasure_signedPowerCoordinateDilation
-      F p i z
 
 private def skewAdjointPadicSignedDiagonalDilationList
     (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)]
@@ -652,10 +576,7 @@ private theorem skewAdjointPadicSignedDiagonalDilationList_coordinate_apply
             (skewAdjointPadicSignedDiagonalDilationList F p z l x)) j = _
       rw [
         skewAdjointPadicSignedPowerCoordinateDilation_coordinate_apply, ih]
-      by_cases hji : j = i
-      · simp only [List.map_cons, List.prod_cons, if_pos hji]
-        rw [mul_assoc]
-      · simp only [List.map_cons, List.prod_cons, if_neg hji, one_mul]
+      split_ifs <;> simp [*, mul_assoc]
 
 theorem skewAdjointPadicSignedDiagonalDilation_coordinate_apply
     (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)]
@@ -751,27 +672,5 @@ theorem skewAdjointPadicSignedDiagonalDilation_det_norm
       F p z
       (List.finRange (Module.finrank ℚ
         (skewAdjointMatricesLieSubalgebra F)))
-
-theorem skewAdjointPadicSignedDiagonalDilation_inv_nnnorm_det
-    (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)]
-    (z : Fin (Module.finrank ℚ (skewAdjointMatricesLieSubalgebra F)) → ℤ) :
-    ‖LinearMap.det
-      (skewAdjointPadicSignedDiagonalDilation F p z).toLinearMap‖₊⁻¹ =
-      (p : ℝ≥0) ^ (∑ i, z i) := by
-  apply NNReal.eq
-  rw [NNReal.coe_inv, coe_nnnorm,
-    skewAdjointPadicSignedDiagonalDilation_det_norm]
-  simp [zpow_neg]
-
-theorem map_skewAdjointPadicCoordinateMeasure_signedDiagonalDilation_det
-    (F : Matrix ι ι ℚ) (p : ℕ) [Fact (Nat.Prime p)]
-    (z : Fin (Module.finrank ℚ (skewAdjointMatricesLieSubalgebra F)) → ℤ) :
-    Measure.map (skewAdjointPadicSignedDiagonalDilation F p z)
-        (skewAdjointPadicCoordinateMeasure F p) =
-      ‖LinearMap.det
-        (skewAdjointPadicSignedDiagonalDilation F p z).toLinearMap‖₊⁻¹ •
-        skewAdjointPadicCoordinateMeasure F p := by
-  rw [skewAdjointPadicSignedDiagonalDilation_inv_nnnorm_det]
-  exact map_skewAdjointPadicCoordinateMeasure_signedDiagonalDilation F p z
 
 end Matrix

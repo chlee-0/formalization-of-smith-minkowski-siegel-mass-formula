@@ -5,8 +5,8 @@ import SMSFormula.SpecialOrthogonalFullAdelicDifferentialFundamentalDomainPeriod
 
 The general Weil predicate quantifies over arbitrary `ENNReal`-valued
 functions.  The standard measure-theoretic statement quantifies over measurable
-integrands.  This module records that measurable interface and proves it for
-the concrete differential quotient measure.
+integrands.  That measurable interface lives in `AdelicWeilQuotient`; this
+module proves it for the concrete differential quotient measure.
 
 No quotient volume is evaluated here.
 -/
@@ -20,30 +20,7 @@ set_option synthInstance.maxHeartbeats 100000
 
 namespace PositiveDefiniteIntegralLattice
 
-universe u
-
 variable {n : ℕ}
-
-/-- Sound left Weil quotient-measure interface for measurable nonnegative
-integrands. -/
-structure IsLeftMeasurableWeilQuotientMeasure
-    {G : Type u} [Group G] [MeasurableSpace G]
-    (Gamma : Subgroup G) [MeasurableSpace (leftCosetSet Gamma)]
-    (μG : Measure G) (μX : Measure (leftCosetSet Gamma)) : Prop where
-  lintegral_leftPeriodize_eq :
-    ∀ f : G → ℝ≥0∞, Measurable f →
-      ∫⁻ X, leftPeriodize Gamma f X ∂μX = ∫⁻ y, f y ∂μG
-
-/-- The arbitrary-integrand Weil interface implies the measurable-integrand
-interface. -/
-theorem IsLeftWeilQuotientMeasure.toIsLeftMeasurableWeilQuotientMeasure
-    {G : Type u} [Group G] [MeasurableSpace G]
-    {Gamma : Subgroup G} [MeasurableSpace (leftCosetSet Gamma)]
-    {μG : Measure G} {μX : Measure (leftCosetSet Gamma)}
-    (hWeil : IsLeftWeilQuotientMeasure Gamma μG μX) :
-    IsLeftMeasurableWeilQuotientMeasure Gamma μG μX where
-  lintegral_leftPeriodize_eq f _ :=
-    hWeil.lintegral_leftPeriodize_eq f
 
 /-- The rational full-adelic diagonal subgroup is countable because it is the
 surjective image of the countable rational special-orthogonal matrix

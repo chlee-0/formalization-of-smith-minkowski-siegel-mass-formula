@@ -1,5 +1,5 @@
 import SMSFormula.PadicSpecialOrthogonalDifferentialFiniteProductMeasure
-import Mathlib.Probability.ProductMeasure
+import SMSFormula.InfinitePiSubtypeProdPartition
 
 /-!
 # Normalized all-prime product of the local differential stabilizer measures
@@ -178,28 +178,9 @@ instance
     localPadicSpecialOrthogonalDifferentialNormalizedStabilizerMeasureAtPrime_isMulLeftInvariant
       L q
   refine ⟨fun g ↦ ?_⟩
-  unfold
-    localPadicSpecialOrthogonalDifferentialNormalizedStabilizerProductMeasure
-  change
-    Measure.map (fun x q ↦ g q * x q)
-        (Measure.infinitePi fun q : {p : ℕ // Nat.Prime p} ↦
-          L.localPadicSpecialOrthogonalDifferentialNormalizedStabilizerMeasureAtPrime
-            q) =
-      Measure.infinitePi fun q : {p : ℕ // Nat.Prime p} ↦
-        L.localPadicSpecialOrthogonalDifferentialNormalizedStabilizerMeasureAtPrime
-          q
-  rw [
-    Measure.infinitePi_map_pi
-      (μ := fun q : {p : ℕ // Nat.Prime p} ↦
-        L.localPadicSpecialOrthogonalDifferentialNormalizedStabilizerMeasureAtPrime
-          q)
-      (f := fun q x ↦ g q * x)
-      (fun q ↦ measurable_const_mul (g q))]
-  congr 1
-  funext q
-  exact map_mul_left_eq_self
-    (L.localPadicSpecialOrthogonalDifferentialNormalizedStabilizerMeasureAtPrime
-      q)
-    (g q)
+  exact Measure.infinitePi_map_pi_eq
+    (fun v ↦ L.localPadicSpecialOrthogonalDifferentialNormalizedStabilizerMeasureAtPrime v) _
+    (fun v ↦ measurable_const_mul (g v))
+    (fun v ↦ map_mul_left_eq_self _ (g v))
 
 end PositiveDefiniteIntegralLattice

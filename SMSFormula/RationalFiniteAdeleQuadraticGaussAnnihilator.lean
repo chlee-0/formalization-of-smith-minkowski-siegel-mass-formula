@@ -24,37 +24,17 @@ namespace RationalQuadraticSpaceMatrix
 
 variable {n : ℕ}
 
-private theorem measurableSet_integralFiniteAdeleVectors (d : ℕ) :
+theorem measurableSet_integralFiniteAdeleVectors (d : ℕ) :
     MeasurableSet (integralFiniteAdeleVectors d) := by
   have heq :
       integralFiniteAdeleVectors d =
         Set.univ.pi fun _ : Fin d =>
           (integralFiniteAdeleSubring : Set RationalFiniteAdele) := by
     ext x
-    constructor
-    · intro hx i _hi
-      exact hx i
-    · intro hx i
-      exact hx i (Set.mem_univ i)
-  have hpi :
-      MeasurableSet (Set.univ.pi fun _ : Fin d =>
-        (integralFiniteAdeleSubring : Set RationalFiniteAdele)) :=
-    MeasurableSet.univ_pi fun _ =>
-      isOpen_integralFiniteAdeleSubring.measurableSet
+    simp [integralFiniteAdeleVectors]
   rw [heq]
-  exact hpi
-
-private theorem rationalFiniteAdeleVectorIntegralIndicator_eq_indicator
-    (d : ℕ) :
-    (rationalFiniteAdeleVectorIntegralIndicator :
-        (Fin d → RationalFiniteAdele) → ℂ) =
-      (integralFiniteAdeleVectors d).indicator fun _ => (1 : ℂ) := by
-  funext x
-  by_cases hx : x ∈ integralFiniteAdeleVectors d
-  · rw [rationalFiniteAdeleVectorIntegralIndicator_of_mem hx]
-    simp [hx]
-  · rw [rationalFiniteAdeleVectorIntegralIndicator_of_not_mem hx]
-    simp [hx]
+  exact MeasurableSet.univ_pi fun _ =>
+    isOpen_integralFiniteAdeleSubring.measurableSet
 
 private theorem rationalFiniteAdeleVectorIntegralIndicator_add_of_mem
     (x z : Fin n → RationalFiniteAdele)
@@ -72,18 +52,6 @@ private theorem continuous_rationalFiniteAdeleQuadraticPhase
   unfold rationalFiniteAdeleQuadraticPhase finiteAdelicQuadraticFormValue
   apply continuous_rationalFiniteAdeleFourierChar.comp
   fun_prop
-
-private theorem integrable_quadraticPhase_mul_indicator
-    (V : RationalQuadraticSpaceMatrix n) (t : ℚ) :
-    Integrable (fun x : Fin n → RationalFiniteAdele =>
-      (V.rationalFiniteAdeleQuadraticPhase t x : ℂ) *
-        rationalFiniteAdeleVectorIntegralIndicator x)
-      (rationalFiniteAdeleCoordinateAddHaarMeasure n) := by
-  apply (integrable_rationalFiniteAdeleVectorIntegralIndicator n).bdd_mul
-  · exact (V.continuous_rationalFiniteAdeleQuadraticPhase t).subtype_val.aestronglyMeasurable
-  · filter_upwards
-    intro x
-    exact le_of_eq (Circle.norm_coe _)
 
 local instance rationalFiniteAdeleCoordinateAddHaarMeasure_isAddLeftInvariant
     (d : ℕ) :

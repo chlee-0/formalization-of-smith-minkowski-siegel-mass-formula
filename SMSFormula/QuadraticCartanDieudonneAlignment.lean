@@ -199,16 +199,6 @@ theorem reflectionCorrectionAt_apply_self
     g.reflectionCorrectionAt Q x hx x = x := by
   exact (g.reflectionAlignmentAt Q x hx).correction_map_source
 
-theorem reflectionAlignmentAt_length_pos
-    (g : Q.IsometryEquiv Q) (x : M) (hx : Q x ≠ 0) :
-    0 < (g.reflectionAlignmentAt Q x hx).length :=
-  (g.reflectionAlignmentAt Q x hx).length_pos
-
-theorem reflectionAlignmentAt_length_le_two
-    (g : Q.IsometryEquiv Q) (x : M) (hx : Q x ≠ 0) :
-    (g.reflectionAlignmentAt Q x hx).length ≤ 2 :=
-  (g.reflectionAlignmentAt Q x hx).length_le_two
-
 omit [CharZero K] in
 theorem map_polar_self
     (g : Q.IsometryEquiv Q) (x y : M) :

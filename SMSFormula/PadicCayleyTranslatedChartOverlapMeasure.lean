@@ -114,16 +114,6 @@ theorem isOpen_padicCayleySpecialOrthogonalTranslatedTargetOverlapWithinLeft
   (isOpen_padicCayleySpecialOrthogonalTranslatedTarget F p d).preimage
     continuous_subtype_val
 
-theorem isOpen_padicCayleySpecialOrthogonalTranslatedTargetOverlapWithinRight
-    (F : Matrix (Fin n) (Fin n) ℚ)
-    (c d : specialFormPreservingMatrixSubgroup
-      (F.map (algebraMap ℚ ℚ_[p]))) :
-    IsOpen
-      (padicCayleySpecialOrthogonalTranslatedTargetOverlapWithinRight
-        p n F c d) :=
-  (isOpen_padicCayleySpecialOrthogonalTranslatedTarget F p c).preimage
-    continuous_subtype_val
-
 private def padicCayleySpecialOrthogonalTranslatedTargetOverlapLeftHomeomorph
     (F : Matrix (Fin n) (Fin n) ℚ)
     (c d : specialFormPreservingMatrixSubgroup
@@ -133,22 +123,6 @@ private def padicCayleySpecialOrthogonalTranslatedTargetOverlapLeftHomeomorph
         p n F c d where
   toFun g := ⟨⟨g.1, g.2.1⟩, g.2.2⟩
   invFun g := ⟨g.1.1, ⟨g.1.2, g.2⟩⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  continuous_toFun :=
-    (continuous_subtype_val.subtype_mk _).subtype_mk _
-  continuous_invFun :=
-    (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _
-
-private def padicCayleySpecialOrthogonalTranslatedTargetOverlapRightHomeomorph
-    (F : Matrix (Fin n) (Fin n) ℚ)
-    (c d : specialFormPreservingMatrixSubgroup
-      (F.map (algebraMap ℚ ℚ_[p]))) :
-    padicCayleySpecialOrthogonalTranslatedTargetOverlap F p c d ≃ₜ
-      padicCayleySpecialOrthogonalTranslatedTargetOverlapWithinRight
-        p n F c d where
-  toFun g := ⟨⟨g.1, g.2.2⟩, g.2.1⟩
-  invFun g := ⟨g.1.1, ⟨g.2, g.1.2⟩⟩
   left_inv _ := rfl
   right_inv _ := rfl
   continuous_toFun :=
@@ -190,23 +164,10 @@ theorem
     MeasurableEmbedding
       (padicCayleySpecialOrthogonalTranslatedTargetOverlapToRight
         p n F c d) := by
-  let e :=
-    padicCayleySpecialOrthogonalTranslatedTargetOverlapRightHomeomorph
-      p n F c d
-  have he : MeasurableEmbedding e :=
-    e.toMeasurableEquiv.measurableEmbedding
-  have hi : MeasurableEmbedding
-      (Subtype.val :
-        padicCayleySpecialOrthogonalTranslatedTargetOverlapWithinRight
-            p n F c d →
-          padicCayleySpecialOrthogonalTranslatedTarget F p d) :=
-    MeasurableEmbedding.subtype_coe
-      (isOpen_padicCayleySpecialOrthogonalTranslatedTargetOverlapWithinRight
-        p n F c d).measurableSet
-  simpa [e, Function.comp_def,
-    padicCayleySpecialOrthogonalTranslatedTargetOverlapRightHomeomorph,
-    padicCayleySpecialOrthogonalTranslatedTargetOverlapToRight] using
-      hi.comp he
+  exact (measurableEmbedding_padicCayleySpecialOrthogonalTranslatedTargetOverlapToLeft
+    p n F d c).comp
+    (padicCayleySpecialOrthogonalTranslatedTargetOverlapSwapHomeomorph
+      F p c d).toMeasurableEquiv.measurableEmbedding
 
 /-- The coordinate source measure restricted to the exact `c`-coordinate
 overlap with the chart at `d`. -/
@@ -262,12 +223,11 @@ theorem
           p n F c d) =
       padicCayleySpecialOrthogonalTranslatedTargetOverlapWithinRight
         p n F c d := by
-  ext g
-  constructor
-  · rintro ⟨x, rfl⟩
-    exact x.2.1
-  · intro hg
-    exact ⟨⟨g.1, ⟨hg, g.2⟩⟩, rfl⟩
+  let e := padicCayleySpecialOrthogonalTranslatedTargetOverlapSwapHomeomorph F p c d
+  change Set.range
+    (padicCayleySpecialOrthogonalTranslatedTargetOverlapToLeft p n F d c ∘ e) = _
+  rw [Set.range_comp, e.surjective.range_eq, Set.image_univ]
+  exact range_padicCayleySpecialOrthogonalTranslatedTargetOverlapToLeft p n F d c
 
 /-- The right source-overlap chart with its target reordered to the common
 `(c,d)` target subtype. -/

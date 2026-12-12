@@ -10,29 +10,61 @@ denominator subgroup.
 
 It also proves the literal relative criterion: `g * h⁻¹` belongs to this
 subgroup exactly when every column of the integral matrices of `g` and `h`
-differs by a vector in the denominator.  No quotient, torsor, or Cayley
-equivalence is constructed here.
+differs by a vector in the denominator.  The generic group equivalence
+`MonoidHom.restrictRangeEquivFiber` is the shared translation step of the odd
+and dyadic fiber torsors.  No quotient, torsor, or Cayley equivalence of the
+lattice stabilizer is constructed here.
 -/
 
 noncomputable section
 
+namespace MonoidHom
+
+/-- If `g * h₀⁻¹ ∈ H` holds exactly when `q (φ g) = y`, then right translation
+by `φ h₀` identifies the image of `H` under `φ` with the fiber of `q` over `y`. -/
+def restrictRangeEquivFiber {G M Y : Type*} [Group G] [Group M]
+    (φ : G →* M) (H : Subgroup G) (q : φ.range → Y) (h₀ : G) (y : Y)
+    (hH : ∀ g : G, g * h₀⁻¹ ∈ H ↔ q ⟨φ g, g, rfl⟩ = y) :
+    (φ.comp H.subtype).range ≃ {u : φ.range // q u = y} where
+  toFun x :=
+    ⟨⟨x.1 * φ h₀, (Classical.choose x.2).1 * h₀, by
+        rw [map_mul]; exact congrArg (· * φ h₀) (Classical.choose_spec x.2)⟩, by
+      obtain ⟨t, ht⟩ := x.2
+      convert (hH (t.1 * h₀)).1 (by simp) using 2
+      exact Subtype.ext ((congrArg (· * φ h₀) ht).symm.trans (map_mul φ _ _).symm)⟩
+  invFun u :=
+    ⟨u.1.1 * (φ h₀)⁻¹, by
+      obtain ⟨g, hg⟩ := u.1.2
+      refine ⟨⟨g * h₀⁻¹, (hH g).2 ?_⟩, ?_⟩
+      · rw [← u.2]
+        exact congrArg q (Subtype.ext hg)
+      · simp [hg]⟩
+  left_inv x := by
+    apply Subtype.ext
+    simp
+  right_inv u := by
+    apply Subtype.ext
+    apply Subtype.ext
+    simp
+
+end MonoidHom
+
+namespace Matrix
+
+/-- Right multiplication preserves membership of the columns in a submodule. -/
+theorem mul_col_mem_submodule
+    {m k n R : Type*} [Fintype k] [CommSemiring R]
+    (D : Submodule R (m → R)) (A : Matrix m k R) (B : Matrix k n R)
+    (hA : ∀ j, (fun i ↦ A i j) ∈ D) (j : n) : (fun i ↦ (A * B) i j) ∈ D := by
+  change (A * B)ᵀ j ∈ D
+  rw [transpose_mul, mul_apply_eq_vecMul, vecMul_eq_sum]
+  exact D.sum_mem fun l _ ↦ D.smul_mem (B l j) (hA l)
+
+end Matrix
+
 namespace PositiveDefiniteIntegralLattice
 
 variable {n : ℕ}
-
-private theorem matrix_mul_right_forall_column_mem
-    (p : ℕ) [Fact (Nat.Prime p)]
-    (D : Submodule ℤ_[p] (Fin n → ℤ_[p]))
-    (A B : Matrix (Fin n) (Fin n) ℤ_[p])
-    (hA : ∀ j : Fin n, (fun i ↦ A i j) ∈ D) :
-    ∀ j : Fin n, (fun i ↦ (A * B) i j) ∈ D := by
-  intro j
-  have hsum :
-      (∑ l : Fin n, B l j • (fun i ↦ A i l)) ∈ D := by
-    exact D.sum_mem fun l _ ↦ D.smul_mem (B l j) (hA l)
-  convert hsum using 1
-  funext i
-  simp [Matrix.mul_apply, Pi.smul_apply, mul_comm]
 
 /-- The subgroup of integral local stabilizers congruent to the identity
 columnwise modulo the local-dual p-adic denominator. -/
@@ -165,7 +197,7 @@ theorem mul_inv_mem_localPadicLatticeStabilizerLocalDualDenominatorCongruenceSub
     have hcols : ∀ j : Fin n, (fun i ↦ (C - 1) i j) ∈
         localDualPadicDenominator L p k := by
       simpa [C, Matrix.sub_apply] using hrel
-    have hright := matrix_mul_right_forall_column_mem p
+    have hright := Matrix.mul_col_mem_submodule (R := ℤ_[p]) (k := Fin n)
       (localDualPadicDenominator L p k) (C - 1) B hcols
     intro j
     have hj := hright j
@@ -176,27 +208,12 @@ theorem mul_inv_mem_localPadicLatticeStabilizerLocalDualDenominatorCongruenceSub
     have hcols : ∀ j : Fin n, (fun i ↦ (A - B) i j) ∈
         localDualPadicDenominator L p k := by
       simpa [A, B, Matrix.sub_apply] using hdiff
-    have hright := matrix_mul_right_forall_column_mem p
+    have hright := Matrix.mul_col_mem_submodule (R := ℤ_[p]) (k := Fin n)
       (localDualPadicDenominator L p k) (A - B) Binv hcols
     intro j
     have hj := hright j
     rw [← hforward] at hj
     simpa [C, Matrix.sub_apply] using hj
-
-/-- At an odd prime, the local-dual subgroup is exactly the selected
-associated-bilinear denominator-congruence subgroup. -/
-theorem mem_localPadicLatticeStabilizerLocalDualDenominatorCongruenceSubgroup_iff_associated
-    (L : PositiveDefiniteIntegralLattice n) (p k : ℕ) [Fact (Nat.Prime p)] (hp2 : p ≠ 2)
-    (g : L.localPadicLatticeStabilizerSubgroup p) :
-    g ∈ L.localPadicLatticeStabilizerLocalDualDenominatorCongruenceSubgroup p k ↔
-      ∀ j : Fin n,
-        (fun i ↦
-          L.localPadicLatticeStabilizerIntegralGL p g i j -
-            (1 : Matrix (Fin n) (Fin n) ℤ_[p]) i j) ∈
-          associatedBilinearDualPadicDenominator L p k := by
-  rw [mem_localPadicLatticeStabilizerLocalDualDenominatorCongruenceSubgroup_iff,
-    L.associatedBilinearDualPadicDenominator_eq_localDualPadicDenominator_of_ne_two
-      p k hp2]
 
 /-- The selected-depth ordinary reduction-range point represented by an
 actual integral local stabilizer. -/
@@ -290,29 +307,5 @@ theorem
   exact
     (L.localPadicSpecialOrthogonalDifferentialDensityOrdinaryReductionOfStabilizer_quotient_eq_iff_padicColumnDifference_mem
       p g h).symm
-
-/-- The coherent-branch/Hensel relative stabilizer belongs to the selected
-denominator-congruence subgroup throughout one odd-prime liftable fiber. -/
-theorem infinitelyLiftableRawGramFiber_relativeStabilizer_mem_denominatorCongruenceSubgroup
-    (L : PositiveDefiniteIntegralLattice n) (p : ℕ) [Fact (Nat.Prime p)] (hp2 : p ≠ 2)
-    (Y :
-      L.localPadicSpecialOrthogonalDifferentialDensityAssociatedBilinearQuotientFamily
-        p)
-    (X :
-      L.localPadicSpecialOrthogonalDifferentialDensityInfinitelyLiftableRawGramFiber
-        p hp2 Y) :
-    L.localPadicSpecialOrthogonalDifferentialDensityInfinitelyLiftableRawGramStabilizer
-          p X.1 *
-        (L.localPadicSpecialOrthogonalDifferentialDensityQuotientFamilyHenselStabilizer
-          p Y)⁻¹ ∈
-      L.localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceSubgroup p := by
-  rw [localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceSubgroup,
-    L.mul_inv_mem_localPadicLatticeStabilizerLocalDualDenominatorCongruenceSubgroup_iff]
-  intro j
-  rw [← L.associatedBilinearDualPadicDenominator_eq_localDualPadicDenominator_of_ne_two
-    p (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth p) hp2]
-  exact
-    L.infinitelyLiftableRawGramFiber_padicStabilizerColumnDifference_mem_denominator
-      p hp2 Y X j
 
 end PositiveDefiniteIntegralLattice

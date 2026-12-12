@@ -30,17 +30,6 @@ def localPadicIntegralFormValue
     (x : Fin n → ℤ_[p]) : ℤ_[p] :=
   x ⬝ᵥ Matrix.mulVec (L.pairingMatrix_padic p) x
 
-/-- The displayed integral quadratic value becomes the existing field-valued
-Gram quadratic value after scalar extension. -/
-theorem coe_localPadicIntegralFormValue
-    (L : PositiveDefiniteIntegralLattice n) (p : ℕ) [Fact p.Prime]
-    (x : Fin n → ℤ_[p]) :
-    ((L.localPadicIntegralFormValue p x : ℤ_[p]) : ℚ_[p]) =
-      gramQuadraticValue (L.pairingMatrix_padicField p)
-        (fun i ↦ (x i : ℚ_[p])) := by
-  simp [localPadicIntegralFormValue, gramQuadraticValue,
-    pairingMatrix_padicField, Matrix.mulVec, dotProduct]
-
 /-- In a local ring, a unit sum has a unit summand. -/
 theorem isUnit_left_or_right_of_isUnit_add
     {R : Type*} [CommRing R] [IsLocalRing R]

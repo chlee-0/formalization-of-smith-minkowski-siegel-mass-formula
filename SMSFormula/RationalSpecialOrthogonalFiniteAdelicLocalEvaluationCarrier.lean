@@ -237,15 +237,6 @@ def finiteAdelicSpecialOrthogonalHeightOneComponentsHom
     funext v
     exact (V.finiteAdelicSpecialOrthogonalHeightOneComponentHom v).map_mul a b
 
-/-- Simultaneous evaluation is continuous. -/
-theorem continuous_finiteAdelicSpecialOrthogonalHeightOneComponents
-    (V : RationalQuadraticSpaceMatrix n) :
-    Continuous V.finiteAdelicSpecialOrthogonalHeightOneComponentsHom :=
-  continuous_pi fun v => by
-    change Continuous
-      (V.finiteAdelicSpecialOrthogonalHeightOneComponentHom v)
-    exact V.continuous_finiteAdelicSpecialOrthogonalHeightOneComponent v
-
 /-- A finite-adelic special-orthogonal matrix is determined by all of its
 height-one p-adic components. -/
 theorem finiteAdelicSpecialOrthogonalHeightOneComponentsHom_injective

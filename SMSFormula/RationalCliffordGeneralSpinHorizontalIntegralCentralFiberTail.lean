@@ -170,20 +170,10 @@ theorem
     V.padicCliffordGeneralSpinHorizontalIntegralCentralFiberMeasure_isProbability S v
   rw [V.cliffordGeneralSpinHorizontalIntegralCentralFiberTailKernel_apply,
     cliffordGeneralSpinHorizontalIntegralCentralFiberTailMeasure]
-  change
-    Measure.map (fun z v ↦ z v * g v)
-        (Measure.infinitePi fun v : V.CliffordGeneralSpinHorizontalIntegralPlace S ↦
-          V.padicCliffordGeneralSpinHorizontalIntegralCentralFiberMeasure S v) = _
-  rw [Measure.infinitePi_map_pi
-    (μ := fun v : V.CliffordGeneralSpinHorizontalIntegralPlace S ↦
-      V.padicCliffordGeneralSpinHorizontalIntegralCentralFiberMeasure S v)
+  exact Measure.infinitePi_map_pi_eq _ _
     (f := fun v z ↦ z * g v)
-    (fun v ↦ measurable_mul_const (g v))]
-  congr 1
-  funext v
-  exact
-    (V.padicCliffordGeneralSpinHorizontalIntegralCentralFiberKernel_apply
-      S v (g v)).symm
+    (fun v ↦ measurable_mul_const (g v))
+    (fun v ↦ (V.padicCliffordGeneralSpinHorizontalIntegralCentralFiberKernel_apply S v (g v)).symm)
 
 /-- Averaging normalized horizontal good-tail Haar along the complete central
 tail leaves that Haar measure unchanged. -/

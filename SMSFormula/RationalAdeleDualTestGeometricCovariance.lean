@@ -34,15 +34,6 @@ namespace RationalQuadraticSpaceMatrix
 
 variable {n : ℕ}
 
-/-- The finite adelic polar matrix is a unit: its determinant is the image of the nonzero rational
-polar determinant. -/
-theorem finiteAdelicPolarMatrix_isUnit_det (V : RationalQuadraticSpaceMatrix n) :
-    IsUnit V.finiteAdelicPolarMatrix.det := by
-  change IsUnit (((algebraMap ℚ RationalFiniteAdele).mapMatrix V.polarMatrix).det)
-  rw [← RingHom.map_det]
-  exact IsUnit.map (algebraMap ℚ RationalFiniteAdele)
-    (isUnit_iff_ne_zero.mpr V.polarMatrix_det_ne_zero)
-
 /-- The finite adelic polar matrix as a matrix unit. -/
 def finiteAdelicPolarMatrixUnit (V : RationalQuadraticSpaceMatrix n) :
     (Matrix (Fin n) (Fin n) RationalFiniteAdele)ˣ :=

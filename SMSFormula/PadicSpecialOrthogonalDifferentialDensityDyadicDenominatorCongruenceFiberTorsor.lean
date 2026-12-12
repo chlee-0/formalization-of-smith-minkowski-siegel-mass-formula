@@ -120,95 +120,18 @@ noncomputable def
       {u :
           L.localPadicSpecialOrthogonalDifferentialDensityOrdinaryReductionRange 2 //
         L.localPadicSpecialOrthogonalDifferentialDensityOrdinaryReductionRangeToQuotientFamily
-            2 u = Y} where
-  toFun x := by
-    let b :=
-      L.localPadicSpecialOrthogonalDifferentialDensityQuotientFamilyToOrdinaryReductionRange
-        2 Y
-    let hY :=
-      L.localPadicSpecialOrthogonalDifferentialDensityQuotientFamilyHenselStabilizer 2 Y
-    let t := Classical.choose x.2
-    have ht :
-        L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceReduction t =
-          x.1 :=
-      Classical.choose_spec x.2
-    let u : L.localPadicSpecialOrthogonalDifferentialDensityOrdinaryReductionRange 2 :=
-      ⟨x.1 * b.1, by
-        refine ⟨t.1 * hY, ?_⟩
-        simp only [map_mul]
-        change
-          L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceReduction t *
-              L.localPadicLatticeStabilizerReduction 2
-                (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth 2) hY =
-            x.1 * b.1
-        rw [ht]
-        rfl⟩
-    refine ⟨u, ?_⟩
-    have huval :
-        L.localPadicSpecialOrthogonalDifferentialDensityOrdinaryReductionOfStabilizer 2
-            (t.1 * hY) = u := by
-      apply Subtype.ext
-      simp only [localPadicSpecialOrthogonalDifferentialDensityOrdinaryReductionOfStabilizer,
-        map_mul]
-      change
-        L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceReduction t *
-            L.localPadicLatticeStabilizerReduction 2
-              (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth 2) hY =
-          x.1 * b.1
-      rw [ht]
-      rfl
-    rw [←
-      L.localPadicSpecialOrthogonalDifferentialDensityOrdinaryReductionRangeToQuotientFamily_apply_lift
-        2 Y]
-    rw [← huval]
-    apply
+            2 u = Y} :=
+  MonoidHom.restrictRangeEquivFiber
+    (L.localPadicLatticeStabilizerReduction 2
+      (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth 2))
+    L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceSubgroup _
+    (L.localPadicSpecialOrthogonalDifferentialDensityQuotientFamilyHenselStabilizer 2 Y) Y
+    fun g ↦
       (L.mul_inv_mem_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceSubgroup_iff_quotient_eq
-        (t.1 * hY) hY).mp
-    convert t.2 using 1
-    simp
-  invFun u := by
-    let b :=
-      L.localPadicSpecialOrthogonalDifferentialDensityQuotientFamilyToOrdinaryReductionRange
-        2 Y
-    refine ⟨u.1.1 * b.1⁻¹, ?_⟩
-    rcases u.1.2 with ⟨g, hg⟩
-    let hY :=
-      L.localPadicSpecialOrthogonalDifferentialDensityQuotientFamilyHenselStabilizer 2 Y
-    have hquot :
-        L.localPadicSpecialOrthogonalDifferentialDensityOrdinaryReductionRangeToQuotientFamily
-            2
-            (L.localPadicSpecialOrthogonalDifferentialDensityOrdinaryReductionOfStabilizer 2 g) =
-          L.localPadicSpecialOrthogonalDifferentialDensityOrdinaryReductionRangeToQuotientFamily
-            2
-            (L.localPadicSpecialOrthogonalDifferentialDensityOrdinaryReductionOfStabilizer 2 hY) := by
-      rw [show
-        L.localPadicSpecialOrthogonalDifferentialDensityOrdinaryReductionOfStabilizer 2 g =
-            u.1 by
-          apply Subtype.ext
-          exact hg]
-      rw [u.2]
-      exact
-        (L.localPadicSpecialOrthogonalDifferentialDensityOrdinaryReductionRangeToQuotientFamily_apply_lift
-          2 Y).symm
-    have ht : g * hY⁻¹ ∈
-        L.localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceSubgroup :=
-      (L.mul_inv_mem_localPadicSpecialOrthogonalDifferentialDensityDyadicDenominatorCongruenceSubgroup_iff_quotient_eq
-        g hY).2 hquot
-    refine ⟨⟨g * hY⁻¹, ht⟩, ?_⟩
-    change
-      L.localPadicLatticeStabilizerReduction 2
-          (L.localPadicSpecialOrthogonalDifferentialDensityCongruenceDepth 2)
-          (g * hY⁻¹) = u.1.1 * b.1⁻¹
-    simp only [map_mul, map_inv]
-    rw [hg]
-    rfl
-  left_inv x := by
-    apply Subtype.ext
-    simp
-  right_inv u := by
-    apply Subtype.ext
-    apply Subtype.ext
-    simp
+        g _).trans
+        (Eq.congr_right
+          (L.localPadicSpecialOrthogonalDifferentialDensityOrdinaryReductionRangeToQuotientFamily_apply_lift
+            2 Y))
 
 /-- Every complete ordinary dyadic quotient fiber is explicitly the torsor
 carrier `H₂/K₂`. -/

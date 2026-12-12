@@ -1,6 +1,6 @@
 import SMSFormula.RationalCliffordSpinCandidateFppf
 import SMSFormula.RationalCliffordSpinKernelCharacterCoefficient
-import SMSFormula.RationalSpecialOrthogonalRawInvariantDifferentialMeasurableWeilMeasureData
+import SMSFormula.RationalSpecialOrthogonalRawInvariantDifferentialMeasurableWeilInterface
 
 /-!
 # Ono relative Tamagawa precursor for the Spin candidate

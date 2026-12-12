@@ -36,12 +36,6 @@ theorem measure_closedBall_one_toReal_pos {N : ℕ} (ν : Measure (Fin N → ℚ
   exact (IsUltrametricDist.isOpen_closedBall _ one_ne_zero).measure_ne_zero ν
     ⟨0, mem_closedBall_self zero_le_one⟩
 
-theorem scalar_measure_closedBall_one_toReal_pos (ν : Measure ℚ_[p]) [ν.IsAddHaarMeasure] :
-    0 < (ν (closedBall 0 1)).toReal := by
-  refine ENNReal.toReal_pos ?_ (isCompact_closedBall 0 1).measure_lt_top.ne
-  exact (IsUltrametricDist.isOpen_closedBall _ one_ne_zero).measure_ne_zero ν
-    ⟨0, mem_closedBall_self zero_le_one⟩
-
 /-- Real-valued level one: `δ_p(a) = #R_1 / p^n` in dimension `n + 1`, for any
 form `Q` equal to that of `F` and any value `t` equal to `a`. -/
 theorem localDensity_toReal_eq_card_div (hp : p ≠ 2) {n : ℕ}

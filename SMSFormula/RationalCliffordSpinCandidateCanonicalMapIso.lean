@@ -30,6 +30,14 @@ namespace RationalQuadraticSpaceMatrix
 
 variable {n : ℕ} (V : RationalQuadraticSpaceMatrix n)
 
+section FoundSMulCommClassFirst
+
+/- The `Algebra ℚ V.CS` searches in this section return `instSMulCommClass` for
+`SMulCommClass V.specialOrthogonalCoordinateRing ℚ V.cliffordSpinCandidateCoordinateRing`.
+Trying it first skips slow failed branches and keeps the found terms. The raise stays in this
+section: below it, searches over `V.CT` would find different terms. -/
+attribute [local instance 10000] instSMulCommClass
+
 local instance inverseTensorRationalAlgHomMonoidHomClass :
     MonoidHomClass (V.CT →ₐ[ℚ] V.CS) V.CT V.CS :=
   (AlgHom.algHomClass (R := ℚ) (A := V.CT) (B := V.CS)).toRingHomClass.toMonoidHomClass
@@ -121,6 +129,8 @@ def canonicalMapAlgEquivOverBase : V.CS ≃ₐ[
       intro z
       exact DFunLike.congr_fun V.canInv_comp_canQ z)
 
+end FoundSMulCommClassFirst
+
 def ctGenerator : V.CT :=
   (Algebra.TensorProduct.includeRight (R := ℚ)
     (A := V.cliffordSpinCandidateCoordinateRing)
@@ -129,13 +139,6 @@ def ctGenerator : V.CT :=
 
 def ctLeftQ : V.cliffordSpinCandidateCoordinateRing →ₐ[ℚ] V.CT :=
   Algebra.TensorProduct.includeLeft
-
-@[simp] theorem ctEval_ctGenerator
-    (z : rootsOfUnity 2 V.cliffordSpinCandidateCoordinateRing) :
-    V.ctEval z V.ctGenerator = (((z :
-      V.cliffordSpinCandidateCoordinateRingˣ) :
-        V.cliffordSpinCandidateCoordinateRing)) := by
-  simp [ctEval, ctGenerator, muTwoPointOfRoot_generator]
 
 def ctPositiveCoefficientLinearMap : V.CT →ₗ[ℚ]
     V.cliffordSpinCandidateCoordinateRing :=

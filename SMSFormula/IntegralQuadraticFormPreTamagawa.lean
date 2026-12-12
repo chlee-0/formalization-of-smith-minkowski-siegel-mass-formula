@@ -1,5 +1,8 @@
 import SMSFormula.IntegralQuadraticFormProduct
-import SMSFormula.IntegralQuadraticFormMassTransport
+import SMSFormula.IntegralQuadraticFormMassTransportSymbolic
+import SMSFormula.MassFormulaProductSide
+import SMSFormula.PadicSpecialOrthogonalDifferentialFiniteStabilizerVolume
+import SMSFormula.RationalSpecialOrthogonalCorrectedBadPrimeProduct
 
 /-!
 # Direct mass formula for integral quadratic forms before evaluating the Tamagawa number

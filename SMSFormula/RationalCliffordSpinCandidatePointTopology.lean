@@ -113,17 +113,6 @@ noncomputable instance cliffordSpinCandidateGroupT2Space
     T2Space (V.CliffordSpinCandidateGroup A) :=
   (V.cliffordSpinCandidatePointCoordinateMap_isEmbedding A).t2Space
 
-/-- Scalar extension acts coordinatewise on the finite coordinate map. -/
-theorem cliffordSpinCandidatePointCoordinateMap_groupMap
-    {A B : Type*} [CommRing A] [CommRing B]
-    [Algebra ℚ A] [Algebra ℚ B]
-    (f : A →ₐ[ℚ] B) (x : V.CliffordSpinCandidateGroup A) :
-    V.cliffordSpinCandidatePointCoordinateMap B
-        (V.cliffordSpinCandidateGroupMap f x) =
-      ((fun u => f ((V.cliffordSpinCandidatePointCoordinateMap A x).1 u)),
-        fun i j => f ((V.cliffordSpinCandidatePointCoordinateMap A x).2 i j)) :=
-  rfl
-
 /-- Clifford coordinates of a product are finite polynomial expressions in
 the two coordinate families. -/
 theorem cliffordSpinCandidatePointCoordinateMap_mul_fst

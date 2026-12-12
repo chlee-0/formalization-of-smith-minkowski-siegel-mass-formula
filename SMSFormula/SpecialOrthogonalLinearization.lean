@@ -1,4 +1,4 @@
-import SMSFormula.SkewAdjointBaseChange
+import SMSFormula.SpecialOrthogonalMatrixConstraints
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.Implicit
 import Mathlib.Analysis.Calculus.ImplicitContDiff
@@ -7,7 +7,6 @@ import Mathlib.Analysis.Normed.Module.Alternating.Basic
 import Mathlib.Analysis.Normed.Module.Complemented
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Normed.Module.HahnBanach
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.Topology.OpenPartialHomeomorph.IsImage
 
 /-!
@@ -21,6 +20,8 @@ symmetric form it also restricts the nonlinear constraint to symmetric
 matrices, constructs a right inverse to its derivative, and gives a local
 zero-fiber chart in skew-adjoint matrix coordinates. It does not construct a
 manifold or Lie-group structure on either subgroup.
+The finite-order (`ContDiff`) versions of the identity zero-fiber charts are in the optional
+module `SMSFormula.SpecialOrthogonalLinearizationContDiff`; no production result uses them.
 -/
 
 open scoped Matrix
@@ -28,199 +29,6 @@ open scoped Matrix
 namespace Matrix
 
 variable {R ι : Type*} [Fintype ι] [DecidableEq ι]
-
-/-- The polynomial constraint cutting out matrices that preserve `F`. -/
-def formPreservingConstraint [CommRing R] (F : Matrix ι ι R) :
-    Matrix ι ι R → Matrix ι ι R :=
-  fun g ↦ gᵀ * F * g - F
-
-omit [DecidableEq ι] in
-@[simp]
-theorem formPreservingConstraint_apply [CommRing R]
-    (F g : Matrix ι ι R) :
-    formPreservingConstraint F g = gᵀ * F * g - F :=
-  rfl
-
-omit [DecidableEq ι] in
-theorem formPreservingConstraint_eq_zero_iff [CommRing R]
-    (F g : Matrix ι ι R) :
-    formPreservingConstraint F g = 0 ↔ gᵀ * F * g = F := by
-  rw [formPreservingConstraint_apply, sub_eq_zero]
-
-@[simp]
-theorem formPreservingConstraint_one [CommRing R] (F : Matrix ι ι R) :
-    formPreservingConstraint F 1 = 0 := by
-  simp [formPreservingConstraint]
-
-/-- Exact expansion of the form-preserving constraint along `1 + tX`.
-The linear term is `skewAdjointOperator F X`; the remaining term is quadratic
-in `t`. -/
-theorem formPreservingConstraint_one_add_smul [CommRing R]
-    (F X : Matrix ι ι R) (t : R) :
-    formPreservingConstraint F (1 + t • X) =
-      t • skewAdjointOperator F X + t ^ 2 • (Xᵀ * F * X) := by
-  simp only [formPreservingConstraint_apply, Matrix.transpose_add,
-    Matrix.transpose_one, Matrix.transpose_smul, Matrix.add_mul,
-    Matrix.mul_add, one_mul, mul_one, skewAdjointOperator_apply]
-  simp only [smul_mul_assoc, mul_smul_comm, smul_add, smul_smul, pow_two]
-  module
-
-/-- A skew-adjoint direction kills the linear term in the form-preserving
-constraint. -/
-theorem formPreservingConstraint_one_add_smul_of_mem_skewAdjoint
-    [CommRing R] (F : Matrix ι ι R)
-    (X : skewAdjointMatricesLieSubalgebra F) (t : R) :
-    formPreservingConstraint F (1 + t • (X : Matrix ι ι R)) =
-      t ^ 2 • ((X : Matrix ι ι R)ᵀ * F * X) := by
-  rw [formPreservingConstraint_one_add_smul]
-  have hX : skewAdjointOperator F (X : Matrix ι ι R) = 0 := by
-    exact LinearMap.mem_ker.mp
-      ((mem_ker_skewAdjointOperator_iff F X).mpr X.property)
-  rw [hX, smul_zero, zero_add]
-
-/-- The subspace of symmetric square matrices. -/
-def symmetricMatricesSubmodule [Semiring R] : Submodule R (Matrix ι ι R) where
-  carrier := {X | X.IsSymm}
-  zero_mem' := isSymm_zero
-  add_mem' := fun hX hY ↦ hX.add hY
-  smul_mem' := fun c _ hX ↦ hX.smul c
-
-omit [Fintype ι] [DecidableEq ι] in
-@[simp]
-theorem mem_symmetricMatricesSubmodule [Semiring R] (X : Matrix ι ι R) :
-    X ∈ symmetricMatricesSubmodule (R := R) (ι := ι) ↔ X.IsSymm :=
-  Iff.rfl
-
-omit [DecidableEq ι] in
-/-- For a symmetric form, the form-preserving constraint is symmetric. -/
-theorem formPreservingConstraint_isSymm [CommRing R]
-    (F : Matrix ι ι R) (hF : F.IsSymm) (g : Matrix ι ι R) :
-    (formPreservingConstraint F g).IsSymm := by
-  simp [formPreservingConstraint, IsSymm, Matrix.transpose_mul, hF.eq, Matrix.mul_assoc]
-
-/-- For a symmetric form, the skew-adjoint operator takes symmetric values. -/
-theorem skewAdjointOperator_isSymm [CommRing R]
-    (F : Matrix ι ι R) (hF : F.IsSymm) (X : Matrix ι ι R) :
-    (skewAdjointOperator F X).IsSymm := by
-  simp [skewAdjointOperator_apply, IsSymm, Matrix.transpose_mul, hF.eq, add_comm]
-
-/-- The form-preserving constraint with codomain restricted to symmetric
-matrices. -/
-def symmetricFormPreservingConstraint [CommRing R]
-    (F : Matrix ι ι R) (hF : F.IsSymm) :
-    Matrix ι ι R → symmetricMatricesSubmodule (R := R) (ι := ι) :=
-  fun g ↦ ⟨formPreservingConstraint F g, formPreservingConstraint_isSymm F hF g⟩
-
-omit [DecidableEq ι] in
-@[simp]
-theorem coe_symmetricFormPreservingConstraint_apply [CommRing R]
-    (F : Matrix ι ι R) (hF : F.IsSymm) (g : Matrix ι ι R) :
-    (symmetricFormPreservingConstraint F hF g : Matrix ι ι R) =
-      formPreservingConstraint F g :=
-  rfl
-
-/-- The polynomial constraint cutting out determinant-one matrices. -/
-def determinantOneConstraint [CommRing R] (g : Matrix ι ι R) : R :=
-  g.det - 1
-
-@[simp]
-theorem determinantOneConstraint_apply [CommRing R] (g : Matrix ι ι R) :
-    determinantOneConstraint g = g.det - 1 :=
-  rfl
-
-@[simp]
-theorem determinantOneConstraint_one [CommRing R] :
-    determinantOneConstraint (1 : Matrix ι ι R) = 0 := by
-  simp [determinantOneConstraint]
-
-/-- Exact determinant-one expansion along `1 + tX`; its linear term is
-`trace X * t`. -/
-theorem determinantOneConstraint_one_add_smul [CommRing R]
-    (X : Matrix ι ι R) (t : R) :
-    determinantOneConstraint (1 + t • X) =
-      X.trace * t +
-        (Matrix.det
-          (1 + (Polynomial.X : Polynomial R) • X.map Polynomial.C)).divX.divX.eval t *
-          t ^ 2 := by
-  rw [determinantOneConstraint, Matrix.det_one_add_smul]
-  ring
-
-/-- For a nonsingular form in characteristic different from two, every
-skew-adjoint matrix has trace zero. Thus the determinant-one first-order
-condition adds no new restriction to the form-preserving linearization. -/
-theorem trace_eq_zero_of_mem_skewAdjoint [Field R]
-    (F : Matrix ι ι R) (hF : F.det ≠ 0) (hchar : ringChar R ≠ 2)
-    (X : skewAdjointMatricesLieSubalgebra F) :
-    (X : Matrix ι ι R).trace = 0 := by
-  have hFdet : IsUnit F.det := isUnit_iff_ne_zero.mpr hF
-  have hFunit : IsUnit F := F.isUnit_iff_isUnit_det.mpr hFdet
-  have hker : skewAdjointOperator F (X : Matrix ι ι R) = 0 :=
-    LinearMap.mem_ker.mp
-      ((mem_ker_skewAdjointOperator_iff F X).mpr X.property)
-  have hEq : (X : Matrix ι ι R)ᵀ * F = -(F * X) :=
-    eq_neg_of_add_eq_zero_left hker
-  have hconj : F⁻¹ * (X : Matrix ι ι R)ᵀ * F = -(X : Matrix ι ι R) := by
-    rw [Matrix.mul_assoc, hEq, Matrix.mul_neg, ← Matrix.mul_assoc,
-      F.nonsing_inv_mul hFdet, one_mul]
-  have htrace : (X : Matrix ι ι R).trace = -(X : Matrix ι ι R).trace := by
-    calc
-      (X : Matrix ι ι R).trace = (X : Matrix ι ι R)ᵀ.trace :=
-        (Matrix.trace_transpose (X : Matrix ι ι R)).symm
-      _ = (F⁻¹ * (X : Matrix ι ι R)ᵀ * F).trace :=
-        (Matrix.trace_conj' hFunit (X : Matrix ι ι R)ᵀ).symm
-      _ = (-(X : Matrix ι ι R)).trace := congrArg Matrix.trace hconj
-      _ = -(X : Matrix ι ι R).trace := by simp
-  have htwo_trace : (2 : R) * (X : Matrix ι ι R).trace = 0 := by
-    calc
-      (2 : R) * (X : Matrix ι ι R).trace =
-          (X : Matrix ι ι R).trace + (X : Matrix ι ι R).trace := by ring
-      _ = -(X : Matrix ι ι R).trace + (X : Matrix ι ι R).trace :=
-        congrArg (fun z ↦ z + (X : Matrix ι ι R).trace) htrace
-      _ = 0 := neg_add_cancel _
-  exact (mul_eq_zero.mp htwo_trace).resolve_left (Ring.two_ne_zero hchar)
-
-/-- Along a skew-adjoint direction for a nonsingular form in characteristic
-different from two, the determinant-one constraint has no linear term. -/
-theorem determinantOneConstraint_one_add_smul_of_mem_skewAdjoint [Field R]
-    (F : Matrix ι ι R) (hF : F.det ≠ 0) (hchar : ringChar R ≠ 2)
-    (X : skewAdjointMatricesLieSubalgebra F) (t : R) :
-    determinantOneConstraint (1 + t • (X : Matrix ι ι R)) =
-      (Matrix.det
-        (1 + (Polynomial.X : Polynomial R) •
-          (X : Matrix ι ι R).map Polynomial.C)).divX.divX.eval t * t ^ 2 := by
-  rw [determinantOneConstraint_one_add_smul,
-    trace_eq_zero_of_mem_skewAdjoint F hF hchar X, zero_mul, zero_add]
-
-/-- A matrix preserving a nonsingular form has determinant squared equal to
-one. No symmetry hypothesis is needed. -/
-theorem det_sq_eq_one_of_formPreservingConstraint_eq_zero [Field R]
-    (F g : Matrix ι ι R) (hF : F.det ≠ 0)
-    (hg : formPreservingConstraint F g = 0) : g.det ^ 2 = 1 := by
-  have hdet := congrArg Matrix.det
-    ((formPreservingConstraint_eq_zero_iff F g).mp hg)
-  simp only [Matrix.det_mul, Matrix.det_transpose] at hdet
-  apply mul_right_cancel₀ hF
-  calc
-    g.det ^ 2 * F.det = g.det * F.det * g.det := by ring
-    _ = F.det := hdet
-    _ = 1 * F.det := (one_mul F.det).symm
-
-/-- The matrix-valued carrier of the determinant-one form-preserving group. -/
-def specialOrthogonalMatrixSet [CommRing R] (F : Matrix ι ι R) :
-    Set (Matrix ι ι R) :=
-  {g | formPreservingConstraint F g = 0 ∧ g.det = 1}
-
-@[simp]
-theorem mem_specialOrthogonalMatrixSet [CommRing R]
-    (F g : Matrix ι ι R) :
-    g ∈ specialOrthogonalMatrixSet F ↔
-      formPreservingConstraint F g = 0 ∧ g.det = 1 :=
-  Iff.rfl
-
-/-- The matrix identity as a point of the special-orthogonal carrier. -/
-def specialOrthogonalMatrixIdentity [CommRing R] (F : Matrix ι ι R) :
-    specialOrthogonalMatrixSet F :=
-  ⟨1, formPreservingConstraint_one F, det_one⟩
 
 section Analytic
 
@@ -437,27 +245,6 @@ theorem coe_specialOrthogonalConstraintDerivativeKerEquiv_apply
     (specialOrthogonalConstraintDerivativeKerEquiv F hF hchar X : Matrix ι ι K) = X :=
   rfl
 
-/-- The kernel of the ambient special-orthogonal derivative is continuously
-complemented. This is the splitting hypothesis used by Mathlib's implicit
-function theorem. -/
-theorem specialOrthogonalConstraintDerivative_ker_closedComplemented
-    (F : Matrix ι ι K) :
-    (specialOrthogonalConstraintDerivative F).ker.ClosedComplemented :=
-  (specialOrthogonalConstraintDerivative F).ker_closedComplemented_of_finiteDimensional_range
-
-/-- A continuous projection from ambient matrices onto the kernel of the
-special-orthogonal derivative. -/
-noncomputable def specialOrthogonalConstraintKernelProjection (F : Matrix ι ι K) :
-    Matrix ι ι K →L[K] (specialOrthogonalConstraintDerivative F).ker :=
-  Classical.choose (specialOrthogonalConstraintDerivative_ker_closedComplemented F)
-
-@[simp]
-theorem specialOrthogonalConstraintKernelProjection_apply
-    (F : Matrix ι ι K)
-    (X : (specialOrthogonalConstraintDerivative F).ker) :
-    specialOrthogonalConstraintKernelProjection F X = X :=
-  Classical.choose_spec (specialOrthogonalConstraintDerivative_ker_closedComplemented F) X
-
 /-- The actual linear range of the paired special-orthogonal derivative. -/
 noncomputable abbrev specialOrthogonalConstraintDerivativeRange (F : Matrix ι ι K) :=
   (specialOrthogonalConstraintDerivative F).range
@@ -474,13 +261,6 @@ theorem coe_specialOrthogonalConstraintDerivativeRangeMap_apply
       (skewAdjointOperator F X, X.trace) :=
   rfl
 
-/-- Restriction to the actual derivative range makes the derivative
-surjective. -/
-theorem specialOrthogonalConstraintDerivativeRangeMap_range_eq_top
-    (F : Matrix ι ι K) :
-    LinearMap.range (specialOrthogonalConstraintDerivativeRangeMap F).toLinearMap = ⊤ := by
-  exact LinearMap.range_rangeRestrict _
-
 @[simp]
 theorem ker_specialOrthogonalConstraintDerivativeRangeMap
     (F : Matrix ι ι K) :
@@ -488,23 +268,6 @@ theorem ker_specialOrthogonalConstraintDerivativeRangeMap
       LinearMap.ker (specialOrthogonalConstraintDerivative F).toLinearMap := by
   change (specialOrthogonalConstraintDerivative F).toLinearMap.rangeRestrict.ker = _
   exact (specialOrthogonalConstraintDerivative F).toLinearMap.ker_rangeRestrict
-
-/-- For a nonsingular form in characteristic different from two, the paired
-derivative is not surjective onto the full matrix-product codomain. -/
-theorem specialOrthogonalConstraintDerivative_range_ne_top
-    (F : Matrix ι ι K) (hF : F.det ≠ 0) (hchar : ringChar K ≠ 2) :
-    LinearMap.range (specialOrthogonalConstraintDerivative F).toLinearMap ≠ ⊤ := by
-  intro htop
-  have hsurj : Function.Surjective
-      (specialOrthogonalConstraintDerivative F).toLinearMap :=
-    LinearMap.range_eq_top.mp htop
-  obtain ⟨X, hX⟩ := hsurj (0, 1)
-  have hskew : skewAdjointOperator F X = 0 := congrArg Prod.fst hX
-  have htrace : X.trace = 0 :=
-    trace_eq_zero_of_mem_skewAdjoint F hF hchar
-      ⟨X, (mem_ker_skewAdjointOperator_iff F X).mp hskew⟩
-  have hone : X.trace = 1 := congrArg Prod.snd hX
-  exact zero_ne_one (htrace.symm.trans hone)
 
 /-- The skew-adjoint operator with codomain restricted to symmetric matrices. -/
 noncomputable def symmetricSkewAdjointOperatorContinuousLinearMap
@@ -519,29 +282,6 @@ theorem coe_symmetricSkewAdjointOperatorContinuousLinearMap_apply
     (symmetricSkewAdjointOperatorContinuousLinearMap F hF X : Matrix ι ι K) =
       skewAdjointOperator F X :=
   rfl
-
-set_option backward.isDefEq.respectTransparency false in
-/-- The derivative at the identity of the symmetric-valued form constraint. -/
-theorem hasFDerivAt_symmetricFormPreservingConstraint_one
-    (F : Matrix ι ι K) (hF : F.IsSymm) :
-    HasFDerivAt (symmetricFormPreservingConstraint F hF)
-      (symmetricSkewAdjointOperatorContinuousLinearMap F hF) 1 := by
-  rw [hasFDerivAt_iff_isLittleO, Asymptotics.isLittleO_iff]
-  intro c hc
-  filter_upwards [
-    (hasFDerivAt_formPreservingConstraint_one F).isLittleO.bound hc] with x hx
-  change ‖((symmetricFormPreservingConstraint F hF x -
-    symmetricFormPreservingConstraint F hF 1 -
-    symmetricSkewAdjointOperatorContinuousLinearMap F hF (x - 1) :
-      symmetricMatricesSubmodule (R := K) (ι := ι)) : Matrix ι ι K)‖ ≤
-        c * ‖x - 1‖
-  rw [show ((symmetricFormPreservingConstraint F hF x -
-      symmetricFormPreservingConstraint F hF 1 -
-      symmetricSkewAdjointOperatorContinuousLinearMap F hF (x - 1) :
-        symmetricMatricesSubmodule (R := K) (ι := ι)) : Matrix ι ι K) =
-      formPreservingConstraint F x - formPreservingConstraint F 1 -
-        skewAdjointOperator F (x - 1) by rfl]
-  exact hx
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The symmetric-valued form constraint is strictly Fréchet differentiable
@@ -742,18 +482,6 @@ theorem det_eq_one_of_mem_determinantOneIdentityNeighborhood
   · exact h
   · exact (hgU h).elim
 
-omit [CompleteSpace K] in
-/-- Near the identity, every matrix preserving a nonsingular form has
-determinant one. This isolates the local determinant-one component of the
-form-preserving zero locus. -/
-theorem eventually_det_eq_one_of_formPreservingConstraint_eq_zero
-    (F : Matrix ι ι K) (hF : F.det ≠ 0) (hchar : ringChar K ≠ 2) :
-    ∀ᶠ g : Matrix ι ι K in 𝓝 1,
-      formPreservingConstraint F g = 0 → g.det = 1 := by
-  filter_upwards [isOpen_determinantOneIdentityNeighborhood.mem_nhds
-    (one_mem_determinantOneIdentityNeighborhood hchar)] with g hgU hg
-  exact det_eq_one_of_mem_determinantOneIdentityNeighborhood F g hF hgU hg
-
 /-- The form-preserving identity chart restricted to the open determinant
 component containing the identity. -/
 noncomputable def symmetricFormPreservingDetOneIdentityChart
@@ -854,14 +582,6 @@ theorem zero_mem_specialOrthogonalIdentityKernelNeighborhood
     (0 : (symmetricSkewAdjointOperatorContinuousLinearMap F hF).ker) ∈
       specialOrthogonalIdentityKernelNeighborhood F hF hdet hchar :=
   zero_mem_symmetricFormPreservingDetOneIdentityChart_target F hF hdet hchar
-
-/-- The matrix identity belongs to the local special-orthogonal zero fiber. -/
-theorem one_mem_specialOrthogonalIdentityZeroFiber
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) :
-    (1 : Matrix ι ι K) ∈ specialOrthogonalIdentityZeroFiber F hF hdet hchar :=
-  ⟨one_mem_symmetricFormPreservingDetOneIdentityChart_source F hF hdet hchar,
-    by rw [symmetricFormPreservingDetOneIdentityChart_one]⟩
 
 private def specialOrthogonalIdentityProductZeroSlice
     (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
@@ -1287,15 +1007,6 @@ theorem symmetricFormPreservingSmoothIdentityChart_target
   exact Set.inter_eq_right.mpr
     (symmetricFormPreservingIdentityChartSmoothTarget_subset F hF hdet hchar)
 
-/-- The selected target of the smooth restricted chart contains zero. -/
-theorem zero_mem_symmetricFormPreservingSmoothIdentityChart_target
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) :
-    (0, 0) ∈
-      (symmetricFormPreservingSmoothIdentityChart F hF hdet hchar).target := by
-  rw [symmetricFormPreservingSmoothIdentityChart_target]
-  exact zero_mem_symmetricFormPreservingIdentityChartSmoothTarget F hF hdet hchar
-
 /-- The matrix identity belongs to the source of the smooth restricted chart. -/
 theorem one_mem_symmetricFormPreservingSmoothIdentityChart_source
     (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
@@ -1317,16 +1028,6 @@ theorem one_mem_symmetricFormPreservingSmoothIdentityChart_source
       (one_mem_symmetricFormPreservingIdentityChart_source F hF hdet hchar)
   have hm := er.map_source hz
   simpa [symmetricFormPreservingSmoothIdentityChart, er, e, hinv] using hm
-
-/-- The smooth restricted identity chart has smooth forward coordinates. -/
-theorem contDiffOn_infty_symmetricFormPreservingSmoothIdentityChart
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) :
-    ContDiffOn K ∞ (symmetricFormPreservingSmoothIdentityChart F hF hdet hchar)
-      (symmetricFormPreservingSmoothIdentityChart F hF hdet hchar).source := by
-  simpa [symmetricFormPreservingSmoothIdentityChart] using
-    (contDiff_symmetricFormPreservingIdentityChart F hF hdet hchar).contDiffOn.of_le
-      (show (∞ : WithTop ℕ∞) ≤ ⊤ by simp)
 
 /-- The inverse smooth restricted identity chart is smooth on its target. -/
 theorem contDiffOn_infty_symmetricFormPreservingSmoothIdentityChart_symm
@@ -1630,17 +1331,6 @@ theorem symmetricFormPreservingSmoothDetOneIdentityChart_symm_zero
       (one_mem_symmetricFormPreservingSmoothDetOneIdentityChart_source
         F hF hdet hchar)
 
-/-- The determinant-component chart remains smooth on its source. -/
-theorem contDiffOn_infty_symmetricFormPreservingSmoothDetOneIdentityChart
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) :
-    ContDiffOn K ∞ (symmetricFormPreservingSmoothDetOneIdentityChart
-      F hF hdet hchar)
-      (symmetricFormPreservingSmoothDetOneIdentityChart
-        F hF hdet hchar).source := by
-  exact (contDiffOn_infty_symmetricFormPreservingSmoothIdentityChart
-    F hF hdet hchar).mono (fun _ hx ↦ hx.1)
-
 /-- The inverse determinant-component chart remains smooth on its target. -/
 theorem contDiffOn_infty_symmetricFormPreservingSmoothDetOneIdentityChart_symm
     (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
@@ -1704,16 +1394,6 @@ theorem zero_mem_specialOrthogonalSmoothIdentityKernelNeighborhood
       specialOrthogonalSmoothIdentityKernelNeighborhood F hF hdet hchar :=
   zero_mem_symmetricFormPreservingSmoothDetOneIdentityChart_target
     F hF hdet hchar
-
-/-- The matrix identity belongs to the common smooth zero fiber. -/
-theorem one_mem_specialOrthogonalSmoothIdentityZeroFiber
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) :
-    (1 : Matrix ι ι K) ∈
-      specialOrthogonalSmoothIdentityZeroFiber F hF hdet hchar :=
-  ⟨one_mem_symmetricFormPreservingSmoothDetOneIdentityChart_source
-      F hF hdet hchar,
-    by simp⟩
 
 /-- Every matrix in the common smooth zero fiber has determinant one. -/
 theorem det_eq_one_of_mem_specialOrthogonalSmoothIdentityZeroFiber
@@ -1856,22 +1536,6 @@ theorem coe_specialOrthogonalSmoothIdentityZeroFiberSkewAdjointHomeomorph_symm_a
             (0, (symmetricSkewAdjointOperatorKerContinuousLinearEquiv
               F hF).symm y) :=
   rfl
-
-/-- The ambient forward-coordinate formula of the common smooth zero-fiber
-chart is smooth on that fiber. -/
-theorem contDiffOn_infty_specialOrthogonalSmoothIdentityZeroFiberCoordinate
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) :
-    ContDiffOn K ∞ (fun g ↦
-      symmetricSkewAdjointOperatorKerContinuousLinearEquiv F hF
-        (symmetricFormPreservingSmoothDetOneIdentityChart
-          F hF hdet hchar g).snd)
-      (specialOrthogonalSmoothIdentityZeroFiber F hF hdet hchar) := by
-  apply (symmetricSkewAdjointOperatorKerContinuousLinearEquiv
-    F hF).contDiff.comp_contDiffOn
-  apply contDiff_snd.comp_contDiffOn
-  exact (contDiffOn_infty_symmetricFormPreservingSmoothDetOneIdentityChart
-    F hF hdet hchar).mono (fun _ hg ↦ hg.1)
 
 /-- The ambient inverse-coordinate formula of the common smooth zero-fiber
 chart is smooth on the skew-adjoint neighborhood. -/
@@ -2039,602 +1703,6 @@ theorem exists_isOpen_contDiffOn_symmetricFormPreservingIdentityChart_symm_zero
     ⟨hzero, zero_mem_symmetricFormPreservingIdentityChart_target F hF hdet hchar⟩,
     Set.inter_subset_right, ?_⟩
   exact hcont'.mono Set.inter_subset_left
-
-/-- A selected finite-order smooth target neighborhood for the real or
-complex form-preserving identity chart. -/
-noncomputable def symmetricFormPreservingIdentityChartContDiffTarget
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    Set (symmetricMatricesSubmodule (R := K) (ι := ι) ×
-      (symmetricSkewAdjointOperatorContinuousLinearMap F hF).ker) :=
-  Classical.choose
-    (exists_isOpen_contDiffOn_symmetricFormPreservingIdentityChart_symm_zero
-      F hF hdet hchar n)
-
-/-- The selected finite-order smooth target neighborhood is open. -/
-theorem isOpen_symmetricFormPreservingIdentityChartContDiffTarget
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    IsOpen (symmetricFormPreservingIdentityChartContDiffTarget
-      F hF hdet hchar n) :=
-  (Classical.choose_spec
-    (exists_isOpen_contDiffOn_symmetricFormPreservingIdentityChart_symm_zero
-      F hF hdet hchar n)).1
-
-/-- The central zero coordinate belongs to the selected target neighborhood. -/
-theorem zero_mem_symmetricFormPreservingIdentityChartContDiffTarget
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    (0, 0) ∈ symmetricFormPreservingIdentityChartContDiffTarget
-      F hF hdet hchar n :=
-  (Classical.choose_spec
-    (exists_isOpen_contDiffOn_symmetricFormPreservingIdentityChart_symm_zero
-      F hF hdet hchar n)).2.1
-
-/-- The selected neighborhood lies inside the original identity-chart target. -/
-theorem symmetricFormPreservingIdentityChartContDiffTarget_subset
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    symmetricFormPreservingIdentityChartContDiffTarget F hF hdet hchar n ⊆
-      (symmetricFormPreservingIdentityChart F hF hdet hchar).target :=
-  (Classical.choose_spec
-    (exists_isOpen_contDiffOn_symmetricFormPreservingIdentityChart_symm_zero
-      F hF hdet hchar n)).2.2.1
-
-/-- The original inverse chart is smooth to the supplied finite order on the
-selected target neighborhood. -/
-theorem contDiffOn_symmetricFormPreservingIdentityChart_symm_contDiffTarget
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    ContDiffOn K n (symmetricFormPreservingIdentityChart F hF hdet hchar).symm
-      (symmetricFormPreservingIdentityChartContDiffTarget
-        F hF hdet hchar n) :=
-  (Classical.choose_spec
-    (exists_isOpen_contDiffOn_symmetricFormPreservingIdentityChart_symm_zero
-      F hF hdet hchar n)).2.2.2
-
-/-- The identity chart restricted to a target neighborhood on which its
-inverse is smooth to the supplied finite order. -/
-noncomputable def symmetricFormPreservingContDiffIdentityChart
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    OpenPartialHomeomorph (Matrix ι ι K)
-      (symmetricMatricesSubmodule (R := K) (ι := ι) ×
-        (symmetricSkewAdjointOperatorContinuousLinearMap F hF).ker) :=
-  ((symmetricFormPreservingIdentityChart F hF hdet hchar).symm.restrOpen
-    (symmetricFormPreservingIdentityChartContDiffTarget F hF hdet hchar n)
-    (isOpen_symmetricFormPreservingIdentityChartContDiffTarget
-      F hF hdet hchar n)).symm
-
-/-- The restricted chart has exactly the selected smooth target. -/
-@[simp]
-theorem symmetricFormPreservingContDiffIdentityChart_target
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    (symmetricFormPreservingContDiffIdentityChart F hF hdet hchar n).target =
-      symmetricFormPreservingIdentityChartContDiffTarget F hF hdet hchar n := by
-  rw [symmetricFormPreservingContDiffIdentityChart,
-    OpenPartialHomeomorph.symm_target, OpenPartialHomeomorph.restrOpen_source]
-  exact Set.inter_eq_right.mpr
-    (symmetricFormPreservingIdentityChartContDiffTarget_subset
-      F hF hdet hchar n)
-
-/-- The selected target of the restricted chart contains zero. -/
-theorem zero_mem_symmetricFormPreservingContDiffIdentityChart_target
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    (0, 0) ∈
-      (symmetricFormPreservingContDiffIdentityChart F hF hdet hchar n).target := by
-  rw [symmetricFormPreservingContDiffIdentityChart_target]
-  exact zero_mem_symmetricFormPreservingIdentityChartContDiffTarget
-    F hF hdet hchar n
-
-/-- The matrix identity belongs to the source of the restricted chart. -/
-theorem one_mem_symmetricFormPreservingContDiffIdentityChart_source
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    (1 : Matrix ι ι K) ∈
-      (symmetricFormPreservingContDiffIdentityChart F hF hdet hchar n).source := by
-  let e := symmetricFormPreservingIdentityChart F hF hdet hchar
-  let er := e.symm.restrOpen
-    (symmetricFormPreservingIdentityChartContDiffTarget F hF hdet hchar n)
-    (isOpen_symmetricFormPreservingIdentityChartContDiffTarget
-      F hF hdet hchar n)
-  have hz : (0, 0) ∈ er.source := by
-    change (0, 0) ∈ e.target ∩
-      symmetricFormPreservingIdentityChartContDiffTarget F hF hdet hchar n
-    exact ⟨zero_mem_symmetricFormPreservingIdentityChart_target F hF hdet hchar,
-      zero_mem_symmetricFormPreservingIdentityChartContDiffTarget
-        F hF hdet hchar n⟩
-  have hinv : e.symm (0, 0) = 1 := by
-    rw [← symmetricFormPreservingIdentityChart_one F hF hdet hchar]
-    exact e.left_inv
-      (one_mem_symmetricFormPreservingIdentityChart_source F hF hdet hchar)
-  have hm := er.map_source hz
-  simpa [symmetricFormPreservingContDiffIdentityChart, er, e, hinv] using hm
-
-/-- The restricted chart is smooth to the supplied finite order on its source. -/
-theorem contDiffOn_symmetricFormPreservingContDiffIdentityChart
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    ContDiffOn K n (symmetricFormPreservingContDiffIdentityChart
-      F hF hdet hchar n)
-      (symmetricFormPreservingContDiffIdentityChart
-        F hF hdet hchar n).source := by
-  simpa [symmetricFormPreservingContDiffIdentityChart] using
-    (contDiff_symmetricFormPreservingIdentityChart F hF hdet hchar).contDiffOn.of_le
-      (show (n : WithTop ℕ∞) ≤ ⊤ by simp)
-
-/-- The inverse restricted chart is smooth to the supplied finite order on
-its target. -/
-theorem contDiffOn_symmetricFormPreservingContDiffIdentityChart_symm
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    ContDiffOn K n (symmetricFormPreservingContDiffIdentityChart
-      F hF hdet hchar n).symm
-      (symmetricFormPreservingContDiffIdentityChart
-        F hF hdet hchar n).target := by
-  rw [symmetricFormPreservingContDiffIdentityChart_target]
-  simpa [symmetricFormPreservingContDiffIdentityChart] using
-    contDiffOn_symmetricFormPreservingIdentityChart_symm_contDiffTarget
-      F hF hdet hchar n
-
-/-- The finite-order smooth identity chart restricted to the determinant
-identity neighborhood that selects the positive branch on its zero fiber. -/
-noncomputable def symmetricFormPreservingContDiffDetOneIdentityChart
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    OpenPartialHomeomorph (Matrix ι ι K)
-      (symmetricMatricesSubmodule (R := K) (ι := ι) ×
-        (symmetricSkewAdjointOperatorContinuousLinearMap F hF).ker) :=
-  (symmetricFormPreservingContDiffIdentityChart F hF hdet hchar n).restrOpen
-    determinantOneIdentityNeighborhood isOpen_determinantOneIdentityNeighborhood
-
-@[simp]
-theorem symmetricFormPreservingContDiffDetOneIdentityChart_source
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    (symmetricFormPreservingContDiffDetOneIdentityChart F hF hdet hchar n).source =
-      (symmetricFormPreservingContDiffIdentityChart F hF hdet hchar n).source ∩
-        determinantOneIdentityNeighborhood :=
-  rfl
-
-/-- The finite-order determinant-component chart source contains the matrix
-identity. -/
-theorem one_mem_symmetricFormPreservingContDiffDetOneIdentityChart_source
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    (1 : Matrix ι ι K) ∈
-      (symmetricFormPreservingContDiffDetOneIdentityChart
-        F hF hdet hchar n).source := by
-  rw [symmetricFormPreservingContDiffDetOneIdentityChart_source]
-  exact ⟨one_mem_symmetricFormPreservingContDiffIdentityChart_source
-      F hF hdet hchar n,
-    one_mem_determinantOneIdentityNeighborhood hchar⟩
-
-@[simp]
-theorem symmetricFormPreservingContDiffDetOneIdentityChart_one
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    symmetricFormPreservingContDiffDetOneIdentityChart F hF hdet hchar n 1 =
-      (0, 0) := by
-  simp [symmetricFormPreservingContDiffDetOneIdentityChart,
-    symmetricFormPreservingContDiffIdentityChart]
-
-/-- The finite-order determinant-component chart target contains zero. -/
-theorem zero_mem_symmetricFormPreservingContDiffDetOneIdentityChart_target
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    (0, 0) ∈ (symmetricFormPreservingContDiffDetOneIdentityChart
-      F hF hdet hchar n).target := by
-  have h := (symmetricFormPreservingContDiffDetOneIdentityChart
-    F hF hdet hchar n).map_source
-      (one_mem_symmetricFormPreservingContDiffDetOneIdentityChart_source
-        F hF hdet hchar n)
-  simpa using h
-
-/-- The determinant-component chart remains smooth to the selected finite
-order on its source. -/
-theorem contDiffOn_symmetricFormPreservingContDiffDetOneIdentityChart
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    ContDiffOn K n (symmetricFormPreservingContDiffDetOneIdentityChart
-      F hF hdet hchar n)
-      (symmetricFormPreservingContDiffDetOneIdentityChart
-        F hF hdet hchar n).source := by
-  exact (contDiffOn_symmetricFormPreservingContDiffIdentityChart
-    F hF hdet hchar n).mono (fun _ hx ↦ hx.1)
-
-/-- The inverse determinant-component chart remains smooth to the selected
-finite order on its target. -/
-theorem contDiffOn_symmetricFormPreservingContDiffDetOneIdentityChart_symm
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    ContDiffOn K n (symmetricFormPreservingContDiffDetOneIdentityChart
-      F hF hdet hchar n).symm
-      (symmetricFormPreservingContDiffDetOneIdentityChart
-        F hF hdet hchar n).target := by
-  apply (contDiffOn_symmetricFormPreservingContDiffIdentityChart_symm
-    F hF hdet hchar n).mono
-  intro y hy
-  change y ∈ ((symmetricFormPreservingContDiffIdentityChart
-    F hF hdet hchar n).toPartialEquiv.restr
-      determinantOneIdentityNeighborhood).target at hy
-  rw [PartialEquiv.restr_target] at hy
-  exact hy.1
-
-@[simp]
-theorem symmetricFormPreservingContDiffDetOneIdentityChart_fst
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) (g : Matrix ι ι K) :
-    (symmetricFormPreservingContDiffDetOneIdentityChart
-      F hF hdet hchar n g).fst = symmetricFormPreservingConstraint F hF g := by
-  simp [symmetricFormPreservingContDiffDetOneIdentityChart,
-    symmetricFormPreservingContDiffIdentityChart]
-
-/-- The zero-constraint fiber in the finite-order smooth determinant-component
-chart. -/
-def specialOrthogonalContDiffIdentityZeroFiber
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) : Set (Matrix ι ι K) :=
-  {g | g ∈ (symmetricFormPreservingContDiffDetOneIdentityChart
-      F hF hdet hchar n).source ∧
-    (symmetricFormPreservingContDiffDetOneIdentityChart
-      F hF hdet hchar n g).fst = 0}
-
-/-- Kernel coordinates whose zero-constraint pair lies in the finite-order
-smooth determinant-component chart target. -/
-def specialOrthogonalContDiffIdentityKernelNeighborhood
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    Set (symmetricSkewAdjointOperatorContinuousLinearMap F hF).ker :=
-  {y | (0, y) ∈ (symmetricFormPreservingContDiffDetOneIdentityChart
-    F hF hdet hchar n).target}
-
-/-- The finite-order smooth kernel-coordinate neighborhood is open. -/
-theorem isOpen_specialOrthogonalContDiffIdentityKernelNeighborhood
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    IsOpen (specialOrthogonalContDiffIdentityKernelNeighborhood
-      F hF hdet hchar n) := by
-  exact (symmetricFormPreservingContDiffDetOneIdentityChart
-    F hF hdet hchar n).open_target.preimage
-      (continuous_const.prodMk continuous_id)
-
-/-- Zero belongs to the finite-order smooth kernel-coordinate neighborhood. -/
-theorem zero_mem_specialOrthogonalContDiffIdentityKernelNeighborhood
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    (0 : (symmetricSkewAdjointOperatorContinuousLinearMap F hF).ker) ∈
-      specialOrthogonalContDiffIdentityKernelNeighborhood
-        F hF hdet hchar n :=
-  zero_mem_symmetricFormPreservingContDiffDetOneIdentityChart_target
-    F hF hdet hchar n
-
-/-- The matrix identity belongs to the finite-order smooth zero fiber. -/
-theorem one_mem_specialOrthogonalContDiffIdentityZeroFiber
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    (1 : Matrix ι ι K) ∈
-      specialOrthogonalContDiffIdentityZeroFiber F hF hdet hchar n :=
-  ⟨one_mem_symmetricFormPreservingContDiffDetOneIdentityChart_source
-      F hF hdet hchar n,
-    by simp⟩
-
-/-- Every matrix in the finite-order smooth zero fiber has determinant one. -/
-theorem det_eq_one_of_mem_specialOrthogonalContDiffIdentityZeroFiber
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) (g : Matrix ι ι K)
-    (hg : g ∈ specialOrthogonalContDiffIdentityZeroFiber
-      F hF hdet hchar n) :
-    g.det = 1 := by
-  apply det_eq_one_of_mem_determinantOneIdentityNeighborhood F g hdet
-  · exact (symmetricFormPreservingContDiffDetOneIdentityChart_source
-      F hF hdet hchar n ▸ hg.1).2
-  · have hz := hg.2
-    rw [symmetricFormPreservingContDiffDetOneIdentityChart_fst] at hz
-    exact congrArg Subtype.val hz
-
-private def specialOrthogonalContDiffIdentityProductZeroSlice
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    Set (symmetricMatricesSubmodule (R := K) (ι := ι) ×
-      (symmetricSkewAdjointOperatorContinuousLinearMap F hF).ker) :=
-  {p | p ∈ (symmetricFormPreservingContDiffDetOneIdentityChart
-      F hF hdet hchar n).target ∧ p.1 = 0}
-
-private theorem image_specialOrthogonalContDiffIdentityZeroFiber
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    symmetricFormPreservingContDiffDetOneIdentityChart F hF hdet hchar n ''
-        specialOrthogonalContDiffIdentityZeroFiber F hF hdet hchar n =
-      specialOrthogonalContDiffIdentityProductZeroSlice
-        F hF hdet hchar n := by
-  let e := symmetricFormPreservingContDiffDetOneIdentityChart
-    F hF hdet hchar n
-  ext p
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    exact ⟨e.mapsTo hg.1, hg.2⟩
-  · rintro hp
-    refine ⟨e.symm p, ?_, e.right_inv hp.1⟩
-    exact ⟨e.map_target hp.1, by rw [e.right_inv hp.1]; exact hp.2⟩
-
-private noncomputable def specialOrthogonalContDiffIdentityProductZeroSliceHomeomorph
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    specialOrthogonalContDiffIdentityProductZeroSlice F hF hdet hchar n ≃ₜ
-      specialOrthogonalContDiffIdentityKernelNeighborhood
-        F hF hdet hchar n where
-  toFun p := ⟨p.1.2, by
-    rw [specialOrthogonalContDiffIdentityKernelNeighborhood, ← p.2.2]
-    exact p.2.1⟩
-  invFun y := ⟨(0, y.1), y.2, rfl⟩
-  left_inv p := by
-    apply Subtype.ext
-    apply Prod.ext
-    · exact p.2.2.symm
-    · rfl
-  right_inv y := rfl
-  continuous_toFun := Continuous.subtype_mk
-    (continuous_snd.comp continuous_subtype_val) (fun p => by
-      rw [specialOrthogonalContDiffIdentityKernelNeighborhood, ← p.2.2]
-      exact p.2.1)
-  continuous_invFun := Continuous.subtype_mk
-    (continuous_const.prodMk continuous_subtype_val) (fun y => ⟨y.2, rfl⟩)
-
-/-- The finite-order smooth special-orthogonal zero fiber is homeomorphic to
-its open derivative-kernel coordinate neighborhood. -/
-noncomputable def specialOrthogonalContDiffIdentityZeroFiberHomeomorph
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    specialOrthogonalContDiffIdentityZeroFiber F hF hdet hchar n ≃ₜ
-      specialOrthogonalContDiffIdentityKernelNeighborhood
-        F hF hdet hchar n :=
-  ((symmetricFormPreservingContDiffDetOneIdentityChart F hF hdet hchar n)
-    |>.homeomorphOfImageSubsetSource (fun _ hg ↦ hg.1)
-      (image_specialOrthogonalContDiffIdentityZeroFiber
-        F hF hdet hchar n)).trans
-    (specialOrthogonalContDiffIdentityProductZeroSliceHomeomorph
-      F hF hdet hchar n)
-
-/-- The finite-order smooth skew-adjoint coordinate neighborhood at the
-identity. -/
-def specialOrthogonalContDiffIdentitySkewAdjointNeighborhood
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    Set ((skewAdjointMatricesLieSubalgebra F).toSubmodule) :=
-  symmetricSkewAdjointOperatorKerContinuousLinearEquiv F hF ''
-    specialOrthogonalContDiffIdentityKernelNeighborhood
-      F hF hdet hchar n
-
-/-- The finite-order smooth skew-adjoint coordinate neighborhood is open. -/
-theorem isOpen_specialOrthogonalContDiffIdentitySkewAdjointNeighborhood
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    IsOpen (specialOrthogonalContDiffIdentitySkewAdjointNeighborhood
-      F hF hdet hchar n) := by
-  exact (symmetricSkewAdjointOperatorKerContinuousLinearEquiv F hF).toHomeomorph
-    |>.isOpen_image.mpr
-      (isOpen_specialOrthogonalContDiffIdentityKernelNeighborhood
-        F hF hdet hchar n)
-
-/-- Zero belongs to the finite-order smooth skew-adjoint neighborhood. -/
-theorem zero_mem_specialOrthogonalContDiffIdentitySkewAdjointNeighborhood
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    (0 : (skewAdjointMatricesLieSubalgebra F).toSubmodule) ∈
-      specialOrthogonalContDiffIdentitySkewAdjointNeighborhood
-        F hF hdet hchar n := by
-  refine ⟨0,
-    zero_mem_specialOrthogonalContDiffIdentityKernelNeighborhood
-      F hF hdet hchar n, ?_⟩
-  exact map_zero (symmetricSkewAdjointOperatorKerContinuousLinearEquiv F hF)
-
-/-- The finite-order smooth special-orthogonal zero fiber in skew-adjoint
-coordinates. -/
-noncomputable def specialOrthogonalContDiffIdentityZeroFiberSkewAdjointHomeomorph
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    specialOrthogonalContDiffIdentityZeroFiber F hF hdet hchar n ≃ₜ
-      specialOrthogonalContDiffIdentitySkewAdjointNeighborhood
-        F hF hdet hchar n :=
-  (specialOrthogonalContDiffIdentityZeroFiberHomeomorph
-    F hF hdet hchar n).trans
-    ((symmetricSkewAdjointOperatorKerContinuousLinearEquiv F hF).toHomeomorph.image
-      (specialOrthogonalContDiffIdentityKernelNeighborhood
-        F hF hdet hchar n))
-
-@[simp]
-theorem specialOrthogonalContDiffIdentityZeroFiberSkewAdjointHomeomorph_apply
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ)
-    (g : specialOrthogonalContDiffIdentityZeroFiber F hF hdet hchar n) :
-    (specialOrthogonalContDiffIdentityZeroFiberSkewAdjointHomeomorph
-      F hF hdet hchar n g :
-        (skewAdjointMatricesLieSubalgebra F).toSubmodule) =
-      symmetricSkewAdjointOperatorKerContinuousLinearEquiv F hF
-        (symmetricFormPreservingContDiffDetOneIdentityChart
-          F hF hdet hchar n g).snd :=
-  rfl
-
-@[simp]
-theorem coe_specialOrthogonalContDiffIdentityZeroFiberSkewAdjointHomeomorph_symm_apply
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ)
-    (y : specialOrthogonalContDiffIdentitySkewAdjointNeighborhood
-      F hF hdet hchar n) :
-    ((specialOrthogonalContDiffIdentityZeroFiberSkewAdjointHomeomorph
-      F hF hdet hchar n).symm y : Matrix ι ι K) =
-        (symmetricFormPreservingContDiffDetOneIdentityChart
-          F hF hdet hchar n).symm
-            (0, (symmetricSkewAdjointOperatorKerContinuousLinearEquiv
-              F hF).symm y) :=
-  rfl
-
-/-- The ambient forward-coordinate formula of the finite-order smooth
-zero-fiber chart is `C^n` on that fiber. -/
-theorem contDiffOn_specialOrthogonalContDiffIdentityZeroFiberCoordinate
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    ContDiffOn K n (fun g ↦
-      symmetricSkewAdjointOperatorKerContinuousLinearEquiv F hF
-        (symmetricFormPreservingContDiffDetOneIdentityChart
-          F hF hdet hchar n g).snd)
-      (specialOrthogonalContDiffIdentityZeroFiber F hF hdet hchar n) := by
-  apply (symmetricSkewAdjointOperatorKerContinuousLinearEquiv
-    F hF).contDiff.comp_contDiffOn
-  apply contDiff_snd.comp_contDiffOn
-  exact (contDiffOn_symmetricFormPreservingContDiffDetOneIdentityChart
-    F hF hdet hchar n).mono (fun _ hg ↦ hg.1)
-
-/-- The ambient inverse-coordinate formula of the finite-order smooth
-zero-fiber chart is `C^n` on the skew-adjoint neighborhood. -/
-theorem contDiffOn_specialOrthogonalContDiffIdentityZeroFiberCoordinate_symm
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    ContDiffOn K n (fun y ↦
-      (symmetricFormPreservingContDiffDetOneIdentityChart
-        F hF hdet hchar n).symm
-          (0, (symmetricSkewAdjointOperatorKerContinuousLinearEquiv
-            F hF).symm y))
-      (specialOrthogonalContDiffIdentitySkewAdjointNeighborhood
-        F hF hdet hchar n) := by
-  apply (contDiffOn_symmetricFormPreservingContDiffDetOneIdentityChart_symm
-    F hF hdet hchar n).comp
-  · exact (contDiff_const.prodMk
-      (symmetricSkewAdjointOperatorKerContinuousLinearEquiv
-        F hF).symm.contDiff).contDiffOn
-  · rintro y ⟨x, hx, rfl⟩
-    simpa using hx
-
-/-- The open identity neighborhood in the matrix-valued special-orthogonal
-carrier cut out by the finite-order smooth zero-fiber chart source. -/
-def specialOrthogonalContDiffIdentityCarrierNeighborhood
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    Set (specialOrthogonalMatrixSet F) :=
-  {g | (g : Matrix ι ι K) ∈
-    (symmetricFormPreservingContDiffDetOneIdentityChart
-      F hF hdet hchar n).source}
-
-/-- The finite-order smooth special-orthogonal carrier neighborhood is open. -/
-theorem isOpen_specialOrthogonalContDiffIdentityCarrierNeighborhood
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    IsOpen (specialOrthogonalContDiffIdentityCarrierNeighborhood
-      F hF hdet hchar n) := by
-  exact (symmetricFormPreservingContDiffDetOneIdentityChart
-    F hF hdet hchar n).open_source.preimage continuous_subtype_val
-
-/-- The matrix identity belongs to the finite-order smooth carrier
-neighborhood. -/
-theorem specialOrthogonalMatrixIdentity_mem_contDiffIdentityCarrierNeighborhood
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    specialOrthogonalMatrixIdentity F ∈
-      specialOrthogonalContDiffIdentityCarrierNeighborhood
-        F hF hdet hchar n :=
-  one_mem_symmetricFormPreservingContDiffDetOneIdentityChart_source
-    F hF hdet hchar n
-
-/-- The finite-order smooth zero fiber and its corresponding open neighborhood
-in the matrix-valued special-orthogonal carrier are homeomorphic. -/
-noncomputable def specialOrthogonalContDiffIdentityZeroFiberCarrierHomeomorph
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    specialOrthogonalContDiffIdentityZeroFiber F hF hdet hchar n ≃ₜ
-      specialOrthogonalContDiffIdentityCarrierNeighborhood
-        F hF hdet hchar n where
-  toFun g := ⟨⟨g, by
-    refine ⟨?_,
-      det_eq_one_of_mem_specialOrthogonalContDiffIdentityZeroFiber
-        F hF hdet hchar n g g.property⟩
-    have hg := g.property.2
-    rw [symmetricFormPreservingContDiffDetOneIdentityChart_fst] at hg
-    exact congrArg Subtype.val hg⟩, g.property.1⟩
-  invFun g := ⟨g, g.property, by
-    rw [symmetricFormPreservingContDiffDetOneIdentityChart_fst]
-    apply Subtype.ext
-    exact g.1.2.1⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  continuous_toFun := Continuous.subtype_mk
-    (Continuous.subtype_mk continuous_subtype_val (fun g => by
-      refine ⟨?_,
-        det_eq_one_of_mem_specialOrthogonalContDiffIdentityZeroFiber
-          F hF hdet hchar n g g.property⟩
-      have hg := g.property.2
-      rw [symmetricFormPreservingContDiffDetOneIdentityChart_fst] at hg
-      exact congrArg Subtype.val hg)) (fun g => g.property.1)
-  continuous_invFun := Continuous.subtype_mk
-    (continuous_subtype_val.comp continuous_subtype_val) (fun g =>
-      ⟨g.property, by
-        rw [symmetricFormPreservingContDiffDetOneIdentityChart_fst]
-        apply Subtype.ext
-        exact g.1.2.1⟩)
-
-@[simp]
-theorem coe_specialOrthogonalContDiffIdentityZeroFiberCarrierHomeomorph_apply
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ)
-    (g : specialOrthogonalContDiffIdentityZeroFiber F hF hdet hchar n) :
-    ((specialOrthogonalContDiffIdentityZeroFiberCarrierHomeomorph
-      F hF hdet hchar n g : specialOrthogonalMatrixSet F) :
-        Matrix ι ι K) = g :=
-  rfl
-
-@[simp]
-theorem coe_specialOrthogonalContDiffIdentityZeroFiberCarrierHomeomorph_symm_apply
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ)
-    (g : specialOrthogonalContDiffIdentityCarrierNeighborhood
-      F hF hdet hchar n) :
-    ((specialOrthogonalContDiffIdentityZeroFiberCarrierHomeomorph
-      F hF hdet hchar n).symm g : Matrix ι ι K) = g :=
-  rfl
-
-/-- The finite-order smooth matrix-valued special-orthogonal carrier
-neighborhood in skew-adjoint coordinates. -/
-noncomputable def specialOrthogonalContDiffIdentityCarrierSkewAdjointHomeomorph
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ) :
-    specialOrthogonalContDiffIdentityCarrierNeighborhood F hF hdet hchar n ≃ₜ
-      specialOrthogonalContDiffIdentitySkewAdjointNeighborhood
-        F hF hdet hchar n :=
-  (specialOrthogonalContDiffIdentityZeroFiberCarrierHomeomorph
-    F hF hdet hchar n).symm.trans
-      (specialOrthogonalContDiffIdentityZeroFiberSkewAdjointHomeomorph
-        F hF hdet hchar n)
-
-@[simp]
-theorem specialOrthogonalContDiffIdentityCarrierSkewAdjointHomeomorph_apply
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ)
-    (g : specialOrthogonalContDiffIdentityCarrierNeighborhood
-      F hF hdet hchar n) :
-    (specialOrthogonalContDiffIdentityCarrierSkewAdjointHomeomorph
-      F hF hdet hchar n g :
-        (skewAdjointMatricesLieSubalgebra F).toSubmodule) =
-      symmetricSkewAdjointOperatorKerContinuousLinearEquiv F hF
-        (symmetricFormPreservingContDiffDetOneIdentityChart
-          F hF hdet hchar n (g : Matrix ι ι K)).snd :=
-  rfl
-
-@[simp]
-theorem coe_specialOrthogonalContDiffIdentityCarrierSkewAdjointHomeomorph_symm_apply
-    (F : Matrix ι ι K) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (hchar : ringChar K ≠ 2) (n : ℕ)
-    (y : specialOrthogonalContDiffIdentitySkewAdjointNeighborhood
-      F hF hdet hchar n) :
-    (((specialOrthogonalContDiffIdentityCarrierSkewAdjointHomeomorph
-      F hF hdet hchar n).symm y : specialOrthogonalMatrixSet F) :
-        Matrix ι ι K) =
-      (symmetricFormPreservingContDiffDetOneIdentityChart
-        F hF hdet hchar n).symm
-          (0, (symmetricSkewAdjointOperatorKerContinuousLinearEquiv
-            F hF).symm y) :=
-  rfl
 
 end RCLikeRegularity
 

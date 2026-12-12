@@ -242,15 +242,6 @@ theorem isOpen_specialFormPreservingSmoothRealFormCongruenceChartSourceSet
   (specialFormPreservingSmoothRealIdentityChart F hF hdet).open_source.preimage
     c.groupEquiv.symm.continuous
 
-theorem isOpen_specialFormPreservingSmoothRealFormCongruenceChartTargetSet
-    (F F' : Matrix (Fin n) (Fin n) ℚ)
-    (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (c : SpecialOrthogonalRealFormCongruenceData F F') :
-    IsOpen (specialFormPreservingSmoothRealFormCongruenceChartTargetSet
-      F F' hF hdet c) :=
-  (specialFormPreservingSmoothRealIdentityChart F hF hdet).open_target.preimage
-    c.tangentEquiv.symm.continuous
-
 /-- Group congruence restricted to the transported source. -/
 def specialFormPreservingSmoothRealFormCongruenceChartSourceHomeomorph
     (F F' : Matrix (Fin n) (Fin n) ℚ)
@@ -318,130 +309,6 @@ theorem coe_specialFormPreservingSmoothRealFormCongruenceChartHomeomorph_symm_ap
           (c.tangentEquiv.symm y.1)) :=
   rfl
 
-/-- The target coordinate measure at the independently normalized `F'`
-scale. -/
-def specialFormPreservingSmoothRealFormCongruenceChartTargetCoordinateMeasure
-    (F F' : Matrix (Fin n) (Fin n) ℚ)
-    (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (c : SpecialOrthogonalRealFormCongruenceData F F') :
-    Measure (specialFormPreservingSmoothRealFormCongruenceChartTarget
-      F F' hF hdet c) :=
-  Measure.comap Subtype.val
-    (Matrix.skewAdjointRealCoordinateDetMeasure F' 0)
-
-/-- The source coordinate measure transported by the group congruence. -/
-def specialFormPreservingSmoothRealFormCongruenceChartSourceCoordinateMeasure
-    (F F' : Matrix (Fin n) (Fin n) ℚ)
-    (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (c : SpecialOrthogonalRealFormCongruenceData F F') :
-    Measure (specialFormPreservingSmoothRealFormCongruenceChartSource
-      F F' hF hdet c) :=
-  Measure.map
-    (specialFormPreservingSmoothRealFormCongruenceChartSourceHomeomorph
-      F F' hF hdet c)
-    (specialFormPreservingSmoothRealIdentityChartSourceMeasure F hF hdet)
-
-/-- The restricted tangent congruence transports source coordinates with the
-explicit reciprocal rational-basis determinant. -/
-theorem map_specialFormPreservingSmoothRealFormCongruenceChartTargetCoordinateMeasure
-    (F F' : Matrix (Fin n) (Fin n) ℚ)
-    (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (c : SpecialOrthogonalRealFormCongruenceData F F') :
-    Measure.map
-        (specialFormPreservingSmoothRealFormCongruenceChartTargetHomeomorph
-          F F' hF hdet c)
-        (specialFormPreservingSmoothRealIdentityChartTargetMeasure
-          F hF hdet) =
-      (Real.toNNReal |c.detScalar|)⁻¹ •
-        specialFormPreservingSmoothRealFormCongruenceChartTargetCoordinateMeasure
-          F F' hF hdet c := by
-  let e := c.tangentEquiv
-  let er :=
-    specialFormPreservingSmoothRealFormCongruenceChartTargetHomeomorph
-      F F' hF hdet c
-  let s := (specialFormPreservingSmoothRealIdentityChart F hF hdet).target
-  let t := specialFormPreservingSmoothRealFormCongruenceChartTargetSet
-    F F' hF hdet c
-  let μ := Matrix.skewAdjointRealCoordinateDetMeasure F 0
-  let ν := Matrix.skewAdjointRealCoordinateDetMeasure F' 0
-  let q : ℝ≥0 := (Real.toNNReal |c.detScalar|)⁻¹
-  have hs : MeasurableSet s :=
-    (specialFormPreservingSmoothRealIdentityChart F hF hdet).open_target.measurableSet
-  have ht : MeasurableSet t :=
-    (isOpen_specialFormPreservingSmoothRealFormCongruenceChartTargetSet
-      F F' hF hdet c).measurableSet
-  have hpre : e ⁻¹' t = s := by
-    ext x
-    simp only [Set.mem_preimage, t,
-      specialFormPreservingSmoothRealFormCongruenceChartTargetSet,
-      e, s]
-    rw [e.symm_apply_apply]
-  apply (MeasurableEmbedding.subtype_coe ht).map_injective
-  calc
-    Measure.map Subtype.val
-        (Measure.map er (Measure.comap Subtype.val μ)) =
-        Measure.map e
-          (Measure.map Subtype.val (Measure.comap Subtype.val μ)) := by
-      rw [Measure.map_map continuous_subtype_val.measurable er.measurable,
-        Measure.map_map e.continuous.measurable
-          continuous_subtype_val.measurable]
-      congr 1
-    _ = Measure.map e (μ.restrict s) := by
-      rw [map_comap_subtype_coe hs]
-    _ = (Measure.map e μ).restrict t := by
-      symm
-      rw [Measure.restrict_map e.continuous.measurable ht, hpre]
-    _ = (q • ν).restrict t := by
-      rw [SpecialOrthogonalRealFormCongruenceData.map_tangentCoordinateMeasure]
-    _ = q • ν.restrict t := by rw [Measure.restrict_smul]
-    _ = q • Measure.map Subtype.val (Measure.comap Subtype.val ν) := by
-      rw [map_comap_subtype_coe ht]
-    _ = Measure.map Subtype.val (q • Measure.comap Subtype.val ν) := by
-      rw [Measure.map_smul]
-
-/-- The full transported chart carries source coordinates to target
-coordinates with the same explicit determinant. -/
-theorem map_specialFormPreservingSmoothRealFormCongruenceChartSourceCoordinateMeasure
-    (F F' : Matrix (Fin n) (Fin n) ℚ)
-    (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (c : SpecialOrthogonalRealFormCongruenceData F F') :
-    Measure.map
-        (specialFormPreservingSmoothRealFormCongruenceChartHomeomorph
-          F F' hF hdet c)
-        (specialFormPreservingSmoothRealFormCongruenceChartSourceCoordinateMeasure
-          F F' hF hdet c) =
-      (Real.toNNReal |c.detScalar|)⁻¹ •
-        specialFormPreservingSmoothRealFormCongruenceChartTargetCoordinateMeasure
-          F F' hF hdet c := by
-  let es :=
-    specialFormPreservingSmoothRealFormCongruenceChartSourceHomeomorph
-      F F' hF hdet c
-  let C := (specialFormPreservingSmoothRealIdentityChart
-    F hF hdet).toHomeomorphSourceTarget
-  let et :=
-    specialFormPreservingSmoothRealFormCongruenceChartTargetHomeomorph
-      F F' hF hdet c
-  let μ := specialFormPreservingSmoothRealIdentityChartSourceMeasure
-    F hF hdet
-  calc
-    Measure.map (es.symm.trans (C.trans et)) (Measure.map es μ) =
-        Measure.map (et ∘ C) μ := by
-      rw [Measure.map_map (es.symm.trans (C.trans et)).measurable es.measurable]
-      congr 1
-      funext x
-      simp
-    _ = Measure.map et (Measure.map C μ) := by
-      rw [Measure.map_map et.measurable C.measurable]
-    _ = Measure.map et
-        (specialFormPreservingSmoothRealIdentityChartTargetMeasure
-          F hF hdet) := by
-      rw [map_specialFormPreservingSmoothRealIdentityChartSourceMeasure]
-    _ = (Real.toNNReal |c.detScalar|)⁻¹ •
-        specialFormPreservingSmoothRealFormCongruenceChartTargetCoordinateMeasure
-          F F' hF hdet c :=
-      map_specialFormPreservingSmoothRealFormCongruenceChartTargetCoordinateMeasure
-        F F' hF hdet c
-
 /-- The explicit real congruence from a positive rational diagonal form to
 the identity form. -/
 def positiveDiagonalRealFormCongruenceData
@@ -471,35 +338,5 @@ theorem positiveDiagonalForm_det_ne_zero
     (Matrix.diagonal d).det ≠ 0 := by
   rw [Matrix.det_diagonal]
   exact Finset.prod_ne_zero_iff.mpr fun i _ => ne_of_gt (hd i)
-
-/-- The positive-diagonal transported chart has the expected coordinate
-measure scale relative to the independently normalized identity model. -/
-theorem map_positiveDiagonalSmoothRealFormCongruenceChartSourceCoordinateMeasure
-    (d : Fin n → ℚ) (hd : ∀ i, 0 < d i) :
-    Measure.map
-        (specialFormPreservingSmoothRealFormCongruenceChartHomeomorph
-          (Matrix.diagonal d) 1
-          (positiveDiagonalForm_isSymm d)
-          (positiveDiagonalForm_det_ne_zero d hd)
-          (positiveDiagonalRealFormCongruenceData d hd))
-        (specialFormPreservingSmoothRealFormCongruenceChartSourceCoordinateMeasure
-          (Matrix.diagonal d) 1
-          (positiveDiagonalForm_isSymm d)
-          (positiveDiagonalForm_det_ne_zero d hd)
-          (positiveDiagonalRealFormCongruenceData d hd)) =
-      (Real.toNNReal
-        |positiveDiagonalSkewAdjointDetScalar d hd|)⁻¹ •
-        specialFormPreservingSmoothRealFormCongruenceChartTargetCoordinateMeasure
-          (Matrix.diagonal d) 1
-          (positiveDiagonalForm_isSymm d)
-          (positiveDiagonalForm_det_ne_zero d hd)
-          (positiveDiagonalRealFormCongruenceData d hd) := by
-    rw [← positiveDiagonalRealFormCongruenceData_detScalar d hd]
-    exact
-      map_specialFormPreservingSmoothRealFormCongruenceChartSourceCoordinateMeasure
-        (Matrix.diagonal d) 1
-        (positiveDiagonalForm_isSymm d)
-        (positiveDiagonalForm_det_ne_zero d hd)
-        (positiveDiagonalRealFormCongruenceData d hd)
 
 end PositiveDefiniteIntegralLattice

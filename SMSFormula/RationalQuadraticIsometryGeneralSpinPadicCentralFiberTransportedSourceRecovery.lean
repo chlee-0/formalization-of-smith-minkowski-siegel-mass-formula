@@ -125,13 +125,6 @@ def transportedPadicCentralFiberSourceOverlapToTransportedSource
       (P.blockToAmbientTransportedPadicCentralFiberIdentityChart hx p).source :=
   fun g => ⟨g.1, g.2.1⟩
 
-theorem measurableSet_transportedPadicCentralFiberSourceOverlapWithinTransportedSource
-    (hx : V.nativeRationalQuadraticForm x ≠ 0) :
-    MeasurableSet
-      (P.transportedPadicCentralFiberSourceOverlapWithinTransportedSource p hx) :=
-  (V.padicCliffordGeneralSpinCentralFiberIdentityChart p).open_source.measurableSet.preimage
-    continuous_subtype_val.measurable
-
 /-- The transported block identity-source measure written in the target of
 the transported chart. -/
 def transportedPadicCentralFiberIdentityChartTargetMeasure

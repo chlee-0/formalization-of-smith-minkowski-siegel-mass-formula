@@ -92,12 +92,6 @@ noncomputable def shiftLinear (C : Matrix (Fin n) (Fin n) RationalFiniteAdele)
     (v : Fin n → RationalFiniteAdele) (r : ℕ) : Fin n → RationalFiniteAdele :=
   (2 * (r : RationalFiniteAdele)) • Matrix.mulVec C v
 
-/-- Scaling the matrix scales the form. -/
-theorem dotQuadratic_smul {R : Type*} [CommRing R] (rho : R)
-    (C : Matrix (Fin n) (Fin n) R) (x : Fin n → R) :
-    dotQuadratic (rho • C) x = rho * dotQuadratic C x := by
-  simp only [dotQuadratic, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
-
 /-- The shifted form, expanded: the scale goes into the matrix and the linear datum, never into the
 frequency.  Symmetry is what merges the two cross terms. -/
 theorem dotQuadratic_shifted {R : Type*} [CommRing R] {C : Matrix (Fin n) (Fin n) R}

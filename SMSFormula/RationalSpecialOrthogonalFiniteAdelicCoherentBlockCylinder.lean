@@ -163,33 +163,10 @@ private theorem prod_inv_integralVolume_mul_prod_integralVolume
       ∏ v ∈ S,
         V.heightOnePadicSpecialOrthogonalIntegralVolume v =
       1 := by
-  classical
-  induction S using Finset.induction_on with
-  | empty =>
-      simp
-  | @insert v S hv ih =>
-      simp only [Finset.prod_insert hv]
-      calc
-        ((V.heightOnePadicSpecialOrthogonalIntegralVolume v)⁻¹ *
-              ∏ w ∈ S,
-                (V.heightOnePadicSpecialOrthogonalIntegralVolume w)⁻¹) *
-            (V.heightOnePadicSpecialOrthogonalIntegralVolume v *
-              ∏ w ∈ S,
-                V.heightOnePadicSpecialOrthogonalIntegralVolume w) =
-          ((V.heightOnePadicSpecialOrthogonalIntegralVolume v)⁻¹ *
-              V.heightOnePadicSpecialOrthogonalIntegralVolume v) *
-            ((∏ w ∈ S,
-                (V.heightOnePadicSpecialOrthogonalIntegralVolume w)⁻¹) *
-              ∏ w ∈ S,
-                V.heightOnePadicSpecialOrthogonalIntegralVolume w) := by
-                  ac_rfl
-        _ = 1 := by
-          rw [
-            ENNReal.inv_mul_cancel
-              (V.heightOnePadicSpecialOrthogonalIntegralVolume_ne_zero v)
-              (V.heightOnePadicSpecialOrthogonalIntegralVolume_ne_top v),
-            ih,
-            one_mul]
+  rw [← Finset.prod_mul_distrib]
+  exact Finset.prod_eq_one fun v _ ↦ ENNReal.inv_mul_cancel
+    (V.heightOnePadicSpecialOrthogonalIntegralVolume_ne_zero v)
+    (V.heightOnePadicSpecialOrthogonalIntegralVolume_ne_top v)
 
 /-- Enlarging the exceptional set divides the block weight by exactly the
 literal transition volume. -/

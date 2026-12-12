@@ -286,17 +286,6 @@ noncomputable def schurDualGaussianFamily
     shiftedMatrixGaussianSummand (sumInrSchurComplement S) (a : ℂ)
       (sumInrTransformedLinear S 0 l) u
 
-theorem schurDualGaussianFamilyOfRealLinear_zero
-    {n : ℕ} (S : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ)
-    (a : ℝ) (u : Fin n → ℤ) (l : ℤ) :
-    schurDualGaussianFamilyOfRealLinear S a 0 u l =
-      schurDualGaussianFamily S a u l := by
-  have hzero : pureImaginaryLinear (0 : Unit ⊕ Fin n → ℝ) = 0 := by
-    funext i
-    simp [pureImaginaryLinear]
-  rw [schurDualGaussianFamilyOfRealLinear, schurDualGaussianFamily, hzero]
-  simp
-
 /-- Positive definiteness forces the distinguished diagonal entry to be
 positive. -/
 theorem posDef_sumInl_entry_pos
@@ -310,31 +299,6 @@ theorem posDef_sumInl_entry_pos
     norm_num [e] at h
   have hpos := hS.dotProduct_mulVec_pos (x := e) he
   simpa [e, dotProduct, Matrix.mulVec, Fintype.sum_sum_type] using hpos
-
-/-- The dual-integer-dependent lower shift in the Schur family is a pure
-phase. Consequently the norm of the joint summand is exactly the product of
-the unshifted head and lower Gaussian norms. -/
-theorem norm_schurDualGaussianFamily
-    {n : ℕ} (S : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ)
-    (a : ℝ) (u : Fin n → ℤ) (l : ℤ) :
-    ‖schurDualGaussianFamily S a u l‖ =
-      ‖Complex.exp
-          (-Real.pi *
-            (((1 / (a * S (Sum.inl ()) (Sum.inl ())) : ℝ)) : ℂ) *
-              (l : ℂ) ^ 2)‖ *
-        ‖shiftedMatrixGaussianSummand (sumInrSchurComplement S)
-          (a : ℂ) 0 u‖ := by
-  rw [schurDualGaussianFamily, norm_mul]
-  congr 1
-  · rw [Complex.norm_exp, Complex.norm_exp]
-    congr 1
-    simp [div_eq_mul_inv, pow_two, Complex.mul_re, mul_comm,
-      mul_left_comm, mul_assoc]
-  · rw [shiftedMatrixGaussianSummand, shiftedMatrixGaussianSummand,
-      Complex.norm_exp, Complex.norm_exp]
-    congr 1
-    simp [sumInrTransformedLinear, Complex.div_re, Complex.mul_re,
-      Finset.mul_sum]
 
 /-- For a purely imaginary initial shift, the lower transformed linear term
 still contributes only a phase.  The norm is a real-centered head Gaussian
@@ -363,35 +327,6 @@ theorem norm_schurDualGaussianFamilyOfRealLinear
     congr 1
     simp [sumInrTransformedLinear, pureImaginaryLinear, Complex.div_re,
       Complex.mul_re, Finset.mul_sum]
-
-/-- The explicit tail/dual-integer Schur family is jointly summable.  This is
-the analytic certificate needed before the two remaining theta sums may be
-interchanged. -/
-theorem summable_schurDualGaussianFamily
-    {n : ℕ} (S : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ)
-    (hS : S.PosDef) {a : ℝ} (ha : 0 < a) :
-    Summable (fun p : (Fin n → ℤ) × ℤ =>
-      schurDualGaussianFamily S a p.1 p.2) := by
-  let s : ℝ := S (Sum.inl ()) (Sum.inl ())
-  have hs : 0 < s := posDef_sumInl_entry_pos S hS
-  have hheadScale : 0 < 1 / (a * s) := one_div_pos.mpr (mul_pos ha hs)
-  let head : ℤ → ℂ := fun l =>
-    Complex.exp (-Real.pi * ((1 / (a * s) : ℝ) : ℂ) * (l : ℂ) ^ 2)
-  let lower : (Fin n → ℤ) → ℂ :=
-    shiftedMatrixGaussianSummand (sumInrSchurComplement S) (a : ℂ) 0
-  have hhead : Summable head := summable_int_gaussian_of_posReal hheadScale
-  have hlower : Summable lower :=
-    summable_shiftedMatrixGaussianSummand_zero
-      (sumInrSchurComplement S) (sumInrSchurComplement_posDef S hS) ha
-  have hproduct : Summable (fun p : (Fin n → ℤ) × ℤ =>
-      lower p.1 * head p.2) :=
-    summable_mul_of_summable_norm hlower.norm hhead.norm
-  apply Summable.of_norm_bounded hproduct.norm
-  intro p
-  rw [norm_schurDualGaussianFamily]
-  simp only [norm_mul]
-  change _ ≤ ‖lower p.1‖ * ‖head p.2‖
-  simp [lower, head, s, mul_comm]
 
 /-- The joint Schur family is summable for every purely imaginary initial
 linear term. This is the stable class of shifts required by the recursive
@@ -425,15 +360,6 @@ theorem summable_schurDualGaussianFamilyOfRealLinear
   simp only [norm_mul]
   change _ ≤ ‖lower p.1‖ * ‖head p.2‖
   simp [lower, head, s, mul_comm]
-
-/-- Absolute summability justifies exchanging the tail and dual-integer sums
-in the Schur family. -/
-theorem tsum_schurDualGaussianFamily_comm
-    {n : ℕ} (S : Matrix (Unit ⊕ Fin n) (Unit ⊕ Fin n) ℝ)
-    (hS : S.PosDef) {a : ℝ} (ha : 0 < a) :
-    (∑' l : ℤ, ∑' u : Fin n → ℤ, schurDualGaussianFamily S a u l) =
-      ∑' u : Fin n → ℤ, ∑' l : ℤ, schurDualGaussianFamily S a u l := by
-  exact (summable_schurDualGaussianFamily S hS ha).tsum_comm
 
 /-- The stable purely imaginary shifted family admits the same justified
 exchange of its tail and dual-integer sums. -/

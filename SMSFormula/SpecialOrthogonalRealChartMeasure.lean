@@ -1,5 +1,6 @@
 import SMSFormula.AdelicProperFinitePresentation
 import SMSFormula.SkewAdjointRealMeasure
+import SMSFormula.MeasureMapTransport
 import Mathlib.Dynamics.Ergodic.MeasurePreserving
 import Mathlib.MeasureTheory.Function.Jacobian
 
@@ -110,15 +111,8 @@ private theorem realChart_isSymm_map_algebraMap
 private theorem realChart_det_map_algebraMap_ne_zero
     (F : Matrix (Fin n) (Fin n) ℚ) (hdet : F.det ≠ 0) :
     (F.map (algebraMap ℚ ℝ)).det ≠ 0 := by
-  have hmap : algebraMap ℚ ℝ F.det ≠ 0 := by
-    intro hz
-    apply hdet
-    apply (algebraMap ℚ ℝ).injective
-    simpa using hz
-  have heq : (F.map (algebraMap ℚ ℝ)).det = algebraMap ℚ ℝ F.det := by
-    simpa [RingHom.mapMatrix_apply] using
-      ((algebraMap ℚ ℝ).map_det F).symm
-  rwa [heq]
+  rw [← RingHom.mapMatrix_apply, ← RingHom.map_det]
+  exact (map_ne_zero _).2 hdet
 
 private theorem realChart_ringChar_ne_two : ringChar ℝ ≠ 2 := by
   norm_num [ringChar.eq ℝ]
@@ -211,15 +205,6 @@ abbrev specialFormPreservingSmoothRealChartSourceOverlap
   {x // x ∈ specialFormPreservingSmoothRealChartSourceOverlapSet
     F hF hdet g h}
 
-/-- The exact same-point overlap is open in the full group topology. -/
-theorem isOpen_specialFormPreservingSmoothRealChartSourceOverlapSet
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    IsOpen (specialFormPreservingSmoothRealChartSourceOverlapSet
-      F hF hdet g h) :=
-  (specialFormPreservingSmoothRealChart F hF hdet g).open_source.inter
-    (specialFormPreservingSmoothRealChart F hF hdet h).open_source
-
 /-- Include the common overlap into the source of the chart centered at `g`. -/
 def specialFormPreservingSmoothRealChartSourceOverlapToLeft
     (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
@@ -285,26 +270,6 @@ theorem isOpen_specialFormPreservingSmoothRealChartSourceOverlapWithinRight
       F hF hdet g h) :=
   (specialFormPreservingSmoothRealChart F hF hdet g).open_source.preimage
     continuous_subtype_val
-
-/-- The left-source overlap set is measurable, so its source measure can be
-restricted there. -/
-theorem measurableSet_specialFormPreservingSmoothRealChartSourceOverlapWithinLeft
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    MeasurableSet (specialFormPreservingSmoothRealChartSourceOverlapWithinLeft
-      F hF hdet g h) :=
-  ((specialFormPreservingSmoothRealChart F hF hdet h).open_source.preimage
-    continuous_subtype_val).measurableSet
-
-/-- The right-source overlap set is measurable, so its source measure can be
-restricted there. -/
-theorem measurableSet_specialFormPreservingSmoothRealChartSourceOverlapWithinRight
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    MeasurableSet (specialFormPreservingSmoothRealChartSourceOverlapWithinRight
-      F hF hdet g h) :=
-  ((specialFormPreservingSmoothRealChart F hF hdet g).open_source.preimage
-    continuous_subtype_val).measurableSet
 
 /-- The same-point inclusion into the left chart source is measurable. -/
 theorem measurable_specialFormPreservingSmoothRealChartSourceOverlapToLeft
@@ -398,49 +363,6 @@ theorem isOpenEmbedding_specialFormPreservingSmoothRealChartSourceOverlapToRight
     specialFormPreservingSmoothRealChartSourceOverlapRightHomeomorph] using
       hi.comp e.isOpenEmbedding
 
-/-- The same-point inclusion into the left chart source is a topological
-embedding. -/
-theorem isEmbedding_specialFormPreservingSmoothRealChartSourceOverlapToLeft
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Topology.IsEmbedding
-      (specialFormPreservingSmoothRealChartSourceOverlapToLeft
-        F hF hdet g h) :=
-  (isOpenEmbedding_specialFormPreservingSmoothRealChartSourceOverlapToLeft
-    F hF hdet g h).isEmbedding
-
-/-- The same-point inclusion into the right chart source is a topological
-embedding. -/
-theorem isEmbedding_specialFormPreservingSmoothRealChartSourceOverlapToRight
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Topology.IsEmbedding
-      (specialFormPreservingSmoothRealChartSourceOverlapToRight
-        F hF hdet g h) :=
-  (isOpenEmbedding_specialFormPreservingSmoothRealChartSourceOverlapToRight
-    F hF hdet g h).isEmbedding
-
-/-- The same-point inclusion into the left chart source is a measurable
-embedding onto the exact source-internal overlap set. -/
-theorem measurableEmbedding_specialFormPreservingSmoothRealChartSourceOverlapToLeft
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    MeasurableEmbedding (specialFormPreservingSmoothRealChartSourceOverlapToLeft
-      F hF hdet g h) := by
-  let e := specialFormPreservingSmoothRealChartSourceOverlapLeftHomeomorph
-    F hF hdet g h
-  have he : MeasurableEmbedding e := e.toMeasurableEquiv.measurableEmbedding
-  have hi : MeasurableEmbedding
-      (Subtype.val : specialFormPreservingSmoothRealChartSourceOverlapWithinLeft
-        F hF hdet g h →
-          (specialFormPreservingSmoothRealChart F hF hdet g).source) :=
-    MeasurableEmbedding.subtype_coe
-      (measurableSet_specialFormPreservingSmoothRealChartSourceOverlapWithinLeft
-        F hF hdet g h)
-  simpa [e, Function.comp_def,
-    specialFormPreservingSmoothRealChartSourceOverlapLeftHomeomorph] using
-      hi.comp he
-
 /-- The same-point inclusion into the right chart source is a measurable
 embedding onto the exact source-internal overlap set. -/
 theorem measurableEmbedding_specialFormPreservingSmoothRealChartSourceOverlapToRight
@@ -448,35 +370,8 @@ theorem measurableEmbedding_specialFormPreservingSmoothRealChartSourceOverlapToR
     (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
     MeasurableEmbedding (specialFormPreservingSmoothRealChartSourceOverlapToRight
       F hF hdet g h) := by
-  let e := specialFormPreservingSmoothRealChartSourceOverlapRightHomeomorph
-    F hF hdet g h
-  have he : MeasurableEmbedding e := e.toMeasurableEquiv.measurableEmbedding
-  have hi : MeasurableEmbedding
-      (Subtype.val : specialFormPreservingSmoothRealChartSourceOverlapWithinRight
-        F hF hdet g h →
-          (specialFormPreservingSmoothRealChart F hF hdet h).source) :=
-    MeasurableEmbedding.subtype_coe
-      (measurableSet_specialFormPreservingSmoothRealChartSourceOverlapWithinRight
-        F hF hdet g h)
-  simpa [e, Function.comp_def,
-    specialFormPreservingSmoothRealChartSourceOverlapRightHomeomorph] using
-      hi.comp he
-
-/-- The range of the left same-point inclusion is the exact overlap inside
-the left chart source. -/
-theorem range_specialFormPreservingSmoothRealChartSourceOverlapToLeft
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Set.range (specialFormPreservingSmoothRealChartSourceOverlapToLeft
-      F hF hdet g h) =
-      specialFormPreservingSmoothRealChartSourceOverlapWithinLeft
-        F hF hdet g h := by
-  ext x
-  constructor
-  · rintro ⟨y, rfl⟩
-    exact y.2.2
-  · intro hx
-    exact ⟨⟨x.1, ⟨x.2, hx⟩⟩, rfl⟩
+  exact (isOpenEmbedding_specialFormPreservingSmoothRealChartSourceOverlapToRight
+    F hF hdet g h).measurableEmbedding
 
 /-- The range of the right same-point inclusion is the exact overlap inside
 the right chart source. -/
@@ -554,48 +449,6 @@ def specialFormPreservingSmoothRealIdentityChartTargetMeasure
     Measure (specialFormPreservingSmoothRealIdentityChart F hF hdet).target :=
   Measure.comap Subtype.val (Matrix.skewAdjointRealCoordinateDetMeasure F 0)
 
-/-- The centered chart-source measure obtained by transporting the fixed
-identity-target measure through the centered chart inverse. Its type is the
-exact centered source subtype. -/
-def specialFormPreservingSmoothRealChartSourceMeasure
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Measure (specialFormPreservingSmoothRealChart F hF hdet g).source :=
-  Measure.map
-    (specialFormPreservingSmoothRealChartSourceTargetHomeomorph
-      F hF hdet g).symm
-    (specialFormPreservingSmoothRealIdentityChartTargetMeasure F hF hdet)
-
-/-- A centered source measure is equivalently the fixed target measure pulled
-back through the centered source-target coordinates. -/
-theorem specialFormPreservingSmoothRealChartSourceMeasure_eq_target_comap
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    specialFormPreservingSmoothRealChartSourceMeasure F hF hdet g =
-      Measure.comap
-        (specialFormPreservingSmoothRealChartSourceTargetHomeomorph
-          F hF hdet g)
-        (specialFormPreservingSmoothRealIdentityChartTargetMeasure
-          F hF hdet) := by
-  rw [specialFormPreservingSmoothRealChartSourceMeasure]
-  exact (specialFormPreservingSmoothRealChartSourceTargetHomeomorph
-    F hF hdet g).toMeasurableEquiv.map_symm
-
-/-- Every centered chart transports its source measure to the fixed
-identity-target measure. -/
-theorem map_specialFormPreservingSmoothRealChartSourceMeasure
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Measure.map
-        (specialFormPreservingSmoothRealChartSourceTargetHomeomorph
-          F hF hdet g)
-        (specialFormPreservingSmoothRealChartSourceMeasure F hF hdet g) =
-      specialFormPreservingSmoothRealIdentityChartTargetMeasure F hF hdet := by
-  rw [specialFormPreservingSmoothRealChartSourceMeasure]
-  exact MeasurableEquiv.map_map_symm
-    (specialFormPreservingSmoothRealChartSourceTargetHomeomorph
-      F hF hdet g).toMeasurableEquiv
-
 /-- The identity-chart source measure obtained by transporting the restricted
 coordinate measure through the chart inverse. Its type is the exact open
 source subtype, not the full special orthogonal group. -/
@@ -666,31 +519,6 @@ theorem coe_specialFormPreservingSmoothRealLeftMulChartSourceHomeomorph_apply
       specialFormPreservingSmoothTranslatedSkewAdjointOpenPartialHomeomorph_apply_eq_identity
         FR hFR hdetR hchar g (g * x.1) hgxsource
   exact congrArg Subtype.val heq
-
-/-- The centered source measure is the fixed-left common-coordinate transport
-of the identity source measure. -/
-theorem map_specialFormPreservingSmoothRealIdentityChartSourceMeasure_left_mul
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Measure.map
-        (specialFormPreservingSmoothRealLeftMulChartSourceHomeomorph
-          F hF hdet g)
-        (specialFormPreservingSmoothRealIdentityChartSourceMeasure F hF hdet) =
-      specialFormPreservingSmoothRealChartSourceMeasure F hF hdet g := by
-  let e1 := (specialFormPreservingSmoothRealIdentityChart
-    F hF hdet).toHomeomorphSourceTarget
-  let eg := specialFormPreservingSmoothRealChartSourceTargetHomeomorph
-    F hF hdet g
-  change Measure.map (e1.trans eg.symm)
-      (Measure.map e1.symm
-        (specialFormPreservingSmoothRealIdentityChartTargetMeasure F hF hdet)) =
-    Measure.map eg.symm
-      (specialFormPreservingSmoothRealIdentityChartTargetMeasure F hF hdet)
-  rw [Measure.map_map (e1.trans eg.symm).continuous.measurable
-    e1.symm.continuous.measurable]
-  congr 1
-  funext y
-  simp [e1, eg]
 
 /-- The common-coordinate homeomorphism from the source of the chart centered
 at `g` to the source of the chart centered at `h`. -/
@@ -766,54 +594,6 @@ theorem specialFormPreservingSmoothRealChartSourceHomeomorph_trans_apply
         F hF hdet g k x := by
   apply Subtype.ext
   simp [mul_assoc]
-
-/-- The common-coordinate change from the `g` chart source to the `h` chart
-source transports the normalized source measure. -/
-theorem map_specialFormPreservingSmoothRealChartSourceMeasure_center_change
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Measure.map
-        (specialFormPreservingSmoothRealChartSourceHomeomorph
-          F hF hdet g h)
-        (specialFormPreservingSmoothRealChartSourceMeasure F hF hdet g) =
-      specialFormPreservingSmoothRealChartSourceMeasure F hF hdet h := by
-  let Lg := specialFormPreservingSmoothRealLeftMulChartSourceHomeomorph
-    F hF hdet g
-  let Lh := specialFormPreservingSmoothRealLeftMulChartSourceHomeomorph
-    F hF hdet h
-  let e := specialFormPreservingSmoothRealChartSourceHomeomorph
-    F hF hdet g h
-  let μ := specialFormPreservingSmoothRealIdentityChartSourceMeasure F hF hdet
-  calc
-    Measure.map e
-        (specialFormPreservingSmoothRealChartSourceMeasure F hF hdet g) =
-        Measure.map e (Measure.map Lg μ) := by
-          rw [map_specialFormPreservingSmoothRealIdentityChartSourceMeasure_left_mul]
-    _ = Measure.map Lh μ := by
-      rw [Measure.map_map e.continuous.measurable Lg.continuous.measurable]
-      congr 1
-      funext x
-      simp [e, Lg, Lh,
-        specialFormPreservingSmoothRealChartSourceHomeomorph]
-    _ = specialFormPreservingSmoothRealChartSourceMeasure F hF hdet h :=
-      map_specialFormPreservingSmoothRealIdentityChartSourceMeasure_left_mul
-        F hF hdet h
-
-/-- Successive common-coordinate changes transport source measures
-functorially. -/
-theorem map_map_specialFormPreservingSmoothRealChartSourceMeasure_center_change
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h k : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Measure.map
-        (specialFormPreservingSmoothRealChartSourceHomeomorph
-          F hF hdet h k)
-        (Measure.map
-          (specialFormPreservingSmoothRealChartSourceHomeomorph
-            F hF hdet g h)
-          (specialFormPreservingSmoothRealChartSourceMeasure F hF hdet g)) =
-      specialFormPreservingSmoothRealChartSourceMeasure F hF hdet k := by
-  rw [map_specialFormPreservingSmoothRealChartSourceMeasure_center_change,
-    map_specialFormPreservingSmoothRealChartSourceMeasure_center_change]
 
 /-- The fixed-target coordinates of a common-overlap point through the left
 centered chart. -/
@@ -1072,127 +852,6 @@ theorem coe_specialFormPreservingSmoothRealChartSourceOverlapCoordinateHomeomorp
     coe_specialFormPreservingSmoothRealChartSourceOverlapCoordinateHomeomorph_apply_eq_transition
       F hF hdet g h (e.symm y)
 
-/-- The left overlap-coordinate map is a measurable embedding into the fixed
-target subtype. -/
-theorem measurableEmbedding_specialFormPreservingSmoothRealChartSourceOverlapCoordinateFromLeft
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    MeasurableEmbedding
-      (specialFormPreservingSmoothRealChartSourceOverlapCoordinateFromLeft
-        F hF hdet g h) := by
-  exact
-    (specialFormPreservingSmoothRealChartSourceTargetHomeomorph
-      F hF hdet g).toMeasurableEquiv.measurableEmbedding.comp
-        (measurableEmbedding_specialFormPreservingSmoothRealChartSourceOverlapToLeft
-          F hF hdet g h)
-
-/-- The right overlap-coordinate map is a measurable embedding into the fixed
-target subtype. -/
-theorem measurableEmbedding_specialFormPreservingSmoothRealChartSourceOverlapCoordinateFromRight
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    MeasurableEmbedding
-      (specialFormPreservingSmoothRealChartSourceOverlapCoordinateFromRight
-        F hF hdet g h) := by
-  exact
-    (specialFormPreservingSmoothRealChartSourceTargetHomeomorph
-      F hF hdet h).toMeasurableEquiv.measurableEmbedding.comp
-        (measurableEmbedding_specialFormPreservingSmoothRealChartSourceOverlapToRight
-          F hF hdet g h)
-
-/-- The left chart-source measure pulled back to the common same-point overlap
-subtype. -/
-def specialFormPreservingSmoothRealChartSourceOverlapMeasureFromLeft
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Measure (specialFormPreservingSmoothRealChartSourceOverlap
-      F hF hdet g h) :=
-  Measure.comap
-    (specialFormPreservingSmoothRealChartSourceOverlapToLeft F hF hdet g h)
-    (specialFormPreservingSmoothRealChartSourceMeasure F hF hdet g)
-
-/-- The right chart-source measure pulled back to the common same-point
-overlap subtype. -/
-def specialFormPreservingSmoothRealChartSourceOverlapMeasureFromRight
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Measure (specialFormPreservingSmoothRealChartSourceOverlap
-      F hF hdet g h) :=
-  Measure.comap
-    (specialFormPreservingSmoothRealChartSourceOverlapToRight F hF hdet g h)
-    (specialFormPreservingSmoothRealChartSourceMeasure F hF hdet h)
-
-/-- The left-induced overlap measure is the fixed target measure pulled back
-through the left overlap-coordinate map. -/
-theorem specialFormPreservingSmoothRealChartSourceOverlapMeasureFromLeft_eq_coordinate_comap
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    specialFormPreservingSmoothRealChartSourceOverlapMeasureFromLeft
-        F hF hdet g h =
-      Measure.comap
-        (specialFormPreservingSmoothRealChartSourceOverlapCoordinateFromLeft
-          F hF hdet g h)
-        (specialFormPreservingSmoothRealIdentityChartTargetMeasure
-          F hF hdet) := by
-  rw [specialFormPreservingSmoothRealChartSourceOverlapMeasureFromLeft,
-    specialFormPreservingSmoothRealChartSourceMeasure_eq_target_comap]
-  let e := specialFormPreservingSmoothRealChartSourceTargetHomeomorph
-    F hF hdet g
-  have hi :=
-    measurableEmbedding_specialFormPreservingSmoothRealChartSourceOverlapToLeft
-      F hF hdet g h
-  have he : MeasurableEmbedding e := e.toMeasurableEquiv.measurableEmbedding
-  exact Measure.comap_comap
-    (fun s hs => hi.measurableSet_image.2 hs) he.injective
-    (fun s hs => he.measurableSet_image.2 hs)
-    (specialFormPreservingSmoothRealIdentityChartTargetMeasure F hF hdet)
-
-/-- The right-induced overlap measure is the fixed target measure pulled back
-through the right overlap-coordinate map. -/
-theorem specialFormPreservingSmoothRealChartSourceOverlapMeasureFromRight_eq_coordinate_comap
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    specialFormPreservingSmoothRealChartSourceOverlapMeasureFromRight
-        F hF hdet g h =
-      Measure.comap
-        (specialFormPreservingSmoothRealChartSourceOverlapCoordinateFromRight
-          F hF hdet g h)
-        (specialFormPreservingSmoothRealIdentityChartTargetMeasure
-          F hF hdet) := by
-  rw [specialFormPreservingSmoothRealChartSourceOverlapMeasureFromRight,
-    specialFormPreservingSmoothRealChartSourceMeasure_eq_target_comap]
-  let e := specialFormPreservingSmoothRealChartSourceTargetHomeomorph
-    F hF hdet h
-  have hi :=
-    measurableEmbedding_specialFormPreservingSmoothRealChartSourceOverlapToRight
-      F hF hdet g h
-  have he : MeasurableEmbedding e := e.toMeasurableEquiv.measurableEmbedding
-  exact Measure.comap_comap
-    (fun s hs => hi.measurableSet_image.2 hs) he.injective
-    (fun s hs => he.measurableSet_image.2 hs)
-    (specialFormPreservingSmoothRealIdentityChartTargetMeasure F hF hdet)
-
-/-- Equality of the two common-overlap measures is exactly equality of the
-fixed target measure pulled back through the two overlap coordinate maps. -/
-theorem specialFormPreservingSmoothRealChartSourceOverlapMeasure_eq_iff_coordinate_comap_eq
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    specialFormPreservingSmoothRealChartSourceOverlapMeasureFromLeft
-          F hF hdet g h =
-        specialFormPreservingSmoothRealChartSourceOverlapMeasureFromRight
-          F hF hdet g h ↔
-      Measure.comap
-          (specialFormPreservingSmoothRealChartSourceOverlapCoordinateFromLeft
-            F hF hdet g h)
-          (specialFormPreservingSmoothRealIdentityChartTargetMeasure F hF hdet) =
-        Measure.comap
-          (specialFormPreservingSmoothRealChartSourceOverlapCoordinateFromRight
-            F hF hdet g h)
-          (specialFormPreservingSmoothRealIdentityChartTargetMeasure
-            F hF hdet) := by
-  rw [specialFormPreservingSmoothRealChartSourceOverlapMeasureFromLeft_eq_coordinate_comap,
-    specialFormPreservingSmoothRealChartSourceOverlapMeasureFromRight_eq_coordinate_comap]
-
 /-- The fixed target measure restricted to the exact left coordinate-image
 subtype. -/
 def specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageMeasureFromLeft
@@ -1214,119 +873,6 @@ def specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageMeasureFromR
         F hF hdet g h) :=
   Measure.comap Subtype.val
     (specialFormPreservingSmoothRealIdentityChartTargetMeasure F hF hdet)
-
-/-- Mapping the left overlap pullback through its coordinate embedding gives
-the fixed target measure restricted to the exact left coordinate image. -/
-theorem map_specialFormPreservingSmoothRealChartSourceOverlapMeasureFromLeft_coordinate
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Measure.map
-        (specialFormPreservingSmoothRealChartSourceOverlapCoordinateFromLeft
-          F hF hdet g h)
-        (specialFormPreservingSmoothRealChartSourceOverlapMeasureFromLeft
-          F hF hdet g h) =
-      (specialFormPreservingSmoothRealIdentityChartTargetMeasure F hF hdet).restrict
-        (specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageFromLeft
-          F hF hdet g h) := by
-  rw [specialFormPreservingSmoothRealChartSourceOverlapMeasureFromLeft_eq_coordinate_comap,
-    (measurableEmbedding_specialFormPreservingSmoothRealChartSourceOverlapCoordinateFromLeft
-      F hF hdet g h).map_comap]
-
-/-- Mapping the right overlap pullback through its coordinate embedding gives
-the fixed target measure restricted to the exact right coordinate image. -/
-theorem map_specialFormPreservingSmoothRealChartSourceOverlapMeasureFromRight_coordinate
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Measure.map
-        (specialFormPreservingSmoothRealChartSourceOverlapCoordinateFromRight
-          F hF hdet g h)
-        (specialFormPreservingSmoothRealChartSourceOverlapMeasureFromRight
-          F hF hdet g h) =
-      (specialFormPreservingSmoothRealIdentityChartTargetMeasure F hF hdet).restrict
-        (specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageFromRight
-          F hF hdet g h) := by
-  rw [specialFormPreservingSmoothRealChartSourceOverlapMeasureFromRight_eq_coordinate_comap,
-    (measurableEmbedding_specialFormPreservingSmoothRealChartSourceOverlapCoordinateFromRight
-      F hF hdet g h).map_comap]
-
-/-- Mapping the left coordinate-image subtype measure back to the fixed target
-gives restriction to the exact left coordinate image. -/
-theorem map_specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageMeasureFromLeft
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Measure.map Subtype.val
-        (specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageMeasureFromLeft
-          F hF hdet g h) =
-      (specialFormPreservingSmoothRealIdentityChartTargetMeasure F hF hdet).restrict
-        (specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageFromLeft
-          F hF hdet g h) := by
-  rw [specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageMeasureFromLeft]
-  exact map_comap_subtype_coe
-    (measurableSet_specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageFromLeft
-      F hF hdet g h) _
-
-/-- Mapping the right coordinate-image subtype measure back to the fixed target
-gives restriction to the exact right coordinate image. -/
-theorem map_specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageMeasureFromRight
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Measure.map Subtype.val
-        (specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageMeasureFromRight
-          F hF hdet g h) =
-      (specialFormPreservingSmoothRealIdentityChartTargetMeasure F hF hdet).restrict
-        (specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageFromRight
-          F hF hdet g h) := by
-  rw [specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageMeasureFromRight]
-  exact map_comap_subtype_coe
-    (measurableSet_specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageFromRight
-      F hF hdet g h) _
-
-/-- Mapping the left-induced overlap measure through its same-point inclusion
-recovers the left source measure restricted to the exact overlap. -/
-theorem map_specialFormPreservingSmoothRealChartSourceOverlapMeasureFromLeft
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Measure.map
-        (specialFormPreservingSmoothRealChartSourceOverlapToLeft F hF hdet g h)
-        (specialFormPreservingSmoothRealChartSourceOverlapMeasureFromLeft
-          F hF hdet g h) =
-      (specialFormPreservingSmoothRealChartSourceMeasure F hF hdet g).restrict
-        (specialFormPreservingSmoothRealChartSourceOverlapWithinLeft
-          F hF hdet g h) := by
-  rw [specialFormPreservingSmoothRealChartSourceOverlapMeasureFromLeft,
-    (measurableEmbedding_specialFormPreservingSmoothRealChartSourceOverlapToLeft
-      F hF hdet g h).map_comap,
-    range_specialFormPreservingSmoothRealChartSourceOverlapToLeft]
-
-/-- Mapping the right-induced overlap measure through its same-point inclusion
-recovers the right source measure restricted to the exact overlap. -/
-theorem map_specialFormPreservingSmoothRealChartSourceOverlapMeasureFromRight
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Measure.map
-        (specialFormPreservingSmoothRealChartSourceOverlapToRight F hF hdet g h)
-        (specialFormPreservingSmoothRealChartSourceOverlapMeasureFromRight
-          F hF hdet g h) =
-      (specialFormPreservingSmoothRealChartSourceMeasure F hF hdet h).restrict
-        (specialFormPreservingSmoothRealChartSourceOverlapWithinRight
-          F hF hdet g h) := by
-  rw [specialFormPreservingSmoothRealChartSourceOverlapMeasureFromRight,
-    (measurableEmbedding_specialFormPreservingSmoothRealChartSourceOverlapToRight
-      F hF hdet g h).map_comap,
-    range_specialFormPreservingSmoothRealChartSourceOverlapToRight]
-
-/-- Mapping the target-subtype measure back to the full coordinate model gives
-exactly the coordinate measure restricted to the chart target. -/
-theorem map_specialFormPreservingSmoothRealIdentityChartTargetMeasure
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0) :
-    Measure.map Subtype.val
-        (specialFormPreservingSmoothRealIdentityChartTargetMeasure F hF hdet) =
-      (Matrix.skewAdjointRealCoordinateDetMeasure F 0).restrict
-        (specialFormPreservingSmoothRealIdentityChart F hF hdet).target := by
-  rw [specialFormPreservingSmoothRealIdentityChartTargetMeasure]
-  exact map_comap_subtype_coe
-    (specialFormPreservingSmoothRealIdentityChart
-      F hF hdet).open_target.measurableSet _
 
 /-- The identity chart transports its source measure back to the exact target
 subtype measure. -/
@@ -1465,26 +1011,6 @@ theorem hasFDerivAt_specialFormPreservingSmoothRealInverseCoordinateMatrix
     ((contDiffOn_specialFormPreservingSmoothRealInverseCoordinateMatrix
       F hF hdet g).differentiableOn (by simp)).differentiableAt
         ((specialFormPreservingSmoothRealChart F hF hdet g).open_target.mem_nhds hy)
-
-/-- Chain the inverse-coordinate derivative with an arbitrary continuous
-linear map without unfolding the smooth inverse-chart construction. -/
-theorem hasFDerivAt_specialFormPreservingSmoothRealInverseCoordinateMatrix_comp
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g : specialFormPreservingMatrixSubgroup
-      (F.map (algebraMap ℚ ℝ)))
-    (e : E →L[ℝ] (skewAdjointMatricesLieSubalgebra
-      (F.map (algebraMap ℚ ℝ))).toSubmodule)
-    (y : E)
-    (hy : e y ∈ (specialFormPreservingSmoothRealChart F hF hdet g).target) :
-    HasFDerivAt
-      (fun x => specialFormPreservingSmoothRealInverseCoordinateMatrix
-        F hF hdet (e x))
-      ((fderiv ℝ
-        (specialFormPreservingSmoothRealInverseCoordinateMatrix F hF hdet)
-        (e y)).comp e) y :=
-  (hasFDerivAt_specialFormPreservingSmoothRealInverseCoordinateMatrix
-    F hF hdet g (e y) hy).comp y e.hasFDerivAt
 
 /-- The matrix coefficient in the transition from a fixed chart to the chart
 centered at the point represented by `y`. -/
@@ -2042,35 +1568,6 @@ theorem continuousOn_specialFormPreservingSmoothRealDiagonalPartialJacobian
   exact continuous_abs.comp_continuousOn
     (ContinuousLinearMap.continuous_det.comp_continuousOn hpartial)
 
-/-- The varying-center matrix coefficient is continuous on the exact common
-target-coordinate subtype. -/
-theorem continuous_specialFormPreservingSmoothRealChartCenterCoefficient
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Continuous (specialFormPreservingSmoothRealChartCenterCoefficient F hF hdet g) := by
-  have hqOn : ContinuousOn
-      (specialFormPreservingSmoothRealInverseCoordinateMatrix F hF hdet)
-      (Matrix.specialOrthogonalSmoothIdentitySkewAdjointNeighborhood
-        (F.map (algebraMap ℚ ℝ)) (realChart_isSymm_map_algebraMap F hF)
-        (realChart_det_map_algebraMap_ne_zero F hdet)
-        realChart_ringChar_ne_two) :=
-    (Matrix.contDiffOn_infty_specialOrthogonalSmoothIdentityZeroFiberCoordinate_symm
-      (F.map (algebraMap ℚ ℝ)) (realChart_isSymm_map_algebraMap F hF)
-      (realChart_det_map_algebraMap_ne_zero F hdet)
-      realChart_ringChar_ne_two).continuousOn
-  rw [← specialFormPreservingSmoothTranslatedSkewAdjointOpenPartialHomeomorph_target
-    (F.map (algebraMap ℚ ℝ)) (realChart_isSymm_map_algebraMap F hF)
-    (realChart_det_map_algebraMap_ne_zero F hdet)
-    realChart_ringChar_ne_two g] at hqOn
-  have hq : Continuous
-      (fun y : (specialFormPreservingSmoothRealChart F hF hdet g).target ↦
-        specialFormPreservingSmoothRealInverseCoordinateMatrix F hF hdet y.1) :=
-    continuousOn_iff_continuous_restrict.mp hqOn
-  apply Continuous.congr hq.matrix_adjugate
-  intro y
-  exact (specialFormPreservingSmoothRealChartCenterCoefficient_eq_adjugate
-    F hF hdet g y).symm
-
 /-- The absolute coefficient of the invariant top form in a fixed centered
 chart, evaluated at a represented point of that chart source. It is the
 Jacobian from the fixed chart to the preferred chart centered at the point. -/
@@ -2238,22 +1735,6 @@ def specialFormPreservingSmoothRealChartTargetDensityMeasure
     (specialFormPreservingSmoothRealChartCoordinateDensityENNReal
       F hF hdet g)
 
-/-- On a measurable target set, the chart-local density measure is the
-corresponding lower integral against the fixed coordinate measure. -/
-theorem specialFormPreservingSmoothRealChartTargetDensityMeasure_apply
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ)))
-    {s : Set (specialFormPreservingSmoothRealChart F hF hdet g).target}
-    (hs : MeasurableSet s) :
-    specialFormPreservingSmoothRealChartTargetDensityMeasure F hF hdet g s =
-      ∫⁻ y in s,
-        specialFormPreservingSmoothRealChartCoordinateDensityENNReal
-          F hF hdet g y
-        ∂(Measure.comap Subtype.val
-          (Matrix.skewAdjointRealCoordinateDetMeasure F 0)) := by
-  rw [specialFormPreservingSmoothRealChartTargetDensityMeasure,
-    withDensity_apply _ hs]
-
 /-- Each chart-local density measure is absolutely continuous with respect to
 the fixed coordinate measure on the exact target subtype. -/
 theorem specialFormPreservingSmoothRealChartTargetDensityMeasure_absolutelyContinuous
@@ -2302,19 +1783,6 @@ theorem specialFormPreservingSmoothRealChartTargetDensityMeasure_sigmaFinite
     (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
     (g : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
     SigmaFinite
-      (specialFormPreservingSmoothRealChartTargetDensityMeasure F hF hdet g) := by
-  letI : IsLocallyFiniteMeasure
-      (specialFormPreservingSmoothRealChartTargetDensityMeasure F hF hdet g) :=
-    specialFormPreservingSmoothRealChartTargetDensityMeasure_isLocallyFinite
-      F hF hdet g
-  infer_instance
-
-/-- Each chart-local density measure is finite on compact sets, stated
-without installing a measure instance. -/
-theorem specialFormPreservingSmoothRealChartTargetDensityMeasure_isFiniteOnCompacts
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    IsFiniteMeasureOnCompacts
       (specialFormPreservingSmoothRealChartTargetDensityMeasure F hF hdet g) := by
   letI : IsLocallyFiniteMeasure
       (specialFormPreservingSmoothRealChartTargetDensityMeasure F hF hdet g) :=
@@ -2383,63 +1851,6 @@ theorem measurableSet_specialFormPreservingSmoothRealChartTargetOverlapCoordinat
       (measurableSet_specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageFromRight
         F hF hdet g h)
 
-/-- Restricting a chart-local density measure to a measurable target set is
-the same as first restricting the fixed coordinate measure and then applying
-the same density. -/
-theorem restrict_specialFormPreservingSmoothRealChartTargetDensityMeasure
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ)))
-    {s : Set (specialFormPreservingSmoothRealChart F hF hdet g).target}
-    (hs : MeasurableSet s) :
-    (specialFormPreservingSmoothRealChartTargetDensityMeasure
-      F hF hdet g).restrict s =
-      ((Measure.comap Subtype.val
-        (Matrix.skewAdjointRealCoordinateDetMeasure F 0)).restrict s).withDensity
-        (specialFormPreservingSmoothRealChartCoordinateDensityENNReal
-          F hF hdet g) := by
-  rw [specialFormPreservingSmoothRealChartTargetDensityMeasure,
-    restrict_withDensity hs]
-
-/-- The left chart-local density measure has the expected with-density form
-after restriction to the exact native left overlap-coordinate image. -/
-theorem restrict_specialFormPreservingSmoothRealChartTargetDensityMeasure_overlapCoordinateImageFromLeft
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    (specialFormPreservingSmoothRealChartTargetDensityMeasure
-      F hF hdet g).restrict
-        (specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageFromLeft
-          F hF hdet g h) =
-      ((Measure.comap Subtype.val
-        (Matrix.skewAdjointRealCoordinateDetMeasure F 0)).restrict
-          (specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageFromLeft
-            F hF hdet g h)).withDensity
-        (specialFormPreservingSmoothRealChartCoordinateDensityENNReal
-          F hF hdet g) :=
-  restrict_specialFormPreservingSmoothRealChartTargetDensityMeasure
-    F hF hdet g
-      (measurableSet_specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageFromLeft
-        F hF hdet g h)
-
-/-- The right chart-local density measure has the expected with-density form
-after restriction to the exact native right overlap-coordinate image. -/
-theorem restrict_specialFormPreservingSmoothRealChartTargetDensityMeasure_overlapCoordinateImageFromRight
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    (specialFormPreservingSmoothRealChartTargetDensityMeasure
-      F hF hdet h).restrict
-        (specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageFromRight
-          F hF hdet g h) =
-      ((Measure.comap Subtype.val
-        (Matrix.skewAdjointRealCoordinateDetMeasure F 0)).restrict
-          (specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageFromRight
-            F hF hdet g h)).withDensity
-        (specialFormPreservingSmoothRealChartCoordinateDensityENNReal
-          F hF hdet h) :=
-  restrict_specialFormPreservingSmoothRealChartTargetDensityMeasure
-    F hF hdet h
-      (measurableSet_specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageFromRight
-        F hF hdet g h)
-
 /-- The native left target image is homeomorphic to its realization in the
 fixed identity-chart target. -/
 def specialFormPreservingSmoothRealChartTargetOverlapCoordinateFromLeftHomeomorph
@@ -2505,20 +1916,15 @@ private theorem map_comap_comap_measurableEquiv
     (μ : Measure X) :
     Measure.map e (Measure.comap i (Measure.comap j μ)) =
       Measure.comap k (Measure.comap l μ) := by
-  ext s hs
-  rw [e.map_apply, hi.comap_apply, hj.comap_apply,
-    hk.comap_apply, hl.comap_apply]
-  congr 1
-  ext x
-  constructor
-  · rintro ⟨_, ⟨a, ha, rfl⟩, rfl⟩
-    exact ⟨k (e a), ⟨e a, ha, rfl⟩, hcomm a⟩
-  · rintro ⟨_, ⟨b, hb, rfl⟩, rfl⟩
-    let a := e.symm b
-    refine ⟨i a, ⟨a, ?_, rfl⟩, ?_⟩
-    · simpa [a] using hb
-    · rw [← hcomm a]
-      simp [a]
+  rw [Measure.comap_comap (fun _ => hi.measurableSet_image.mpr)
+      hj.injective (fun _ => hj.measurableSet_image.mpr),
+    Measure.comap_comap (fun _ => hk.measurableSet_image.mpr)
+      hl.injective (fun _ => hl.measurableSet_image.mpr)]
+  simpa only [show ((MeasurableEquiv.refl X : X ≃ᵐ X) : X → X) = id from rfl,
+    Measure.map_id] using
+      map_comap_eq_comap_map_of_measurableEquiv
+        e (MeasurableEquiv.refl X) (hj.comp hi) (hl.comp hk)
+        (fun a => (hcomm a).symm) μ
 
 /-- Pushing the native left coordinate-base measure to the fixed target image
 gives the existing fixed coordinate-image measure. -/
@@ -2592,67 +1998,6 @@ theorem map_specialFormPreservingSmoothRealChartTargetOverlapCoordinateBaseMeasu
       coe_specialFormPreservingSmoothRealChartTargetOverlapCoordinateFromRightHomeomorph_apply
         F hF hdet g h
 
-/-- The exact coordinate transition between the native left and right target
-images, obtained by conjugating the common-target transition. -/
-def specialFormPreservingSmoothRealChartTargetOverlapCoordinateHomeomorph
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageFromLeft
-        F hF hdet g h ≃ₜ
-      specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageFromRight
-        F hF hdet g h :=
-  (specialFormPreservingSmoothRealChartTargetOverlapCoordinateFromLeftHomeomorph
-    F hF hdet g h).trans
-      ((specialFormPreservingSmoothRealChartSourceOverlapCoordinateHomeomorph
-        F hF hdet g h).trans
-          (specialFormPreservingSmoothRealChartTargetOverlapCoordinateFromRightHomeomorph
-            F hF hdet g h).symm)
-
-/-- Conjugating the native target-image transition back to the fixed target
-recovers the established common-target image homeomorphism. -/
-theorem specialFormPreservingSmoothRealChartTargetOverlapCoordinateHomeomorph_apply
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ)))
-    (y : specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageFromLeft
-      F hF hdet g h) :
-    specialFormPreservingSmoothRealChartTargetOverlapCoordinateFromRightHomeomorph
-        F hF hdet g h
-        (specialFormPreservingSmoothRealChartTargetOverlapCoordinateHomeomorph
-          F hF hdet g h y) =
-      specialFormPreservingSmoothRealChartSourceOverlapCoordinateHomeomorph
-        F hF hdet g h
-        (specialFormPreservingSmoothRealChartTargetOverlapCoordinateFromLeftHomeomorph
-          F hF hdet g h y) := by
-  simp [specialFormPreservingSmoothRealChartTargetOverlapCoordinateHomeomorph]
-
-/-- After identifying the native images with the fixed target, the native
-homeomorphism is pointwise the established common smooth chart transition. -/
-theorem coe_specialFormPreservingSmoothRealChartTargetOverlapCoordinateHomeomorph_eq_transition
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ)))
-    (y : specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageFromLeft
-      F hF hdet g h) :
-    ((specialFormPreservingSmoothRealChartTargetOverlapCoordinateFromRightHomeomorph
-      F hF hdet g h
-      (specialFormPreservingSmoothRealChartTargetOverlapCoordinateHomeomorph
-        F hF hdet g h y)).1.1 :
-        (skewAdjointMatricesLieSubalgebra
-          (F.map (algebraMap ℚ ℝ))).toSubmodule) =
-      specialFormPreservingSmoothSkewAdjointTransition
-        (F.map (algebraMap ℚ ℝ)) (realChart_isSymm_map_algebraMap F hF)
-        (realChart_det_map_algebraMap_ne_zero F hdet)
-        realChart_ringChar_ne_two g h
-        ((specialFormPreservingSmoothRealChartTargetOverlapCoordinateFromLeftHomeomorph
-          F hF hdet g h y).1.1 :
-            (skewAdjointMatricesLieSubalgebra
-              (F.map (algebraMap ℚ ℝ))).toSubmodule) := by
-  rw [specialFormPreservingSmoothRealChartTargetOverlapCoordinateHomeomorph_apply]
-  exact
-    coe_specialFormPreservingSmoothRealChartSourceOverlapCoordinateHomeomorph_eq_transition
-      F hF hdet g h
-        (specialFormPreservingSmoothRealChartTargetOverlapCoordinateFromLeftHomeomorph
-          F hF hdet g h y)
-
 /-- The left chart-density measure pulled back to its exact native overlap
 coordinate-image subtype. -/
 def specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageDensityMeasureFromLeft
@@ -2691,50 +2036,6 @@ theorem map_specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageDens
     (measurableSet_specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageFromLeft
       F hF hdet g h) _
 
-/-- Mapping the native right image measure back to the full centered target
-recovers the right chart-density measure restricted to that exact image. -/
-theorem map_specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageDensityMeasureFromRight
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Measure.map Subtype.val
-        (specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageDensityMeasureFromRight
-          F hF hdet g h) =
-      (specialFormPreservingSmoothRealChartTargetDensityMeasure F hF hdet h).restrict
-        (specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageFromRight
-          F hF hdet g h) := by
-  rw [specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageDensityMeasureFromRight]
-  exact map_comap_subtype_coe
-    (measurableSet_specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageFromRight
-      F hF hdet g h) _
-
-/-- The native transition pushforward, expressed after returning its values to
-the fixed target, is the pushforward by the established common-target
-transition after first returning the source values to that target. -/
-theorem map_specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageDensityMeasureFromLeft_fixedTarget
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Measure.map
-        (fun y =>
-          specialFormPreservingSmoothRealChartTargetOverlapCoordinateFromRightHomeomorph
-            F hF hdet g h
-            (specialFormPreservingSmoothRealChartTargetOverlapCoordinateHomeomorph
-              F hF hdet g h y))
-        (specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageDensityMeasureFromLeft
-          F hF hdet g h) =
-      Measure.map
-        (fun y =>
-          specialFormPreservingSmoothRealChartSourceOverlapCoordinateHomeomorph
-            F hF hdet g h
-            (specialFormPreservingSmoothRealChartTargetOverlapCoordinateFromLeftHomeomorph
-              F hF hdet g h y))
-        (specialFormPreservingSmoothRealChartTargetOverlapCoordinateImageDensityMeasureFromLeft
-          F hF hdet g h) := by
-  apply Measure.map_congr
-  filter_upwards [] with y
-  exact
-    specialFormPreservingSmoothRealChartTargetOverlapCoordinateHomeomorph_apply
-      F hF hdet g h y
-
 private theorem map_withDensity_measurableEquiv
     {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     (e : α ≃ᵐ β) (μ : Measure α) {f : α → ENNReal} (hf : Measurable f) :
@@ -2744,20 +2045,6 @@ private theorem map_withDensity_measurableEquiv
   rw [e.map_apply, withDensity_apply _ (e.measurable hs), withDensity_apply _ hs,
     setLIntegral_map hs (hf.comp e.symm.measurable) e.measurable]
   simp
-
-private theorem comap_subtype_withDensity
-    {α : Type*} [MeasurableSpace α] {s : Set α} (hs : MeasurableSet s)
-    (μ : Measure α) (f : α → ENNReal) :
-    Measure.comap Subtype.val (μ.withDensity f) =
-      (Measure.comap Subtype.val μ).withDensity
-        (f ∘ Subtype.val : s → ENNReal) := by
-  ext t ht
-  rw [comap_subtype_coe_apply hs, withDensity_apply _
-      ((MeasurableEmbedding.subtype_coe hs).measurableSet_image.2 ht),
-    withDensity_apply _ ht]
-  change (∫⁻ a in Subtype.val '' t, f a ∂μ) =
-    ∫⁻ x : s in t, f x ∂Measure.comap Subtype.val μ
-  rw [setLIntegral_subtype hs t f]
 
 /-- The left chart density represented on the exact left coordinate image in
 the fixed identity-chart target. -/
@@ -2780,20 +2067,6 @@ def specialFormPreservingSmoothRealChartSourceOverlapCoordinateDensityFromRight
   specialFormPreservingSmoothRealChartCoordinateDensityENNReal F hF hdet h
     ((specialFormPreservingSmoothRealChartTargetOverlapCoordinateFromRightHomeomorph
       F hF hdet g h).symm y).1
-
-/-- The fixed-target representation of the left chart density is measurable. -/
-theorem measurable_specialFormPreservingSmoothRealChartSourceOverlapCoordinateDensityFromLeft
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Measurable
-      (specialFormPreservingSmoothRealChartSourceOverlapCoordinateDensityFromLeft
-        F hF hdet g h) := by
-  exact
-    (measurable_specialFormPreservingSmoothRealChartCoordinateDensityENNReal
-      F hF hdet g).comp
-        (measurable_subtype_coe.comp
-          (specialFormPreservingSmoothRealChartTargetOverlapCoordinateFromLeftHomeomorph
-            F hF hdet g h).symm.measurable)
 
 /-- The fixed-target representation of the right chart density is measurable. -/
 theorem measurable_specialFormPreservingSmoothRealChartSourceOverlapCoordinateDensityFromRight
@@ -3483,39 +2756,24 @@ theorem map_specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageMeas
   let e :=
     (specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageFromLeftHomeomorphSource
       F hF hdet g h).toMeasurableEquiv
-  calc
-    Measure.map e
-        (Measure.comap Subtype.val
-          (Measure.comap Subtype.val
-            (Matrix.skewAdjointRealCoordinateDetMeasure F 0))) =
-        Measure.comap Subtype.val
-          (Measure.comap id
-            (Matrix.skewAdjointRealCoordinateDetMeasure F 0)) :=
-      map_comap_comap_measurableEquiv e
-        Subtype.val Subtype.val Subtype.val id
-        (MeasurableEmbedding.subtype_coe
-          (measurableSet_specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageFromLeft
-            F hF hdet g h))
-        (MeasurableEmbedding.subtype_coe
-          (specialFormPreservingSmoothRealIdentityChart F hF hdet).open_target.measurableSet)
-        (MeasurableEmbedding.subtype_coe
-          (specialFormPreservingSmoothSkewAdjointTransition
-            (F.map (algebraMap ℚ ℝ)) (realChart_isSymm_map_algebraMap F hF)
-            (realChart_det_map_algebraMap_ne_zero F hdet)
-            realChart_ringChar_ne_two g h).open_source.measurableSet)
-        MeasurableEmbedding.id
-        (fun y =>
-          coe_specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageFromLeftHomeomorphSource_apply
-            F hF hdet g h y)
-        (Matrix.skewAdjointRealCoordinateDetMeasure F 0)
-    _ = Measure.comap Subtype.val
-          (Matrix.skewAdjointRealCoordinateDetMeasure F 0) := by
-      rw [show (id :
-        (skewAdjointMatricesLieSubalgebra
-          (F.map (algebraMap ℚ ℝ))).toSubmodule →
-        (skewAdjointMatricesLieSubalgebra
-          (F.map (algebraMap ℚ ℝ))).toSubmodule) = fun x => x by rfl,
-        Measure.comap_id]
+  simpa only [Measure.comap_id] using
+    map_comap_comap_measurableEquiv e
+      Subtype.val Subtype.val Subtype.val (fun x => x)
+      (MeasurableEmbedding.subtype_coe
+        (measurableSet_specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageFromLeft
+          F hF hdet g h))
+      (MeasurableEmbedding.subtype_coe
+        (specialFormPreservingSmoothRealIdentityChart F hF hdet).open_target.measurableSet)
+      (MeasurableEmbedding.subtype_coe
+        (specialFormPreservingSmoothSkewAdjointTransition
+          (F.map (algebraMap ℚ ℝ)) (realChart_isSymm_map_algebraMap F hF)
+          (realChart_det_map_algebraMap_ne_zero F hdet)
+          realChart_ringChar_ne_two g h).open_source.measurableSet)
+      MeasurableEmbedding.id
+      (fun y =>
+        coe_specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageFromLeftHomeomorphSource_apply
+          F hF hdet g h y)
+      (Matrix.skewAdjointRealCoordinateDetMeasure F 0)
 
 /-- After forgetting the nested identity-chart target, the right coordinate
 image base measure is the ambient coordinate measure pulled back to the exact
@@ -3535,39 +2793,24 @@ theorem map_specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageMeas
   let e :=
     (specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageFromRightHomeomorphTarget
       F hF hdet g h).toMeasurableEquiv
-  calc
-    Measure.map e
-        (Measure.comap Subtype.val
-          (Measure.comap Subtype.val
-            (Matrix.skewAdjointRealCoordinateDetMeasure F 0))) =
-        Measure.comap Subtype.val
-          (Measure.comap id
-            (Matrix.skewAdjointRealCoordinateDetMeasure F 0)) :=
-      map_comap_comap_measurableEquiv e
-        Subtype.val Subtype.val Subtype.val id
-        (MeasurableEmbedding.subtype_coe
-          (measurableSet_specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageFromRight
-            F hF hdet g h))
-        (MeasurableEmbedding.subtype_coe
-          (specialFormPreservingSmoothRealIdentityChart F hF hdet).open_target.measurableSet)
-        (MeasurableEmbedding.subtype_coe
-          (specialFormPreservingSmoothSkewAdjointTransition
-            (F.map (algebraMap ℚ ℝ)) (realChart_isSymm_map_algebraMap F hF)
-            (realChart_det_map_algebraMap_ne_zero F hdet)
-            realChart_ringChar_ne_two g h).open_target.measurableSet)
-        MeasurableEmbedding.id
-        (fun y =>
-          coe_specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageFromRightHomeomorphTarget_apply
-            F hF hdet g h y)
-        (Matrix.skewAdjointRealCoordinateDetMeasure F 0)
-    _ = Measure.comap Subtype.val
-          (Matrix.skewAdjointRealCoordinateDetMeasure F 0) := by
-      rw [show (id :
-        (skewAdjointMatricesLieSubalgebra
-          (F.map (algebraMap ℚ ℝ))).toSubmodule →
-        (skewAdjointMatricesLieSubalgebra
-          (F.map (algebraMap ℚ ℝ))).toSubmodule) = fun x => x by rfl,
-        Measure.comap_id]
+  simpa only [Measure.comap_id] using
+    map_comap_comap_measurableEquiv e
+      Subtype.val Subtype.val Subtype.val (fun x => x)
+      (MeasurableEmbedding.subtype_coe
+        (measurableSet_specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageFromRight
+          F hF hdet g h))
+      (MeasurableEmbedding.subtype_coe
+        (specialFormPreservingSmoothRealIdentityChart F hF hdet).open_target.measurableSet)
+      (MeasurableEmbedding.subtype_coe
+        (specialFormPreservingSmoothSkewAdjointTransition
+          (F.map (algebraMap ℚ ℝ)) (realChart_isSymm_map_algebraMap F hF)
+          (realChart_det_map_algebraMap_ne_zero F hdet)
+          realChart_ringChar_ne_two g h).open_target.measurableSet)
+      MeasurableEmbedding.id
+      (fun y =>
+        coe_specialFormPreservingSmoothRealChartSourceOverlapCoordinateImageFromRightHomeomorphTarget_apply
+          F hF hdet g h y)
+      (Matrix.skewAdjointRealCoordinateDetMeasure F 0)
 
 set_option maxHeartbeats 10000 in
 /-- The source bridge carries the left coordinate measure weighted by the
@@ -3722,35 +2965,6 @@ theorem det_fderiv_specialFormPreservingSmoothRealSkewAdjointTransition_swap_mul
     F hF hdet g h y hy]
   exact LinearMap.det_id
 
-/-- The absolute Jacobian densities of a real transition and its
-swapped-center inverse multiply to one. -/
-theorem abs_det_fderiv_specialFormPreservingSmoothRealSkewAdjointTransition_swap_mul
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ)))
-    (y : (skewAdjointMatricesLieSubalgebra
-      (F.map (algebraMap ℚ ℝ))).toSubmodule)
-    (hy : y ∈ (specialFormPreservingSmoothSkewAdjointTransition
-      (F.map (algebraMap ℚ ℝ)) (realChart_isSymm_map_algebraMap F hF)
-      (realChart_det_map_algebraMap_ne_zero F hdet)
-      realChart_ringChar_ne_two g h).source) :
-    |(fderiv ℝ
-      (specialFormPreservingSmoothSkewAdjointTransition
-        (F.map (algebraMap ℚ ℝ)) (realChart_isSymm_map_algebraMap F hF)
-        (realChart_det_map_algebraMap_ne_zero F hdet)
-        realChart_ringChar_ne_two h g)
-      (specialFormPreservingSmoothSkewAdjointTransition
-        (F.map (algebraMap ℚ ℝ)) (realChart_isSymm_map_algebraMap F hF)
-        (realChart_det_map_algebraMap_ne_zero F hdet)
-        realChart_ringChar_ne_two g h y)).det| *
-      |(fderiv ℝ
-        (specialFormPreservingSmoothSkewAdjointTransition
-          (F.map (algebraMap ℚ ℝ)) (realChart_isSymm_map_algebraMap F hF)
-          (realChart_det_map_algebraMap_ne_zero F hdet)
-          realChart_ringChar_ne_two g h) y).det| = 1 := by
-  rw [← abs_mul,
-    det_fderiv_specialFormPreservingSmoothRealSkewAdjointTransition_swap_mul
-      F hF hdet g h y hy, abs_one]
-
 /-- Every pointwise chart density is strictly positive because its transition
 derivative has the swapped-center derivative as an inverse. -/
 theorem specialFormPreservingSmoothRealChartDensityAt_pos
@@ -3822,27 +3036,6 @@ theorem specialFormPreservingSmoothRealChartCoordinateMeasure_absolutelyContinuo
       (specialFormPreservingSmoothRealChartCoordinateDensityENNReal_pos
         F hF hdet g y))
 
-/-- Weighting a chart-local density measure by the reciprocal of its strictly
-positive density recovers the fixed coordinate measure on that exact target. -/
-theorem specialFormPreservingSmoothRealChartTargetDensityMeasure_withDensity_inv
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    (specialFormPreservingSmoothRealChartTargetDensityMeasure F hF hdet g).withDensity
-        (fun y ↦
-          (specialFormPreservingSmoothRealChartCoordinateDensityENNReal
-            F hF hdet g y)⁻¹) =
-      Measure.comap Subtype.val
-        (Matrix.skewAdjointRealCoordinateDetMeasure F 0) := by
-  rw [specialFormPreservingSmoothRealChartTargetDensityMeasure]
-  exact withDensity_inv_same
-    (measurable_specialFormPreservingSmoothRealChartCoordinateDensityENNReal
-      F hF hdet g)
-    (ae_of_all _ fun y ↦ ne_of_gt
-      (specialFormPreservingSmoothRealChartCoordinateDensityENNReal_pos
-        F hF hdet g y))
-    (ae_of_all _ fun y ↦ by
-      simp [specialFormPreservingSmoothRealChartCoordinateDensityENNReal])
-
 /-- Each chart-local density measure is positive on every nonempty open set,
 stated without installing a measure instance. -/
 theorem specialFormPreservingSmoothRealChartTargetDensityMeasure_isOpenPosMeasure
@@ -3863,54 +3056,6 @@ theorem specialFormPreservingSmoothRealChartTargetDensityMeasure_isOpenPosMeasur
   exact
     (specialFormPreservingSmoothRealChartCoordinateMeasure_absolutelyContinuous
       F hF hdet g).isOpenPosMeasure
-
-set_option backward.isDefEq.respectTransparency false in
-/-- Mathlib's nonlinear change-of-variables theorem applies to the exact real
-coordinate transition. The remaining density is the absolute determinant of
-its ambient Frechet derivative; no Jacobian-one claim is made here. -/
-theorem map_withDensity_abs_det_fderiv_specialFormPreservingSmoothRealSkewAdjointTransition
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    Measure.map
-        (specialFormPreservingSmoothSkewAdjointTransition
-          (F.map (algebraMap ℚ ℝ)) (realChart_isSymm_map_algebraMap F hF)
-          (realChart_det_map_algebraMap_ne_zero F hdet)
-          realChart_ringChar_ne_two g h)
-        (((Matrix.skewAdjointRealCoordinateDetMeasure F 0).restrict
-          (specialFormPreservingSmoothSkewAdjointTransition
-            (F.map (algebraMap ℚ ℝ)) (realChart_isSymm_map_algebraMap F hF)
-            (realChart_det_map_algebraMap_ne_zero F hdet)
-            realChart_ringChar_ne_two g h).source).withDensity
-          fun y => ENNReal.ofReal
-            |(fderiv ℝ
-              (specialFormPreservingSmoothSkewAdjointTransition
-                (F.map (algebraMap ℚ ℝ))
-                (realChart_isSymm_map_algebraMap F hF)
-                (realChart_det_map_algebraMap_ne_zero F hdet)
-                realChart_ringChar_ne_two g h) y).det|) =
-      (Matrix.skewAdjointRealCoordinateDetMeasure F 0).restrict
-        (specialFormPreservingSmoothSkewAdjointTransition
-          (F.map (algebraMap ℚ ℝ)) (realChart_isSymm_map_algebraMap F hF)
-          (realChart_det_map_algebraMap_ne_zero F hdet)
-          realChart_ringChar_ne_two g h).target := by
-  let t := specialFormPreservingSmoothSkewAdjointTransition
-    (F.map (algebraMap ℚ ℝ)) (realChart_isSymm_map_algebraMap F hF)
-    (realChart_det_map_algebraMap_ne_zero F hdet)
-    realChart_ringChar_ne_two g h
-  let μ := Matrix.skewAdjointRealCoordinateDetMeasure F 0
-  letI : Measure.IsAddHaarMeasure μ :=
-    Matrix.skewAdjointRealCoordinateDetMeasure_isAddHaarMeasure F 0
-  have hderiv : ∀ y ∈ t.source,
-      HasFDerivWithinAt t (fderiv ℝ t y) t.source y := by
-    intro y hy
-    exact
-      (hasFDerivAt_specialFormPreservingSmoothRealSkewAdjointTransition
-        F hF hdet g h y hy).hasFDerivWithinAt
-  have hmap := MeasureTheory.map_withDensity_abs_det_fderiv_eq_addHaar
-    μ t.open_source.nullMeasurableSet hderiv t.injOn
-  have himage : t '' t.source = t.target :=
-    PartialEquiv.image_source_eq_target t.toPartialEquiv
-  simpa [t, μ, himage] using hmap
 
 set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 50000 in
@@ -3977,34 +3122,5 @@ theorem map_withDensity_abs_det_fderiv_specialFormPreservingSmoothRealSkewAdjoin
     _ = Measure.map Subtype.val (Measure.comap Subtype.val μ) := by
       symm
       exact map_comap_subtype_coe t.open_target.measurableSet μ
-
-set_option maxHeartbeats 50000 in
-/-- On the ambient transition source and target subtypes, the exact coordinate
-transition is measure preserving from the Jacobian-weighted source measure to
-the unweighted target measure. This avoids restating the expensive combined
-transport on the nested common-image subtypes. -/
-theorem measurePreserving_withDensity_abs_det_fderiv_specialFormPreservingSmoothRealSkewAdjointTransition_sourceTarget
-    (F : Matrix (Fin n) (Fin n) ℚ) (hF : F.IsSymm) (hdet : F.det ≠ 0)
-    (g h : specialFormPreservingMatrixSubgroup (F.map (algebraMap ℚ ℝ))) :
-    MeasurePreserving
-      (specialFormPreservingSmoothSkewAdjointTransition
-        (F.map (algebraMap ℚ ℝ)) (realChart_isSymm_map_algebraMap F hF)
-        (realChart_det_map_algebraMap_ne_zero F hdet)
-        realChart_ringChar_ne_two g h).toHomeomorphSourceTarget
-      ((Measure.comap Subtype.val
-        (Matrix.skewAdjointRealCoordinateDetMeasure F 0)).withDensity
-        (specialFormPreservingSmoothRealChartSourceOverlapCoordinateTransitionSourceJacobian
-          F hF hdet g h))
-      (Measure.comap Subtype.val
-        (Matrix.skewAdjointRealCoordinateDetMeasure F 0)) := by
-  refine ⟨?_, ?_⟩
-  · exact
-      (specialFormPreservingSmoothSkewAdjointTransition
-        (F.map (algebraMap ℚ ℝ)) (realChart_isSymm_map_algebraMap F hF)
-        (realChart_det_map_algebraMap_ne_zero F hdet)
-        realChart_ringChar_ne_two g h).toHomeomorphSourceTarget.continuous.measurable
-  · exact
-      map_withDensity_abs_det_fderiv_specialFormPreservingSmoothRealSkewAdjointTransition_sourceTarget
-        F hF hdet g h
 
 end PositiveDefiniteIntegralLattice

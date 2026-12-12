@@ -174,45 +174,13 @@ theorem
   let Y : Matrix (Fin n) (Fin n) ℤ_[p] :=
     L.localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceInverseCayleyIntegral
       p hp2 h
-  have h2 : IsUnit (2 : ℤ_[p]) := two_isUnit_padicInt_of_ne_two p hp2
-  have hGdomain : G.1 ∈ Matrix.cayleyRingInverseDomain :=
-    L.isUnit_localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceIntegralGL_add_one
-      p hp2 g
-  have hHdomain : H.1 ∈ Matrix.cayleyRingInverseDomain :=
-    L.isUnit_localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceIntegralGL_add_one
-      p hp2 h
-  have hXeq : X = Matrix.cayleyRingInverseMatrix G.1 := by
-    exact
-      L.coe_localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceInverseCayleyIntegral
-        p hp2 g
-  have hYeq : Y = Matrix.cayleyRingInverseMatrix H.1 := by
-    exact
-      L.coe_localPadicSpecialOrthogonalDifferentialDensityDenominatorCongruenceInverseCayleyIntegral
-        p hp2 h
-  have hXsource : X ∈ Matrix.cayleyRingSource := by
-    rw [hXeq]
-    exact Matrix.cayleyRingInverseMatrix_mem_source h2 G.1 hGdomain
-  have hYsource : Y ∈ Matrix.cayleyRingSource := by
-    rw [hYeq]
-    exact Matrix.cayleyRingInverseMatrix_mem_source h2 H.1 hHdomain
-  have hGforward : Matrix.cayleyRingForwardMatrix X = G.1 := by
-    rw [hXeq]
-    exact Matrix.cayleyRingForwardMatrix_inverse h2 G.1 hGdomain
-  have hHforward : H.1 = Matrix.cayleyRingForwardMatrix Y := by
-    rw [hYeq]
-    exact (Matrix.cayleyRingForwardMatrix_inverse h2 H.1 hHdomain).symm
-  have hHinv :
-      L.localPadicLatticeStabilizerIntegralGL p h.1⁻¹ = H⁻¹ := by
-    simpa only [H] using
-      (L.localPadicLatticeStabilizerIntegralGLHom p).map_inv h.1
+  obtain ⟨hXsource, hGforward⟩ :=
+    L.denominatorCongruenceInverseCayleyIntegral_source_and_forward p hp2 g
+  obtain ⟨hYsource, hHforward⟩ :=
+    L.denominatorCongruenceInverseCayleyIntegral_source_and_forward p hp2 h
   have hRmatrix : R.1 = G.1 * (H⁻¹).1 := by
-    calc
-      R.1 = (G * (L.localPadicLatticeStabilizerIntegralGL p h.1⁻¹)).1 := by
-        exact congrArg Units.val
-          ((L.localPadicLatticeStabilizerIntegralGLHom p).map_mul g.1 h.1⁻¹)
-      _ = (G * H⁻¹).1 := by
-        rw [hHinv]
-      _ = G.1 * (H⁻¹).1 := rfl
+    simpa only [R, G, H, div_eq_mul_inv, Units.val_mul] using
+      congrArg Units.val ((L.localPadicLatticeStabilizerIntegralGLHom p).map_div g.1 h.1)
   have hRdomain : Matrix.cayleyRingForwardMatrix X * (H⁻¹).1 ∈
       Matrix.cayleyRingInverseDomain := by
     rw [hGforward, ← hRmatrix]
@@ -221,7 +189,7 @@ theorem
         p hp2 (g * h⁻¹)
   have hmain :=
     Matrix.cayleyRingRelativeInverse_cross_sub
-      X Y hXsource hYsource H hHforward hRdomain
+      X Y hXsource hYsource H hHforward.symm hRdomain
   rw [hGforward, ← hRmatrix] at hmain
   change
     (1 - X) * (R.1 + 1) *

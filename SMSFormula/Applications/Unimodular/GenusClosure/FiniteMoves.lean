@@ -1,6 +1,5 @@
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Data.ZMod.Basic
-import Mathlib.Tactic
 import SMSFormula.StandardAxiomsGuard
 
 /-!
